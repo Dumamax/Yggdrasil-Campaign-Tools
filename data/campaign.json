@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-11-15T08:37:54.990Z",
+ "savedAt": "2026-12-01T19:32:36.857Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -815,7 +815,7 @@
     "langs": "Common, plus two of her choice",
     "attacks": "Unarmed Strike | +5 | 1d6+3 bludgeoning or slashing\nSpear | +5 | 1d6+3 piercing (1d8+3 two-handed), thrown 20/60\nDagger | +5 | 1d4+3 piercing, thrown 20/60",
     "features": "Focus Points: 3, regained on a Short or Long Rest; Focus save DC 13\nMartial Arts: bonus-action Unarmed Strike after the Attack action\nFlurry of Blows (1 FP): 2 bonus-action Unarmed Strikes\nOpen Hand Technique: each Flurry hit can Push 15 ft (Str save), Topple to Prone (Dex save), or Addle (no opportunity attacks)\nPatient Defense: bonus-action Disengage; for 1 FP, Disengage + Dodge\nStep of the Wind: bonus-action Dash; for 1 FP, Disengage + Dash, jump distance doubled\nDeflect Attacks (reaction): reduce damage by 1d10+6; if it drops to 0, spend 1 FP to redirect 2d6+3 (Dex save)\nUncanny Metabolism (1/Long Rest): on initiative, regain all FP and heal 1d6+3\nFeline Agility: double speed for a turn; recharges after a turn without moving\nTavern Brawler: reroll 1s on Unarmed Strike damage; once per turn, push 5 ft on an Attack-action unarmed hit",
-    "portrait": "ghimg:8ca013549af9b1c4f4e7a719.jpg",
+    "portrait": "ghimg:67cab1cef78679d9077b33b9.jpg",
     "body": "ghimg:2a039addadb418e2dcdab508.webp"
    }
   },
@@ -960,7 +960,7 @@
     },
     "attacks": "Thunder Pulse | +5 | 1d8+3 thunder\nFire Bolt | +5 | 1d10 fire\nLight Crossbow | +4 | 1d8+2 piercing",
     "features": "Arcane Armor: spellcasting focus, ignores Str requirement, can't be removed against his will; Disadv on Stealth\nArmor Model: Guardian (swap to Infiltrator/Dreadnaught after a Short or Long Rest)\nThunder Pulse hit: target has Disadv on attacks vs anyone but him until his next turn\nDefensive Field: Bonus Action, gain 3 temp HP\nReplicate Magic Item: 4 plans, 2 items at once, last until Long Rest\nTinker's Magic: make a mundane item, 3/Long Rest\nGnomish Cunning: Adv on Int, Wis and Cha saves",
-    "portrait": "ghimg:e1e2ac259ca24e034f52cc38.jpg",
+    "portrait": "ghimg:5f697b7933c0a36d7d97eb73.jpg",
     "body": "ghimg:9618a28b7fb9920f98037bf0.webp"
    }
   },
@@ -1131,6 +1131,67 @@
    "rival": false,
    "pinned": false,
    "img": "ghimg:117912bb37e6932988b22a1e.jpg"
+  },
+  {
+   "id": "yt80nrxq",
+   "name": "TBD",
+   "kind": "Active PC",
+   "status": "Adventuring",
+   "level": 3,
+   "ancestry": "Aarakocra Barbarian (Berserker)",
+   "player": "Caitlin",
+   "role": "Muscle",
+   "assign": "",
+   "notes": "Loud, bold, not very bright; Rowan's adoptive sister, always first to dive in to protect her friends.",
+   "skills": [
+    {
+     "s": "Animal Handling",
+     "g": "Prof"
+    },
+    {
+     "s": "Athletics",
+     "g": "Prof"
+    },
+    {
+     "s": "Intimidation",
+     "g": "Prof"
+    },
+    {
+     "s": "Perception",
+     "g": "Prof"
+    },
+    {
+     "s": "Survival",
+     "g": "Prof"
+    },
+    {
+     "s": "Musical Instrument (War Horn)",
+     "g": "Prof"
+    }
+   ],
+   "pc": {
+    "stats": {
+     "str": 17,
+     "dex": 13,
+     "con": 16,
+     "int": 8,
+     "wis": 10,
+     "cha": 10
+    },
+    "ac": 14,
+    "hp": 41,
+    "speed": "30 ft, fly 30 ft",
+    "saves": [
+     "str",
+     "con"
+    ],
+    "resist": "Bludgeoning, piercing, slashing while raging",
+    "langs": "Common, Primordial (Auran)",
+    "attacks": "Greataxe | +5 | 1d12+3 slashing (Cleave)\nHandaxe | +5 | 1d6+3 slashing, thrown 20/60 (Vex)\nTalons | +5 | 1d6+3 slashing",
+    "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nFlight 30 ft (no medium/heavy armor)\nWind Caller: Gust of Wind 1/long rest, DC 10, not while raging",
+    "portrait": "ghimg:930100e9b78675141c602c00.jpg",
+    "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp"
+   }
   }
  ],
  "expanded": {},
@@ -1293,25 +1354,52 @@
   ]
  },
  "home": {
-  "items": []
+  "items": [
+   {
+    "id": "6h971kg8",
+    "type": "init",
+    "size": "s",
+    "state": {
+     "rows": [],
+     "turn": 0,
+     "round": 1
+    },
+    "w": 300,
+    "auto": false,
+    "x": 0,
+    "y": 0
+   },
+   {
+    "id": "kza5dkcv",
+    "type": "party",
+    "size": "l",
+    "w": 1116,
+    "auto": false,
+    "x": 315,
+    "y": 0,
+    "z": 4,
+    "h": 686
+   }
+  ]
  },
  "feedback": [],
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1794731874990,
+   "at": 1796153556857,
    "since": 1794728609411,
    "tabs": {
-    "home": 4,
-    "npcs": 10,
-    "council": 6,
-    "bestiary": 6,
+    "home": 6,
+    "npcs": 13,
+    "council": 7,
+    "bestiary": 7,
     "jobs": 3,
-    "shop": 7,
-    "members": 9,
+    "shop": 8,
+    "members": 12,
     "standing": 4,
     "market": 2,
-    "maps": 1
+    "maps": 3,
+    "worlds": 2
    },
    "events": {
     "widget:gen-name": 1,
@@ -1320,10 +1408,10 @@
     "gen:gen-npc": 2,
     "widget:dice": 1,
     "widget:timer": 1,
-    "widget:init": 1,
-    "widget:party": 1,
-    "home:move": 22,
-    "home:resize": 17,
+    "widget:init": 2,
+    "widget:party": 2,
+    "home:move": 23,
+    "home:resize": 20,
     "widget:quests": 1,
     "widget:npcsplay": 1,
     "monster:open": 2,
@@ -1331,7 +1419,8 @@
     "widget:revival": 1,
     "widget:prices": 1,
     "menu:settings": 1,
-    "menu:load": 1
+    "menu:load": 1,
+    "menu:sync": 2
    },
    "search": []
   }
