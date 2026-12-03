@@ -199,7 +199,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       if(f)rerollField(h,f);
       else if(a==="wb")h.worldBlock=h.worldBlock?null:rollWorldBlock();
       else if(a==="expand"){if(!isOpen(h)){setOpen(h,true);render();expand(h,$(`[data-job="${h.id}"] [data-act="expand"]`));return}expand(h,ev.target);return}
-      else if(a==="keep"){h.kept=!h.kept;if(h.kept)NPCs.fromPatron(h,true)}
+      else if(a==="keep")h.kept=!h.kept;
       else if(a==="final"){h.final=!h.final;if(h.final){h.kept=true;const w=Worlds.forJob(h);NPCs.fromPatron(h,true);if(w)setTimeout(()=>toast(`World: ${w.name}, through ${w.gate}`),0)}}
       else if(a==="savenpc")NPCs.fromPatron(h);
       else if(a==="pguild"){const m=NPCs.fromPatron(h,true);if(NPCs.isMember(m)){toast(`${m.name} is already in the guild`);return}NPCs.addToGuild(m);return}
