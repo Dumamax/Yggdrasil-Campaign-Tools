@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-03T22:30:56.783Z",
+ "savedAt": "2026-12-03T22:54:37.368Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -70,7 +70,7 @@
    "bounty": false,
    "rank": 0,
    "type": "Hunt",
-   "size": "Standard",
+   "size": "Small",
    "location": "Inside the Tree",
    "world": {
     "genre": null,
@@ -83,15 +83,15 @@
     "quirk": "has clearly been crying and insists they haven't",
     "npcId": "514mu20y"
    },
-   "objective": "track the giant crocodile to its den near a sunken library",
+   "objective": "track the giant crocodile to its den near a sunken library and put an end to it",
    "incentive": {
     "kind": "favor",
     "rarity": "uncommon",
     "item": "Access to a private library or archive"
    },
-   "gold": 115,
+   "gold": 58,
    "complication": null,
-   "contribution": 3,
+   "contribution": 1,
    "kept": true,
    "final": false,
    "worldBlock": null,
@@ -103,7 +103,15 @@
    "site": {
     "a": "heartwood",
     "p": "the Rootstair"
-   }
+   },
+   "title": "Hunt: Giant Crocodile",
+   "edits": [
+    {
+     "at": 1796338390248,
+     "req": "Since this is primarily just finding and killing a giant crocodile, this seems like it should be closer to a single session quest",
+     "changes": "Changed the size from Standard to Small, making it a one-session hunt with a single Moderate fight, and halved the gold from 115 to 58; the objective now ends with the kill."
+    }
+   ]
   },
   {
    "id": "kekr7d3d",
@@ -287,7 +295,7 @@
     "item": "Bracers of Defense"
    },
    "gold": 225,
-   "complication": "An old enemy of a party member is involved.",
+   "complication": "Language barrier: the CCV handles coins, not conversations.",
    "contribution": 8,
    "kept": true,
    "final": false,
@@ -1825,7 +1833,8 @@
    "Payment depends on proof that's hard to carry home.",
    "The only guide is unreliable, but the only guide.",
    "A natural hazard (wildfire, quakes, ice) sets a hidden clock.",
-   "An old enemy of a party member is involved."
+   "An old enemy of a party member is involved.",
+   "Language barrier: the CCV handles coins, not conversations."
   ],
   "fill:item": [
    "a bag of very angry seeds",
@@ -2009,7 +2018,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796337056783,
+   "at": 1796338477368,
    "since": 1794728609411,
    "tabs": {
     "home": 7,
