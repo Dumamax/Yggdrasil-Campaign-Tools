@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-03T22:56:57.299Z",
+ "savedAt": "2026-12-03T22:59:03.830Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1113,9 +1113,9 @@
    "name": "Betty Looman",
    "ancestry": "Human",
    "genre": "Tree-born",
-   "occupation": "Crafter",
-   "title": "alchemist",
-   "connection": "Bystander",
+   "occupation": "Laborer",
+   "title": "Inn Owner",
+   "connection": "Contact",
    "archetype": "Noncombatant",
    "level": 2,
    "label": "",
@@ -1779,7 +1779,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796338617299,
+   "at": 1796338743830,
    "since": 1794728609411,
    "tabs": {
     "home": 7,
