@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-02T03:41:54.309Z",
+ "savedAt": "2026-12-03T22:30:56.783Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -66,285 +66,313 @@
  },
  "jobs": [
   {
-   "id": "mgttn6tr",
+   "id": "z70t5z3g",
+   "bounty": false,
    "rank": 0,
    "type": "Hunt",
    "size": "Standard",
-   "location": "A nearby world",
+   "location": "Inside the Tree",
    "world": {
-    "genre": "High fantasy",
-    "line": "A river kingdom, where dragons are a protected species, to everyone's annoyance"
-   },
-   "patron": {
-    "cat": "Merchant",
-    "arch": "Jeweler",
-    "name": "Ilsabet Marrow",
-    "quirk": "is suspicious of anyone taller than them"
-   },
-   "objective": "hunt the wyvern stalking a goblin-infested mine",
-   "incentive": {
-    "kind": "wondrous",
-    "rarity": "common",
-    "item": "Charlatan's Die"
-   },
-   "gold": 120,
-   "complication": null,
-   "contribution": 3,
-   "kept": false,
-   "final": false,
-   "worldBlock": null,
-   "expanded": null,
-   "giverAt": {
-    "a": "mossbank",
-    "p": "Odds & Ends of Elsewhere"
-   },
-   "site": null
-  },
-  {
-   "id": "y5oao0bw",
-   "rank": 0,
-   "type": "Extermination",
-   "size": "Major",
-   "location": "A nearby world",
-   "world": {
-    "genre": "High fantasy",
-    "line": "A kingdom of floating isles, where river spirits demand a loaf of bread at every bridge"
-   },
-   "patron": {
-    "cat": "Merchant",
-    "arch": "Blacksmith",
-    "name": "Lady Ottoline Crest",
-    "quirk": "brings snacks to every meeting"
-   },
-   "objective": "stop whatever keeps eating the prize hogs",
-   "incentive": {
-    "kind": "weapon",
-    "rarity": "rare",
-    "item": "Flame Tongue"
-   },
-   "gold": 295,
-   "complication": "The patron dies, disappears, or changes their mind mid-job.",
-   "contribution": 8,
-   "kept": false,
-   "final": false,
-   "worldBlock": null,
-   "expanded": null,
-   "giverAt": {
-    "a": "scrapper",
-    "p": "Rustmother's Yard"
-   },
-   "site": null
-  },
-  {
-   "id": "oumu6mn4",
-   "rank": 0,
-   "type": "Rescue",
-   "size": "Small",
-   "location": "A nearby world",
-   "world": {
-    "genre": "Steampunk / gaslamp",
-    "line": "A smog-wrapped industrial empire, where the smog is so thick that streets are named by smell"
+    "genre": null,
+    "line": "Home ground, where some rooms are bigger inside than the Tree is"
    },
    "patron": {
     "cat": "Noble",
-    "arch": "Dowager",
-    "name": "Nim Whistledown",
-    "quirk": "overpays and then regrets it"
+    "arch": "Exiled heir",
+    "name": "Anselm Nasser",
+    "quirk": "has clearly been crying and insists they haven't",
+    "npcId": "514mu20y"
    },
-   "objective": "find a factory whistleblower, last seen near the airship docks",
+   "objective": "track the giant crocodile to its den near a sunken library",
+   "incentive": {
+    "kind": "favor",
+    "rarity": "uncommon",
+    "item": "Access to a private library or archive"
+   },
+   "gold": 115,
+   "complication": null,
+   "contribution": 3,
+   "kept": true,
+   "final": false,
+   "worldBlock": null,
+   "expanded": null,
+   "giverAt": {
+    "a": "gaslamp",
+    "p": "the Steam Baths at Lane's End"
+   },
+   "site": {
+    "a": "heartwood",
+    "p": "the Rootstair"
+   }
+  },
+  {
+   "id": "kekr7d3d",
+   "bounty": false,
+   "rank": 0,
+   "type": "Investigation",
+   "size": "Small",
+   "location": "The City (base bazaar)",
+   "world": {
+    "genre": null,
+    "line": "Home ground, where guild recruiters prowl every corner"
+   },
+   "patron": {
+    "cat": "Guild",
+    "arch": "Thieves' guild",
+    "name": "Grubb",
+    "quirk": "keeps checking a pocket watch that has no hands",
+    "npcId": "nk4azhtn"
+   },
+   "objective": "discover what's buried under a warehouse by the root docks",
+   "incentive": {
+    "kind": "wondrous",
+    "rarity": "common",
+    "item": "Enduring Spellbook"
+   },
+   "gold": 50,
+   "complication": null,
+   "contribution": 1,
+   "kept": true,
+   "final": false,
+   "worldBlock": null,
+   "expanded": null,
+   "giverAt": {
+    "a": "iron",
+    "p": "the Knothole Tavern"
+   },
+   "site": {
+    "a": "gaslamp",
+    "p": "Smogstack Yard"
+   }
+  },
+  {
+   "id": "0kljjiu8",
+   "bounty": false,
+   "rank": 0,
+   "type": "Fetch",
+   "size": "Standard",
+   "location": "A distant world",
+   "world": {
+    "genre": "High fantasy",
+    "line": "A dwarven hold carved into a living mountain, where the king's heralds sing every proclamation, badly"
+   },
+   "patron": {
+    "cat": "Guild",
+    "arch": "Cartographers' guild",
+    "name": "Gorm Crane",
+    "quirk": "owes money to someone in the room",
+    "npcId": "4jn4jlkq"
+   },
+   "objective": "bring back a cartload of frost-thistle before the season ends",
+   "incentive": {
+    "kind": "wondrous",
+    "rarity": "common",
+    "item": "Staff of Birdcalls"
+   },
+   "gold": 110,
+   "complication": "A storm, festival, or eclipse changes everything on the day.",
+   "contribution": 3,
+   "kept": true,
+   "final": false,
+   "worldBlock": null,
+   "expanded": null,
+   "giverAt": {
+    "a": "iron",
+    "p": "the Apprentice Hostel"
+   },
+   "site": null
+  },
+  {
+   "id": "t4v72fnl",
+   "bounty": false,
+   "rank": 0,
+   "type": "Fetch",
+   "size": "Standard",
+   "location": "Inside the Tree",
+   "world": {
+    "genre": null,
+    "line": "Home ground, where the deeper halls are older than the city"
+   },
+   "patron": {
+    "cat": "Council",
+    "arch": "Iron seat clerk",
+    "name": "Dashiell Mistral",
+    "quirk": "is suspicious of anyone taller than them",
+    "npcId": "cprhj5rh"
+   },
+   "objective": "collect a debt of a bag of very angry seeds from a burned-out manor",
    "incentive": {
     "kind": "favor",
     "rarity": "common",
     "item": "A small favor owed"
    },
-   "gold": 70,
-   "complication": null,
-   "contribution": 1,
-   "kept": false,
+   "gold": 120,
+   "complication": "The patron is lying about what the job really is.",
+   "contribution": 3,
+   "kept": true,
    "final": false,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
-    "a": "glowmarket",
-    "p": "the Candlewax Auction"
+    "a": "heartwood",
+    "p": "the Council Hall"
    },
-   "site": null
+   "site": {
+    "a": "docks",
+    "p": "the Lookout Nest"
+   }
   },
   {
-   "id": "s4f87ixm",
+   "id": "gyrt4g3l",
+   "bounty": false,
    "rank": 0,
-   "type": "Rescue",
+   "type": "Escort",
    "size": "Small",
-   "location": "A nearby world",
+   "location": "The City (base bazaar)",
    "world": {
-    "genre": "High fantasy",
-    "line": "A kingdom of floating isles, where the royal wizards tax every spell cast inside city walls"
+    "genre": null,
+    "line": "Home ground, where merchants from a hundred worlds argue over whose coins are real (the CCV settles it)"
    },
    "patron": {
-    "cat": "Local commoner",
-    "arch": "Fisher",
-    "name": "Mother Quill",
-    "quirk": "keeps checking over their shoulder"
+    "cat": "Merchant",
+    "arch": "Bookseller",
+    "name": "Brother Amsel",
+    "quirk": "only speaks in questions",
+    "npcId": "nsoa4kf0"
    },
-   "objective": "find an elven envoy, last seen near a root-tunnel nobody maps",
+   "objective": "guard a shipment of a crate of unstable alchemy bound for the bazaar's night market",
    "incentive": {
-    "kind": "wondrous",
+    "kind": "scroll",
     "rarity": "common",
-    "item": "Charlatan's Die"
+    "item": "Spell Scroll (1st level)"
    },
-   "gold": 25,
+   "gold": 50,
    "complication": null,
    "contribution": 1,
-   "kept": false,
+   "kept": true,
    "final": false,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
-    "a": "tumbleroot",
-    "p": "the Tumbleroot Trading Post"
+    "a": "docks",
+    "p": "the Harbormaster's Perch"
    },
-   "site": null
+   "site": {
+    "a": "tumbleroot",
+    "p": "the Wanted Wall"
+   }
   },
   {
-   "id": "zzi73jqq",
+   "id": "r63sw7dl",
+   "bounty": false,
    "rank": 0,
-   "type": "Heist",
+   "type": "Hunt",
    "size": "Major",
    "location": "A nearby world",
    "world": {
     "genre": "Steampunk / gaslamp",
-    "line": "A brass canal city, where airship mail is reliable except on Tuesdays (union rules)"
+    "line": "A mining colony under a dome, where clockwork constables ticket anyone loitering near machinery"
    },
    "patron": {
-    "cat": "Council",
-    "arch": "Council archivist",
-    "name": "Tamsin Rook",
-    "quirk": "is related to someone important (and mentions it)"
+    "cat": "Merchant",
+    "arch": "Jeweler",
+    "name": "Desmond Lightfoot",
+    "quirk": "keeps checking over their shoulder",
+    "npcId": "wg0adrbg"
    },
-   "objective": "recover grandmother's recipe book, now held in a sealed patent-office vault",
+   "objective": "capture the rogue iron golem alive",
    "incentive": {
-    "kind": "scroll",
-    "rarity": "uncommon",
-    "item": "Spell Scroll (2nd–3rd level)"
+    "kind": "wondrous",
+    "rarity": "rare",
+    "item": "Bracers of Defense"
    },
-   "gold": 375,
-   "complication": null,
+   "gold": 225,
+   "complication": "An old enemy of a party member is involved.",
    "contribution": 8,
-   "kept": false,
+   "kept": true,
    "final": false,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
-    "a": "hearthring",
-    "p": "the Hearthring Lodging Office"
+    "a": "docks",
+    "p": "the Skyfreight Warehouses"
    },
    "site": null
   },
   {
-   "id": "ircpkx4a",
+   "id": "blv57yvn",
+   "bounty": false,
    "rank": 0,
    "type": "Rescue",
    "size": "Small",
    "location": "Inside the Tree",
    "world": {
     "genre": null,
-    "line": "Home ground, where the carved halls rearrange slightly each season"
+    "line": "Home ground, where sap lanterns light everything amber"
    },
    "patron": {
     "cat": "Merchant",
     "arch": "Alchemist",
-    "name": "Sir Pellam Vane",
-    "quirk": "is clearly lying about one detail"
+    "name": "Old Hobb",
+    "quirk": "talks to their hat",
+    "npcId": "ljkz6t2z"
    },
-   "objective": "find a guild apprentice, last seen near the undercellars of the Iron Quarter",
+   "objective": "find an Iron Quarter landlord, last seen near a sealed heartwood chamber",
    "incentive": {
     "kind": "potion",
     "rarity": "common",
-    "item": "Potion of Healing"
+    "item": "Potion of Climbing"
    },
-   "gold": 50,
-   "complication": "Something follows them back to the Tree.",
+   "gold": 45,
+   "complication": null,
    "contribution": 1,
-   "kept": false,
+   "kept": true,
    "final": false,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
-    "a": "exchange",
-    "p": "the Pouch Wardens' Counting House"
+    "a": "twilight",
+    "p": "the Bargain Ring"
    },
    "site": {
     "a": "heartwood",
-    "p": "the Hall of Lost Charters"
+    "p": "the Rootstair"
    }
   },
   {
-   "id": "g0ukqxqj",
+   "id": "p0ivlk60",
+   "bounty": false,
    "rank": 0,
    "type": "Extermination",
    "size": "Small",
-   "location": "A distant world",
-   "world": {
-    "genre": "High fantasy",
-    "line": "A river kingdom, where griffon-post beats the roads, but the griffons just unionized"
-   },
-   "patron": {
-    "cat": "Local commoner",
-    "arch": "Street urchin crew",
-    "name": "Ilsabet Marrow",
-    "quirk": "brings snacks to every meeting"
-   },
-   "objective": "drive goblins away from a ruined elven shrine for good",
-   "incentive": {
-    "kind": "info",
-    "rarity": "common",
-    "item": "A useful rumor"
-   },
-   "gold": 25,
-   "complication": null,
-   "contribution": 1,
-   "kept": false,
-   "final": false,
-   "worldBlock": null,
-   "expanded": null,
-   "giverAt": {
-    "a": "glowmarket",
-    "p": "Pip's All-Night Noodles"
-   },
-   "site": null
-  },
-  {
-   "id": "042fi46u",
-   "rank": 0,
-   "type": "Fetch",
-   "size": "Standard",
    "location": "A nearby world",
    "world": {
-    "genre": "Fey / whimsical",
-    "line": "A storybook kingdom, where promises are legally binding, even in jest"
+    "genre": "High fantasy",
+    "line": "A river kingdom, where river spirits demand a loaf of bread at every bridge"
    },
    "patron": {
     "cat": "Council",
     "arch": "Tier-mandated order",
-    "name": "Grubb",
-    "quirk": "talks to their hat"
+    "name": "Amaru Merriweather",
+    "quirk": "has a prosthetic that clicks when they're nervous",
+    "npcId": "7h6aig3z"
    },
-   "objective": "deliver a borrowed name to the Winter Queen's ice garden before it spoils",
+   "objective": "clear myconid squatters out of a wizard's abandoned tower",
    "incentive": {
-    "kind": "favor",
-    "rarity": "uncommon",
-    "item": "A standing discount with the patron"
+    "kind": "wondrous",
+    "rarity": "common",
+    "item": "Wand of Pyrotechnics"
    },
-   "gold": 135,
+   "gold": 60,
    "complication": null,
-   "contribution": 3,
-   "kept": false,
+   "contribution": 1,
+   "kept": true,
    "final": false,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
-    "a": "heartwood",
-    "p": "the Hall of Lost Charters"
+    "a": "rootgate",
+    "p": "the Last Lantern Post"
    },
    "site": null
   }
@@ -1192,6 +1220,246 @@
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp"
    }
+  },
+  {
+   "id": "514mu20y",
+   "kind": "NPC",
+   "status": "",
+   "name": "Anselm Nasser",
+   "ancestry": "human",
+   "genre": "Tree-born",
+   "occupation": "Noble",
+   "title": "Exiled heir",
+   "connection": "Patron",
+   "archetype": "Noncombatant",
+   "level": 8,
+   "label": "",
+   "look": "pale, like they rarely see daylight, with hair shaved into a pattern of runes and heavy-lidded amber eyes; a pinwheel tucked into their collar",
+   "voice": "says 'technically' a lot",
+   "manner": "has clearly been crying and insists they haven't",
+   "want": "wants the party to track the giant crocodile to its den near a sunken library",
+   "secret": "is engaged to two people in two different worlds",
+   "attitude": "Neutral",
+   "notes": "Patron: Hunt.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "nk4azhtn",
+   "kind": "NPC",
+   "status": "",
+   "name": "Grubb",
+   "ancestry": "half-elf",
+   "genre": "Tree-born",
+   "occupation": "Adventurer",
+   "title": "Thieves' guild",
+   "connection": "Patron",
+   "archetype": "Guardian",
+   "level": 4,
+   "label": "",
+   "look": "hunched, as if expecting rain, with a bowl cut someone else clearly gave them and heterochromatic eyes, one green and one gold; dressed like a minor noble, slightly frayed",
+   "voice": "speaks in proverbs from another world",
+   "manner": "keeps checking a pocket watch that has no hands",
+   "want": "wants the party to discover what's buried under a warehouse by the root docks",
+   "secret": "has been dead for a week and hasn't noticed",
+   "attitude": "Neutral",
+   "notes": "Patron: Investigation.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "4jn4jlkq",
+   "kind": "NPC",
+   "status": "",
+   "name": "Gorm Crane",
+   "ancestry": "human",
+   "genre": "High fantasy",
+   "occupation": "Adventurer",
+   "title": "Cartographers' guild",
+   "connection": "Patron",
+   "archetype": "Controller",
+   "level": 3,
+   "label": "",
+   "look": "bow-legged from years in the saddle, with a shock of unruly red hair and huge, earnest eyes; leaves faint frost on everything they touch",
+   "voice": "rolls every 'r' magnificently",
+   "manner": "owes money to someone in the room",
+   "want": "wants the party to bring back a cartload of frost-thistle before the season ends",
+   "secret": "is quietly funding a rival guild",
+   "attitude": "Wary",
+   "notes": "Patron: Fetch.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "cprhj5rh",
+   "kind": "NPC",
+   "status": "",
+   "name": "Dashiell Mistral",
+   "ancestry": "tiefling",
+   "genre": "Tree-born",
+   "occupation": "Official",
+   "title": "Iron seat clerk",
+   "connection": "Patron",
+   "archetype": "Guardian",
+   "level": 4,
+   "label": "",
+   "look": "short and solidly built, with jet-black hair cut ruler-straight and rope burns on both palms; wearing goggles pushed up on their forehead",
+   "voice": "tells you what they're going to say before saying it",
+   "manner": "is suspicious of anyone taller than them",
+   "want": "wants the party to collect a debt of a bag of very angry seeds from a burned-out manor",
+   "secret": "keeps receiving letters from their future self",
+   "attitude": "Friendly",
+   "notes": "Patron: Fetch.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "nsoa4kf0",
+   "kind": "NPC",
+   "status": "",
+   "name": "Brother Amsel",
+   "ancestry": "tortle",
+   "genre": "Tree-born",
+   "occupation": "Merchant",
+   "title": "Bookseller",
+   "connection": "Patron",
+   "archetype": "Noncombatant",
+   "level": 1,
+   "label": "",
+   "look": "small, with an oversized presence, with scales polished to a mirror shine and thin, pursed lips; smells like fresh bread at all times",
+   "voice": "adds 'and so forth' to everything",
+   "manner": "only speaks in questions",
+   "want": "wants the party to guard a shipment of a crate of unstable alchemy bound for the bazaar's night market",
+   "secret": "is slowly turning into a plant and doesn't mind",
+   "attitude": "Neutral",
+   "notes": "Patron: Escort.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "wg0adrbg",
+   "kind": "NPC",
+   "status": "",
+   "name": "Desmond Lightfoot",
+   "ancestry": "half-elf",
+   "genre": "Steampunk / gaslamp",
+   "occupation": "Merchant",
+   "title": "Jeweler",
+   "connection": "Patron",
+   "archetype": "Guardian",
+   "level": 2,
+   "label": "",
+   "look": "sneezes glitter",
+   "voice": "speaks very slowly and deliberately",
+   "manner": "keeps checking over their shoulder",
+   "want": "wants the party to capture the rogue iron golem alive",
+   "secret": "sells the guild's gossip to a rival",
+   "attitude": "Wary",
+   "notes": "Patron: Hunt.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "ljkz6t2z",
+   "kind": "NPC",
+   "status": "",
+   "name": "Old Hobb",
+   "ancestry": "warforged",
+   "genre": "Tree-born",
+   "occupation": "Merchant",
+   "title": "Alchemist",
+   "connection": "Patron",
+   "archetype": "Support",
+   "level": 6,
+   "label": "",
+   "look": "young, barely past apprentice age, with engraved maker's marks from a dead world and hands covered in tiny cuts; wearing armour that's mostly decorative",
+   "voice": "has a thick off-world accent",
+   "manner": "talks to their hat",
+   "want": "wants the party to find an Iron Quarter landlord, last seen near a sealed heartwood chamber",
+   "secret": "has a twin who is wanted in three worlds",
+   "attitude": "Neutral",
+   "notes": "Patron: Rescue.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "7h6aig3z",
+   "kind": "NPC",
+   "status": "",
+   "name": "Amaru Merriweather",
+   "ancestry": "dragonborn",
+   "genre": "High fantasy",
+   "occupation": "Official",
+   "title": "Tier-mandated order",
+   "connection": "Patron",
+   "archetype": "Sneak",
+   "level": 6,
+   "label": "",
+   "look": "lanky, all knees and elbows, with scales painted with tribal swirls and three fingers on one hand; in clothes stitched from flour sacks",
+   "voice": "sighs before every answer",
+   "manner": "has a prosthetic that clicks when they're nervous",
+   "want": "wants the party to clear myconid squatters out of a wizard's abandoned tower",
+   "secret": "has a map tattoo they can't see, on their back",
+   "attitude": "Wary",
+   "notes": "Patron: Extermination.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
   }
  ],
  "expanded": {},
@@ -1215,7 +1483,21 @@
    "Amara",
    "Chidi",
    "Leopold",
-   "Adaeze"
+   "Adaeze",
+   "Aldric",
+   "Jun",
+   "Anselm",
+   "Gorm",
+   "Dashiell",
+   "Linh",
+   "Dai",
+   "Ravi",
+   "Gunnar",
+   "Leilani",
+   "Desmond",
+   "Fenwick",
+   "Amaru",
+   "Mireille"
   ],
   "last": [
    "Mendoza",
@@ -1224,7 +1506,21 @@
    "Adeyemi",
    "Oddfellow",
    "Tallow",
-   "Greaves"
+   "Greaves",
+   "Hearthstone",
+   "Underhill",
+   "Nasser",
+   "Crane",
+   "Mistral",
+   "Hawthorne",
+   "Twice-Born",
+   "Ironside",
+   "ap Rhys",
+   "Cinderfell",
+   "Lightfoot",
+   "Oakenshield",
+   "Merriweather",
+   "Crowley"
   ],
   "nanc:Dark fantasy / grimdark": [
    "human"
@@ -1241,12 +1537,28 @@
   "nvoice": [
    "speaks only in prices and nods",
    "hums between words",
-   "talks in a rapid whisper"
+   "talks in a rapid whisper",
+   "says 'technically' a lot",
+   "speaks in proverbs from another world",
+   "rolls every 'r' magnificently",
+   "tells you what they're going to say before saying it",
+   "adds 'and so forth' to everything",
+   "speaks very slowly and deliberately",
+   "has a thick off-world accent",
+   "sighs before every answer"
   ],
   "nmanner": [
    "suspicious of every customer",
    "nervous and over-apologetic",
-   "gruff but scrupulously fair"
+   "gruff but scrupulously fair",
+   "jumpy; startles at loud noises",
+   "a retired adventurer with a story for everything",
+   "quietly observant, speaks rarely",
+   "grumpy before noon, delightful after",
+   "nosy but well-meaning",
+   "starstruck by adventurers",
+   "fiercely independent",
+   "allergic to rules"
   ],
   "nwant:Bystander": [
    "wants a lost pet back",
@@ -1255,11 +1567,24 @@
   "nsecret": [
    "used to be a much higher level and lost it somehow",
    "is in love with a member of the Council",
-   "knows a shortcut through the Roots that saves a day of travel"
+   "knows a shortcut through the Roots that saves a day of travel",
+   "is engaged to two people in two different worlds",
+   "has been dead for a week and hasn't noticed",
+   "is quietly funding a rival guild",
+   "keeps receiving letters from their future self",
+   "is slowly turning into a plant and doesn't mind",
+   "sells the guild's gossip to a rival",
+   "has a twin who is wanted in three worlds",
+   "has a map tattoo they can't see, on their back"
   ],
   "nanc:Tree-born": [
    "changeling",
-   "rat folk"
+   "rat folk",
+   "human",
+   "half-elf",
+   "tiefling",
+   "tortle",
+   "warforged"
   ],
   "nwant:Hireable": [
    "wants to learn from real adventurers"
@@ -1275,7 +1600,11 @@
   "slook": [
    "spectacles on a chain, pushed up into wild hair",
    "mismatched shoes, on purpose",
-   "wears gloves with the fingertips cut off"
+   "wears gloves with the fingertips cut off",
+   "a pinwheel tucked into their collar",
+   "leaves faint frost on everything they touch",
+   "smells like fresh bread at all times",
+   "sneezes glitter"
   ],
   "spers": [
    "fiercely independent",
@@ -1293,15 +1622,29 @@
    "wants a rare plant for a sick friend"
   ],
   "lk:face": [
-   "a nose like a hawk's beak"
+   "a nose like a hawk's beak",
+   "heavy-lidded amber eyes",
+   "heterochromatic eyes, one green and one gold",
+   "huge, earnest eyes",
+   "thin, pursed lips"
   ],
   "lk:mark": [
    "a prosthetic wooden leg carved with vines",
-   "a crooked finger that points the wrong way"
+   "a crooked finger that points the wrong way",
+   "rope burns on both palms",
+   "hands covered in tiny cuts",
+   "three fingers on one hand"
   ],
   "lk:build": [
    "powerfully built, gentle-eyed",
-   "wiry, all sinew and nerves"
+   "wiry, all sinew and nerves",
+   "pale, like they rarely see daylight",
+   "hunched, as if expecting rain",
+   "bow-legged from years in the saddle",
+   "short and solidly built",
+   "small, with an oversized presence",
+   "young, barely past apprentice age",
+   "lanky, all knees and elbows"
   ],
   "shopname": [
    "{owner} & Kin, {kind}",
@@ -1351,6 +1694,286 @@
   ],
   "lk:fur": [
    "scruffy brown fur, groomed only on the face"
+  ],
+  "pquirk": [
+   "haggles over the reward, upward",
+   "is wearing pyjamas and expects no comment",
+   "has clearly been crying and insists they haven't",
+   "keeps checking a pocket watch that has no hands",
+   "owes money to someone in the room",
+   "is suspicious of anyone taller than them",
+   "brings references, from dead people",
+   "won't touch anything metal",
+   "is fourteen and extremely serious",
+   "is very obviously several goblins sharing one coat",
+   "keeps checking over their shoulder",
+   "communicates through an increasingly annoyed translator",
+   "only speaks in questions",
+   "talks to their hat",
+   "has a prosthetic that clicks when they're nervous"
+  ],
+  "lq:The City (base bazaar)": [
+   "a new species arrives every week and someone has to explain sidewalks",
+   "guild recruiters prowl every corner",
+   "prices are posted in nine currencies and one barter system",
+   "merchants from a hundred worlds argue over whose coins are real (the CCV settles it)",
+   "street signs translate themselves, unreliably"
+  ],
+  "obj:Diplomacy": [
+   "convince {faction} to sign the Tree's accords",
+   "host a peace dinner for {faction} and {faction2}",
+   "win over {faction} before a rival guild does",
+   "broker peace between {faction} and {faction2}"
+  ],
+  "fill:faction": [
+   "the toll-keepers",
+   "the mushroom folk's elders",
+   "a rival guild",
+   "a fallen noble house",
+   "the city watch"
+  ],
+  "item:favor:common": [
+   "A spare room whenever you're in town",
+   "A small favor owed",
+   "A promise to put in a good word"
+  ],
+  "lq:The Roots": [
+   "paths shift when no one is watching"
+  ],
+  "obj:Investigation": [
+   "learn who is behind the rumors that {mystery}",
+   "discover what's buried under {spot}"
+  ],
+  "fill:mystery": [
+   "the guild's mail arrives already opened"
+  ],
+  "item:weapon:common": [
+   "Silvered weapon"
+  ],
+  "lq:Inside the Tree": [
+   "some rooms are bigger inside than the Tree is",
+   "the deeper halls are older than the city",
+   "sap lanterns light everything amber"
+  ],
+  "obj:Hunt": [
+   "track the {beast} to its den near {spot}",
+   "bring back proof that the {beast} is dead",
+   "capture the {beast} alive"
+  ],
+  "fill:beast": [
+   "giant crocodile",
+   "brass dragon automaton",
+   "rogue iron golem"
+  ],
+  "fill:spot": [
+   "a sealed heartwood chamber",
+   "a pond that reflects tomorrow",
+   "the root caverns",
+   "a wizard's abandoned tower"
+  ],
+  "item:favor:uncommon": [
+   "Access to a private library or archive",
+   "A letter of recommendation to a guild"
+  ],
+  "recurring": [
+   "Grubb",
+   "Kettle",
+   "Corwin Teague",
+   "Brother Amsel",
+   "Old Hobb"
+  ],
+  "item:wondrous:common": [
+   "Talking Doll",
+   "Staff of Birdcalls",
+   "Mystery Key",
+   "Hat of Vermin",
+   "Clothes of Mending",
+   "Orb of Time",
+   "Enduring Spellbook",
+   "Wand of Pyrotechnics"
+  ],
+  "place:High fantasy": [
+   "a dwarven hold carved into a living mountain",
+   "a wizard-ruled archipelago",
+   "an elven forest older than its kingdoms",
+   "a kingdom of floating isles",
+   "a river kingdom"
+  ],
+  "quirk:High fantasy": [
+   "the king's heralds sing every proclamation, badly",
+   "bards are legally required to tell the truth",
+   "knighthood is granted by a talking sword that is very picky",
+   "dragons pay taxes, grudgingly",
+   "river spirits demand a loaf of bread at every bridge"
+  ],
+  "obj:Fetch": [
+   "bring back {count} {ingredient} before the season ends",
+   "collect a debt of {item} from {spot}"
+  ],
+  "fill:count": [
+   "a cartload of"
+  ],
+  "fill:ingredient": [
+   "frost-thistle"
+  ],
+  "jcomp": [
+   "A storm, festival, or eclipse changes everything on the day.",
+   "The patron is lying about what the job really is.",
+   "Something follows them back to the Tree.",
+   "The local Tree branch is sick, and magic misbehaves near it.",
+   "The patron dies, disappears, or changes their mind mid-job.",
+   "Payment depends on proof that's hard to carry home.",
+   "The only guide is unreliable, but the only guide.",
+   "A natural hazard (wildfire, quakes, ice) sets a hidden clock.",
+   "An old enemy of a party member is involved."
+  ],
+  "fill:item": [
+   "a bag of very angry seeds",
+   "a sealed reliquary",
+   "a crate of unstable alchemy"
+  ],
+  "item:info:uncommon": [
+   "A list of who's hiring in three worlds"
+  ],
+  "moniker": [
+   "Nana Goss",
+   "Gristle",
+   "Dame Rattle"
+  ],
+  "obj:Escort": [
+   "escort a wagon of {livestock} through {spot}",
+   "protect {person} for one very long night",
+   "get {person} to {spot} before their rivals do",
+   "guard a shipment of {item} bound for {spot}"
+  ],
+  "obj:World Crisis": [
+   "carry a cure for the {doom} to the branch's heart"
+  ],
+  "fill:doom": [
+   "memory rot"
+  ],
+  "ntitle:Noble": [
+   "merchant-prince"
+  ],
+  "lk:hair": [
+   "hair shaved into a pattern of runes",
+   "a bowl cut someone else clearly gave them",
+   "a shock of unruly red hair",
+   "jet-black hair cut ruler-straight"
+  ],
+  "nwant:Patron": [
+   "needs something back that was stolen from them",
+   "needs a debt collected from someone very large",
+   "wants a pest problem solved without killing the pest",
+   "wants proof that a rumor about their home world is false",
+   "wants a haunted heirloom politely un-haunted",
+   "wants a missing worker found before their family worries",
+   "wants a rival embarrassed, not hurt",
+   "wants the guild on retainer if this goes well"
+  ],
+  "item:info:common": [
+   "Who to bribe at the docks",
+   "Gossip about a rival guild",
+   "A useful rumor"
+  ],
+  "ntitle:Adventurer": [
+   "monster hunter",
+   "guild adventurer"
+  ],
+  "lk:attire": [
+   "dressed like a minor noble, slightly frayed",
+   "wearing goggles pushed up on their forehead",
+   "wearing armour that's mostly decorative",
+   "in clothes stitched from flour sacks"
+  ],
+  "nanc:High fantasy": [
+   "human",
+   "dragonborn"
+  ],
+  "ntitle:Official": [
+   "notary",
+   "watch sergeant"
+  ],
+  "fill:person": [
+   "a Council courier",
+   "an Iron Quarter landlord"
+  ],
+  "place:Dark fantasy / grimdark": [
+   "a city built inside a dead god"
+  ],
+  "quirk:Dark fantasy / grimdark": [
+   "graves are padlocked by law"
+  ],
+  "place:Fey / whimsical": [
+   "a mushroom-cap country",
+   "a moonlit court of masks"
+  ],
+  "quirk:Fey / whimsical": [
+   "lying is impossible, so everyone is very creative",
+   "time runs differently for every visitor"
+  ],
+  "fill:livestock": [
+   "goats"
+  ],
+  "place:Steampunk / gaslamp": [
+   "a smog-choked industrial capital",
+   "a mining colony under a dome"
+  ],
+  "quirk:Steampunk / gaslamp": [
+   "the smog is so thick that streets are named by smell",
+   "clockwork constables ticket anyone loitering near machinery"
+  ],
+  "item:wondrous:uncommon": [
+   "Driftglobe",
+   "Goggles of Night"
+  ],
+  "fill:faction2": [
+   "a druid circle",
+   "a fey court"
+  ],
+  "item:wondrous:rare": [
+   "Bracers of Defense"
+  ],
+  "obj:Rescue": [
+   "free {person} from a bad contract at {spot}",
+   "negotiate {person}'s release from {faction}",
+   "rescue {person}, taken to {spot}",
+   "find {person}, last seen near {spot}"
+  ],
+  "item:scroll:common": [
+   "Spell Scroll (cantrip or 1st level)",
+   "Spell Scroll (1st level)"
+  ],
+  "ntitle:Merchant": [
+   "spice trader",
+   "CCV money-changer",
+   "caravan master"
+  ],
+  "lk:scales": [
+   "scales polished to a mirror shine",
+   "scales painted with tribal swirls"
+  ],
+  "nanc:Steampunk / gaslamp": [
+   "half-elf"
+  ],
+  "nname:Steampunk / gaslamp": [
+   "Beatrix Lockhaven"
+  ],
+  "item:potion:common": [
+   "Potion of Climbing"
+  ],
+  "lk:construct": [
+   "engraved maker's marks from a dead world"
+  ],
+  "obj:Extermination": [
+   "purge a nest of {pests} from under {spot}",
+   "drive {pests} away from {spot} for good",
+   "clear {pests} out of {spot}"
+  ],
+  "fill:pests": [
+   "quicklings",
+   "twig blights",
+   "myconid squatters"
   ]
  },
  "home": {
@@ -1386,14 +2009,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796153615969,
+   "at": 1796337056783,
    "since": 1794728609411,
    "tabs": {
     "home": 7,
     "npcs": 13,
     "council": 7,
     "bestiary": 7,
-    "jobs": 3,
+    "jobs": 4,
     "shop": 8,
     "members": 12,
     "standing": 4,
