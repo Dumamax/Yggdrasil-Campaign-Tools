@@ -1123,6 +1123,38 @@ async function aiRun({prompt,fallback,apply,btn}){
   try{const r=await AI.json(prompt);apply(Object.assign({ai:true},r))}
   catch(e){apply(Object.assign(fallback,{prompt,note:e.noai?"Basic card from the tables. Copy the Claude prompt, run it in Claude, and paste the result to upgrade it.":`Claude couldn't write this one (${e.message}). Basic card filled in; you can copy the prompt and paste a result.`}))}
 }
+/* Suggest edits: plain-language request -> Claude revises something, keeping its shape.
+   aiEditModal({title,sub,placeholder,prompt:req=>string,apply:(result,req)=>void}); editPrompt(what,data,context,req); mergeShape(old,new) */
+function mergeShape(o,n){if(n===undefined||n===null)return o;
+  if(Array.isArray(o))return Array.isArray(n)?n.map(x=>o.length&&o[0]&&typeof o[0]==="object"&&x&&typeof x==="object"?mergeShape(Object.fromEntries(Object.keys(o[0]).map(k=>[k,typeof o[0][k]==="number"?0:Array.isArray(o[0][k])?[]:""])),x):x):o;
+  if(o&&typeof o==="object"){const r={};Object.keys(o).forEach(k=>r[k]=k in n?mergeShape(o[k],n[k]):o[k]);return r}
+  if(typeof o==="number")return isFinite(+n)?+n:o;
+  return typeof n==="object"?o:String(n)}
+function editPrompt(what,data,context,req){return `You are helping a DM revise ${what} for a D&D 5e (2024 rules preferred) guild campaign set around one universal World Tree (Yggdrasil) whose city sits at its base; branches lead to worlds of every genre. Tone: whimsical and strange with a hopeful heart.
+${context?context+"\n":""}
+CURRENT ${what.toUpperCase()} (JSON):
+${JSON.stringify(data,null,1)}
+
+THE DM'S REQUESTED CHANGES:
+${req}
+
+Apply the requested changes and keep everything else as close to the current version as possible, while keeping the whole thing consistent with the change. Use real official D&D names for items, spells and monsters.
+Return ONLY JSON: {"data": the revised version with exactly the same keys and shape as CURRENT (lists may change length), "changes": one short sentence describing what you changed}`}
+function aiEditModal({title,sub,placeholder,prompt,apply}){
+  const m=modal(`<h2>Suggest edits</h2><p class="muted">${esc(title)}. ${esc(sub||"Describe what to change in plain words; Claude rewrites it and keeps the rest.")}</p>
+    <textarea class="ae-req" rows="4" style="width:100%" placeholder="${esc(placeholder||"")}"></textarea>
+    <div class="actions"><button class="btn primary" data-a="go">${AI.mode()==="none"?"Make Claude prompt":"✦ Rewrite with Claude"}</button><button class="btn" data-a="x">Cancel</button></div><div class="ae-fb"></div>`);
+  const ta=m.el.querySelector(".ae-req"),go=m.el.querySelector('[data-a="go"]'),fb=m.el.querySelector(".ae-fb");setTimeout(()=>ta.focus(),40);
+  m.el.querySelector('[data-a="x"]').onclick=m.close;
+  const done=r=>{const req=ta.value.trim();m.close();apply(r,req);toast((r.changes?r.changes+" · ":"Updated · ")+"Ctrl+Z to undo")};
+  const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);
+    fb.appendChild(pasteBox(done));go.disabled=false;go.textContent="✦ Try again"};
+  go.onclick=async()=>{const req=ta.value.trim();if(!req){ta.focus();return}const pr=prompt(req);
+    if(AI.mode()==="none"){manual(pr,"No Claude connection: copy the prompt into Claude, then paste its reply here.");return}
+    go.disabled=true;go.innerHTML='<span class="spin">✦</span> Rewriting…';
+    try{done(await AI.json(pr))}catch(e){manual(pr,`Claude couldn't do this one (${e.message}). You can copy the prompt and paste a result.`)}};
+  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))go.click()});
+  return m}
 /* small paste box used by cards; calls onApply(obj) */
 function pasteBox(onApply){
   const d=document.createElement("div");d.className="paste";
@@ -1161,7 +1193,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 03 15:55";
+const BUILD="Dec 03 16:01";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -6016,7 +6048,7 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
   function expand(h,btn){const b=budget(h);aiRun({prompt:prompt(h,b),fallback:fallback(h),btn,apply:x=>{h.expanded=x;commit();render()}})}
 
   /* suggest edits: plain-language request -> Claude rewrites the job (and its prep card) */
-  function editPrompt(h,req){const b=budget(h),sz=T.sizes;
+  function jobEditPrompt(h,req){const b=budget(h),sz=T.sizes;
     const cur={title:hookTitle(h),type:h.type,size:h.size,objective:h.objective,patron:{name:h.patron.name,arch:h.patron.arch,cat:h.patron.cat,quirk:h.patron.quirk},
       worldLine:h.world.line,gold:h.gold,incentive:{item:h.incentive.item,rarity:h.incentive.rarity,kind:h.incentive.kind},complication:h.complication||null};
     return `You are helping a DM revise a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign set around the World Tree (Yggdrasil). Tone: whimsical and strange with a hopeful heart.
@@ -6048,22 +6080,9 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     if(r.prep&&typeof r.prep==="object")h.expanded=Object.assign({ai:true},r.prep,{title:j.title||r.prep.title});
     else if(h.expanded&&j.title)h.expanded.title=String(j.title);
     (h.edits=h.edits||[]).push({at:Date.now(),req:r._req||"",changes:r.changes||""});if(h.edits.length>10)h.edits.shift();
-    commit();App.render();toast((r.changes?r.changes+" · ":"Quest updated · ")+"Ctrl+Z to undo")}
-  function suggestEdit(h){
-    const m=modal(`<h2>Suggest edits</h2><p class="muted">${esc(hookTitle(h))}. Describe what to change in plain words; Claude rewrites the quest${h.expanded?" and its prep card":""} and keeps the rest.</p>
-      <textarea class="ae-req" rows="4" style="width:100%" placeholder="e.g. Make the reward a magic item · Trim this to a single session · Make the patron a nervous gnome baker"></textarea>
-      <div class="actions"><button class="btn primary" data-a="go">${AI.mode()==="none"?"Make Claude prompt":"✦ Rewrite with Claude"}</button><button class="btn" data-a="x">Cancel</button></div><div class="ae-fb"></div>`);
-    const ta=m.el.querySelector(".ae-req"),go=m.el.querySelector('[data-a="go"]'),fb=m.el.querySelector(".ae-fb");setTimeout(()=>ta.focus(),40);
-    m.el.querySelector('[data-a="x"]').onclick=m.close;
-    const done=r=>{r._req=ta.value.trim();m.close();applyEdit(h,r)};
-    const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);
-      fb.appendChild(pasteBox(done));go.disabled=false;go.textContent="✦ Try again"};
-    go.onclick=async()=>{const req=ta.value.trim();if(!req){ta.focus();return}const pr=editPrompt(h,req);
-      if(AI.mode()==="none"){manual(pr,"No Claude connection: copy the prompt into Claude, then paste its reply here.");return}
-      go.disabled=true;go.innerHTML='<span class="spin">✦</span> Rewriting…';
-      try{done(await AI.json(pr))}catch(e){manual(pr,`Claude couldn't do this one (${e.message}). You can copy the prompt and paste a result.`)}};
-    ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))go.click()});
-  }
+    commit();App.render()}
+  function suggestEdit(h){aiEditModal({title:hookTitle(h),sub:`Describe what to change in plain words; Claude rewrites the quest${h.expanded?" and its prep card":""} and keeps the rest.`,
+    placeholder:"e.g. Make the reward a magic item · Trim this to a single session · Make the patron a nervous gnome baker",prompt:req=>jobEditPrompt(h,req),apply:(r,req)=>{r._req=req;applyEdit(h,r)}})}
 
   /* render */
   function render(){
@@ -6086,7 +6105,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits (Claude)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
@@ -6108,7 +6127,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits (Claude)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;
@@ -6429,12 +6448,16 @@ Don't change the perk's mechanics.`;
     d.innerHTML=`<h3>${esc(o.name)}</h3><div class="badges"><span class="badge gold">${{unique:"Unique",deal:"Deal",hire:"Rare hire"}[o.type]}</span><span class="badge">${esc(o.cat)}</span><span class="badge">${esc(o.genre)}</span>${o.sold?'<span class="badge leaf">Sold</span>':""}</div>
      <div class="flav">Offered by ${esc(o.vendor)}${o.reason?`: ${esc(o.reason)}`:""}.</div>
      <div class="lv${!o.sold&&!canAfford(o.cost)?" dim":""}"><span class="n">⟡</span><span class="nm">${o.type==="deal"?`<s class="muted">${fmt(o.orig)}</s> −${o.discount}%`:o.type==="hire"?"Hire":"One of a kind"}</span><span class="cost">${fmt(o.cost)} gp</span><span class="perk">${esc(o.perk)}</span><span class="meta">${o.days?`${o.days} day${o.days>1?"s":""} to build`:"Ready immediately"}</span></div>
-     ${expandedHTML(o.x,dm)}${dm?`<div class="actions">${o.sold?"":`<button class="btn small primary" data-a="buy">Buy</button>`}<button class="btn small" data-a="exp">${o.x?"Re-expand":"Expand"}</button><button class="btn small" data-a="npc">${o.npcId?"✓ NPC saved":"Save NPC"}</button><button class="btn small" data-a="re">Reroll</button><button class="btn small" data-a="del">✕</button></div>`:""}`;
+     ${expandedHTML(o.x,dm)}${dm?`<div class="actions">${o.sold?"":`<button class="btn small primary" data-a="buy">Buy</button>`}<button class="btn small" data-a="exp">${o.x?"Re-expand":"Expand"}</button><button class="btn small" data-a="npc">${o.npcId?"✓ NPC saved":"Save NPC"}</button><button class="btn small" data-a="aiedit">✎ Suggest edits</button><button class="btn small" data-a="re">Reroll</button><button class="btn small" data-a="del">✕</button></div>`:""}`;
     const setX=r=>{o.x=r;commit();render()};
     if(dm&&o.x&&o.x.prompt)d.querySelector(".actions").appendChild(aiButtons(o.x,setX));
     d.addEventListener("click",ev=>{const a=ev.target.dataset.a;if(!a)return;
       if(a==="buy")buyOffer(o);
       else if(a==="re"){Object.assign(o,newOffer(),{x:null,sold:false});commit();render()}
+      else if(a==="aiedit"){const data={name:o.name,vendor:o.vendor||"",reason:o.reason||"",perk:o.perk||"",cost:o.cost,days:o.days||0};
+        aiEditModal({title:o.name,placeholder:"e.g. Make it cheaper but with a catch · Change the vendor to a shifty fey · Make the perk help with potion brewing",
+          prompt:req=>editPrompt("guild upgrade offer",data,`An offer to the party's guild (${{unique:"one-of-a-kind upgrade",deal:"discounted upgrade",hire:"rare hire"}[o.type]}, category ${o.cat}). cost is in gp, days = build time. Keep the cost in line with similar guild upgrades unless asked.`,req),
+          apply:r=>{const n=mergeShape(data,r.data||r);Object.assign(o,n,{cost:Math.max(0,Math.round(n.cost)),days:Math.max(0,Math.round(n.days))});if(o.type==="deal"&&o.orig)o.discount=Math.max(0,Math.round(100-o.cost/o.orig*100));commit();render()}})}
       else if(a==="del"){G().offers=G().offers.filter(x=>x!==o);commit();render()}
       else if(a==="exp")expand(o,ev.target,setX)
       else if(a==="npc"){NPCs.fromOffer(o);render()}});
@@ -7021,10 +7044,11 @@ Use official names for standard gear and magic items, add a few invented local g
     <div class="dm"><b>Quirk:</b> ${esc(s.quirk)}${rr("quirk","Reroll")}<br><b>Rumor:</b> ${esc(s.rumor)}${rr("rumor","Reroll")}<br><b>Haggling:</b> ${esc(s.haggle)}${rr("haggle","Reroll")}</div>
     ${s.note?`<p class="muted" style="font-size:14px;margin:0">${esc(s.note)}</p>`:""}
     <div class="actions"><button class="btn small primary" data-act="ai">${s.ai?"Rewrite with Claude":"Write up with Claude"}</button>
-      <button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
+      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
     if(s.prompt)d.querySelector(".actions").appendChild(aiButtons(s,r=>{fromAI(s,r);commit();render()}));
     d.addEventListener("click",e=>{const a=e.target.dataset.act;if(!a)return;
       if(a==="ai"){writeUp(s,e.target);return}
+      if(a==="aiedit"){suggestEdit(s);return}
       if(a==="snpc"){NPCs.fromStaff(s,s.staff[+e.target.dataset.i]);return}
       if(a==="copy"){copyText(shopText(s));return}
       if(a==="re"){const f=e.target.dataset.f;
@@ -7041,6 +7065,15 @@ Use official names for standard gear and magic items, add a few invented local g
       if(a==="del"){C.shops.splice(C.shops.indexOf(s),1);setTimeout(()=>toast("Shop deleted · Ctrl+Z to undo"),0)}
       commit();render()});
     return d}
+  function suggestEdit(s){const L=s.look||{};
+    const data={name:s.name,tagline:s.tagline||"",look:{exterior:L.exterior||"",interior:L.interior||"",sensory:L.sensory||"",detail:L.detail||""},readAloud:s.readAloud||"",
+      staff:s.staff.map(p=>({name:p.name||"",role:p.role||"",ancestry:p.ancestry||"",look:p.look||"",personality:p.personality||"",voice:p.voice||"",want:p.want||""})),
+      stock:s.stock.map(i=>({name:i.name,rarity:i.rarity||"",desc:i.desc||"",price:i.price})),quirk:s.quirk||"",rumor:s.rumor||"",haggle:s.haggle||""};
+    const ctx=`The shop: a ${typeName(s)} (${s.wealth}) in ${s.place}, stocked for ${TIERS[s.tier]}-tier adventurers. Prices are numbers in gp (0.1 = 1 sp, 0.01 = 1 cp), in line with official 2024 PHB/DMG prices; rarity is "" for mundane goods, otherwise common/uncommon/rare/very rare/legendary. "want" is a DM-only secret; the first staff member is the proprietor.`;
+    aiEditModal({title:s.name,placeholder:"e.g. Make the owner a grumpy dwarf · Add more healing potions · Make it fancier and pricier · Give it a creepier vibe",
+      prompt:req=>editPrompt("shop",data,ctx,req),
+      apply:r=>{const n=mergeShape(data,r.data||r);Object.assign(s,{name:n.name,tagline:n.tagline,look:n.look,readAloud:n.readAloud,quirk:n.quirk,rumor:n.rumor,haggle:n.haggle,
+        staff:n.staff.filter(p=>p.name),stock:sortStock(n.stock.filter(i=>i.name).map(i=>Object.assign(i,{price:Math.max(0,+i.price||0)}))),ai:true});commit();render()}})}
   function sheetHTML(s){return `<div class="shopsheet"><div class="sh-type">${esc(typeName(s))}</div><div class="sh-name">${esc(s.name)}</div>${s.tagline?`<div class="sh-tag">“${esc(s.tagline)}”</div>`:""}
     <div class="sh-by">Proprietor: ${esc(s.staff[0]?.name||"")}</div>
     <table>${s.stock.map(i=>`<tr><td>${esc(i.name)}${i.rarity?` <i>(${esc(i.rarity)})</i>`:""}<div class="d">${esc(i.desc)}</div></td><td class="p">${coins(i.price)}</td></tr>`).join("")}</table>
@@ -7331,7 +7364,7 @@ Return ONLY JSON:
       ${m.notes?`<div class="row muted">${esc(m.notes)}</div>`:""}
       <div class="actions">${candidate?`<button class="btn small primary" data-a="keep">Save NPC</button><button class="btn small" data-a="reroll">Reroll</button>`:
       `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Show players"}</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
-      <button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button><button class="btn small" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small" data-a="join">Add to Guild</button><button class="btn small danger" data-a="del">Delete</button>`}</div>`;
+      <button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button><button class="btn small" data-a="aiedit">✎ Suggest edits</button><button class="btn small" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small" data-a="join">Add to Guild</button><button class="btn small danger" data-a="del">Delete</button>`}</div>`;
     if(!candidate){const acts=d.querySelector(".actions");if(m.x&&m.x.prompt)acts.appendChild(aiButtons(m.x,r=>{merge(m,r);commit();App.render()}));
       if(m.sb&&m.sb.prompt){const w=aiButtons(m.sb,r=>{m.sb=r;commit();App.render()});w.querySelectorAll("button").forEach(b=>b.textContent=b.textContent.replace("Claude prompt","stat block prompt").replace("Paste result","Paste stat block"));acts.appendChild(w)}}
     d.addEventListener("click",ev=>{const a=ev.target.dataset.a;if(!a)return;
@@ -7340,11 +7373,20 @@ Return ONLY JSON:
       if(a==="view"){openBig(m);return}
       if(a==="shown"){m.shown=!m.shown;commit();render();const live=Sync.soon();toast((m.shown?`${m.name} is visible in Player View`:`${m.name} is hidden from players`)+(live?"; updating their screens":""));return}
       if(a==="pin")m.pinned=!m.pinned;else if(a==="rival")m.rival=!m.rival;
-      else if(a==="write"){writeUp(m,ev.target);return}else if(a==="sb"){statBlock(m,ev.target);return}
+      else if(a==="write"){writeUp(m,ev.target);return}else if(a==="aiedit"){suggestEdit(m);return}else if(a==="sb"){statBlock(m,ev.target);return}
       else if(a==="join"){addToGuild(m);return}
       else if(a==="del"){if(!ev.target.dataset.sure){ev.target.dataset.sure=1;ev.target.textContent="Confirm delete?";return}C.roster=C.roster.filter(x=>x!==m)}
       commit();render()});
     return d}
+  const EF=["name","ancestry","occupation","title","archetype","level","label","look","voice","manner","want","secret","public","guild","motive"];
+  function suggestEdit(m){const data={};EF.forEach(k=>{if(k!=="motive"||m.motive)data[k]=m[k]??""});
+    if(m.x&&(m.x.bio||(m.x.hooks||[]).length))data.writeup={bio:m.x.bio||"",hooks:m.x.hooks||[]};
+    if(m.sb){const {prompt,note,...sb}=m.sb;data.statBlock=sb}
+    const ctx=`${WORLD()}\n"secret" and "motive" are DM-only; "public" is what players know them for. Archetypes: ${(T.archetypes?Object.keys(T.archetypes):["Noncombatant"]).join(", ")}.${data.statBlock?" Keep the stat block balanced for its level and use real official monster bases.":""}`;
+    aiEditModal({title:m.name,placeholder:"e.g. Make her a retired pirate · Give him a lisp and a nervous laugh · Make them secretly working for a rival guild · Bump to level 5 and update the stat block",
+      prompt:req=>editPrompt("NPC",data,ctx,req),
+      apply:r=>{const n=mergeShape(data,r.data||r);EF.forEach(k=>{if(k in n)m[k]=n[k]});
+        if(n.writeup)m.x=Object.assign(m.x||{},n.writeup,{ai:true,prompt:undefined,note:undefined});if(n.statBlock)m.sb=Object.assign({},n.statBlock);commit();App.render()}})}
   function bindAtt(root){root.addEventListener("change",e=>{const id=e.target.dataset.att;if(!id)return;const m=byId(id);if(m){m.attitude=e.target.value;commit();toast(`${m.name}: ${m.attitude}`)}})}
   const genOpts=()=>({occ:gen.occ,con:gen.con,genre:gen.genre,arch:gen.arch,level:gen.level});
   const opt=(list,v,any="Any")=>`<option value="">${any}</option>`+list.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("");
@@ -7636,7 +7678,7 @@ const Worlds=(()=>{
       <div class="row"><b>Maps:</b> ${(C.maps||[]).filter(m=>m.worldId===w.id).map(m=>`<img class="w-map" src="${m.img}" alt="${esc(m.name||"Map")}" title="${esc(m.name||"Map")}" data-wmap="${m.id}">`).join("")||'<span class="muted">none linked</span>'}
         ${(C.maps||[]).some(m=>m.worldId!==w.id)?`<select data-wmaplink><option value="">＋ Link a map…</option>${C.maps.filter(m=>m.worldId!==w.id).map(m=>`<option value="${m.id}">${esc(m.name||"Map")}</option>`).join("")}</select>`:""}</div>
       <label class="w-notes">Notes <textarea data-wf="notes" rows="2" placeholder="What happened there, who owes whom, the state of its Tree…">${esc(w.notes||"")}</textarea></label>
-      <div class="actions"><button class="btn small ghost danger" data-wa="del">Delete world</button></div></div>`}
+      <div class="actions"><button class="btn small" data-wa="aiedit">✎ Suggest edits</button><button class="btn small ghost danger" data-wa="del">Delete world</button></div></div>`}
   function render(host){const L=list();
     host.innerHTML=`<div class="controls" style="margin-bottom:12px"><span class="muted" style="flex:1;min-width:220px">Every world the guild has been sent to. Jobs in other worlds get a name and a gate here when marked final.</span>
       <label>Genre <select id="wGenre">${Object.keys((C.tables.places||DEFAULT_PLACES).worldNames).filter(g=>g!=="_").map(g=>`<option>${esc(g)}</option>`).join("")}</select></label><label>Distance <select id="wDist"><option>A nearby world</option><option>A distant world</option><option>A strange, far-flung world</option></select></label><button class="btn" id="wAdd">＋ Add a world</button></div>
@@ -7651,6 +7693,10 @@ const Worlds=(()=>{
       if(e.target.dataset.npcgo){e.preventDefault();const m=C.roster.find(x=>x.id===e.target.dataset.npcgo);if(!m)return;UI.rosterSub=NPCs.isMember(m)?"members":m.seat?"council":"npcs";NPCs.reset();saveUI();App.render();App.flash(NPCs.isMember(m)?`[data-member="${m.id}"]`:`[data-npc="${m.id}"]`);return}
       if(e.target.dataset.wmap){const m=C.maps.find(x=>x.id===e.target.dataset.wmap);if(m)App.openMap(m.img,m.name||"Map");return}
       if(e.target.dataset.unlink){w.npcs=(w.npcs||[]).filter(x=>x!==e.target.dataset.unlink);commit();render(host);return}
+      if(a==="aiedit"){const data={name:w.name,gate:w.gate,genre:w.genre||"",line:w.line||"",status:w.status,notes:w.notes||""};if(w.block)data.block={magic:w.block.magic||"",faction:w.block.faction||"",threat:w.block.threat||""};
+        aiEditModal({title:w.name,placeholder:"e.g. Make it a steampunk sky-archipelago · It's dying of a creeping frost · Rename it something more ominous",
+          prompt:req=>editPrompt("world",data,`"line" is a one-line description of the world and its everyday quirk; "block" holds its magic, local power and threat. Status must be one of: ${STATUS.join(", ")}. Gate IDs look like N-07 / F-12 / X-03 (nearby / far / far-flung).`,req),
+          apply:r=>{const n=mergeShape(data,r.data||r);if(!STATUS.includes(n.status))n.status=w.status;Object.assign(w,{name:n.name,gate:n.gate,genre:n.genre,line:n.line,status:n.status,notes:n.notes});if(n.block)w.block=n.block;commit();render(host)}});return}
       if(a==="rename"){w.name=Places.worldName(w.genre);commit();render(host)}
       else if(a==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}
         C.jobs.forEach(h=>{if(h.worldId===w.id)delete h.worldId});(C.maps||[]).forEach(m=>{if(m.worldId===w.id)delete m.worldId});C.roster.forEach(m=>{if(m.worldId===w.id)delete m.worldId});C.worlds=list().filter(x=>x!==w);commit();render(host);toast("World deleted · Ctrl+Z to undo")}}}

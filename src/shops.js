@@ -130,10 +130,11 @@ Use official names for standard gear and magic items, add a few invented local g
     <div class="dm"><b>Quirk:</b> ${esc(s.quirk)}${rr("quirk","Reroll")}<br><b>Rumor:</b> ${esc(s.rumor)}${rr("rumor","Reroll")}<br><b>Haggling:</b> ${esc(s.haggle)}${rr("haggle","Reroll")}</div>
     ${s.note?`<p class="muted" style="font-size:14px;margin:0">${esc(s.note)}</p>`:""}
     <div class="actions"><button class="btn small primary" data-act="ai">${s.ai?"Rewrite with Claude":"Write up with Claude"}</button>
-      <button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
+      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
     if(s.prompt)d.querySelector(".actions").appendChild(aiButtons(s,r=>{fromAI(s,r);commit();render()}));
     d.addEventListener("click",e=>{const a=e.target.dataset.act;if(!a)return;
       if(a==="ai"){writeUp(s,e.target);return}
+      if(a==="aiedit"){suggestEdit(s);return}
       if(a==="snpc"){NPCs.fromStaff(s,s.staff[+e.target.dataset.i]);return}
       if(a==="copy"){copyText(shopText(s));return}
       if(a==="re"){const f=e.target.dataset.f;
@@ -150,6 +151,15 @@ Use official names for standard gear and magic items, add a few invented local g
       if(a==="del"){C.shops.splice(C.shops.indexOf(s),1);setTimeout(()=>toast("Shop deleted · Ctrl+Z to undo"),0)}
       commit();render()});
     return d}
+  function suggestEdit(s){const L=s.look||{};
+    const data={name:s.name,tagline:s.tagline||"",look:{exterior:L.exterior||"",interior:L.interior||"",sensory:L.sensory||"",detail:L.detail||""},readAloud:s.readAloud||"",
+      staff:s.staff.map(p=>({name:p.name||"",role:p.role||"",ancestry:p.ancestry||"",look:p.look||"",personality:p.personality||"",voice:p.voice||"",want:p.want||""})),
+      stock:s.stock.map(i=>({name:i.name,rarity:i.rarity||"",desc:i.desc||"",price:i.price})),quirk:s.quirk||"",rumor:s.rumor||"",haggle:s.haggle||""};
+    const ctx=`The shop: a ${typeName(s)} (${s.wealth}) in ${s.place}, stocked for ${TIERS[s.tier]}-tier adventurers. Prices are numbers in gp (0.1 = 1 sp, 0.01 = 1 cp), in line with official 2024 PHB/DMG prices; rarity is "" for mundane goods, otherwise common/uncommon/rare/very rare/legendary. "want" is a DM-only secret; the first staff member is the proprietor.`;
+    aiEditModal({title:s.name,placeholder:"e.g. Make the owner a grumpy dwarf · Add more healing potions · Make it fancier and pricier · Give it a creepier vibe",
+      prompt:req=>editPrompt("shop",data,ctx,req),
+      apply:r=>{const n=mergeShape(data,r.data||r);Object.assign(s,{name:n.name,tagline:n.tagline,look:n.look,readAloud:n.readAloud,quirk:n.quirk,rumor:n.rumor,haggle:n.haggle,
+        staff:n.staff.filter(p=>p.name),stock:sortStock(n.stock.filter(i=>i.name).map(i=>Object.assign(i,{price:Math.max(0,+i.price||0)}))),ai:true});commit();render()}})}
   function sheetHTML(s){return `<div class="shopsheet"><div class="sh-type">${esc(typeName(s))}</div><div class="sh-name">${esc(s.name)}</div>${s.tagline?`<div class="sh-tag">“${esc(s.tagline)}”</div>`:""}
     <div class="sh-by">Proprietor: ${esc(s.staff[0]?.name||"")}</div>
     <table>${s.stock.map(i=>`<tr><td>${esc(i.name)}${i.rarity?` <i>(${esc(i.rarity)})</i>`:""}<div class="d">${esc(i.desc)}</div></td><td class="p">${coins(i.price)}</td></tr>`).join("")}</table>

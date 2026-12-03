@@ -223,6 +223,38 @@ async function aiRun({prompt,fallback,apply,btn}){
   try{const r=await AI.json(prompt);apply(Object.assign({ai:true},r))}
   catch(e){apply(Object.assign(fallback,{prompt,note:e.noai?"Basic card from the tables. Copy the Claude prompt, run it in Claude, and paste the result to upgrade it.":`Claude couldn't write this one (${e.message}). Basic card filled in; you can copy the prompt and paste a result.`}))}
 }
+/* Suggest edits: plain-language request -> Claude revises something, keeping its shape.
+   aiEditModal({title,sub,placeholder,prompt:req=>string,apply:(result,req)=>void}); editPrompt(what,data,context,req); mergeShape(old,new) */
+function mergeShape(o,n){if(n===undefined||n===null)return o;
+  if(Array.isArray(o))return Array.isArray(n)?n.map(x=>o.length&&o[0]&&typeof o[0]==="object"&&x&&typeof x==="object"?mergeShape(Object.fromEntries(Object.keys(o[0]).map(k=>[k,typeof o[0][k]==="number"?0:Array.isArray(o[0][k])?[]:""])),x):x):o;
+  if(o&&typeof o==="object"){const r={};Object.keys(o).forEach(k=>r[k]=k in n?mergeShape(o[k],n[k]):o[k]);return r}
+  if(typeof o==="number")return isFinite(+n)?+n:o;
+  return typeof n==="object"?o:String(n)}
+function editPrompt(what,data,context,req){return `You are helping a DM revise ${what} for a D&D 5e (2024 rules preferred) guild campaign set around one universal World Tree (Yggdrasil) whose city sits at its base; branches lead to worlds of every genre. Tone: whimsical and strange with a hopeful heart.
+${context?context+"\n":""}
+CURRENT ${what.toUpperCase()} (JSON):
+${JSON.stringify(data,null,1)}
+
+THE DM'S REQUESTED CHANGES:
+${req}
+
+Apply the requested changes and keep everything else as close to the current version as possible, while keeping the whole thing consistent with the change. Use real official D&D names for items, spells and monsters.
+Return ONLY JSON: {"data": the revised version with exactly the same keys and shape as CURRENT (lists may change length), "changes": one short sentence describing what you changed}`}
+function aiEditModal({title,sub,placeholder,prompt,apply}){
+  const m=modal(`<h2>Suggest edits</h2><p class="muted">${esc(title)}. ${esc(sub||"Describe what to change in plain words; Claude rewrites it and keeps the rest.")}</p>
+    <textarea class="ae-req" rows="4" style="width:100%" placeholder="${esc(placeholder||"")}"></textarea>
+    <div class="actions"><button class="btn primary" data-a="go">${AI.mode()==="none"?"Make Claude prompt":"✦ Rewrite with Claude"}</button><button class="btn" data-a="x">Cancel</button></div><div class="ae-fb"></div>`);
+  const ta=m.el.querySelector(".ae-req"),go=m.el.querySelector('[data-a="go"]'),fb=m.el.querySelector(".ae-fb");setTimeout(()=>ta.focus(),40);
+  m.el.querySelector('[data-a="x"]').onclick=m.close;
+  const done=r=>{const req=ta.value.trim();m.close();apply(r,req);toast((r.changes?r.changes+" · ":"Updated · ")+"Ctrl+Z to undo")};
+  const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);
+    fb.appendChild(pasteBox(done));go.disabled=false;go.textContent="✦ Try again"};
+  go.onclick=async()=>{const req=ta.value.trim();if(!req){ta.focus();return}const pr=prompt(req);
+    if(AI.mode()==="none"){manual(pr,"No Claude connection: copy the prompt into Claude, then paste its reply here.");return}
+    go.disabled=true;go.innerHTML='<span class="spin">✦</span> Rewriting…';
+    try{done(await AI.json(pr))}catch(e){manual(pr,`Claude couldn't do this one (${e.message}). You can copy the prompt and paste a result.`)}};
+  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))go.click()});
+  return m}
 /* small paste box used by cards; calls onApply(obj) */
 function pasteBox(onApply){
   const d=document.createElement("div");d.className="paste";

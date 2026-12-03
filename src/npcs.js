@@ -146,7 +146,7 @@ Return ONLY JSON:
       ${m.notes?`<div class="row muted">${esc(m.notes)}</div>`:""}
       <div class="actions">${candidate?`<button class="btn small primary" data-a="keep">Save NPC</button><button class="btn small" data-a="reroll">Reroll</button>`:
       `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Show players"}</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
-      <button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button><button class="btn small" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small" data-a="join">Add to Guild</button><button class="btn small danger" data-a="del">Delete</button>`}</div>`;
+      <button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button><button class="btn small" data-a="aiedit">✎ Suggest edits</button><button class="btn small" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small" data-a="join">Add to Guild</button><button class="btn small danger" data-a="del">Delete</button>`}</div>`;
     if(!candidate){const acts=d.querySelector(".actions");if(m.x&&m.x.prompt)acts.appendChild(aiButtons(m.x,r=>{merge(m,r);commit();App.render()}));
       if(m.sb&&m.sb.prompt){const w=aiButtons(m.sb,r=>{m.sb=r;commit();App.render()});w.querySelectorAll("button").forEach(b=>b.textContent=b.textContent.replace("Claude prompt","stat block prompt").replace("Paste result","Paste stat block"));acts.appendChild(w)}}
     d.addEventListener("click",ev=>{const a=ev.target.dataset.a;if(!a)return;
@@ -155,11 +155,20 @@ Return ONLY JSON:
       if(a==="view"){openBig(m);return}
       if(a==="shown"){m.shown=!m.shown;commit();render();const live=Sync.soon();toast((m.shown?`${m.name} is visible in Player View`:`${m.name} is hidden from players`)+(live?"; updating their screens":""));return}
       if(a==="pin")m.pinned=!m.pinned;else if(a==="rival")m.rival=!m.rival;
-      else if(a==="write"){writeUp(m,ev.target);return}else if(a==="sb"){statBlock(m,ev.target);return}
+      else if(a==="write"){writeUp(m,ev.target);return}else if(a==="aiedit"){suggestEdit(m);return}else if(a==="sb"){statBlock(m,ev.target);return}
       else if(a==="join"){addToGuild(m);return}
       else if(a==="del"){if(!ev.target.dataset.sure){ev.target.dataset.sure=1;ev.target.textContent="Confirm delete?";return}C.roster=C.roster.filter(x=>x!==m)}
       commit();render()});
     return d}
+  const EF=["name","ancestry","occupation","title","archetype","level","label","look","voice","manner","want","secret","public","guild","motive"];
+  function suggestEdit(m){const data={};EF.forEach(k=>{if(k!=="motive"||m.motive)data[k]=m[k]??""});
+    if(m.x&&(m.x.bio||(m.x.hooks||[]).length))data.writeup={bio:m.x.bio||"",hooks:m.x.hooks||[]};
+    if(m.sb){const {prompt,note,...sb}=m.sb;data.statBlock=sb}
+    const ctx=`${WORLD()}\n"secret" and "motive" are DM-only; "public" is what players know them for. Archetypes: ${(T.archetypes?Object.keys(T.archetypes):["Noncombatant"]).join(", ")}.${data.statBlock?" Keep the stat block balanced for its level and use real official monster bases.":""}`;
+    aiEditModal({title:m.name,placeholder:"e.g. Make her a retired pirate · Give him a lisp and a nervous laugh · Make them secretly working for a rival guild · Bump to level 5 and update the stat block",
+      prompt:req=>editPrompt("NPC",data,ctx,req),
+      apply:r=>{const n=mergeShape(data,r.data||r);EF.forEach(k=>{if(k in n)m[k]=n[k]});
+        if(n.writeup)m.x=Object.assign(m.x||{},n.writeup,{ai:true,prompt:undefined,note:undefined});if(n.statBlock)m.sb=Object.assign({},n.statBlock);commit();App.render()}})}
   function bindAtt(root){root.addEventListener("change",e=>{const id=e.target.dataset.att;if(!id)return;const m=byId(id);if(m){m.attitude=e.target.value;commit();toast(`${m.name}: ${m.attitude}`)}})}
   const genOpts=()=>({occ:gen.occ,con:gen.con,genre:gen.genre,arch:gen.arch,level:gen.level});
   const opt=(list,v,any="Any")=>`<option value="">${any}</option>`+list.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("");

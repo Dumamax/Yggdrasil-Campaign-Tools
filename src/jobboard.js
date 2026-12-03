@@ -95,7 +95,7 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
   function expand(h,btn){const b=budget(h);aiRun({prompt:prompt(h,b),fallback:fallback(h),btn,apply:x=>{h.expanded=x;commit();render()}})}
 
   /* suggest edits: plain-language request -> Claude rewrites the job (and its prep card) */
-  function editPrompt(h,req){const b=budget(h),sz=T.sizes;
+  function jobEditPrompt(h,req){const b=budget(h),sz=T.sizes;
     const cur={title:hookTitle(h),type:h.type,size:h.size,objective:h.objective,patron:{name:h.patron.name,arch:h.patron.arch,cat:h.patron.cat,quirk:h.patron.quirk},
       worldLine:h.world.line,gold:h.gold,incentive:{item:h.incentive.item,rarity:h.incentive.rarity,kind:h.incentive.kind},complication:h.complication||null};
     return `You are helping a DM revise a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign set around the World Tree (Yggdrasil). Tone: whimsical and strange with a hopeful heart.
@@ -127,22 +127,9 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     if(r.prep&&typeof r.prep==="object")h.expanded=Object.assign({ai:true},r.prep,{title:j.title||r.prep.title});
     else if(h.expanded&&j.title)h.expanded.title=String(j.title);
     (h.edits=h.edits||[]).push({at:Date.now(),req:r._req||"",changes:r.changes||""});if(h.edits.length>10)h.edits.shift();
-    commit();App.render();toast((r.changes?r.changes+" · ":"Quest updated · ")+"Ctrl+Z to undo")}
-  function suggestEdit(h){
-    const m=modal(`<h2>Suggest edits</h2><p class="muted">${esc(hookTitle(h))}. Describe what to change in plain words; Claude rewrites the quest${h.expanded?" and its prep card":""} and keeps the rest.</p>
-      <textarea class="ae-req" rows="4" style="width:100%" placeholder="e.g. Make the reward a magic item · Trim this to a single session · Make the patron a nervous gnome baker"></textarea>
-      <div class="actions"><button class="btn primary" data-a="go">${AI.mode()==="none"?"Make Claude prompt":"✦ Rewrite with Claude"}</button><button class="btn" data-a="x">Cancel</button></div><div class="ae-fb"></div>`);
-    const ta=m.el.querySelector(".ae-req"),go=m.el.querySelector('[data-a="go"]'),fb=m.el.querySelector(".ae-fb");setTimeout(()=>ta.focus(),40);
-    m.el.querySelector('[data-a="x"]').onclick=m.close;
-    const done=r=>{r._req=ta.value.trim();m.close();applyEdit(h,r)};
-    const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);
-      fb.appendChild(pasteBox(done));go.disabled=false;go.textContent="✦ Try again"};
-    go.onclick=async()=>{const req=ta.value.trim();if(!req){ta.focus();return}const pr=editPrompt(h,req);
-      if(AI.mode()==="none"){manual(pr,"No Claude connection: copy the prompt into Claude, then paste its reply here.");return}
-      go.disabled=true;go.innerHTML='<span class="spin">✦</span> Rewriting…';
-      try{done(await AI.json(pr))}catch(e){manual(pr,`Claude couldn't do this one (${e.message}). You can copy the prompt and paste a result.`)}};
-    ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))go.click()});
-  }
+    commit();App.render()}
+  function suggestEdit(h){aiEditModal({title:hookTitle(h),sub:`Describe what to change in plain words; Claude rewrites the quest${h.expanded?" and its prep card":""} and keeps the rest.`,
+    placeholder:"e.g. Make the reward a magic item · Trim this to a single session · Make the patron a nervous gnome baker",prompt:req=>jobEditPrompt(h,req),apply:(r,req)=>{r._req=req;applyEdit(h,r)}})}
 
   /* render */
   function render(){
@@ -165,7 +152,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits (Claude)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
@@ -187,7 +174,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits (Claude)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;

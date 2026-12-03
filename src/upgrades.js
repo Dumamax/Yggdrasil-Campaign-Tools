@@ -122,12 +122,16 @@ Don't change the perk's mechanics.`;
     d.innerHTML=`<h3>${esc(o.name)}</h3><div class="badges"><span class="badge gold">${{unique:"Unique",deal:"Deal",hire:"Rare hire"}[o.type]}</span><span class="badge">${esc(o.cat)}</span><span class="badge">${esc(o.genre)}</span>${o.sold?'<span class="badge leaf">Sold</span>':""}</div>
      <div class="flav">Offered by ${esc(o.vendor)}${o.reason?`: ${esc(o.reason)}`:""}.</div>
      <div class="lv${!o.sold&&!canAfford(o.cost)?" dim":""}"><span class="n">⟡</span><span class="nm">${o.type==="deal"?`<s class="muted">${fmt(o.orig)}</s> −${o.discount}%`:o.type==="hire"?"Hire":"One of a kind"}</span><span class="cost">${fmt(o.cost)} gp</span><span class="perk">${esc(o.perk)}</span><span class="meta">${o.days?`${o.days} day${o.days>1?"s":""} to build`:"Ready immediately"}</span></div>
-     ${expandedHTML(o.x,dm)}${dm?`<div class="actions">${o.sold?"":`<button class="btn small primary" data-a="buy">Buy</button>`}<button class="btn small" data-a="exp">${o.x?"Re-expand":"Expand"}</button><button class="btn small" data-a="npc">${o.npcId?"✓ NPC saved":"Save NPC"}</button><button class="btn small" data-a="re">Reroll</button><button class="btn small" data-a="del">✕</button></div>`:""}`;
+     ${expandedHTML(o.x,dm)}${dm?`<div class="actions">${o.sold?"":`<button class="btn small primary" data-a="buy">Buy</button>`}<button class="btn small" data-a="exp">${o.x?"Re-expand":"Expand"}</button><button class="btn small" data-a="npc">${o.npcId?"✓ NPC saved":"Save NPC"}</button><button class="btn small" data-a="aiedit">✎ Suggest edits</button><button class="btn small" data-a="re">Reroll</button><button class="btn small" data-a="del">✕</button></div>`:""}`;
     const setX=r=>{o.x=r;commit();render()};
     if(dm&&o.x&&o.x.prompt)d.querySelector(".actions").appendChild(aiButtons(o.x,setX));
     d.addEventListener("click",ev=>{const a=ev.target.dataset.a;if(!a)return;
       if(a==="buy")buyOffer(o);
       else if(a==="re"){Object.assign(o,newOffer(),{x:null,sold:false});commit();render()}
+      else if(a==="aiedit"){const data={name:o.name,vendor:o.vendor||"",reason:o.reason||"",perk:o.perk||"",cost:o.cost,days:o.days||0};
+        aiEditModal({title:o.name,placeholder:"e.g. Make it cheaper but with a catch · Change the vendor to a shifty fey · Make the perk help with potion brewing",
+          prompt:req=>editPrompt("guild upgrade offer",data,`An offer to the party's guild (${{unique:"one-of-a-kind upgrade",deal:"discounted upgrade",hire:"rare hire"}[o.type]}, category ${o.cat}). cost is in gp, days = build time. Keep the cost in line with similar guild upgrades unless asked.`,req),
+          apply:r=>{const n=mergeShape(data,r.data||r);Object.assign(o,n,{cost:Math.max(0,Math.round(n.cost)),days:Math.max(0,Math.round(n.days))});if(o.type==="deal"&&o.orig)o.discount=Math.max(0,Math.round(100-o.cost/o.orig*100));commit();render()}})}
       else if(a==="del"){G().offers=G().offers.filter(x=>x!==o);commit();render()}
       else if(a==="exp")expand(o,ev.target,setX)
       else if(a==="npc"){NPCs.fromOffer(o);render()}});
