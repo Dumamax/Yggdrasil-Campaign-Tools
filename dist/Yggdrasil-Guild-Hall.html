@@ -1161,7 +1161,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 03 15:35";
+const BUILD="Dec 03 15:51";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -5982,7 +5982,14 @@ const Jobs=(()=>{
     return {low:b[0]*S.partySize,mod:b[1]*S.partySize,high:b[2]*S.partySize,plan:T.fightPlan[h.size]}}
 
   /* expand */
-  const hookTitle=h=>h.expanded?.title||h.title||`${h.type}: ${h.patron.arch}`;
+  /* default title names what the job is about (the beast, person, item...), read back out of the objective via its template */
+  const SUBJ=["beast","doom","pests","person","item","ingredient","livestock","crime","faction","mystery","spot"],RX=new Map();
+  const tplRx=t=>{if(!RX.has(t)){const keys=[];RX.set(t,{keys,rx:new RegExp("^"+t.replace(/[.*+?^$()|[\]\\]/g,"\\$&").replace(/\{(\w+)\}/g,(_,k)=>{keys.push(k);const L=k==="count"&&T.fill.count;return L?"("+L.map(v=>v.replace(/[.*+?^$()|[\]\\]/g,"\\$&")).join("|")+")":"(.+?)"})+"$","i")})}return RX.get(t)};
+  const SMALL=new Set(["a","an","the","of","to","in","on","at","for","and","or","from","by","with","its","their"]);
+  const titleCase=x=>x.replace(/^(a|an|some)\s+/i,"").split(" ").map((w,i)=>i&&SMALL.has(w.toLowerCase())?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+  function subjectOf(h){for(const t of T.objectives[h.type]||[]){const {keys,rx}=tplRx(t),m=rx.exec(h.objective||"");if(!m)continue;
+      const k=SUBJ.find(k=>keys.includes(k));if(k)return titleCase(m[keys.indexOf(k)+1]);}return null}
+  const hookTitle=h=>{if(h.expanded?.title||h.title)return h.expanded?.title||h.title;const s=subjectOf(h);return s?`${h.type}: ${s}`:`${h.type} for ${titleCase(h.patron.arch)}`};
   const hookSummary=h=>`${hookTitle(h)} [${rankName(h.rank)}, ${h.size}]. Patron: ${h.patron.name}, ${h.patron.arch} (${h.patron.cat}), who ${h.patron.quirk}. Wants the party to ${h.objective}. Location: ${h.location}${h.world.genre?` (${h.world.genre})`:""}: ${h.world.line}.${h.giverAt?` The patron can be found at ${Places.label(h.giverAt)} (${Places.blurb(h.giverAt)}).`:""}${h.site?` The job takes place at ${Places.label(h.site)} (${Places.blurb(h.site)}).`:""}${Worlds.label(h)?` The world is called ${Worlds.label(h)}.`:""}`;
   function prompt(h,b){return `You are helping a DM prep a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign.
 Setting: one universal World Tree (Yggdrasil) grows through the planes; branches rise into many worlds of many genres; a city sits at its base and inside it. Guilds rank Iron→Bronze→Silver→Gold→Platinum. The party belongs to a young Adventurer's Guild founded by Mordecai (gruff, sarcastic changeling). Tone: whimsical and strange with a hopeful heart. The DM runs about 1 fight per short rest, 2 per long rest.
