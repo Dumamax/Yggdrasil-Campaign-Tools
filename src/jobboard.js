@@ -41,7 +41,7 @@ const Jobs=(()=>{
     const job={id:uid(),bounty,rank:r,type,size,location:loc,world,patron:p,
       objective:fillTpl(pickFresh(T.objectives[type],"obj:"+type),world.genre?genreData(world.genre):T.locales[loc]),incentive:rollIncentive(r,size,p),gold,
       complication:Math.random()*100<S.jobComp?pickFresh(T.complications,"jcomp"):null,
-      contribution:Math.round((r+1)*(T.sizes.contribution[size]||1)),kept:false,final:false,worldBlock:null,expanded:null,giverAt:null,site:null};job.giverAt=Places.giver(job);job.site=Places.site(job);return job;
+      contribution:Math.round((r+1)*(T.sizes.contribution[size]||1)),kept:false,final:false,worldBlock:null,expanded:null,title:null,giverAt:null,site:null};job.giverAt=Places.giver(job);job.site=Places.site(job);return job;
   }
   function rerollField(h,f){
     if(f==="world"){h.world=rollWorld(h.rank,h.location);h.worldBlock=null;h.objective=fillTpl(pickFresh(T.objectives[h.type],"obj:"+h.type),ctxOf(h));h.site=Places.site(h)}
@@ -61,7 +61,7 @@ const Jobs=(()=>{
     return {low:b[0]*S.partySize,mod:b[1]*S.partySize,high:b[2]*S.partySize,plan:T.fightPlan[h.size]}}
 
   /* expand */
-  const hookTitle=h=>h.expanded?.title||`${h.type}: ${h.patron.arch}`;
+  const hookTitle=h=>h.expanded?.title||h.title||`${h.type}: ${h.patron.arch}`;
   const hookSummary=h=>`${hookTitle(h)} [${rankName(h.rank)}, ${h.size}]. Patron: ${h.patron.name}, ${h.patron.arch} (${h.patron.cat}), who ${h.patron.quirk}. Wants the party to ${h.objective}. Location: ${h.location}${h.world.genre?` (${h.world.genre})`:""}: ${h.world.line}.${h.giverAt?` The patron can be found at ${Places.label(h.giverAt)} (${Places.blurb(h.giverAt)}).`:""}${h.site?` The job takes place at ${Places.label(h.site)} (${Places.blurb(h.site)}).`:""}${Worlds.label(h)?` The world is called ${Worlds.label(h)}.`:""}`;
   function prompt(h,b){return `You are helping a DM prep a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign.
 Setting: one universal World Tree (Yggdrasil) grows through the planes; branches rise into many worlds of many genres; a city sits at its base and inside it. Guilds rank Iron→Bronze→Silver→Gold→Platinum. The party belongs to a young Adventurer's Guild founded by Mordecai (gruff, sarcastic changeling). Tone: whimsical and strange with a hopeful heart. The DM runs about 1 fight per short rest, 2 per long rest.
@@ -87,6 +87,56 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
   const basicNotice=h=>({heading:"HELP WANTED",title:`${h.type} Needed`,body:`Seeking capable adventurers to ${h.objective}. Inquire with ${h.patron.name}.`,reward:`${fmt(h.gold)} gold & ${h.incentive.item}`,deadline:"Until filled",signature:h.patron.name});
   function expand(h,btn){const b=budget(h);aiRun({prompt:prompt(h,b),fallback:fallback(h),btn,apply:x=>{h.expanded=x;commit();render()}})}
 
+  /* suggest edits: plain-language request -> Claude rewrites the job (and its prep card) */
+  function editPrompt(h,req){const b=budget(h),sz=T.sizes;
+    const cur={title:hookTitle(h),type:h.type,size:h.size,objective:h.objective,patron:{name:h.patron.name,arch:h.patron.arch,cat:h.patron.cat,quirk:h.patron.quirk},
+      worldLine:h.world.line,gold:h.gold,incentive:{item:h.incentive.item,rarity:h.incentive.rarity,kind:h.incentive.kind},complication:h.complication||null};
+    return `You are helping a DM revise a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign set around the World Tree (Yggdrasil). Tone: whimsical and strange with a hopeful heart.
+
+CURRENT JOB (JSON):
+${JSON.stringify(cur,null,1)}
+Context: ${hookSummary(h)}
+Guild rank of the job: ${rankName(h.rank)} (fixed). Party: ${S.partySize} characters of level ${S.partyLevel}. XP budget per encounter (2024 DMG): Low ${b.low}, Moderate ${b.mod}, High ${b.high}.
+Job types: ${Object.keys(T.jobTypes).join(", ")}.
+Sizes: ${sz.names.map(n=>`${n} = ${sz.blurb[n]}, gold ×${sz.goldMult[n]}, fight plan: ${T.fightPlan[n]}`).join("; ")}.
+Rarities: common, uncommon, rare, very rare, legendary. Incentive kinds: ${Object.keys(T.items).join(", ")}.
+${h.expanded&&h.expanded.ai!==false?`CURRENT PREP CARD (JSON):\n${JSON.stringify({title:h.expanded.title,summary:h.expanded.summary,beats:h.expanded.beats,encounters:h.expanded.encounters,complication:h.expanded.complication,rewardNote:h.expanded.rewardNote,notice:h.expanded.notice})}\n`:""}
+THE DM'S REQUESTED CHANGES:
+${req}
+
+Apply the requested changes and keep everything else as close to the current job as possible. Keep the whole job consistent with the change (e.g. a shorter size means a tighter objective, fewer beats/fights and gold scaled by the size multipliers; a magic item reward should be a real official item of a rarity fitting the rank and size).
+Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from the lists; gold a number), ${h.expanded&&h.expanded.ai!==false?`"prep": same shape as CURRENT PREP CARD, revised to match (encounters within the XP budget, real official monster names; notice body written in-world by the patron, no DM secrets),`:`"prep": null,`} "changes": one short sentence describing what you changed}`}
+  function applyEdit(h,r){const j=r.job||r,old=h.size;
+    if(j.title)h.title=String(j.title);
+    if(T.jobTypes[j.type])h.type=j.type;
+    if(T.sizes.names.includes(j.size))h.size=j.size;
+    if(j.objective)h.objective=String(j.objective);
+    if(j.patron)["name","arch","cat","quirk"].forEach(k=>{if(j.patron[k])h.patron[k]=String(j.patron[k])});
+    if(j.worldLine)h.world.line=String(j.worldLine);
+    if(+j.gold>=0&&j.gold!==""&&j.gold!=null)h.gold=Math.round(+j.gold);
+    if(j.incentive)["item","rarity","kind"].forEach(k=>{if(j.incentive[k])h.incentive[k]=String(j.incentive[k])});
+    if("complication" in j)h.complication=j.complication||null;
+    if(h.size!==old)h.contribution=Math.round((h.rank+1)*(T.sizes.contribution[h.size]||1));
+    if(r.prep&&typeof r.prep==="object")h.expanded=Object.assign({ai:true},r.prep,{title:j.title||r.prep.title});
+    else if(h.expanded&&j.title)h.expanded.title=String(j.title);
+    (h.edits=h.edits||[]).push({at:Date.now(),req:r._req||"",changes:r.changes||""});if(h.edits.length>10)h.edits.shift();
+    commit();App.render();toast((r.changes?r.changes+" · ":"Quest updated · ")+"Ctrl+Z to undo")}
+  function suggestEdit(h){
+    const m=modal(`<h2>Suggest edits</h2><p class="muted">${esc(hookTitle(h))}. Describe what to change in plain words; Claude rewrites the quest${h.expanded?" and its prep card":""} and keeps the rest.</p>
+      <textarea class="ae-req" rows="4" style="width:100%" placeholder="e.g. Make the reward a magic item · Trim this to a single session · Make the patron a nervous gnome baker"></textarea>
+      <div class="actions"><button class="btn primary" data-a="go">${AI.mode()==="none"?"Make Claude prompt":"✦ Rewrite with Claude"}</button><button class="btn" data-a="x">Cancel</button></div><div class="ae-fb"></div>`);
+    const ta=m.el.querySelector(".ae-req"),go=m.el.querySelector('[data-a="go"]'),fb=m.el.querySelector(".ae-fb");setTimeout(()=>ta.focus(),40);
+    m.el.querySelector('[data-a="x"]').onclick=m.close;
+    const done=r=>{r._req=ta.value.trim();m.close();applyEdit(h,r)};
+    const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);
+      fb.appendChild(pasteBox(done));go.disabled=false;go.textContent="✦ Try again"};
+    go.onclick=async()=>{const req=ta.value.trim();if(!req){ta.focus();return}const pr=editPrompt(h,req);
+      if(AI.mode()==="none"){manual(pr,"No Claude connection: copy the prompt into Claude, then paste its reply here.");return}
+      go.disabled=true;go.innerHTML='<span class="spin">✦</span> Rewriting…';
+      try{done(await AI.json(pr))}catch(e){manual(pr,`Claude couldn't do this one (${e.message}). You can copy the prompt and paste a result.`)}};
+    ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))go.click()});
+  }
+
   /* render */
   function render(){
     if(!$("#jobBoard"))return;
@@ -108,7 +158,7 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits (Claude)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
@@ -130,7 +180,7 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits (Claude)</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;
@@ -156,6 +206,7 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
       else if(a==="reroll"){const k=h.kept;Object.assign(h,newHook(),{kept:k})}
       else if(a==="del"){C.jobs.splice(C.jobs.indexOf(h),1);setTimeout(()=>toast("Job deleted · Ctrl+Z to undo"),0)}
       else if(a==="copy"){copyText(cardText(h));return}
+      else if(a==="aiedit"){suggestEdit(h);return}
       commit();App.render()}
   function patronLinks(h){const m=h.patron.npcId&&C.roster.find(x=>x.id===h.patron.npcId);
     return ` ${m?'<span class="badge leaf">saved NPC</span>':'<span class="reroll" data-act="savenpc" title="Save the patron to Roster → NPCs">save NPC</span>'} <span class="reroll" data-act="usenpc" title="Use a saved NPC as the patron">⇄ use NPC</span> ${m&&NPCs.isMember(m)?"":'<span class="reroll" data-act="pguild" title="Add the patron to the guild">＋ guild</span>'}`}
