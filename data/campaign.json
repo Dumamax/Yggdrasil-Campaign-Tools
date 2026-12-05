@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:20:43.278Z",
+ "savedAt": "2026-12-05T20:26:00.585Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -104,29 +104,7 @@
      "Following wet prints down the spiral stair, the party passes landings where the stair is longer than the Tree is tall, and where bookshelves have turned to coral-like bracket fungus and the steps vanish into black, warm water.",
      "In the sunken library the croc's den is built from floating card catalogs and shredded tomes, and it attacks from the water as the party wades between the stacks."
     ],
-    "encounters": [
-     {
-      "name": "Hatchling Run",
-      "difficulty": "Low",
-      "monsters": "1 × Plesiosaurus (CR 2), 4 × Crocodile (CR 1/2)",
-      "xp": 850,
-      "reskin": "The Plesiosaurus is the oversized croc, a long-snouted, moss-backed bruiser, and the Crocodiles are her half-grown brood, swimming through flooded reading rooms."
-     },
-     {
-      "name": "Old Gnasher and Family",
-      "difficulty": "Moderate",
-      "monsters": "1 × Ankylosaurus (CR 3), 1 × Plesiosaurus (CR 2), 2 × Crocodile (CR 1/2)",
-      "xp": 1350,
-      "reskin": "The Ankylosaurus is the ancient armored crocodile, its hide crusted with bookbinding gilt and barnacled bark; the Plesiosaurus is its enormous eel-necked mate lurking in the deep stacks, and the Crocodiles are lean pups slipping between shelves."
-     },
-     {
-      "name": "The Queen of the Stacks",
-      "difficulty": "High",
-      "monsters": "1 × Giant Crocodile (CR 5), 4 × Crocodile (CR 1/2)",
-      "xp": 2200,
-      "reskin": "The Giant Crocodile is the true monster, bigger than the stair should allow, wearing a drifting crown of wet pages and ribbon bookmarks, surrounded by her fawning pack."
-     }
-    ],
+    "encounters": [],
     "complication": null,
     "rewardNote": "Anselm pays the guild a 15 gp fee up front, then hands over 58 gp and the Staff of Flowers back at the Steam Baths once the party returns, along with a written introduction to Maribel Quill, the night archivist of the sunken library, who will answer one question per visit about the Tree's lower stacks as long as the party returns what they borrow and shush the loud ones.",
     "notice": {
@@ -2418,7 +2396,8 @@
     "w": 300,
     "auto": false,
     "x": 0,
-    "y": 0
+    "y": 418,
+    "z": 19
    },
    {
     "id": "kza5dkcv",
@@ -2426,9 +2405,9 @@
     "size": "l",
     "w": 905,
     "auto": false,
-    "x": 955,
+    "x": 949,
     "y": 0,
-    "z": 8,
+    "z": 20,
     "h": 1102
    },
    {
@@ -2437,10 +2416,22 @@
     "size": "l",
     "w": 487,
     "auto": false,
-    "x": 5,
-    "y": 169,
-    "z": 11,
+    "x": 0,
+    "y": 0,
+    "z": 16,
     "h": 408
+   },
+   {
+    "id": "fwufj6ur",
+    "type": "enc",
+    "size": "m",
+    "ref": "m8fe43gv",
+    "w": 435,
+    "auto": false,
+    "x": 496,
+    "y": 0,
+    "z": 17,
+    "h": 649
    }
   ],
   "combatAdded": 1
@@ -2449,13 +2440,13 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796502043278,
+   "at": 1796502360585,
    "since": 1794728609411,
    "tabs": {
     "home": 12,
     "npcs": 20,
     "council": 9,
-    "bestiary": 12,
+    "bestiary": 14,
     "jobs": 19,
     "shop": 8,
     "members": 14,
@@ -2473,8 +2464,8 @@
     "widget:timer": 1,
     "widget:init": 2,
     "widget:party": 2,
-    "home:move": 26,
-    "home:resize": 24,
+    "home:move": 34,
+    "home:resize": 25,
     "widget:quests": 2,
     "widget:npcsplay": 1,
     "monster:open": 6,
@@ -2559,15 +2550,128 @@
  ],
  "encounters": [
   {
-   "id": "amgraty2",
-   "name": "Giant Crocodiles",
+   "id": "iz2gpfaz",
+   "name": "The Queen of the Stacks",
    "jobId": "z70t5z3g",
    "groups": [
     {
      "mid": "s24:giant-crocodile",
      "n": 1
+    },
+    {
+     "mid": "s24:crocodile",
+     "n": 2
     }
-   ]
+   ],
+   "note": "The Giant Crocodile is the true monster, bigger than the stair should allow, wearing a drifting crown of wet pages and ribbon bookmarks, surrounded by her fawning pack.",
+   "missing": [],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:giant-crocodile#1",
+      "mid": "s24:giant-crocodile",
+      "label": "Giant Crocodile",
+      "hp": 85,
+      "max": 85,
+      "ac": 14,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:crocodile#1",
+      "mid": "s24:crocodile",
+      "label": "Crocodile 1",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:crocodile#2",
+      "mid": "s24:crocodile",
+      "label": "Crocodile 2",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
+  {
+   "id": "m8fe43gv",
+   "name": "Hatchling Run",
+   "jobId": "z70t5z3g",
+   "groups": [
+    {
+     "mid": "s24:plesiosaurus",
+     "n": 1
+    },
+    {
+     "mid": "s24:crocodile",
+     "n": 4
+    }
+   ],
+   "note": "The Plesiosaurus is the oversized croc, a long-snouted, moss-backed bruiser, and the Crocodiles are her half-grown brood, swimming through flooded reading rooms.",
+   "missing": [],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:plesiosaurus#1",
+      "mid": "s24:plesiosaurus",
+      "label": "Plesiosaurus",
+      "hp": 68,
+      "max": 68,
+      "ac": 13,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:crocodile#1",
+      "mid": "s24:crocodile",
+      "label": "Crocodile 1",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:crocodile#2",
+      "mid": "s24:crocodile",
+      "label": "Crocodile 2",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:crocodile#3",
+      "mid": "s24:crocodile",
+      "label": "Crocodile 3",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:crocodile#4",
+      "mid": "s24:crocodile",
+      "label": "Crocodile 4",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
   }
  ],
  "councilSeeded": true,
