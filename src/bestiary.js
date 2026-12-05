@@ -101,7 +101,7 @@ const Bestiary=(()=>{
     const onImg=async e=>{if(!e.target.files[0])return;
       try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
     md.el.onclick=e=>{const x=e.target.closest("[data-x]")?.dataset.x;if(e.target.closest("[data-close]"))return md.close();if(!x||x==="enc")return;
-      if(x==="art")return ArtPrompt.openMonster(m);
+      if(x==="art")return ArtPrompt.openMonster(m,ReadAloud.mon(id,en)?.key);
       if(x==="ra")return ReadAloud.open(ReadAloud.mon(id,en));
       if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
