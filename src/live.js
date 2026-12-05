@@ -25,10 +25,16 @@ const Live=(()=>{
   const subs=[];
   function sub(p,cb){subs.push([p,cb]);if(db)F.D.onValue(R(p),s=>cb(s.val()))}
   function putPath(p,v){return db?F.D.set(R(p),v):Promise.reject(new Error("Live table isn't connected"))}
+  /* private/<KEY>/… : DM-only data (book stat blocks); readable and writable only by the DM accounts, attached after sign-in */
+  const privs=[];let privOn=false;
+  const PR=p=>F.D.ref(db,`private/${KEY}/${p}`);
+  function privAttach(){if(privOn||!db||!signedIn())return;privOn=true;privs.forEach(([p,cb])=>F.D.onValue(PR(p),s=>cb(s.val()),()=>{privOn=false}))}
+  function priv(p,cb){privs.push([p,cb]);if(privOn)F.D.onValue(PR(p),s=>cb(s.val()))}
+  function privPut(p,v){return ready()?F.D.set(PR(p),v):Promise.reject(new Error("Sign in with a DM Google account first: ⋯ → Settings → Live table"))}
   async function start(){if(F||failed)return;
     try{const [A,D,U]=await Promise.all(["app","database","auth"].map(n=>import(CDN+`firebase-${n}.js`)));
       F={A,D,U};const app=A.initializeApp(CFG);db=D.getDatabase(app);auth=U.getAuth(app);
-      U.onAuthStateChanged(auth,u=>{user=u;refresh()});
+      U.onAuthStateChanged(auth,u=>{user=u;refresh();privAttach()});
       D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
@@ -92,4 +98,4 @@ const Live=(()=>{
   function refresh(){const h=$("#liveSettings");if(h&&UI.tab==="settings")h.innerHTML=settingsHTML()}
   const label=()=>db&&up?" · ● Live":"";
 
-  return {start,sub,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent,init:v=>{ini=v;strip()}}}})(); // _sim: feed fake events when testing
+  return {start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip()}}}})(); // _sim: feed fake events when testing

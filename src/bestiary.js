@@ -21,7 +21,13 @@ const Bestiary=(()=>{
       const d=JSON.parse(txt);try{IDB.set("srd:1",txt)}catch(e){}
       SRD=d.monsters;LICENSE=d.license;SRDI={};SRD.forEach(m=>SRDI[m.id]=m);return SRD})().catch(e=>{loading=null;throw e});
     return loading}
-  const get=id=>mine().find(m=>m.id===id)||SRDI[id]||null;
+  /* Book monsters can have a full stat block kept in the DM-only Firebase area (Live.priv "monsters/<id>"), never in C:
+     get() lays it over the page reference on signed-in DM devices; copies/reskins of those are blocked so book text can't reach the public repo */
+  let PRIV={};
+  Live.priv("monsters",v=>{PRIV=v||{};Object.values(PRIV).forEach(x=>{if(!x)return;["ab",...SECT.map(s=>s[0])].forEach(k=>{if(x[k]&&!Array.isArray(x[k]))x[k]=Object.values(x[k])});SECT.forEach(([k])=>{if(x[k])x[k]=x[k].map(e=>Array.isArray(e)?e:Object.values(e))})});
+    if(UI.tab==="bestiary")render();else if(UI.tab==="home")Home.render()});
+  const raw=id=>mine().find(m=>m.id===id)||SRDI[id]||null;
+  const get=id=>{const m=raw(id);if(m&&m.src==="Book"&&PRIV[id])return Object.assign({},PRIV[id],{id:m.id,name:m.name,src:"Book",book:m.book,page:m.page,notes:m.notes||PRIV[id].notes||"",priv:true});return m};
   const isSRD=id=>/^s(24|14):/.test(id||"");
   const all=()=>[...mine(),...(SRD||[])];
   const mod=s=>Math.floor(((+s||10)-10)/2),sg=n=>(n>=0?"+":"−")+Math.abs(n);
@@ -37,7 +43,7 @@ const Bestiary=(()=>{
   const condLinks=t=>esc(t).replace(COND_RE,w=>`<a href="#" class="cond-l" data-cond="${w[0].toUpperCase()+w.slice(1).toLowerCase()}">${w}</a>`);
   function statHTML(m,o={}){if(!m)return '<p class="muted">Monster not found.</p>';
     const line=(k,v)=>v?`<div class="sb-line"><b>${k}</b> ${esc(v)}</div>`:"";
-    if(m.src==="Book")return `<div class="sb-block sb-book"><h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.book,m.page?"p. "+m.page:""].filter(Boolean).join(", "))}</div><hr>
+    if(m.src==="Book"&&!m.priv)return `<div class="sb-block sb-book"><h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.book,m.page?"p. "+m.page:""].filter(Boolean).join(", "))}</div><hr>
       <div class="sb-line"><b>AC</b> ${esc(m.ac||"—")} <b>Initiative</b> ${sg(initOf(m))} <b>HP</b> ${esc(m.hp||"—")}${m.hd?` (${esc(m.hd)})`:""}</div>${line("Speed",m.speed)}${line("CR",m.cr?`${m.cr} (XP ${fmt(xpOf(m))})`:"")}
       ${m.notes?`<hr><div class="sb-notes">${esc(m.notes).replace(/\n/g,"<br>")}</div>`:""}<div class="sb-src">Full stat block: see the book. Only table numbers are saved here.</div></div>`;
     const sv={};String(m.saves||"").split(/,\s*/).forEach(s=>{const x=s.match(/^(\w{3})\w*\s*([+−-]\s*\d+)/);if(x)sv[x[1].toUpperCase()]=x[2].replace(/\s/g,"").replace("−","-")});
@@ -51,7 +57,7 @@ const Bestiary=(()=>{
       ${line("Skills",m.skills)}${line("Vulnerabilities",m.vuln)}${line("Resistances",m.resist)}${m.immune||m.cimm?`<div class="sb-line"><b>Immunities</b> ${condLinks([m.immune,m.cimm].filter(Boolean).join("; "))}</div>`:""}${line("Gear",m.gear)}${line("Senses",m.senses)}${line("Languages",m.langs)}
       <div class="sb-line"><b>CR</b> ${esc(m.cr)} <span class="sb-dim">(XP ${fmt(xpOf(m))}; PB ${sg(+m.pb||2)})</span></div>${m.baseOf?`<div class="sb-line sb-base"><b>Based on</b> ${get(m.baseOf.id)?`<a href="#" class="base-l" data-base="${esc(m.baseOf.id)}">${esc(m.baseOf.name)}</a>`:esc(m.baseOf.name)}${m.baseOf.src?` <span class="sb-dim">(${esc(m.baseOf.src)})</span>`:""}</div>`:""}<hr>
       ${SECT.map(([k,t])=>sect(k,t)).join("")}${m.notes?`<div class="sb-notes">${esc(m.notes)}</div>`:""}
-      <div class="sb-src">${esc(m.src||"Homebrew")}${isSRD(m.id)?" · free rules, CC BY 4.0":""}</div></div>`}
+      <div class="sb-src">${m.priv?`🔒 ${esc([m.book,m.page?"p. "+m.page:""].filter(Boolean).join(", "))} · private: only DM accounts can see this`:esc(m.src||"Homebrew")}${isSRD(m.id)?" · free rules, CC BY 4.0":""}</div></div>`}
   /* ---------- Bestiary tab ---------- */
   const F=()=>UI.bx||(UI.bx={q:"",src:"all",lo:"",hi:"",type:"",n:60});
   function render(){const el=$("#bestiaryView");if(!el)return;const f=F();
@@ -89,8 +95,8 @@ const Bestiary=(()=>{
     const md=modal(`<div class="bx-modal">${statHTML(m)}</div><div class="actions bx-acts">
       <button class="btn small primary" data-x="pin">${Home.isPinned("mon",id)?"📌 Unpin from Home":"📌 Pin to Home"}</button>
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
-      ${own?`<button class="btn small" data-x="edit">Edit${en?" (changes it everywhere)":""}</button>`:""}${!own||en?`<button class="btn small" data-x="copy">${en?`Edit a copy for ${esc(en.name)}`:"Make an editable copy"}</button>`:""}
-      ${m.src!=="Book"?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
+      ${own?`<button class="btn small" data-x="edit">Edit${en?" (changes it everywhere)":""}</button>`:""}${raw(id)?.src==="Book"?`<button class="btn small${m.priv?"":" primary"}" data-x="privadd">${m.priv?"📋 Replace private stat block":"📋 Add full stat block (private)"}</button>${m.priv?'<button class="btn small ghost" data-x="privdel">Remove private stat block</button>':""}`:""}${(!own||en)&&!m.priv?`<button class="btn small" data-x="copy">${en?`Edit a copy for ${esc(en.name)}`:"Make an editable copy"}</button>`:""}
+      ${m.src!=="Book"&&!m.priv?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
       ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
     const onImg=async e=>{if(!e.target.files[0])return;
       try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
@@ -99,7 +105,9 @@ const Bestiary=(()=>{
       if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
-      if(x==="edit"){md.close();return m0.src==="Book"?bookForm(m0):editor(m0)}
+      if(x==="edit"){md.close();const r=raw(id);return r.src==="Book"?bookForm(r):editor(r)}
+      if(x==="privadd"){md.close();return privForm(raw(id))}
+      if(x==="privdel"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Remove? Click again";return}Live.privPut(`monsters/${id}`,null).then(()=>{toast("Private stat block removed");md.close()}).catch(err=>toast(err.message));return}
       if(x==="copy"){md.close();return editor(Object.assign(clone(m),{id:null,src:"Homebrew",baseOf:baseRef(m0)}),swap)}
       if(x==="reskin"){md.close();return reskin(m0,swap)}
       if(x==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}C.monsters=mine().filter(z=>z.id!==id);delete C.monsterImg[id];commit();md.close();rerender();toast("Deleted · Ctrl+Z to undo")}};
@@ -144,11 +152,34 @@ const Bestiary=(()=>{
       <form class="bx-form"><div class="bx-row">${fld("name","Name",3)}${fld("cr","CR",1)}</div><div class="bx-row">${fld("book","Book",3)}${fld("page","Page",1)}</div>
       <div class="bx-row">${fld("ac","AC")}${fld("hp","HP")}${fld("hd","HP dice")}${fld("init","Initiative bonus")}${fld("speed","Speed")}</div>
       <label>Your notes<textarea name="notes" rows="3">${esc(m.notes||"")}</textarea></label>
+      ${m0?"":`<label>Full stat block <span class="muted">(optional; paste it from your book or D&amp;D Beyond. Saved privately for DM accounts only, never to GitHub)</span><textarea name="full" rows="5" placeholder="Paste the whole stat block text"></textarea></label>`}
       <div class="actions"><button class="btn primary">Save</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`,"bx-edit");
     md.el.querySelector("[data-close]").onclick=md.close;
     md.el.querySelector("form").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),o=Object.assign({},m,{src:"Book"});
       ["name","cr","book","page","hd","speed","notes"].forEach(k=>o[k]=String(f.get(k)||"").trim());o.ac=+f.get("ac")||"";o.hp=+f.get("hp")||"";o.init=+f.get("init")||0;o.xp=XP[o.cr]||0;
-      if(!o.name){toast("Give it a name");return}md.close();save(o)}}
+      if(!o.name){toast("Give it a name");return}md.close();
+      const keep={};["id","src","name","cr","book","page","hd","speed","notes","ac","hp","init","xp","baseOf"].forEach(k=>{if(o[k]!==undefined)keep[k]=o[k]});const s=save(keep);
+      const full=String(f.get("full")||"").trim();if(full)privConvert(s,full)}}
+  /* paste → Claude converts to the stat block shape → stored in the DM-only area (never in C) */
+  function privForm(m){if(!Live.ready())return toast("Sign in with a DM Google account first: ⋯ → Settings → Live table");
+    const md=modal(`<h2>Full stat block: ${esc(m.name)}</h2><p class="muted">Paste the whole stat block from your book or D&amp;D Beyond. Claude turns it into the app's format; it's saved in the DM-only area of the live table (your and Caitlin's accounts), never in the public GitHub save.</p>
+      <form class="bx-form"><textarea name="t" rows="12" required placeholder="Paste the stat block text"></textarea><div class="actions"><button class="btn primary">Convert and save</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`,"bx-edit");
+    md.el.querySelector("[data-close]").onclick=md.close;md.el.querySelector("form").onsubmit=e=>{e.preventDefault();const t=new FormData(e.target).get("t");md.close();privConvert(m,t)}}
+  function privConvert(m,text){if(!Live.ready())return toast("Saved the page reference. Sign in with a DM Google account (Settings → Live table) to add the full stat block");
+    const prompt=`Convert this D&D 5e stat block into JSON. Copy every number, trait and action exactly as written; don't change, balance or summarize anything.
+STAT BLOCK:
+${text}
+Return ONLY JSON in this shape: ${SHAPE}`;
+    const go=r=>{const x=normalizeAI(r,"Book");if(!x){toast("That reply didn't look like a stat block");return}delete x.id;delete x.src;
+      Live.privPut(`monsters/${m.id}`,JSON.parse(JSON.stringify(x))).then(()=>{toast(`${m.name}: full stat block saved privately`);
+        if(!m.ac||!m.hp||!m.cr){const r0=raw(m.id);if(r0){r0.ac=r0.ac||x.ac;r0.hp=r0.hp||x.hp;r0.cr=r0.cr||x.cr;r0.xp=XP[r0.cr]||r0.xp;r0.speed=r0.speed||x.speed;r0.hd=r0.hd||x.hd;commit()}}
+        setTimeout(()=>open(m.id),300)}).catch(e=>toast(e.message))};
+    if(AI.mode()!=="none"){toast("Asking Claude…");AI.json(prompt).then(go).catch(e=>manual(e.noai?"":e.message));return}manual("");
+    function manual(err){const md=modal(`<h2>Run this in Claude</h2><p class="muted">${err?`Claude couldn't do it (${esc(err)}). `:"No Claude connection on this device. "}Copy the prompt into Claude, then paste its JSON reply below.</p>
+      <textarea readonly rows="6" style="width:100%">${esc(prompt)}</textarea><div class="actions"><button class="btn small" data-c>Copy prompt</button></div>
+      <textarea data-r rows="6" style="width:100%" placeholder="Paste Claude's JSON reply"></textarea><div class="actions"><button class="btn primary" data-a>Save privately</button><button class="btn ghost" data-close>Cancel</button></div>`,"bx-edit");
+      md.el.onclick=e=>{if(e.target.closest("[data-close]"))return md.close();if(e.target.closest("[data-c]"))return copyText(prompt);
+        if(e.target.closest("[data-a]")){let r;try{const t=md.el.querySelector("[data-r]").value;r=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(err){toast("Couldn't read that JSON");return}md.close();go(r)}}}}
   /* ---------- Claude ---------- */
   const SHAPE=`{"name":"","size":"","type":"","align":"","ac":0,"acn":"armor or natural armor","hp":0,"hd":"dice expression with Con bonus","speed":"30 ft., fly 60 ft.","ab":[STR,DEX,CON,INT,WIS,CHA],"init":dex mod or higher if proficient,"saves":"Dex +4, Wis +2","skills":"Perception +4","vuln":"","resist":"","immune":"","cimm":"","senses":"Darkvision 60 ft.; Passive Perception 12","langs":"","cr":"1/2","xp":100,"pb":2,"traits":[["Name","text"]],"actions":[["Name","text"]],"bonus":[],"reactions":[],"legendary":[],"notes":"one or two sentences: how it fights, plus a story hook"}`;
   const RULES=`Use the 2024 D&D rules (2024 Monster Manual conventions; fall back to 2014 only if needed). Balance it for its CR with the DMG guidelines: AC, HP, attack bonus, save DC and damage per round should all fit the CR. Write attacks the 2024 way: "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage." Saving throws: "Dexterity Saving Throw: DC 13, each creature in a 15-foot Cone. Failure: ... Success: Half damage." The campaign uses a mana point house rule for player casters; monsters cast normally.

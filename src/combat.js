@@ -156,6 +156,13 @@ const Combat=(()=>{
         :`<p class="muted">No spells yet. ${T==="prep"?"Tap 📖 Prepare spells to pick today's spells from your class list, or ＋ Add for spells from feats and features.":T==="book"?"Tap ＋ Spellbook to copy spells into the spellbook, then 📖 Prepare spells.":"Tap ＋ Add to pick them from the rules list (rules fill in automatically), or type your own."}</p>`}
       ${book.length&&!edit?`<details class="cb-book"><summary>Spellbook: ${book.length} more not prepared today</summary>${book.map(([e,i])=>{const sp=spellOf(e);return `<div class="cb-sp"><button class="cb-spn" data-c="spell" data-v="${i}">${esc(sp?.name||e.name||"?")} <span class="muted">${sp?(sp.lvl?ORD[sp.lvl]+" level":"cantrip"):""}</span></button></div>`}).join("")}</details>`:""}
       ${found(m).length&&!edit?`<p class="cb-hint">Spells mentioned on the sheet: ${found(m).map(x=>`<button class="btn small" data-c="addfound" data-v="${x.id}">＋ ${esc(x.name)}</button>`).join(" ")} <button class="btn small ghost" data-c="addfound" data-v="*">Add all</button></p>`:""}</section>`}
+  /* full spell list for the character card (PCs.bigHTML): everything on the list, grouped by level, tap to read */
+  function listHTML(m){if(!m)return "";const L=spells(m),T=casterType(m);if(!L.length&&!P(m).spell?.ab)return "";if(!SP&&L.length)load().catch(()=>{});
+    const g={};L.forEach((e,i)=>{const sp=spellOf(e),l=sp?sp.lvl:-1;(g[l]=g[l]||[]).push([e,i,sp])});
+    const tag=(e,sp)=>[e.always?"★ always prepared":"",T!=="known"&&sp&&sp.lvl>0&&!freeE(e)?(e.prep!==false?"prepared":T==="book"?"in spellbook":"not prepared"):"",e.use?useLabel(m,e.use):""].filter(Boolean).join(" · ");
+    return `<section class="pc-spells" data-splist="${m.id}"><h3>${T==="book"?"Spellbook":T==="prep"?"Spells":"Spells known"}${T!=="known"&&prepMax(m)?` <span class="muted">(${prepCount(m)}/${prepMax(m)} prepared)</span>`:""}</h3>
+      ${L.length?Object.keys(g).sort((a,b)=>a-b).map(l=>`<h4>${l==-1?"Loading…":l==0?"Cantrips":ORD[l]+" level"}</h4><div class="pc-splist">${g[l].map(([e,i,sp])=>`<button class="pc-sp${T!=="known"&&sp&&sp.lvl>0&&e.prep===false&&!freeE(e)?" off":""}" data-spinfo="${i}">${esc(sp?.name||e.name||"…")}${sp?.conc?' <i class="cb-tag">C</i>':""}${sp?.rit?' <i class="cb-tag">R</i>':""}${tag(e,sp||{})?`<small>${esc(tag(e,sp||{}))}</small>`:""}</button>`).join("")}</div>`).join("")
+        :'<p class="muted">No spells on the list yet: add them on the ⚔ Combat sheet.</p>'}</section>`}
   /* daily preparation: tick today's spells (from the spellbook, or the whole class list), ★ marks always-prepared ones */
   async function prepModal(m){try{await load()}catch(e){return toast(e.message)}const T=casterType(m),C0=clsOf(m),Cls=C0[0].toUpperCase()+C0.slice(1),ml=maxLv(m)||1,ed=edPref(m);let q="";
     const w=modal(`<h2>Prepare spells</h2><p class="muted">${T==="book"?"Pick today's spells from your spellbook.":`Pick today's spells from the ${Cls} list.`} You can change them after a long rest. ★ = always prepared (domain or subclass spells; they don't count).</p>
@@ -209,7 +216,7 @@ const Combat=(()=>{
       else if(a==="rest")longRest(mm);else if(a==="srest")shortRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
     return h}
   function unmountGone(){hosts.forEach(h=>{if(!h.el.isConnected)hosts.delete(h)})}
-  function refresh(){unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
+  function refresh(){document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
 
   /* pickers / modals */
   function condInfo(c){const d=CO[c];if(!d&&!SP)load().then(()=>condInfo(c)).catch(e=>toast(e.message));
@@ -296,5 +303,5 @@ const Combat=(()=>{
         <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  return {listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
 })();

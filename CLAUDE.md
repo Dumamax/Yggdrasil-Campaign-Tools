@@ -59,6 +59,9 @@ A single-file HTML app ("Guild Hall"), hosted on GitHub Pages from this public r
 
 - Monster copies remember their origin: `m.baseOf = {id,name,src}` (earliest original; set by "Make an editable copy" and monster Reskin), shown as a "Based on" line in `statHTML` (click → `open(base)`). `Bestiary.open(id, skin, en)` from an encounter offers "Edit a copy for <encounter>"; saving the copy (or a Claude reskin) runs `swapIn(en, old, new)`: the encounter's group and live creatures switch to the new monster, keeping counts and damage. Saving any own monster calls `refreshLive` for encounters that use it (new max HP keeps damage taken, AC, names).
 
+- **Private book stat blocks** (Dec 2026): Book monsters stay a page reference in `C`; their full stat block lives in Firebase `private/yggdrasil/monsters/<id>` (database rules: read/write only the DM emails; `Live.priv(path,cb)` attaches after a DM signs in, `Live.privPut`). `Bestiary.get()` overlays it (`priv:true`, 🔒 footer); `raw()` is the C entry (used by Edit/bookForm, which whitelists reference keys). "📋 Add full stat block (private)" / the Book form's paste box → `privConvert` (Claude converts the pasted text, copy/paste fallback). Copy and Reskin are hidden for private monsters so book text never reaches the public repo. Never put book text in `C`.
+- PC full card (`PCs.bigHTML`) lists every spell via `Combat.listHTML(m)` (grouped by level; prepared / not prepared / ★ always / free-use tags; tap → `Combat.spellView`); `[data-splist]` blocks re-render on `Combat.refresh()`.
+
 ## Character import
 Roster → Import character accepts the JSON in the project doc `claude/Guild Hall Import Format.md` (keep `Roster.mapMember` in sync with it), or a sheet's text/PDF sent through Claude.
 
