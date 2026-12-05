@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:46:17.045Z",
+ "savedAt": "2026-12-05T22:47:35.351Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -609,13 +609,13 @@
  ],
  "shops": [
   {
-   "id": "f4s6pp5a",
-   "type": "Alchemist & Apothecary",
+   "id": "fv0z506t",
+   "type": "Blacksmith & Armorer",
    "custom": "",
    "place": "The City (base bazaar)",
    "wealth": "Modest",
    "tier": 0,
-   "kept": true,
+   "kept": false,
    "ai": false,
    "tagline": "",
    "readAloud": "",
@@ -623,159 +623,74 @@
    "note": null,
    "staff": [
     {
-     "name": "Sir Ilse Foxglove",
-     "role": "Alchemist",
-     "ancestry": "aarakocra",
-     "look": "thick-necked and square-jawed, with snow-white plumage with grey tips and a pierced eyebrow; in a bright yellow raincoat",
-     "personality": "bored and sarcastic",
-     "voice": "answers questions with exactly one word",
-     "want": "wants someone to tell them the truth about their past"
+     "name": "Lorcan Larkin",
+     "role": "Master smith",
+     "ancestry": "halfling",
+     "look": "heavily freckled and sunburned, with hair dyed a startling blue and a mechanical hand that clicks; an eyepatch that switches eyes daily",
+     "personality": "cautious, double-checks everything",
+     "voice": "uses sailing terms for everything",
+     "want": "hopes to be featured on a Platinum guild's endorsement list"
     }
    ],
-   "name": "Quiet Mortar Apothecary",
+   "name": "Lorcan's Ironworks",
    "look": {
-    "exterior": "A striped awning wedged between two bigger stalls",
-    "interior": "Jars of floating things watch from the shelves",
-    "sensory": "Sap-sweet air from the Tree mixes with lamp oil",
-    "detail": "The scales on the counter weigh honesty as well as goods"
+    "exterior": "A cart that stopped moving years ago and grew a porch",
+    "interior": "A roaring forge throws orange light over racks of armor",
+    "sensory": "A busker plays the same three songs just outside the door",
+    "detail": "A jar by the register holds coins from a dozen worlds"
    },
    "stock": [
     {
-     "name": "Smelling salts",
-     "price": 0.56,
-     "desc": "Wakes the unconscious and annoys the dead.",
+     "name": "Iron spikes (10)",
+     "price": 1,
+     "desc": "Hand-forged, still warm.",
      "rarity": null
     },
     {
-     "name": "Hangover cure",
-     "price": 0.95,
-     "desc": "Tastes worse than the hangover.",
+     "name": "Manacles",
+     "price": 2,
+     "desc": "Key included. Probably.",
      "rarity": null
     },
     {
-     "name": "Acid (vial)",
-     "price": 27,
-     "desc": "Eats through locks and patience.",
+     "name": "Shield",
+     "price": 10,
+     "desc": "Oak and iron, +2 AC.",
      "rarity": null
     },
     {
-     "name": "Alchemist's supplies",
-     "price": 46,
-     "desc": "Glassware, burners, and reagents.",
+     "name": "Leather armor",
+     "price": 11,
+     "desc": "Boiled and oiled, AC 11.",
      "rarity": null
     },
     {
-     "name": "Potion of Healing",
-     "price": 49,
-     "desc": "Red, fizzy, cherry-flavored.",
+     "name": "Scale mail",
+     "price": 53,
+     "desc": "Overlapping plates like a fish, AC 14.",
      "rarity": null
     },
     {
-     "name": "Basic poison (vial)",
-     "price": 105,
-     "desc": "Sold 'for pest control.'",
+     "name": "Splint armor",
+     "price": 215,
+     "desc": "Strips of metal on leather, AC 17.",
      "rarity": null
     },
     {
-     "name": "Hat of Disguise",
-     "price": 395,
-     "desc": "Become someone else, at least on the outside.",
-     "rarity": "uncommon"
-    },
-    {
-     "name": "+1 Weapon",
-     "price": 490,
-     "desc": "A finely balanced blade or bow with a faint glow.",
-     "rarity": "uncommon"
-    }
-   ],
-   "quirk": "everything is sold with a story, whether you want it or not",
-   "rumor": "The owner is secretly the heir to a minor branch-world throne.",
-   "haggle": "Won't haggle, but gives a discount for interesting trade goods."
-  },
-  {
-   "id": "ym26s7vy",
-   "type": "Food Stall & Bakery",
-   "custom": "",
-   "place": "The City (base bazaar)",
-   "wealth": "Modest",
-   "tier": 0,
-   "kept": true,
-   "ai": false,
-   "tagline": "",
-   "readAloud": "",
-   "prompt": null,
-   "note": null,
-   "staff": [
-    {
-     "name": "Arlo Singh",
-     "role": "Head baker",
-     "ancestry": "tortle",
-     "look": "slight, easy to overlook, with dull green scales flecked with gold and faint glowing runes on their wrists; in an apron of leather scorched black",
-     "personality": "quietly observant, speaks rarely",
-     "voice": "speaks like a town crier",
-     "want": "wants their stolen name back (it's complicated)"
-    }
-   ],
-   "name": "Bakery of the Lopsided Pie",
-   "look": {
-    "exterior": "A stall on stilts above the bazaar crowd, reached by rope ladder",
-    "interior": "Jars of sweets in colors that don't exist on most worlds",
-    "sensory": "Bells from the Tree's entrance ring every hour",
-    "detail": "A guest book signed by adventurers, some famous, some deceased"
-   },
-   "stock": [
-    {
-     "name": "Loaf of bread",
-     "price": 0.02,
-     "desc": "Crusty and warm.",
+     "name": "Breastplate",
+     "price": 385,
+     "desc": "Polished steel, AC 14.",
      "rarity": null
     },
     {
-     "name": "Honey cake",
-     "price": 0.1,
-     "desc": "Sticky, golden, beloved.",
-     "rarity": null
-    },
-    {
-     "name": "Branch-world fruit",
-     "price": 0.18,
-     "desc": "Tastes like music. Odd.",
-     "rarity": null
-    },
-    {
-     "name": "Spiced sausages (string)",
-     "price": 0.3,
-     "desc": "Smoky and hot.",
-     "rarity": null
-    },
-    {
-     "name": "Cook's utensils",
-     "price": 1.1,
-     "desc": "Pans, ladles, and a cleaver.",
-     "rarity": null
-    },
-    {
-     "name": "Picnic basket",
-     "price": 2.2,
-     "desc": "Everything for a party of four.",
-     "rarity": null
-    },
-    {
-     "name": "Trail rations (5 days)",
-     "price": 2.4,
-     "desc": "Dense, filling, keeps forever.",
-     "rarity": null
-    },
-    {
-     "name": "Celebration cake",
-     "price": 5,
-     "desc": "Custom message included.",
+     "name": "Plate armor",
+     "price": 1645,
+     "desc": "Custom-fit, takes a week, AC 18.",
      "rarity": null
     }
    ],
-   "quirk": "all receipts are written as tiny poems",
-   "rumor": "Goods keep vanishing from the stockroom overnight, and the tracks are small.",
+   "quirk": "one shelf is 'not for sale,' and the owner gets nervous if asked why",
+   "rumor": "A rival shop across the bazaar has been sabotaging deliveries.",
    "haggle": "Tough nut: DC 15 Persuasion; failure raises prices 10% for the day."
   }
  ],
@@ -2001,7 +1916,8 @@
    "Xavi",
    "Juno",
    "Arlo",
-   "Ilse"
+   "Ilse",
+   "Lorcan"
   ],
   "last": [
    "Mendoza",
@@ -2033,7 +1949,8 @@
    "Winterbourne",
    "Eastwind",
    "Singh",
-   "Foxglove"
+   "Foxglove",
+   "Larkin"
   ],
   "nanc:Dark fantasy / grimdark": [
    "human"
@@ -2139,7 +2056,8 @@
    "thri-kreen",
    "hadozee",
    "tortle",
-   "aarakocra"
+   "aarakocra",
+   "halfling"
   ],
   "slook": [
    "spectacles on a chain, pushed up into wild hair",
@@ -2151,28 +2069,32 @@
    "sneezes glitter",
    "has a pet beetle on a leash",
    "jingles constantly from hidden bells",
-   "smells strongly of cloves"
+   "smells strongly of cloves",
+   "an eyepatch that switches eyes daily"
   ],
   "spers": [
    "fiercely independent",
    "pious and earnest",
    "generous with time, stingy with coin",
    "quietly observant, speaks rarely",
-   "bored and sarcastic"
+   "bored and sarcastic",
+   "cautious, double-checks everything"
   ],
   "svoice": [
    "laughs at the end of every sentence",
    "calls everyone 'friend' in a slightly threatening way",
    "uses baby talk on adults, unironically",
    "speaks like a town crier",
-   "answers questions with exactly one word"
+   "answers questions with exactly one word",
+   "uses sailing terms for everything"
   ],
   "swant": [
    "is hunting for a specific rare coin",
    "is saving up to move the shop closer to the Tree",
    "wants a rare plant for a sick friend",
    "wants their stolen name back (it's complicated)",
-   "wants someone to tell them the truth about their past"
+   "wants someone to tell them the truth about their past",
+   "hopes to be featured on a Platinum guild's endorsement list"
   ],
   "lk:face": [
    "a nose like a hawk's beak",
@@ -2195,7 +2117,8 @@
    "a limp they don't talk about",
    "a sprinkle of glitter that never comes off",
    "faint glowing runes on their wrists",
-   "a pierced eyebrow"
+   "a pierced eyebrow",
+   "a mechanical hand that clicks"
   ],
   "lk:build": [
    "powerfully built, gentle-eyed",
@@ -2214,38 +2137,41 @@
    "small and wiry",
    "tall, with a permanent slouch",
    "slight, easy to overlook",
-   "thick-necked and square-jawed"
+   "thick-necked and square-jawed",
+   "heavily freckled and sunburned"
   ],
   "shopname": [
-   "{owner} & Kin, {kind}",
    "The {noun} & {noun2}",
    "{kind} of the {adj} {noun}",
-   "{adj} {noun} {kind}"
+   "{adj} {noun} {kind}",
+   "{owner}'s {kind}"
   ],
   "shopadj": [
    "Honest",
    "Velvet",
    "Lopsided",
-   "Quiet"
+   "Quiet",
+   "Mossy"
   ],
   "sext:The City (base bazaar)": [
-   "a tall, skinny shop with a crooked chimney and a hand-painted sign",
    "a stall on stilts above the bazaar crowd, reached by rope ladder",
-   "a striped awning wedged between two bigger stalls"
+   "a striped awning wedged between two bigger stalls",
+   "a cart that stopped moving years ago and grew a porch"
   ],
   "sint:Alchemist & Apothecary": [
    "bubbling flasks on every surface, connected by glass tubing",
    "jars of floating things watch from the shelves"
   ],
   "ssen:The City (base bazaar)": [
-   "bells from the Tree's entrance ring every hour",
-   "sap-sweet air from the Tree mixes with lamp oil"
+   "sap-sweet air from the Tree mixes with lamp oil",
+   "a busker plays the same three songs just outside the door"
   ],
   "sdet": [
    "a portrait of the founder whose eyes follow gold, not people",
    "a 'You break it, you've adopted it' sign",
    "a guest book signed by adventurers, some famous, some deceased",
-   "the scales on the counter weigh honesty as well as goods"
+   "the scales on the counter weigh honesty as well as goods",
+   "a jar by the register holds coins from a dozen worlds"
   ],
   "smag:common": [
    "Rope of Mending"
@@ -2265,13 +2191,15 @@
    "a ghostly previous owner still offers unsolicited advice",
    "the stock changes completely every new moon",
    "all receipts are written as tiny poems",
-   "everything is sold with a story, whether you want it or not"
+   "everything is sold with a story, whether you want it or not",
+   "one shelf is 'not for sale,' and the owner gets nervous if asked why"
   ],
   "srumor": [
    "The owner would pay well for a rare ingredient from a dangerous world.",
    "Something in the back room was bought from a world that no longer exists.",
    "Goods keep vanishing from the stockroom overnight, and the tracks are small.",
-   "The owner is secretly the heir to a minor branch-world throne."
+   "The owner is secretly the heir to a minor branch-world throne.",
+   "A rival shop across the bazaar has been sabotaging deliveries."
   ],
   "lk:fur": [
    "scruffy brown fur, groomed only on the face"
@@ -2450,7 +2378,8 @@
    "silver hair cut in a severe bob",
    "a tight bun stabbed through with pencils",
    "greasy, lank hair",
-   "a crest of stiff hair like a rooster's comb"
+   "a crest of stiff hair like a rooster's comb",
+   "hair dyed a startling blue"
   ],
   "nwant:Patron": [
    "wants a missing worker found before their family worries",
@@ -2608,6 +2537,19 @@
   "smag:uncommon": [
    "Hat of Disguise",
    "+1 Weapon"
+  ],
+  "sint:Blacksmith & Armorer": [
+   "a roaring forge throws orange light over racks of armor"
+  ],
+  "stock:Blacksmith & Armorer": [
+   "Shield",
+   "Iron spikes (10)",
+   "Manacles",
+   "Leather armor",
+   "Splint armor",
+   "Plate armor",
+   "Scale mail",
+   "Breastplate"
   ]
  },
  "home": {
@@ -2661,18 +2603,18 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796510777045,
+   "at": 1796510855351,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
     "npcs": 25,
     "council": 10,
-    "bestiary": 32,
+    "bestiary": 33,
     "jobs": 38,
     "shop": 8,
     "members": 24,
     "standing": 4,
-    "market": 2,
+    "market": 3,
     "maps": 8,
     "worlds": 4
    },
