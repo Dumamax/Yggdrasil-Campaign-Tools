@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:03:29.559Z",
+ "savedAt": "2026-12-05T22:09:19.541Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -500,7 +500,27 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "Rent Due in the Heartwood",
+    "summary": "Old Hobb's favorite Iron Quarter landlord, a Small fellow named Pim Tallowbright, went down the Rootstair to collect rent and hasn't come back. He was last seen near a sealed heartwood chamber, where the tree's wardens (blights, a hungry grove-guardian and some web-spinners) have made a nest of sap and silk. The party must fight through, break the seal gently, and bring him home.",
+    "beats": [
+     "At the Bargain Ring, Old Hobb argues with his hat about whether to pay in coin or in a spare Tuesday, then admits Pim Tallowbright has vanished near the sealed heartwood chamber off the Rootstair.",
+     "Spiraling down the Heartwood Atrium past amber sap lanterns, the party finds Pim's rent ledger and boot prints leading to a sealed chamber, guarded by the tree's overgrown defenders.",
+     "Once the guardians are dealt with, the party opens the seal and finds Pim wedged in a sap-sealed alcove, clutching his keys and cheerfully insisting the tenant still owes him for the month."
+    ],
+    "encounters": [],
+    "complication": null,
+    "rewardNote": "Old Hobb pays the 45 gp and hands over the two Potions of Climbing at the Bargain Ring once Pim is back on solid ground, and he sends the 11 gp fee to Mordecai at the guildhall (with a hat-approved note).",
+    "notice": {
+     "heading": "HELP WANTED",
+     "title": "Landlord Lost Below the Stairs",
+     "body": "My best landlord, Pim Tallowbright of the Iron Quarter, went down the Rootstair for the rent and has not come back. He was last seen near the sealed heartwood chamber in the Heartwood Atrium. The hat says to send sensible folk, and I say to send folk who can fight. Please bring him home before his tenants start paying each other.",
+     "reward": "45 gp and 2 Potions of Climbing, paid at the Bargain Ring",
+     "deadline": "",
+     "signature": "Old Hobb, Alchemist (and Mr. Brim, the hat)"
+    }
+   },
    "giverAt": {
     "a": "twilight",
     "p": "the Bargain Ring"
@@ -2612,16 +2632,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796508209559,
+   "at": 1796508559541,
    "since": 1794728609411,
    "tabs": {
-    "home": 26,
+    "home": 27,
     "npcs": 23,
     "council": 9,
-    "bestiary": 23,
-    "jobs": 29,
+    "bestiary": 25,
+    "jobs": 32,
     "shop": 8,
-    "members": 22,
+    "members": 23,
     "standing": 4,
     "market": 2,
     "maps": 8,
@@ -2640,7 +2660,7 @@
     "home:resize": 29,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 54,
+    "monster:open": 55,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -3254,6 +3274,48 @@
   }
  ],
  "encounters": [
+  {
+   "id": "f82zjgk1",
+   "name": "Wardens of the Sealed Door",
+   "jobId": "blv57yvn",
+   "groups": [
+    {
+     "mid": "s24:awakened-tree",
+     "n": 1
+    },
+    {
+     "mid": "s24:shambling-mound",
+     "n": 1
+    }
+   ],
+   "note": "The Awakened Tree is the Heartwood Doorwarden, an old stair-post that woke up grumpy, the Shambling Mound is a heap of sap-soaked root-mulch that wandered in from the Roots, and the Vine Blights are creeping stair-ivy that clings to every banister.",
+   "missing": [],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:awakened-tree#1",
+      "mid": "s24:awakened-tree",
+      "label": "Awakened Tree",
+      "hp": 59,
+      "max": 59,
+      "ac": 13,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:shambling-mound#1",
+      "mid": "s24:shambling-mound",
+      "label": "Shambling Mound",
+      "hp": 110,
+      "max": 110,
+      "ac": 15,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
   {
    "id": "zbp4od70",
    "name": "The Fellow's Foremen",
