@@ -1,0 +1,29 @@
+/* ================= IMAGE PROMPTS (for Gemini or any image generator) =================
+   Builds a text prompt from an NPC (head-and-shoulders portrait) or a monster (full body), shown in an editable box with Copy.
+   The shared art style lives in S.artStyle so every image in the campaign looks like one set. */
+const ArtPrompt=(()=>{
+  const STYLE="Painterly fantasy illustration, whimsical and a little weird with a heroic edge, rich warm colors, soft dramatic lighting, detailed but readable at small sizes";
+  const style=()=>S.artStyle||STYLE;
+  const j=a=>a.filter(Boolean).join(" ");
+  const sent=s=>s?cap(String(s).trim().replace(/[.;,\s]+$/,""))+". ":"";
+  function npc(m){const who=j([m.ancestry,m.occupation&&m.occupation.toLowerCase()!=="none"?m.occupation.toLowerCase():""])||"person";
+    const world=m.genre&&m.genre!=="Tree-born"?` from a ${m.genre.toLowerCase()} world`:"";
+    return `Head-and-shoulders character portrait of ${m.name||"a character"}, a ${who}${m.title?`, ${m.title}`:""}${world}. `
+      +sent(m.look&&"Appearance: "+m.look)+sent(m.label)+sent(m.manner&&"Demeanor: "+m.manner)
+      +sent(m.attitude&&`Their expression fits someone ${m.attitude.toLowerCase()} toward strangers`)
+      +`Style: ${style()}. Square 1:1 framing, face clearly visible, simple softly blurred background. No text, letters, names, borders or watermarks.`}
+  function monster(m){const n=k=>(m[k]||[]).map(e=>e[0]).filter(x=>x&&!/^(multiattack|spellcasting)$/i.test(x));
+    const traits=n("traits").slice(0,4),acts=n("actions").slice(0,5);
+    return `Full-body creature illustration of a ${m.name}, a ${j([m.size,m.type])||"monster"}${m.align?` (${m.align})`:""}, shown head to toe in a clear, dynamic stance. `
+      +(traits.length?sent("Show traits that suggest: "+traits.join(", ")):"")+(acts.length?sent("It fights with: "+acts.join(", ")):"")
+      +`Style: ${style()}. Portrait 3:4 framing with the whole body in view, plain neutral background so it is easy to cut out. No text, letters, borders or watermarks.`}
+  function open(build,name){const md=modal(`<h2>Image prompt: ${esc(name||"")}</h2>
+      <p class="muted">Copy this into Gemini (or any image generator), then add the picture back with Replace image / ＋ Image.</p>
+      <textarea class="ap-text" rows="9" style="width:100%"></textarea>
+      <label style="display:block;margin-top:8px">Campaign art style <span class="muted">(used for every prompt; edits are saved)</span><textarea class="ap-style" rows="2" style="width:100%"></textarea></label>
+      <div class="actions"><button class="btn primary" data-ap="copy">Copy prompt</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a><button class="btn ghost" data-ap="reset">Default style</button><button class="btn ghost" data-close>Close</button></div>`,"ap-modal");
+    const tx=md.el.querySelector(".ap-text"),st=md.el.querySelector(".ap-style"),fill=()=>{tx.value=build();st.value=style()};fill();
+    st.onchange=()=>{S.artStyle=st.value.trim()&&st.value.trim()!==STYLE?st.value.trim():"";commit();tx.value=build()};
+    md.el.addEventListener("click",e=>{const a=e.target.closest("[data-ap]")?.dataset.ap;if(e.target.closest("[data-close]"))return md.close();
+      if(a==="copy")copyText(tx.value);else if(a==="reset"){S.artStyle="";commit();fill()}})}
+  return {npc,monster,open,openNpc:m=>open(()=>npc(m),m.name),openMonster:m=>open(()=>monster(m),m.name)}})();
