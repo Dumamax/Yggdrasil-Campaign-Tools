@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:29:08.115Z",
+ "savedAt": "2026-12-05T23:29:18.782Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1318,16 +1318,13 @@
       "id": "s24:cure-wounds"
      },
      {
-      "id": "s24:faerie-fire"
-     },
-     {
       "id": "s24:detect-magic"
      },
      {
       "id": "s24:sanctuary"
      }
     ],
-    "spellsAt": 1796512267752
+    "spellsAt": 1796513357214
    }
   },
   {
@@ -2702,7 +2699,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796513348115,
+   "at": 1796513358782,
    "since": 1796511257756,
    "tabs": {
     "home": 4,
