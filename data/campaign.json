@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:13:51.967Z",
+ "savedAt": "2026-12-05T23:14:17.098Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1375,39 +1375,39 @@
      },
      {
       "id": "s24:alarm",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:detect-magic",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:feather-fall",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:find-familiar",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:hideous-laughter",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:ice-knife",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:mage-armor",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:magic-missile",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:protection-from-evil-and-good",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:shield",
@@ -1419,18 +1419,18 @@
      },
      {
       "id": "s24:sleep",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:misty-step",
-      "prep": false
+      "prep": true
      },
      {
       "id": "s24:web",
-      "prep": false
+      "prep": true
      }
     ],
-    "spellsAt": 1796512430459
+    "spellsAt": 1796512455592
    }
   },
   {
@@ -2593,10 +2593,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796512431967,
+   "at": 1796512457098,
    "since": 1794728609411,
    "tabs": {
-    "home": 30,
+    "home": 31,
     "npcs": 25,
     "council": 10,
     "bestiary": 35,
