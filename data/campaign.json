@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:07:33.738Z",
+ "savedAt": "2026-12-05T20:15:22.354Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -95,7 +95,49 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "The Croc in the Card Catalog",
+    "summary": "Anselm Nasser, a tearful exiled heir who swears it's just the steam, wants a giant crocodile killed in its den by a sunken library off the Rootstair. The Heartwood Atrium's spiral stair floods where the Tree is bigger inside than out, and the party must track the beast through drowned reading rooms before it eats anything else that matters.",
+    "beats": [
+     "At the Steam Baths at Lane's End, Anselm dabs at red eyes through the pipe-steam, insists they're not crying, and hands over a damp sketch of the croc's claw-prints and the route down the Rootstair.",
+     "Following wet prints down the spiral stair, the party passes landings where the stair is longer than the Tree is tall, and where bookshelves have turned to coral-like bracket fungus and the steps vanish into black, warm water.",
+     "In the sunken library the croc's den is built from floating card catalogs and shredded tomes, and it attacks from the water as the party wades between the stacks."
+    ],
+    "encounters": [
+     {
+      "name": "Hatchling Run",
+      "difficulty": "Low",
+      "monsters": "1 × Plesiosaurus (CR 2), 4 × Crocodile (CR 1/2)",
+      "xp": 850,
+      "reskin": "The Plesiosaurus is the oversized croc, a long-snouted, moss-backed bruiser, and the Crocodiles are her half-grown brood, swimming through flooded reading rooms."
+     },
+     {
+      "name": "Old Gnasher and Family",
+      "difficulty": "Moderate",
+      "monsters": "1 × Ankylosaurus (CR 3), 1 × Plesiosaurus (CR 2), 2 × Crocodile (CR 1/2)",
+      "xp": 1350,
+      "reskin": "The Ankylosaurus is the ancient armored crocodile, its hide crusted with bookbinding gilt and barnacled bark; the Plesiosaurus is its enormous eel-necked mate lurking in the deep stacks, and the Crocodiles are lean pups slipping between shelves."
+     },
+     {
+      "name": "The Queen of the Stacks",
+      "difficulty": "High",
+      "monsters": "1 × Giant Crocodile (CR 5), 4 × Crocodile (CR 1/2)",
+      "xp": 2200,
+      "reskin": "The Giant Crocodile is the true monster, bigger than the stair should allow, wearing a drifting crown of wet pages and ribbon bookmarks, surrounded by her fawning pack."
+     }
+    ],
+    "complication": null,
+    "rewardNote": "Anselm pays the guild a 15 gp fee up front, then hands over 58 gp and the Staff of Flowers back at the Steam Baths once the party returns, along with a written introduction to Maribel Quill, the night archivist of the sunken library, who will answer one question per visit about the Tree's lower stacks as long as the party returns what they borrow and shush the loud ones.",
+    "notice": {
+     "heading": "BOUNTY",
+     "title": "Giant Crocodile, Sunken Library, Rootstair",
+     "body": "A great crocodile has made its den near the sunken library off the Rootstair, below the Heartwood Atrium, and it must be tracked and ended. I am quite well, thank you, and it is only the steam in my eyes. Find me at the Steam Baths at Lane's End on Gaslamp Lane, and please do not mention the sniffling.",
+     "reward": "58 gp, a Staff of Flowers, and an introduction to a useful local",
+     "deadline": "",
+     "signature": "Anselm Nasser (not crying)"
+    }
+   },
    "giverAt": {
     "a": "gaslamp",
     "p": "the Steam Baths at Lane's End"
@@ -2407,14 +2449,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796501253739,
+   "at": 1796501722354,
    "since": 1794728609411,
    "tabs": {
-    "home": 11,
-    "npcs": 19,
+    "home": 12,
+    "npcs": 20,
     "council": 9,
-    "bestiary": 8,
-    "jobs": 15,
+    "bestiary": 10,
+    "jobs": 17,
     "shop": 8,
     "members": 14,
     "standing": 4,
@@ -2433,9 +2475,9 @@
     "widget:party": 2,
     "home:move": 26,
     "home:resize": 24,
-    "widget:quests": 1,
+    "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 5,
+    "monster:open": 6,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -2519,7 +2561,7 @@
   {
    "id": "amgraty2",
    "name": "Giant Crocodiles",
-   "jobId": "",
+   "jobId": "z70t5z3g",
    "groups": [
     {
      "mid": "s24:giant-crocodile",
