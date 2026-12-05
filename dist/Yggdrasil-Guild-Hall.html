@@ -824,6 +824,10 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .q-encs{flex-direction:column}.q-encs .actions{flex-wrap:wrap}
 .pc-spedit{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.pc-spedit .pc-spells h3{display:none}
 .pc-sprm{background:transparent;border:1px solid var(--line);border-radius:50%;width:24px;height:24px;color:var(--red);cursor:pointer;align-self:center;margin:0 6px 0 -2px;padding:0;font-size:12px}.pc-sprm:hover{border-color:var(--red)}
+.cb-rrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(74,64,51,.5)}.cb-rname{flex:1;display:flex;flex-direction:column;min-width:0}
+.cb-pips{display:flex;flex-wrap:wrap;gap:6px}.cb-rpip{width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);background:transparent;cursor:pointer;padding:0;touch-action:manipulation}.cb-rpip.on{background:var(--gold)}
+.cb-rleft{min-width:40px;text-align:right;color:var(--gold)}.cb-resform small{display:block;font-size:12px}
+.pc-resedit{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1331,7 +1335,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 16:09";
+const BUILD="Dec 05 16:32";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -7128,7 +7132,7 @@ const PCs=(()=>{
       <div class="grid"><label>Spellcasting ability <select data-pcsp="ab"><option value="">— none —</option>${AB.slice(3).map(a=>`<option value="${a}"${p.spell?.ab===a?" selected":""}>${ABN[a]}</option>`).join("")}</select></label>
         <label>Senses <input data-pc="senses" value="${esc(p.senses||"")}" placeholder="Darkvision 60 ft"></label><label>Resistances <input data-pc="resist" value="${esc(p.resist||"")}"></label><label>Languages <input data-pc="langs" value="${esc(p.langs||"")}"></label></div>
       ${(()=>{const real=C.roster.find(x=>x.id===m.id);if(!real)return '<p class="muted">Spells: save the character first, then add spells here.</p>';const T=Combat.casterType(real);
-        return `<div class="pc-spedit"><div class="actions"><b>Spells</b><button type="button" class="btn small" data-pcspell="add">＋ ${T==="book"?"Spellbook":"Add spells"}</button><button type="button" class="btn small" data-pcspell="paste">📋 Paste a list</button>${T!=="known"?'<button type="button" class="btn small" data-pcspell="prep">📖 Prepare spells</button>':""}<span class="muted">Saved right away (no need to press Save).</span></div>${Combat.listHTML(real,true)||'<p class="muted">No spells yet.</p>'}</div>`})()}
+        return `${Combat.resEditHTML(real)}<div class="pc-spedit"><div class="actions"><b>Spells</b><button type="button" class="btn small" data-pcspell="add">＋ ${T==="book"?"Spellbook":"Add spells"}</button><button type="button" class="btn small" data-pcspell="paste">📋 Paste a list</button>${T!=="known"?'<button type="button" class="btn small" data-pcspell="prep">📖 Prepare spells</button>':""}<span class="muted">Saved right away (no need to press Save).</span></div>${Combat.listHTML(real,true)||'<p class="muted">No spells yet.</p>'}</div>`})()}
       <label>Attacks <span class="muted">(one per line: Name | to hit | damage)</span><textarea data-pc="attacks" rows="3" placeholder="Longsword | +5 | 1d8+3 slashing">${esc(p.attacks||"")}</textarea></label>
       <label>Features the DM should know at the table <span class="muted">(one per line, no backstory)</span><textarea data-pc="features" rows="4" placeholder="Rage (3/long rest): resistance to bludgeoning, piercing, slashing&#10;Lucky (3/long rest)">${esc(p.features||"")}</textarea></label>
       <p class="hint">Skill and save bonuses, passives and spell DC are worked out from these, the level, and the skills list above.</p></details>`}
@@ -7143,7 +7147,8 @@ const PCs=(()=>{
       else if(t.dataset.pcsp){(p.spell=p.spell||{})[t.dataset.pcsp]=t.value}
       else if(t.dataset.pcimg!=null&&t.files[0]){try{const v=await cropShrink(t.files[0],1);t.value="";if(v){p.portrait=v;rerender()}}catch(err){toast("Couldn't read that image")}}
       else if(t.dataset.pcbody!=null&&t.files[0]){try{const v=await cropShrink(t.files[0],0,1000,0.8,true);t.value="";if(v){p.body=v;rerender()}}catch(err){toast("Couldn't read that image")}}});
-    host.addEventListener("click",e=>{const rmb=e.target.closest("[data-sprm]");if(rmb&&rmb.closest(".pc-edit")){e.preventDefault();const real=C.roster.find(x=>x.id===m.id);if(!real)return;const L=Combat.spells(real).slice(),gone=L.splice(+rmb.dataset.sprm,1)[0];Combat.setSpells(real,L);toast("Spell removed");return}
+    host.addEventListener("click",e=>{const rb=e.target.closest("[data-pcres]");if(rb&&rb.closest(".pc-edit")){e.preventDefault();const real=C.roster.find(x=>x.id===m.id);if(real)Combat.resEditAct(real,rb.dataset.pcres,rb.dataset.v);return}
+      const rmb=e.target.closest("[data-sprm]");if(rmb&&rmb.closest(".pc-edit")){e.preventDefault();const real=C.roster.find(x=>x.id===m.id);if(!real)return;const L=Combat.spells(real).slice(),gone=L.splice(+rmb.dataset.sprm,1)[0];Combat.setSpells(real,L);toast("Spell removed");return}
       const sb=e.target.closest("[data-pcspell],[data-spinfo]");if(sb&&sb.closest(".pc-edit")){e.preventDefault();const real=C.roster.find(x=>x.id===m.id);if(!real)return;
         if(sb.dataset.pcspell==="add")Combat.addSpell(real);else if(sb.dataset.pcspell==="paste")Combat.addSpell(real,true);else if(sb.dataset.pcspell==="prep")Combat.prepModal(real);else Combat.spellView(real,+sb.dataset.spinfo);return}
       if(e.target.dataset.pcnoimg!=null){e.preventDefault();m.pc.portrait=null;rerender()}
@@ -8601,18 +8606,21 @@ const Combat=(()=>{
   /* ---------- state ---------- */
   const conBonus=m=>{const s=P(m).stats?.con,mod=Math.floor(((s==null||s===""?10:+s)-10)/2);return mod+((P(m).saves||[]).includes("con")?2+Math.floor(((+m.level||1)-1)/4):0)};
   function st(m){const a=live[m.id],b=local[m.id],s=(a&&(!b||a.at>=b.at))?a:b||{};const mx=+P(m).hp||0;
-    return {hp:s.hp??mx,tmp:s.tmp||0,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},chk:s.chk||null,at:s.at||0}}
+    return {hp:s.hp??mx,tmp:s.tmp||0,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},rused:s.rused&&typeof s.rused==="object"?s.rused:{},chk:s.chk||null,at:s.at||0}}
   function save(m,patch){const s=Object.assign(st(m),patch,{at:Date.now()});local[m.id]=s;lsSet("ygh.combat",local);
     Live.put(`pc/${m.id}`,s).then(()=>{denied=false}).catch(()=>{denied=true;refresh()});refresh()}
-  function spells(m){const c={list:P(m).spells||[],at:P(m).spellsAt||0},a=liveSp[m.id],b=localSp[m.id];
-    return arr([c,a,b].filter(x=>x&&x.list).sort((x,y)=>y.at-x.at)[0].list)}
-  function setSpells(m,list){const at=Date.now();
-    if(isDM()){m.pc=m.pc||{};m.pc.spells=list;m.pc.spellsAt=at;commit();Sync.soon()}
-    localSp[m.id]={list,at};lsSet("ygh.combatSpells",localSp);
-    Live.put(`pcspells/${m.id}`,{list,at}).catch(()=>{if(!isDM()){denied=true;toast("Saved on this phone only: the live table didn't accept it")}});refresh()}
+  /* the sheet = spell list + resource trackers; the newest of the campaign copy, the live table and this device wins */
+  const newest=(m,k)=>{const c={list:P(m).spells||[],res:P(m).res||[],at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&x[k]).sort((x,y)=>y.at-x.at)[0]};
+  function spells(m){return arr(newest(m,"list")?.list)}
+  function resList(m){return arr(newest(m,"res")?.res)}
+  function setSheet(m,patch){const at=Date.now(),v={list:patch.list||spells(m),res:patch.res||resList(m),at};
+    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.spellsAt=at;commit();Sync.soon()}
+    localSp[m.id]=v;lsSet("ygh.combatSpells",localSp);
+    Live.put(`pcspells/${m.id}`,v).catch(()=>{if(!isDM()){denied=true;toast("Saved on this phone only: the live table didn't accept it")}});refresh()}
+  const setSpells=(m,list)=>setSheet(m,{list}),setRes=(m,res)=>setSheet(m,{res});
   /* DM devices make spell lists edited at the table permanent */
   function adopt(){if(!isDM())return;let ch=false;
-    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&v.list&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);m.pc.spellsAt=v.at;ch=true}}
+    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&v.list&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res)m.pc.res=arr(v.res);m.pc.spellsAt=v.at;ch=true}}
     if(ch){commit();Sync.soon()}}
   function start(){if(subbed)return;subbed=true;
     document.addEventListener("click",e=>{const a=e.target.closest("a.cond-l");if(!a)return;e.preventDefault();e.stopPropagation();condInfo(a.dataset.cond)},true);
@@ -8653,9 +8661,10 @@ const Combat=(()=>{
     if(sp.conc){if(s.conc&&s.conc!==sp.name)toast(`Concentration on ${s.conc} ends`);p.conc=sp.name;p.chk=null}
     save(m,p);toast(`${sp.name}${lvl>0?` (level ${lvl}): −${c} mana`:""}`)}
   async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions and death saves?`,["Long rest","Cancel"]))return;
-    save(m,{hp:+P(m).hp||0,tmp:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{}});toast("Rested")}
-  function shortRest(m){const s=st(m),L=spells(m),u={};Object.entries(s.used).forEach(([k,v])=>{const e=L.find(x=>x.id===k);if(!e||!e.use||e.use.rest!=="short")u[k]=v});
-    save(m,{used:u});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
+    save(m,{hp:+P(m).hp||0,tmp:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{}});toast("Rested")}
+  function shortRest(m){const s=st(m),L=spells(m),u={},R=resList(m),ru={};Object.entries(s.used).forEach(([k,v])=>{const e=L.find(x=>x.id===k);if(!e||!e.use||e.use.rest!=="short")u[k]=v});
+    Object.entries(s.rused).forEach(([k,v])=>{const r=R.find(x=>x.id===k);if(!r)return;if(r.rest==="short")return;const back=+r.sr||0;if(v-back>0)ru[k]=v-back});
+    save(m,{used:u,rused:ru});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
 
   /* ---------- views ---------- */
   const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
@@ -8713,6 +8722,52 @@ const Combat=(()=>{
         :`<p class="muted">No spells yet. ${T==="prep"?"Tap 📖 Prepare spells to pick today's spells from your class list, or ＋ Add for spells from feats and features.":T==="book"?"Tap ＋ Spellbook to copy spells into the spellbook, then 📖 Prepare spells.":"Tap ＋ Add to pick them from the rules list (rules fill in automatically), or type your own."}</p>`}
       ${book.length&&!edit?`<details class="cb-book"><summary>Spellbook: ${book.length} more not prepared today</summary>${book.map(([e,i])=>{const sp=spellOf(e);return `<div class="cb-sp"><button class="cb-spn" data-c="spell" data-v="${i}">${esc(sp?.name||e.name||"?")} <span class="muted">${sp?(sp.lvl?ORD[sp.lvl]+" level":"cantrip"):""}</span></button></div>`}).join("")}</details>`:""}
       ${found(m).length&&!edit?`<p class="cb-hint">Spells mentioned on the sheet: ${found(m).map(x=>`<button class="btn small" data-c="addfound" data-v="${x.id}">＋ ${esc(x.name)}</button>`).join(" ")} <button class="btn small ghost" data-c="addfound" data-v="*">Add all</button></p>`:""}</section>`}
+  /* ---------- resources: Rage, Ki/Focus, Sorcery Points, Channel Divinity, Lucky… ----------
+     m.pc.res = [{id,name,max: number | "pb" | "level" | "N×level", rest:"long"|"short"|"none", sr: uses regained on a short rest}];
+     spent counts live in table state rused[id] (Long rest refills all; Short rest refills "short" ones and adds back sr) */
+  const resMax=(m,r)=>{const L=+m.level||1,v=String(r.max??"").trim().toLowerCase();if(v==="pb")return pbOf(m);if(v==="level")return L;
+    const k=v.match(/^(\d+)\s*[x×*]\s*level$/);if(k)return +k[1]*L;return Math.max(0,+v||0)};
+  const restLabel=r=>r.rest==="short"?"short or long rest":r.rest==="none"?"no recharge":`long rest${r.sr?`, +${r.sr} on a short rest`:""}`;
+  /* "Rage (3/Long Rest, regain 1 on Short Rest)", "Focus Points: 3, regained on a Short or Long Rest", "Sorcery Points 3/long rest" */
+  function resFromSheet(m){const have=new Set(resList(m).map(r=>r.name.toLowerCase())),spellNames=new Set((SP||[]).map(s=>s.name.toLowerCase()));const out=[];
+    String(P(m).features||"").split("\n").forEach(l=>{if(/spell slots?/i.test(l))return;const nm=(l.match(/^\s*([A-Za-z][A-Za-z' -]{1,28}?)\s*(?:[(:;,]|\d)/)||[])[1];if(!nm)return;const name=nm.trim();
+      if(/^(spells?|cantrips?|spellcasting|features?|notes?)$/i.test(name)||spellNames.has(name.toLowerCase())||have.has(name.toLowerCase())||out.some(x=>x.name===name))return;
+      const a=l.match(/(\d+)\s*\/\s*(short|long|day)/i)||l.match(/(\d+)\s*,?\s*(?:uses?\s*,?\s*)?(?:regained|recharg\w*)\b[^.;]*?(short|long)/i)||l.match(/:\s*(\d+)\b[^.;]{0,40}?\b(short|long)\s+rest/i);
+      const pb=/proficiency bonus[^.;]{0,30}(per|\/)\s*(a\s*)?(long|short)/i.test(l);if(!a&&!pb)return;
+      const sr=(l.match(/regain\s+(\d+)[^.;]{0,20}short/i)||[])[1],unit=a&&/^\d+\s*\/\s*(\w+)/.exec(a[0])?.[1];
+      const short=!sr&&(/short or long|short\s*\/\s*long/i.test(l)||(unit?/short/i.test(unit):/short rest/i.test(l)));
+      out.push({id:"r:"+uid(),name,max:pb?"pb":String(+a[1]),rest:short?"short":"long",...(sr?{sr:+sr}:{})})});return out}
+  function resBlock(m,s,edit){const R=resList(m),F=resFromSheet(m);if(!R.length&&!F.length&&!edit)return `<section class="cb-box cb-resbox"><div class="cb-row"><h3>Resources</h3><button class="btn small" data-c="addres">＋ Add</button></div><p class="muted">Track Rage, Focus/Ki, Sorcery Points, Channel Divinity and the like here.</p></section>`;
+    return `<section class="cb-box cb-resbox"><div class="cb-row"><h3>Resources</h3><span><button class="btn small" data-c="addres">＋ Add</button>${R.length?`<button class="btn small ghost${edit?" on":""}" data-c="editres">${edit?"Done":"Edit…"}</button>`:""}</span></div>
+      ${R.map(r=>{const mx=resMax(m,r),left=Math.max(0,mx-(+s.rused[r.id]||0));
+        return `<div class="cb-rrow"><div class="cb-rname"><b>${esc(r.name)}</b><small class="muted">${esc(restLabel(r))}</small></div>
+          ${edit?`<button class="btn small" data-c="resedit" data-v="${r.id}">✎</button><button class="btn small danger" data-c="resrm" data-v="${r.id}">Remove</button>`
+          :mx<=12?`<div class="cb-pips">${Array.from({length:mx},(_,i)=>`<button class="cb-rpip${i<left?" on":""}" data-c="respip" data-v="${r.id}" data-i="${i}" aria-label="${i<left?"Use one":"Get one back"}"></button>`).join("")}</div><b class="cb-rleft">${left}/${mx}</b>`
+          :`<div class="cb-pad"><button class="btn small" data-c="resstep" data-v="${r.id}" data-d="1">−</button><b class="cb-rleft">${left}/${mx}</b><button class="btn small" data-c="resstep" data-v="${r.id}" data-d="-1">+</button></div>`}</div>`}).join("")}
+      ${F.length&&!edit?`<p class="cb-hint">Found on the sheet: ${F.map((r,i)=>`<button class="btn small" data-c="addresfound" data-v="${i}">＋ ${esc(r.name)} (${esc(r.max==="pb"?"PB":r.max)}/${r.rest==="short"?"short":"long"})</button>`).join(" ")}${F.length>1?' <button class="btn small ghost" data-c="addresfound" data-v="*">Add all</button>':""}</p>`:""}</section>`}
+  /* resources in the PC editor: list with ✎/✕, ＋ Add, sheet suggestions (re-rendered by refresh via [data-reslist]) */
+  function resEditHTML(m){const R=resList(m),F=resFromSheet(m);
+    return `<div class="pc-resedit" data-reslist="${m.id}"><div class="actions"><b>Resources</b><button type="button" class="btn small" data-pcres="add">＋ Add</button><span class="muted">Rage, Focus Points, Sorcery Points…</span></div>
+      ${R.map(r=>`<div class="cb-rrow"><div class="cb-rname"><b>${esc(r.name)}</b><small class="muted">${esc(String(r.max))} · ${esc(restLabel(r))}</small></div><button type="button" class="btn small" data-pcres="edit" data-v="${r.id}">✎</button><button type="button" class="pc-sprm" data-pcres="rm" data-v="${r.id}" aria-label="Remove">✕</button></div>`).join("")||'<p class="muted">None yet.</p>'}
+      ${F.length?`<p class="cb-hint">Found on the sheet: ${F.map((r,i)=>`<button type="button" class="btn small" data-pcres="found" data-v="${i}">＋ ${esc(r.name)}</button>`).join(" ")}</p>`:""}</div>`}
+  function resEditAct(m,a,v){const R=resList(m);if(a==="add")return resForm(m);if(a==="edit"){const r=R.find(x=>x.id===v);return r&&resForm(m,r)}
+    if(a==="rm")return setRes(m,R.filter(x=>x.id!==v));if(a==="found"){const r=resFromSheet(m)[+v];if(r){setRes(m,[...R,r]);toast(`${r.name} added`)}}}
+  function resForm(m,r0){const r=Object.assign({name:"",max:"1",rest:"long",sr:0},r0||{});
+    const w=modal(`<h2>${r0?"Edit":"Add"} a resource</h2><div class="grid cb-resform"><label class="wide">Name <input data-f="name" value="${esc(r.name)}" placeholder="Rage, Focus Points, Sorcery Points…"></label>
+      <label>Uses <input data-f="max" value="${esc(r.max)}" placeholder="3"><small class="muted">a number, "pb" (proficiency bonus), "level" or "5×level"</small></label>
+      <label>Comes back on <select data-f="rest"><option value="long"${r.rest==="long"?" selected":""}>a long rest</option><option value="short"${r.rest==="short"?" selected":""}>a short or long rest</option><option value="none"${r.rest==="none"?" selected":""}>never (manual)</option></select></label>
+      <label>Uses back on a short rest <input type="number" min="0" data-f="sr" value="${+r.sr||0}"><small class="muted">e.g. Rage regains 1 (2024)</small></label></div>
+      <div class="actions"><button class="btn primary" data-k="ok">Save</button><button class="btn" data-close>Cancel</button></div>`,"cb-modal");
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))return w.close();if(!e.target.closest('[data-k="ok"]'))return;const f=k=>w.el.querySelector(`[data-f="${k}"]`).value.trim();
+      if(!f("name"))return toast("Give it a name");const n={id:r0?.id||"r:"+uid(),name:f("name"),max:f("max")||"1",rest:f("rest"),...(+f("sr")>0&&f("rest")==="long"?{sr:+f("sr")}:{})};
+      const L=resList(m).slice(),i=L.findIndex(x=>x.id===n.id);if(i>=0)L[i]=n;else L.push(n);setRes(m,L);w.close();toast(`${n.name} saved`)})}
+  function resAct(m,a,b){const s=st(m),R=resList(m),id=b.dataset.v,r=R.find(x=>x.id===id);
+    if(a==="addres")return resForm(m);if(a==="resedit")return r&&resForm(m,r);
+    if(a==="resrm"){setRes(m,R.filter(x=>x.id!==id));return}
+    if(a==="addresfound"){const F=resFromSheet(m),add=b.dataset.v==="*"?F:[F[+b.dataset.v]].filter(Boolean);setRes(m,[...R,...add]);toast(`${add.map(x=>x.name).join(", ")} added`);return}
+    if(!r)return;const mx=resMax(m,r),used=+s.rused[id]||0,left=mx-used;
+    let nu=used;if(a==="respip")nu=+b.dataset.i<left?used+1:used-1;else if(a==="resstep")nu=used+ +b.dataset.d;nu=Math.max(0,Math.min(mx,nu));
+    save(m,{rused:Object.assign({},s.rused,{[id]:nu})})}
   /* full spell list for the character card (PCs.bigHTML): everything on the list, grouped by level, tap to read */
   function listHTML(m,rm){if(!m)return "";const L=spells(m),T=casterType(m);if(!L.length&&!P(m).spell?.ab)return "";if(!SP&&L.length)load().catch(()=>{});
     const g={};L.forEach((e,i)=>{const sp=spellOf(e),l=sp?sp.lvl:-1;(g[l]=g[l]||[]).push([e,i,sp])});
@@ -8749,7 +8804,7 @@ const Combat=(()=>{
         <div class="cb-chipsrow"><span><b>${p.ac||"—"}</b> AC</span>${sp?`<span><b>${sp.dc||8+pb+mod}</b> Spell save DC</span><span><b>${sg(sp.atk!=null&&sp.atk!==""?+sp.atk:pb+mod)}</b> Spell attack</span>`:""}</div></div>
         ${o.switch?'<button class="btn small ghost cb-switch" data-c="switch">Switch</button>':""}${o.close?'<button class="btn ghost cb-switch" data-close aria-label="Close">✕</button>':""}</div>
       <div class="cb-grid">${hpBlock(m,s)}${manaBlock(m,s)}${concBlock(m,s)}${condBlock(m,s)}</div>
-      ${spellsBlock(m,s,o.edit)}${attacksBlock(m)}
+      ${resBlock(m,s,o.redit)}${spellsBlock(m,s,o.edit)}${attacksBlock(m)}
       <div class="cb-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()&&!denied?"● Shared live with the DM":denied?"Saved on this device only: the live table isn't accepting player updates yet":"Saved on this device (live table offline)"}</span></div></div>`}
   const sg=n=>(n>=0?"+":"")+n;
 
@@ -8770,10 +8825,11 @@ const Combat=(()=>{
       else if(a==="addsp")addSpell(mm);else if(a==="prepsp")prepModal(mm);else if(a==="editsp"){h.o.edit=!h.o.edit;h.draw()}
       else if(a==="rmsp"){const L=spells(mm).slice();L.splice(+v,1);setSpells(mm,L)}
       else if(a==="addfound"){const F=found(mm),pick=v==="*"?F:F.filter(x=>x.id===v);setSpells(mm,[...spells(mm),...pick.map(x=>{const u=x.lvl>0&&useFromSheet(mm,x.name);return u?{id:x.id,use:u}:{id:x.id}})])}
+      else if(/^(addres|resedit|resrm|addresfound|respip|resstep)$/.test(a))resAct(mm,a,b);else if(a==="editres"){h.o.redit=!h.o.redit;h.draw()}
       else if(a==="rest")longRest(mm);else if(a==="srest")shortRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
     return h}
   function unmountGone(){hosts.forEach(h=>{if(!h.el.isConnected)hosts.delete(h)})}
-  function refresh(){document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m,!!el.dataset.sprmlist)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
+  function refresh(){document.querySelectorAll("[data-reslist]").forEach(el=>{const m=byId(el.dataset.reslist);if(m)el.outerHTML=resEditHTML(m)});document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m,!!el.dataset.sprmlist)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
 
   /* pickers / modals */
   function condInfo(c){const d=CO[c];if(!d&&!SP)load().then(()=>condInfo(c)).catch(e=>toast(e.message));
@@ -8869,11 +8925,11 @@ const Combat=(()=>{
       return `<div class="cb-prow${s.hp===0?" down":""}" data-pcrow="${m.id}"><button class="cb-pname" data-pw="open" title="Open the combat sheet">${esc(m.name)}</button>
         <div class="cb-pstat"><div class="cb-pline"><span class="cb-pl">HP</span><div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i></div><b>${s.hp}/${mx||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}</div>
           ${mm?`<div class="cb-pline"><span class="cb-pl">MP</span><div class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></div><b>${s.mp}/${mm}</b></div>`:""}
-          <div class="cb-ptags">${s.conc?`<span class="badge gold">◉ ${esc(s.conc)}</span>`:""}${s.chk?`<span class="badge red">Con save DC ${s.chk.dc}</span>`:""}${s.cond.map(c=>`<span class="badge red">${esc(c)}</span>`).join("")}${s.hp===0?`<span class="badge">Death saves ✔${s.ds[0]} ✖${s.ds[1]}</span>`:""}</div></div>
+          <div class="cb-ptags">${resList(m).map(r=>{const mx=resMax(m,r),l=Math.max(0,mx-(+s.rused[r.id]||0));return `<span class="badge${l?"":" red"}">${esc(r.name)} ${l}/${mx}</span>`}).join("")}${s.conc?`<span class="badge gold">◉ ${esc(s.conc)}</span>`:""}${s.chk?`<span class="badge red">Con save DC ${s.chk.dc}</span>`:""}${s.cond.map(c=>`<span class="badge red">${esc(c)}</span>`).join("")}${s.hp===0?`<span class="badge">Death saves ✔${s.ds[0]} ✖${s.ds[1]}</span>`:""}</div></div>
         <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  return {resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
 })();
 
 /* ===== LINKS: names in quests, notices and cards become tappable (NPCs, party members, worlds, places, maps, monsters) =====
