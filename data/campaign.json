@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:40:11.036Z",
+ "savedAt": "2026-12-05T23:43:23.790Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1049,7 +1049,15 @@
       "prep": true
      }
     ],
-    "spellsAt": 1796513345000
+    "spellsAt": 1796514202756,
+    "res": [
+     {
+      "id": "r:8gllmjve",
+      "max": "2",
+      "name": "Fury of the Small",
+      "rest": "long"
+     }
+    ]
    }
   },
   {
@@ -2638,7 +2646,7 @@
     "auto": false,
     "x": 489,
     "y": 0,
-    "z": 29,
+    "z": 31,
     "h": 919,
     "locked": true
    },
@@ -2731,7 +2739,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796514011036,
+   "at": 1796514203790,
    "since": 1796511257756,
    "tabs": {
     "home": 6,
@@ -2742,7 +2750,7 @@
    },
    "events": {
     "home:resize": 4,
-    "home:move": 8,
+    "home:move": 9,
     "widget:quests": 1,
     "menu:settings": 1
    },
