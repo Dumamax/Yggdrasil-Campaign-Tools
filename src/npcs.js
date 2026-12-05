@@ -145,7 +145,7 @@ Return ONLY JSON:
       ${(m.skills||[]).length?`<div class="chips">${m.skills.map(s=>`<span class="chip">${esc(s.s)} · <b>${Roster.gradeOf(m,s)}</b></span>`).join("")}${m.role?` <span class="muted" style="font-size:14px">suits: ${esc(m.role)}</span>`:""}</div>`:""}
       ${m.notes?`<div class="row muted">${esc(m.notes)}</div>`:""}
       <div class="actions">${candidate?`<button class="btn small primary" data-a="keep">Save NPC</button><button class="btn small" data-a="reroll">Reroll</button>`:
-      `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Show players"}</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
+      `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Players can see"}</button><button class="btn small" data-a="present" title="Open this NPC on every player's screen">📺 Show players</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
       <button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button><button class="btn small" data-a="aiedit">✎ Suggest edits</button><button class="btn small" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small" data-a="join">Add to Guild</button><button class="btn small danger" data-a="del">Delete</button>`}</div>`;
     if(!candidate){const acts=d.querySelector(".actions");if(m.x&&m.x.prompt)acts.appendChild(aiButtons(m.x,r=>{merge(m,r);commit();App.render()}));
       if(m.sb&&m.sb.prompt){const w=aiButtons(m.sb,r=>{m.sb=r;commit();App.render()});w.querySelectorAll("button").forEach(b=>b.textContent=b.textContent.replace("Claude prompt","stat block prompt").replace("Paste result","Paste stat block"));acts.appendChild(w)}}
@@ -153,7 +153,8 @@ Return ONLY JSON:
       if(candidate){if(a==="keep"){add(m);cands=cands.filter(x=>x!==m)}else if(a==="reroll")cands[cands.indexOf(m)]=generate(genOpts());render();return}
       if(a==="edit"){Roster.edit(m);return}
       if(a==="view"){openBig(m);return}
-      if(a==="shown"){m.shown=!m.shown;commit();render();const live=Sync.soon();toast((m.shown?`${m.name} is visible in Player View`:`${m.name} is hidden from players`)+(live?"; updating their screens":""));return}
+      if(a==="shown"){m.shown=!m.shown;commit();render();const now=Live.vis("npc",m.id,m.shown),live=Sync.soon();toast((m.shown?`${m.name} is visible in Player View`:`${m.name} is hidden from players`)+(now?" now":live?"; updating their screens":""));return}
+      if(a==="present"){Live.present("npc",m.id);render();return}
       if(a==="pin")m.pinned=!m.pinned;else if(a==="rival")m.rival=!m.rival;
       else if(a==="write"){writeUp(m,ev.target);return}else if(a==="aiedit"){suggestEdit(m);return}else if(a==="sb"){statBlock(m,ev.target);return}
       else if(a==="join"){addToGuild(m);return}

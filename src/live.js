@@ -1,0 +1,69 @@
+/* ================= LIVE TABLE (Firebase Realtime Database) =================
+   Instant player-visible changes on top of the GitHub save. Firebase holds only tiny table state, never campaign content:
+     live/<KEY>/vis/<npc|map>_<id> = {v, at}   reveal/hide; players apply it only when newer than the save they loaded
+     live/<KEY>/present = {t, id, at}           DM "Show players": every player jumps to that NPC or map
+   Anyone can read; only the DM Google accounts named in the database rules can write. GitHub stays the permanent save,
+   so if Firebase is unreachable the app behaves exactly as before (ntfy ping + polling). */
+const Live=(()=>{
+  const CDN="https://www.gstatic.com/firebasejs/13.4.0/",KEY="yggdrasil";
+  const CFG={apiKey:"AIzaSyB7tlCd_0JFag5U3tNcEXyTVe9_pGHIHE0",authDomain:"yggdrasil-companion-app.firebaseapp.com",
+    databaseURL:"https://yggdrasil-companion-app-default-rtdb.firebaseio.com",projectId:"yggdrasil-companion-app",
+    storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
+  const DMS=["dumamax@gmail.com","prettybirdcb6@gmail.com"]; // keep in sync with the database rules
+  const TAB={npc:"p-council",map:"p-map"},NEW=new Set();
+  let F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
+  const signedIn=()=>!!user&&user.emailVerified&&DMS.includes((user.email||"").toLowerCase());
+  const ready=()=>!!db&&signedIn();
+  const R=p=>F.D.ref(db,`live/${KEY}/${p}`);
+  const find=(t,id)=>t==="npc"?C.roster.find(m=>m.id===id):C.maps.find(m=>m.id===id);
+  const isOn=(t,o)=>t==="npc"?!!o.shown:!o.hidden;
+  const put=(t,o,v)=>{if(t==="npc")o.shown=v;else o.hidden=!v};
+  const savedMs=()=>Date.parse(C.savedAt||0)||0;
+
+  async function start(){if(F||failed)return;
+    try{const [A,D,U]=await Promise.all(["app","database","auth"].map(n=>import(CDN+`firebase-${n}.js`)));
+      F={A,D,U};const app=A.initializeApp(CFG);db=D.getDatabase(app);auth=U.getAuth(app);
+      U.onAuthStateChanged(auth,u=>{user=u;refresh()});
+      D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
+      D.onValue(R("vis"),s=>onVis(s.val()||{}));
+      D.onValue(R("present"),s=>onPresent(s.val()));
+    }catch(e){failed=true;F=null;console.warn("Live table unavailable",e)}}
+
+  /* players: lay live reveals newer than the loaded save over it (runs before every Player View render) */
+  function apply(){if(isDM())return [];const s=savedMs(),ch=[];
+    for(const k in vis){const e=vis[k],i=k.indexOf("_"),t=k.slice(0,i),o=e&&e.at>s&&find(t,k.slice(i+1));
+      if(o&&isOn(t,o)!==!!e.v){put(t,o,!!e.v);ch.push({t,v:!!e.v})}}
+    return ch}
+  function onVis(v){vis=v;if(isDM())return;const ch=apply();if(!ch.length)return;
+    ch.forEach(c=>{if(c.v&&UI.tab!==TAB[c.t])NEW.add(TAB[c.t])});
+    if(UI.tab.startsWith("p-"))App.render();else dots()}
+  function onPresent(p,tries=0){if(!p||!p.at||(tries===0&&p.at<=seen))return;
+    if(tries===0){seen=p.at;lsSet("ygh.presentSeen",p.at)}
+    if(isDM()||Date.now()-p.at>120e3)return; // only fresh requests; never replay an old one on page load
+    apply();const o=find(p.t,p.id);
+    if(!o){clearTimeout(pendT);if(tries<10)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // new item: wait for the GitHub copy
+    document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
+    UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";saveUI();App.render();window.scrollTo(0,0);
+    if(p.t==="npc")NPCs.openBig(o);else App.openMap(o.img,o.name||"Map");
+    toast(`The DM is showing you ${o.name||"this"}`)}
+  function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
+
+  /* DM side */
+  function setVis(t,id,v){if(!ready())return false;
+    F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
+  function present(t,id){const o=find(t,id);if(!o)return;
+    if(!ready()){toast(db?"Sign in with a DM Google account first: ⋯ → Settings → Live table":"Live table isn't connected");return}
+    if(!isOn(t,o)){put(t,o,true);commit();setVis(t,id,true);Sync.soon()}
+    F.D.set(R("present"),{t,id,at:Date.now()}).then(()=>toast(`Showing ${o.name||"it"} on players' screens`)).catch(e=>toast("Couldn't reach players: "+e.message))}
+  function signIn(){if(!auth)return toast("Live table isn't connected");
+    F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).then(r=>{if(!signedIn())toast(`${r.user.email} isn't a DM account`)}).catch(e=>toast("Sign-in failed: "+e.message))}
+
+  function settingsHTML(){const st=failed?"Couldn't load (offline or blocked)":!db?"Connecting…":up?"Connected":"Reconnecting…";
+    return `<p class="hint">Reveals and <b>📺 Show players</b> reach every player's screen instantly, no refresh. Sign in once on each device the DM uses. GitHub is still the permanent save.</p>
+      <p>Status: <b>${st}</b>${user?` · signed in as <b>${esc(user.email)}</b>${signedIn()?"":" (not a DM account)"}`:""}</p>
+      <div class="actions">${user?'<button class="btn small" data-live="out">Sign out</button>':'<button class="btn primary small" data-live="in">Sign in with Google</button>'}</div>`}
+  function bindSettings(h){h.onclick=e=>{const a=e.target.closest("[data-live]")?.dataset.live;if(a==="in")signIn();else if(a==="out")F.U.signOut(auth)}}
+  function refresh(){const h=$("#liveSettings");if(h&&UI.tab==="settings")h.innerHTML=settingsHTML()}
+  const label=()=>db&&up?" · ● Live":"";
+
+  return {start,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent}}})(); // _sim: feed fake events when testing

@@ -694,6 +694,11 @@ body.mobile .progbar span{padding:0 12px;font-size:12px}
 .badge.open-tog{cursor:pointer;border-style:dashed}.badge.open-tog:hover{color:var(--gold)}
 .nwhere b{font-style:normal}
 
+/* live table: new-content dot on player tabs */
+nav button.newdot{position:relative}
+nav button.newdot::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:#e0533d;box-shadow:0 0 0 2px var(--panel2,#2a241d);animation:newdot 1.4s ease-in-out infinite}
+@keyframes newdot{50%{transform:scale(1.35);opacity:.6}}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -852,6 +857,10 @@ body.mobile .progbar span{padding:0 12px;font-size:12px}
       <div class="panel">
         <h2>Feedback &amp; usage</h2>
         <div id="fbSettings"></div>
+      </div>
+      <div class="panel">
+        <h2>Live table</h2>
+        <div id="liveSettings"></div>
       </div>
       <div class="panel">
         <h2>GitHub saves</h2>
@@ -1196,7 +1205,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 04 20:59";
+const BUILD="Dec 04 21:40";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1429,6 +1438,76 @@ const Sync=(()=>{
     else if(id==="ghForget"){lsSet("ygh.ghtoken","");toast("Token removed from this browser");App.render()}}}
   return {imagesSoon,syncImages,force,check,pull,push,start,soon,canPush,settingsHTML,bindSettings,status:()=>status,setStatus};
 })();
+
+/* ================= LIVE TABLE (Firebase Realtime Database) =================
+   Instant player-visible changes on top of the GitHub save. Firebase holds only tiny table state, never campaign content:
+     live/<KEY>/vis/<npc|map>_<id> = {v, at}   reveal/hide; players apply it only when newer than the save they loaded
+     live/<KEY>/present = {t, id, at}           DM "Show players": every player jumps to that NPC or map
+   Anyone can read; only the DM Google accounts named in the database rules can write. GitHub stays the permanent save,
+   so if Firebase is unreachable the app behaves exactly as before (ntfy ping + polling). */
+const Live=(()=>{
+  const CDN="https://www.gstatic.com/firebasejs/13.4.0/",KEY="yggdrasil";
+  const CFG={apiKey:"AIzaSyB7tlCd_0JFag5U3tNcEXyTVe9_pGHIHE0",authDomain:"yggdrasil-companion-app.firebaseapp.com",
+    databaseURL:"https://yggdrasil-companion-app-default-rtdb.firebaseio.com",projectId:"yggdrasil-companion-app",
+    storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
+  const DMS=["dumamax@gmail.com","prettybirdcb6@gmail.com"]; // keep in sync with the database rules
+  const TAB={npc:"p-council",map:"p-map"},NEW=new Set();
+  let F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
+  const signedIn=()=>!!user&&user.emailVerified&&DMS.includes((user.email||"").toLowerCase());
+  const ready=()=>!!db&&signedIn();
+  const R=p=>F.D.ref(db,`live/${KEY}/${p}`);
+  const find=(t,id)=>t==="npc"?C.roster.find(m=>m.id===id):C.maps.find(m=>m.id===id);
+  const isOn=(t,o)=>t==="npc"?!!o.shown:!o.hidden;
+  const put=(t,o,v)=>{if(t==="npc")o.shown=v;else o.hidden=!v};
+  const savedMs=()=>Date.parse(C.savedAt||0)||0;
+
+  async function start(){if(F||failed)return;
+    try{const [A,D,U]=await Promise.all(["app","database","auth"].map(n=>import(CDN+`firebase-${n}.js`)));
+      F={A,D,U};const app=A.initializeApp(CFG);db=D.getDatabase(app);auth=U.getAuth(app);
+      U.onAuthStateChanged(auth,u=>{user=u;refresh()});
+      D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
+      D.onValue(R("vis"),s=>onVis(s.val()||{}));
+      D.onValue(R("present"),s=>onPresent(s.val()));
+    }catch(e){failed=true;F=null;console.warn("Live table unavailable",e)}}
+
+  /* players: lay live reveals newer than the loaded save over it (runs before every Player View render) */
+  function apply(){if(isDM())return [];const s=savedMs(),ch=[];
+    for(const k in vis){const e=vis[k],i=k.indexOf("_"),t=k.slice(0,i),o=e&&e.at>s&&find(t,k.slice(i+1));
+      if(o&&isOn(t,o)!==!!e.v){put(t,o,!!e.v);ch.push({t,v:!!e.v})}}
+    return ch}
+  function onVis(v){vis=v;if(isDM())return;const ch=apply();if(!ch.length)return;
+    ch.forEach(c=>{if(c.v&&UI.tab!==TAB[c.t])NEW.add(TAB[c.t])});
+    if(UI.tab.startsWith("p-"))App.render();else dots()}
+  function onPresent(p,tries=0){if(!p||!p.at||(tries===0&&p.at<=seen))return;
+    if(tries===0){seen=p.at;lsSet("ygh.presentSeen",p.at)}
+    if(isDM()||Date.now()-p.at>120e3)return; // only fresh requests; never replay an old one on page load
+    apply();const o=find(p.t,p.id);
+    if(!o){clearTimeout(pendT);if(tries<10)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // new item: wait for the GitHub copy
+    document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
+    UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";saveUI();App.render();window.scrollTo(0,0);
+    if(p.t==="npc")NPCs.openBig(o);else App.openMap(o.img,o.name||"Map");
+    toast(`The DM is showing you ${o.name||"this"}`)}
+  function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
+
+  /* DM side */
+  function setVis(t,id,v){if(!ready())return false;
+    F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
+  function present(t,id){const o=find(t,id);if(!o)return;
+    if(!ready()){toast(db?"Sign in with a DM Google account first: ⋯ → Settings → Live table":"Live table isn't connected");return}
+    if(!isOn(t,o)){put(t,o,true);commit();setVis(t,id,true);Sync.soon()}
+    F.D.set(R("present"),{t,id,at:Date.now()}).then(()=>toast(`Showing ${o.name||"it"} on players' screens`)).catch(e=>toast("Couldn't reach players: "+e.message))}
+  function signIn(){if(!auth)return toast("Live table isn't connected");
+    F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).then(r=>{if(!signedIn())toast(`${r.user.email} isn't a DM account`)}).catch(e=>toast("Sign-in failed: "+e.message))}
+
+  function settingsHTML(){const st=failed?"Couldn't load (offline or blocked)":!db?"Connecting…":up?"Connected":"Reconnecting…";
+    return `<p class="hint">Reveals and <b>📺 Show players</b> reach every player's screen instantly, no refresh. Sign in once on each device the DM uses. GitHub is still the permanent save.</p>
+      <p>Status: <b>${st}</b>${user?` · signed in as <b>${esc(user.email)}</b>${signedIn()?"":" (not a DM account)"}`:""}</p>
+      <div class="actions">${user?'<button class="btn small" data-live="out">Sign out</button>':'<button class="btn primary small" data-live="in">Sign in with Google</button>'}</div>`}
+  function bindSettings(h){h.onclick=e=>{const a=e.target.closest("[data-live]")?.dataset.live;if(a==="in")signIn();else if(a==="out")F.U.signOut(auth)}}
+  function refresh(){const h=$("#liveSettings");if(h&&UI.tab==="settings")h.innerHTML=settingsHTML()}
+  const label=()=>db&&up?" · ● Live":"";
+
+  return {start,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent}}})(); // _sim: feed fake events when testing
 
 /* Job Board default tables (content v3: expanded quirks, places, items, names) */
 const DEFAULT_JOB_TABLES={
@@ -6546,7 +6625,7 @@ const Roster=(()=>{
   function bestSkill(m,skills){let best=null;(m.skills||[]).forEach(sk=>{if(skills.some(s=>s.toLowerCase()===String(sk.s||"").toLowerCase())){const g=gradeOf(m,sk);if(!best||GORDER.indexOf(g)>GORDER.indexOf(best.g))best={s:sk.s,g}}});return best}
   const assignName=m=>m.assign?(Upgrades.catItem(m.assign)?.name||m.assign):"";
   const sorted=()=>C.roster.filter(m=>KINDS.includes(m.kind)).sort((a,b)=>KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind)||String(a.name).localeCompare(b.name));
-  function save(m){const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was)Sync.soon()}
+  function save(m){const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
   function render(){park();render0();place()}
   /* the editor opens in place, right after the card being edited; parked at the top while lists re-render */
   function park(){const h=$("#editorHost"),home=$("#editorHome");if(h&&home&&h.parentElement!==home){home.appendChild(h);h.classList.remove("inline-ed")}}
@@ -7389,7 +7468,7 @@ Return ONLY JSON:
       ${(m.skills||[]).length?`<div class="chips">${m.skills.map(s=>`<span class="chip">${esc(s.s)} · <b>${Roster.gradeOf(m,s)}</b></span>`).join("")}${m.role?` <span class="muted" style="font-size:14px">suits: ${esc(m.role)}</span>`:""}</div>`:""}
       ${m.notes?`<div class="row muted">${esc(m.notes)}</div>`:""}
       <div class="actions">${candidate?`<button class="btn small primary" data-a="keep">Save NPC</button><button class="btn small" data-a="reroll">Reroll</button>`:
-      `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Show players"}</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
+      `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Players can see"}</button><button class="btn small" data-a="present" title="Open this NPC on every player's screen">📺 Show players</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
       <button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button><button class="btn small" data-a="aiedit">✎ Suggest edits</button><button class="btn small" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small" data-a="join">Add to Guild</button><button class="btn small danger" data-a="del">Delete</button>`}</div>`;
     if(!candidate){const acts=d.querySelector(".actions");if(m.x&&m.x.prompt)acts.appendChild(aiButtons(m.x,r=>{merge(m,r);commit();App.render()}));
       if(m.sb&&m.sb.prompt){const w=aiButtons(m.sb,r=>{m.sb=r;commit();App.render()});w.querySelectorAll("button").forEach(b=>b.textContent=b.textContent.replace("Claude prompt","stat block prompt").replace("Paste result","Paste stat block"));acts.appendChild(w)}}
@@ -7397,7 +7476,8 @@ Return ONLY JSON:
       if(candidate){if(a==="keep"){add(m);cands=cands.filter(x=>x!==m)}else if(a==="reroll")cands[cands.indexOf(m)]=generate(genOpts());render();return}
       if(a==="edit"){Roster.edit(m);return}
       if(a==="view"){openBig(m);return}
-      if(a==="shown"){m.shown=!m.shown;commit();render();const live=Sync.soon();toast((m.shown?`${m.name} is visible in Player View`:`${m.name} is hidden from players`)+(live?"; updating their screens":""));return}
+      if(a==="shown"){m.shown=!m.shown;commit();render();const now=Live.vis("npc",m.id,m.shown),live=Sync.soon();toast((m.shown?`${m.name} is visible in Player View`:`${m.name} is hidden from players`)+(now?" now":live?"; updating their screens":""));return}
+      if(a==="present"){Live.present("npc",m.id);render();return}
       if(a==="pin")m.pinned=!m.pinned;else if(a==="rival")m.rival=!m.rival;
       else if(a==="write"){writeUp(m,ev.target);return}else if(a==="aiedit"){suggestEdit(m);return}else if(a==="sb"){statBlock(m,ev.target);return}
       else if(a==="join"){addToGuild(m);return}
@@ -8389,21 +8469,21 @@ const App=(()=>{
     $("#aiMode").textContent=AI.label();$("#aiMode").classList.toggle("on",AI.mode()!=="none");
     banner();
   }
-  function render(){nav();Standing.render();({home:Home.render,jobs:Jobs.render,shop:Upgrades.render,members:Roster.render,npcs:Roster.render,council:Roster.render,worlds:Roster.render,bestiary:Bestiary.render,market:Shops.render,print:renderPrint,settings:renderSettings,maps:renderMaps}[UI.tab]||(pl=>UI.tab.startsWith("p-")&&renderPlayer()))();Standing.render()}
+  function render(){nav();Standing.render();({home:Home.render,jobs:Jobs.render,shop:Upgrades.render,members:Roster.render,npcs:Roster.render,council:Roster.render,worlds:Roster.render,bestiary:Bestiary.render,market:Shops.render,print:renderPrint,settings:renderSettings,maps:renderMaps}[UI.tab]||(pl=>UI.tab.startsWith("p-")&&renderPlayer()))();Standing.render();Live.dots()}
   function reloadAll(){Jobs.reloadTables();Upgrades.reloadTables();Shops.reloadTables();NPCs.reloadTables();NPCs.ensure();Jobs.initControls();render()}
 
   /* ---------- player view (read-only handouts) ---------- */
   const none=msg=>`<p class="pv-empty">${msg}</p>`;
   function playerRoster(){const L=Roster.sorted().filter(m=>m.status!=="Left");if(!L.length)return "";
     return `<div class="pr pr-sheet"><h1>Members</h1><div class="prsub">${rankName(S.tierRank)}</div><table>${L.map(m=>`<tr><td class="nm">${esc(m.name)}</td><td>${esc(m.kind==="Active PC"?"Adventurer":m.kind==="Retired PC"?"Retired adventurer":m.kind==="Hired NPC"?(m.role||"Staff"):m.kind)}${m.level?` · level ${m.level}`:""}</td><td>${esc(m.ancestry||"")}</td></tr>`).join("")}</table></div>`}
-  function renderPlayer(){const el=$("#tab-p");
+  function renderPlayer(){const el=$("#tab-p");Live.apply();
     const P={"p-board":()=>(Jobs.noticesPrintHTML()||none("No notices are posted right now. Check back soon."))+Jobs.acceptedHTML(),
       "p-party":()=>"",
       "p-guild":()=>`<div class="seg pv-sub">${[["hall","Our Guild"],["ledger","Builder's Ledger"]].map(([k,l])=>`<button class="btn${(UI.pGuild||"hall")===k?" on":""}" data-pguild="${k}">${l}</button>`).join("")}</div>`+((UI.pGuild||"hall")==="ledger"?Upgrades.ledgerHTML(false,true):Standing.printHTML({ladder:true})+playerRoster()+(Upgrades.cardsHTML()?`<h2 class="pv-h">The Hall</h2>${Upgrades.cardsHTML()}`:"")),
       "p-council":()=>`<div class="seg pv-sub">${[["people","Notable Figures"],["council","The Council"]].map(([k,l])=>`<button class="btn${(UI.pNpc||"people")===k?" on":""}" data-pnpc="${k}">${l}</button>`).join("")}</div>`+((UI.pNpc||"people")==="council"?NPCs.councilHTML()||none("The Council hasn't published its roll yet."):""),
       "p-market":()=>Shops.printHTML()||none("No shops have been charted yet."),
       "p-map":()=>C.maps.some(m=>!m.hidden)?C.maps.filter(m=>!m.hidden).map(m=>`<figure class="pv-map"><figcaption>${esc(m.name||"Map")}</figcaption><img src="${m.img}" alt="${esc(m.name||"Map")}" data-map="${m.id}"><div class="muted pv-maphint">Tap to zoom</div></figure>`).join(""):none("No maps have been posted yet.")};
-    el.innerHTML=`<style>${printCSS()}</style><div class="pv">${(P[UI.tab]||P["p-board"])()}</div><p class="pv-foot muted">${esc(Sync.status()||"")}</p>`;
+    el.innerHTML=`<style>${printCSS()}</style><div class="pv">${(P[UI.tab]||P["p-board"])()}</div><p class="pv-foot muted">${esc(Sync.status()||"")}${Live.label()}</p>`;
     if(UI.tab==="p-party")el.querySelector(".pv").append(PCs.tableSection());
     if(UI.tab==="p-council"&&(UI.pNpc||"people")==="people"){const s=NPCs.playerSection();el.querySelector(".pv").insertAdjacentHTML("beforeend",s.childElementCount?"":none("No notable figures have been introduced yet."));el.querySelector(".pv").append(s)}
     el.onclick=e=>{const sb=e.target.closest("[data-pnpc]");if(sb){UI.pNpc=sb.dataset.pnpc;saveUI();renderPlayer();return}const gb=e.target.closest("[data-pguild]");if(gb){UI.pGuild=gb.dataset.pguild;saveUI();renderPlayer();return}const i=e.target.closest("[data-map]");if(!i)return;const m=C.maps.find(x=>x.id===i.dataset.map);if(m)openMap(m.img,m.name||"Map")}}
@@ -8432,16 +8512,17 @@ const App=(()=>{
         <label class="inline map-vis${m.hidden?" off":""}"><input type="checkbox" data-mapvis${m.hidden?"":" checked"}> ${m.hidden?"Hidden from players":"Players can see"}</label>
         <label class="map-world">World <select data-mapworld><option value="">— none (the Tree) —</option>${W.map(x=>`<option value="${x.id}"${m.worldId===x.id?" selected":""}>${esc(x.name)} · ${esc(x.gate)}</option>`).join("")}</select></label>
         ${w?`<a href="#" class="muted" data-goworld="${w.id}">→ ${esc(w.name)} in Worlds</a>`:""}
-        <div class="actions"><button class="btn small ghost" data-mapup ${i?"":"disabled"} title="Move earlier">↑</button><span class="muted">${Math.round(m.img.length*0.75/1024)} KB</span><button class="btn small ghost danger" data-mapdel>Remove</button></div></div>`}).join("")}</div>`:'<p class="muted">No maps yet. Upload a map image to get started.</p>'}`;
+        <div class="actions"><button class="btn small ghost" data-mapup ${i?"":"disabled"} title="Move earlier">↑</button><button class="btn small" data-mappresent title="Open this map on every player's screen">📺 Show players</button><span class="muted">${Math.round(m.img.length*0.75/1024)} KB</span><button class="btn small ghost danger" data-mapdel>Remove</button></div></div>`}).join("")}</div>`:'<p class="muted">No maps yet. Upload a map image to get started.</p>'}`;
     h.onchange=async e=>{const t=e.target;
       if(t.id==="mapAdd"&&t.files.length){toast("Preparing map…");let n=0;for(const f of t.files){try{C.maps.push({id:uid(),hidden:true,name:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),img:await PCs.shrink(f,2400,0.8,true)});n++}catch(err){toast(`Couldn't read ${f.name}`)}}
         if(n){commit();renderMaps();toast(`${n} map${n>1?"s":""} added, hidden from players until you tick "Players can see"`)}return}
       const r=t.closest(".map-card");if(!r)return;const m=C.maps[+r.dataset.i];
-      if(t.dataset.mapvis!=null){m.hidden=!t.checked;commit();renderMaps();const live=Sync.soon();toast(m.hidden?`${m.name||"Map"} hidden from players${live?"; updating their screens":""}`:`${m.name||"Map"} visible to players ${live?"in a few seconds":"after you save"}`)}
+      if(t.dataset.mapvis!=null){m.hidden=!t.checked;commit();renderMaps();const now=Live.vis("map",m.id,!m.hidden),live=Sync.soon();toast(m.hidden?`${m.name||"Map"} hidden from players${now?" now":live?"; updating their screens":""}`:`${m.name||"Map"} visible to players ${now?"now":live?"in a few seconds":"after you save"}`)}
       else if(t.dataset.mapworld!=null){if(t.value)m.worldId=t.value;else delete m.worldId;commit();renderMaps()}};
     h.oninput=e=>{if(e.target.dataset.mapname!=null){C.maps[+e.target.closest(".map-card").dataset.i].name=e.target.value;commit()}};
     h.onclick=e=>{const r=e.target.closest(".map-card");if(!r)return;const i=+r.dataset.i,m=C.maps[i];
       if(e.target.dataset.open!=null)openMap(m.img,m.name||"Map");
+      else if(e.target.dataset.mappresent!=null){Live.present("map",m.id);renderMaps()}
       else if(e.target.dataset.goworld){e.preventDefault();UI.tab="worlds";saveUI();render();flash(`[data-world="${e.target.dataset.goworld}"]`)}
       else if(e.target.dataset.mapup!=null&&i>0){[C.maps[i-1],C.maps[i]]=[C.maps[i],C.maps[i-1]];commit();renderMaps()}
       else if(e.target.dataset.mapdel!=null){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Remove? Click again";return}C.maps.splice(i,1);commit();renderMaps();toast("Map removed · Ctrl+Z to undo")}}}
@@ -8531,7 +8612,7 @@ const App=(()=>{
     $("#aiStatus").textContent={claude:"Running inside Claude: Expand uses Claude directly. The API key isn't needed here.",api:"Using your API key from this browser.",none:"No connection: Expand fills in from the tables and gives you a prompt to copy into Claude."}[AI.mode()];
     $("#lastSaved").textContent=C.savedAt?`Last saved to file: ${new Date(C.savedAt).toLocaleString()}`:"Not saved to a file yet.";
     $("#linkedFile").innerHTML=FS_OK?(fileHandle?`Linked file: <b>${esc(fileHandle.name)}</b>. Save and Ctrl+S overwrite it.`:'<span class="muted">No linked file yet: the next Save asks where to keep it, then updates that same file.</span>'):'<span class="muted">This browser downloads a new dated file on each save (Chrome or Edge can update one file in place).</span>';
-    const ss=$("#syncSettings");ss.innerHTML=Sync.settingsHTML();Sync.bindSettings(ss);
+    const ss=$("#syncSettings");ss.innerHTML=Sync.settingsHTML();Sync.bindSettings(ss);const ls=$("#liveSettings");ls.innerHTML=Live.settingsHTML();Live.bindSettings(ls);
     const fb=$("#fbSettings");fb.innerHTML=Feedback.settingsHTML();Feedback.bindSettings(fb);const cs=$("#cpSettings");cs.innerHTML=Standing.settingsHTML();Standing.bindSettings(cs);
     $("#unlinkFile").hidden=!fileHandle;$("#saveAsNew").hidden=!FS_OK;renderBackups();
     loadTblEditor();
@@ -8654,7 +8735,7 @@ const App=(()=>{
     $("#hdrMore summary").addEventListener("click",()=>{$("#hdrSync").textContent=Sync.status()||""});
     $("#pwForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);if(f.get("pw")!==f.get("pw2")){toast("Passwords don't match");return}S.dmHash=await hashPw(f.get("pw"));lsSet("ygh.dm",S.dmHash);commit();e.target.reset();toast("Password changed. Save so it travels with the campaign")};
     $("#lockNow").onclick=lockDM;
-    Jobs.bind();Upgrades.bind();Roster.bind();bind();bindSearch();banner();undoBtn();render();Sync.start();Updater.start();
+    Jobs.bind();Upgrades.bind();Roster.bind();bind();bindSearch();banner();undoBtn();render();Sync.start();Updater.start();Live.start();
     if(window.claude?.use){
       try{AI.sample=await claude.use("sample")}catch(e){AI.sample=null}
       try{downloads=await claude.use("downloads")}catch(e){downloads=null}
