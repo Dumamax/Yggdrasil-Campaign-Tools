@@ -93,7 +93,7 @@ table.map{border-collapse:collapse}
 table.map td,table.map th{padding:3px 8px;text-align:left}
 table.map th{color:var(--mute);font-weight:600;font-size:14px}
 textarea.json{width:100%;min-height:360px;font:13px ui-monospace,Menlo,monospace}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--leaf);color:#13200e;padding:6px 14px;border-radius:6px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--leaf);color:#13200e;padding:6px 14px;border-radius:6px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1000;max-width:min(560px,92vw);text-align:center}
 .toast.show{opacity:1}
 .hint{font-size:14px;color:var(--mute);margin:4px 0 0}
 .preview{background:#f3ead6;border-radius:8px;padding:10px;overflow:auto}
@@ -167,7 +167,7 @@ nav button,.btn{transition:background .15s,border-color .15s,color .15s,transfor
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(214,168,74,.25)}
 .card{transition:border-color .15s,box-shadow .15s}
 .card:hover{border-color:#5d5140}
-.toast{bottom:22px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.toast{box-shadow:0 6px 18px rgba(0,0,0,.45)}
 table.ref td:first-child{min-width:11em}
 .print-opts{align-items:stretch}
 .print-opts fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 12px 8px;margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
@@ -229,7 +229,7 @@ body.mobile nav button .lbl{display:none}body.mobile nav button .slbl{display:bl
 body.mobile nav button.on{background:none;color:var(--gold)}
 body.mobile nav button.on svg.ico{filter:drop-shadow(0 0 6px rgba(214,168,74,.5))}
 body.mobile main{padding:10px 10px calc(92px + env(safe-area-inset-bottom))}
-body.mobile .toast{bottom:calc(84px + env(safe-area-inset-bottom));max-width:92vw;text-align:center}
+body.mobile .toast{top:calc(10px + env(safe-area-inset-top))}
 /* controls become a two-column form */
 body.mobile .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;align-items:end}
 body.mobile .controls>*{min-width:0;margin-left:0!important}
@@ -1322,7 +1322,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 14:31";
+const BUILD="Dec 05 14:36";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
