@@ -17,7 +17,7 @@ const Standing=(()=>{
   /* ---- actions ---- */
   function completeJob(h,ok=true){if(h.done)return;h.done=ok?"success":"failed";h.doneAt=Date.now();h.kept=true;
     const p=ok?jobPts(h):Math.round(jobPts(h)*(cfg().failPct||0)/100);
-    log("Job",`${ok?"Completed":"Failed"}: ${Jobs.hookTitle(h)} (${h.patron?.name||"patron"})`,p,{jobId:h.id});
+    log("Job",`${ok?"Completed":"Failed"}: ${Jobs.playerTitle(h)} (${h.patron?.name||"patron"})`,p,{jobId:h.id});
     toast(p?`+${p} ${cfg().short}${ok?"":" (failed job)"}${ready()?` · Ready to rise to ${rankName(S.tierRank+1)}!`:""}`:"Job marked failed")}
   function reopenJob(h){const i=G().log.findIndex(e=>e.jobId===h.id&&e.kind==="Job");if(i>=0){G().pts=Math.max(0,G().pts-G().log[i].pts);G().log.splice(i,1)}delete h.done;delete h.doneAt}
   function promote(){const n=need();if(n==null)return;const from=rankName(S.tierRank);G().pts=Math.max(0,G().pts-n);S.tierRank++;

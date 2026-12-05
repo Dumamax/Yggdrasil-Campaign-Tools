@@ -39,7 +39,7 @@ const Jobs=(()=>{
   const OPEN_ODDS={Hunt:.85,Extermination:.85,Investigation:.3,"World Crisis":.3,Rescue:.15};
   const rollOpen=type=>Math.random()<(S.openOdds?.[type]??OPEN_ODDS[type]??.05);
   const isOpenJob=h=>h.open??(h.type==="Hunt"||h.type==="Extermination");
-  const onBoard=h=>h.final&&!h.done&&!(h.accepted&&!isOpenJob(h));
+  const onBoard=h=>h.final&&!h.done&&!h.accepted;
   function rollGold(r,size,p){const base=T.goldBaseByLevel[recLevel(r)]||100;
     const g=base*(T.sizes.goldMult[size]||1)*(T.patrons[p.cat].wealth||1)*(0.75+Math.random()*0.5);return g<20?Math.round(g):Math.round(g/5)*5}
   const guildFee=h=>Math.round(h.gold*S.feePct/100);
@@ -84,6 +84,9 @@ const Jobs=(()=>{
   function subjectOf(h){for(const t of T.objectives[h.type]||[]){const {keys,rx}=tplRx(t),m=rx.exec(h.objective||"");if(!m)continue;
       const k=SUBJ.find(k=>keys.includes(k));if(k)return titleCase(m[keys.indexOf(k)+1]);}return null}
   const hookTitle=h=>{if(h.expanded?.title||h.title)return h.expanded?.title||h.title;const s=subjectOf(h);return s?`${h.type}: ${s}`:`${h.type} for ${titleCase(h.patron.arch)}`};
+  /* players see the plain table title and notice until the DM adds the quest to the party's quests (h.accepted) */
+  const plainTitle=h=>{if(h.title)return h.title;const s=subjectOf(h);return s?`${h.type}: ${s}`:`${h.type} for ${titleCase(h.patron.arch)}`};
+  const playerTitle=h=>h.accepted?hookTitle(h):plainTitle(h);
   const hookSummary=h=>`${hookTitle(h)} [${rankName(h.rank)}, ${h.size}]. Patron: ${h.patron.name}, ${h.patron.arch} (${h.patron.cat}), who ${h.patron.quirk}. Wants the party to ${h.objective}. Location: ${h.location}${h.world.genre?` (${h.world.genre})`:""}: ${h.world.line}.${h.giverAt?` The patron can be found at ${Places.label(h.giverAt)} (${Places.blurb(h.giverAt)}).`:""}${h.site?` The job takes place at ${Places.label(h.site)} (${Places.blurb(h.site)}).`:""}${Worlds.label(h)?` The world is called ${Worlds.label(h)}.`:""}`;
   function prompt(h,b){return `You are helping a DM prep a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign.
 Setting: one universal World Tree (Yggdrasil) grows through the planes; branches rise into many worlds of many genres; a city sits at its base and inside it. Guilds rank Iron→Bronze→Silver→Gold→Platinum. The party belongs to a young Adventurer's Guild founded by Mordecai (gruff, sarcastic changeling). Tone: whimsical and strange with a hopeful heart. The DM runs about 1 fight per short rest, 2 per long rest.
@@ -169,14 +172,14 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}${h.bonus?` <span class="muted">+ bonus</span>`:""}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Remove from the party's quests (simple notice back on the board)":"✓ Add to the party's quests (players see the full name and details)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
     const d=document.createElement("div");d.className="card"+(h.final?" final":h.kept?" kept":"");d.dataset.job=h.id;
     const b=budget(h),t=tierOf(h.rank),x=h.expanded,wb=h.worldBlock;
     d.innerHTML=`<h3${compact?"":' class="tog" data-act="toggle" title="Collapse"'}>${compact?"":'<span class="chev" data-act="toggle">▾</span>'}${esc(hookTitle(h))}</h3>
-    <div class="badges"><span class="badge t${t}">${rankName(h.rank)}</span><span class="badge">${h.size} · ${esc(T.sizes.blurb[h.size]||"")}</span><span class="badge">Rec. lvl ${recLevel(h.rank)}</span><span class="badge">+${Standing.jobPts(h)} ${esc(Standing.short())}</span>${h.done?`<span class="badge ${h.done==="success"?"leaf":"red"}">${h.done==="success"?"✓ Completed":"✗ Failed"}</span>`:""}${h.bounty?'<span class="badge gold">Bounty +20%</span>':""}<span class="badge open-tog" data-act="opentog" title="Open: anyone may take it and the notice shows the job site. By arrangement: apply with the patron; comes off the board once accepted. Click to switch.">${isOpenJob(h)?"Open notice":"By arrangement"}</span>${h.accepted&&!isOpenJob(h)?'<span class="badge gold">Accepted</span>':""}${h.final?'<span class="badge leaf">Final</span>':""}</div>
+    <div class="badges"><span class="badge t${t}">${rankName(h.rank)}</span><span class="badge">${h.size} · ${esc(T.sizes.blurb[h.size]||"")}</span><span class="badge">Rec. lvl ${recLevel(h.rank)}</span><span class="badge">+${Standing.jobPts(h)} ${esc(Standing.short())}</span>${h.done?`<span class="badge ${h.done==="success"?"leaf":"red"}">${h.done==="success"?"✓ Completed":"✗ Failed"}</span>`:""}${h.bounty?'<span class="badge gold">Bounty +20%</span>':""}${h.accepted?'<span class="badge gold">Party\'s quest</span>':""}<span class="badge open-tog" data-act="opentog" title="Open: anyone may take it and the notice shows the job site. By arrangement: apply with the patron; comes off the board once accepted. Click to switch.">${isOpenJob(h)?"Open notice":"By arrangement"}</span>${h.accepted&&!isOpenJob(h)?'<span class="badge gold">Accepted</span>':""}${h.final?'<span class="badge leaf">Final</span>':""}</div>
     <div class="row"><b>Where:</b> ${esc(h.location)}${h.world.genre?` · <i>${esc(h.world.genre)}</i>`:""}${compact?"":'<span class="reroll" data-f="world" title="Reroll world">↻</span>'}<br>${esc(h.world.line)}
       ${h.world.genre&&!compact?`<span class="reroll" data-act="wb">${wb?"hide details":"＋ world details"}</span>`:""}</div>
     ${wb?`<div class="worldblock">${esc(wb.magic)}. Local power: ${esc(wb.faction)}. Threat: ${esc(wb.threat)}.</div>`:""}
@@ -187,26 +190,29 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     <div class="row"><b>Reward:</b> ${fmt(h.gold)} gp + ${esc(h.incentive.item)} <span class="muted">(${h.incentive.rarity})</span>${compact?"":'<span class="reroll" data-f="incentive" title="Reroll incentive">↻</span>'}${h.bonus?`<br><b>Bonus:</b> ${esc(h.bonus.item)} <span class="muted">(${h.bonus.kind==="info"?"information":"favor"})</span>`:""}${compact?"":`<span class="reroll" data-f="bonus" title="${h.bonus?"Remove bonus":"Add a bonus favor or information"}">${h.bonus?"✕":"＋ bonus"}</span>`}<br><span class="muted">Guild fee: ${fmt(guildFee(h))} gp to the treasury</span></div>
     ${h.complication?`<div class="dm"><b>DM:</b> ${esc(h.complication)}${compact?"":'<span class="reroll" data-f="complication">↻</span>'}</div>`:""}
     ${x?expandedHTML(h,x,b):""}
+    ${encHTML(h,b,compact)}
     ${compact?"":`<div class="actions">
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Remove from the party's quests (simple notice back on the board)":"✓ Add to the party's quests (players see the full name and details)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;
   }
-  function onCardChange(h,ev){if(ev.target.dataset.wsel!=null){Worlds.setJobWorld(h,ev.target.value);App.render()}}
+  function onCardChange(h,ev){if(ev.target.dataset.wsel!=null){Worlds.setJobWorld(h,ev.target.value);App.render()}
+    else if(ev.target.dataset.enclink!=null&&ev.target.value){const en=C.encounters.find(e=>e.id===ev.target.value);if(en){en.jobId=h.id;commit();App.render();toast(`${en.name} linked to this quest`)}}}
   function onCardClick(h,ev){const f=ev.target.dataset.f,a=ev.target.dataset.act;if(!f&&!a)return;
       ev.target.closest("details.more")?.removeAttribute("open");
       if(a==="present"){Live.present("job",h.id);return}
+      if(/^enc/.test(a||"")){encAct(h,a,ev.target.dataset.v);return}
       if(a==="toggle"){setOpen(h,!isOpen(h));render();return}
       if(f)rerollField(h,f);
       else if(a==="wb")h.worldBlock=h.worldBlock?null:rollWorldBlock();
       else if(a==="expand"){if(!isOpen(h)){setOpen(h,true);render();expand(h,$(`[data-job="${h.id}"] [data-act="expand"]`));return}expand(h,ev.target);return}
       else if(a==="keep")h.kept=!h.kept;
       else if(a==="opentog"){h.open=!isOpenJob(h);toast(h.open?"Open notice: anyone may take it; the notice shows the job site":"By arrangement: apply with the patron; details on acceptance")}
-      else if(a==="accept")h.accepted=!h.accepted;
+      else if(a==="accept"){h.accepted=!h.accepted;Sync.soon();toast(h.accepted?"Added to the party's quests: players now see its full name and notice":"Back on the board as a plain notice")}
       else if(a==="final"){h.final=!h.final;if(h.final){h.kept=true;const w=Worlds.forJob(h);NPCs.fromPatron(h,true);if(w)setTimeout(()=>toast(`World: ${w.name}, through ${w.gate}`),0)}}
       else if(a==="savenpc")NPCs.fromPatron(h);
       else if(a==="pguild"){const m=NPCs.fromPatron(h,true);if(NPCs.isMember(m)){toast(`${m.name} is already in the guild`);return}NPCs.addToGuild(m);return}
@@ -224,17 +230,58 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       commit();App.render()}
   function patronLinks(h){const m=h.patron.npcId&&C.roster.find(x=>x.id===h.patron.npcId);
     return ` ${m?'<span class="badge leaf">saved NPC</span>':'<span class="reroll" data-act="savenpc" title="Save the patron to Roster → NPCs">save NPC</span>'} <span class="reroll" data-act="usenpc" title="Use a saved NPC as the patron">⇄ use NPC</span> ${m&&NPCs.isMember(m)?"":'<span class="reroll" data-act="pguild" title="Add the patron to the guild">＋ guild</span>'}`}
+  /* ---------- quest encounters (DM only): saved = C.encounters with jobId, ideas = Claude's builds not saved yet ---------- */
+  const ideas=h=>[...(h.expanded?.encounters||[]).map((e,i)=>({e,k:"x"+i})),...(h.encIdeas||[]).map((e,i)=>({e,k:"i"+i}))];
+  const ideaAt=(h,k)=>k[0]==="x"?[h.expanded.encounters,+k.slice(1)]:[h.encIdeas,+k.slice(1)];
+  function encHTML(h,b,compact){const S0=C.encounters.filter(e=>e.jobId===h.id),I=compact?[]:ideas(h),others=C.encounters.filter(e=>e.jobId!==h.id);
+    if(compact&&!S0.length)return "";
+    return `<div class="q-enc"><h4>Encounters <span class="badge">DM only</span></h4>
+      ${!compact?`<div class="muted q-enc-b">Budget for ${S.partySize} × lvl ${S.partyLevel}: Low ${fmt(b.low)} · Moderate ${fmt(b.mod)} · High ${fmt(b.high)} XP</div>`:""}
+      ${S0.map(en=>{const d=Bestiary.difficulty(en);return `<div class="q-encs"><div><b>${esc(en.name)}</b> <span class="badge ${d.cls}">${esc(d.lab)} · ${fmt(d.xp)} XP</span><br><span>${esc(Bestiary.summary(en)||"No monsters yet")}</span>${en.note?`<br><i class="muted">${esc(en.note)}</i>`:""}</div>
+        <div class="actions"><button class="btn small primary" data-act="encrun" data-v="${en.id}">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${compact?"":`<button class="btn small" data-act="encedit" data-v="${en.id}">Edit</button><button class="btn small ghost" data-act="encunlink" data-v="${en.id}" title="Unlink from this quest (keeps it in the Bestiary)">✕</button>`}</div></div>`}).join("")}
+      ${I.length?`<div class="q-ideas"><div class="muted">Ideas from Claude: save the ones you like.</div>${I.map(({e,k})=>`<div class="q-idea"><div><b>${esc(e.name)}</b> <span class="muted">(${esc(e.difficulty||"?")}, ${fmt(+e.xp||0)} XP)</span>: ${esc(e.monsters)}${e.reskin?`<br><i class="muted">${esc(e.reskin)}</i>`:""}</div>
+        <div class="actions"><button class="btn small primary" data-act="encsave" data-v="${k}">Save</button><button class="btn small ghost" data-act="encdrop" data-v="${k}" title="Remove this idea">✕</button></div></div>`).join("")}</div>`:""}
+      ${!S0.length&&!I.length?'<p class="muted">No encounters yet. Ask Claude for ideas, build one, or link one from the Bestiary.</p>':""}
+      ${compact?"":`<div class="actions"><button class="btn small" data-act="encmore">✦ Suggest encounters</button><button class="btn small" data-act="encnew">＋ Build one</button>
+        ${others.length?`<select data-enclink><option value="">Link an encounter…</option>${others.map(e=>`<option value="${e.id}">${esc(e.name)}${e.jobId?" (on another quest)":""}</option>`).join("")}</select>`:""}</div>`}</div>`}
+  function encPrompt(h,b,req){const have=[...C.encounters.filter(e=>e.jobId===h.id).map(e=>`${e.name}: ${Bestiary.summary(e)}`),...ideas(h).map(({e})=>`${e.name}: ${e.monsters}`)];
+    return `You are helping a DM prep fights for a D&D 5e job (2024 rules and Monster Manual preferred; 2014 monsters allowed; official monsters only, balanced by the rules). Guild campaign around a World Tree whose branches reach worlds of every genre. Tone: whimsical and strange with a hopeful heart.
+JOB: ${hookSummary(h)}${h.expanded?.summary?`\nPREP SUMMARY: ${h.expanded.summary}`:""}${h.complication?`\nDM-only complication: ${h.complication}`:""}
+Party: ${S.partySize} characters of level ${S.partyLevel}. XP budget per encounter (2024 DMG): Low ${b.low}, Moderate ${b.mod}, High ${b.high}.
+${have.length?`Already planned (don't repeat these):\n- ${have.join("\n- ")}\n`:""}${req?`The DM asks for: ${req}\n`:""}
+Return ONLY JSON: {"encounters": [3 new builds that fit this job: {"name": short scene name, "difficulty": "Low"|"Moderate"|"High", "monsters": "e.g. 2 × Gnoll, 1 × Hyena" using exact official monster names, "xp": total XP number within the budget for its difficulty, "reskin": one sentence on how it looks and plays in this world}]}`}
+  function suggestEnc(h){const b=budget(h);
+    const m=modal(`<h2>Suggest encounters</h2><p class="muted">${esc(hookTitle(h))}. Claude suggests 3 new fights for this quest. Optional: say what you want.</p>
+      <textarea class="ae-req" rows="3" style="width:100%" placeholder="e.g. one fight on a rope bridge · something that can be talked down · a tough boss for the end"></textarea>
+      <div class="actions"><button class="btn primary" data-a="go">${AI.mode()==="none"?"Make Claude prompt":"✦ Suggest with Claude"}</button><button class="btn" data-a="x">Cancel</button></div><div class="ae-fb"></div>`);
+    const ta=m.el.querySelector("textarea"),go=m.el.querySelector('[data-a="go"]'),fb=m.el.querySelector(".ae-fb");m.el.querySelector('[data-a="x"]').onclick=m.close;
+    const done=r=>{const L=(r.encounters||[]).filter(e=>e&&e.monsters);if(!L.length)return toast("No encounters in that reply");
+      if(h.expanded){(h.expanded.encounters=h.expanded.encounters||[]).push(...L)}else(h.encIdeas=h.encIdeas||[]).push(...L);m.close();commit();App.render();toast(`${L.length} encounter ideas added`)};
+    const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);fb.appendChild(pasteBox(done));go.disabled=false};
+    go.onclick=async()=>{const pr=encPrompt(h,b,ta.value.trim());if(AI.mode()==="none")return manual(pr,"No Claude connection: copy the prompt into Claude, then paste its reply here.");
+      go.disabled=true;go.innerHTML='<span class="spin">✦</span> Thinking…';try{done(await AI.json(pr))}catch(e){manual(pr,`Claude couldn't do this one (${e.message}). You can copy the prompt and paste a result.`)}}}
+  async function encAct(h,a,v){
+    if(a==="encrun"){if(!Home.isPinned("enc",v))Home.toggle("enc",v);commit();App.go("home",`.tile[data-ref="${v}"]`);return}
+    if(a==="encedit"){App.go("bestiary",`[data-enc="${v}"]`);return}
+    if(a==="encunlink"){const en=C.encounters.find(e=>e.id===v);if(en){en.jobId="";commit();App.render();toast(`${en.name} unlinked (still in the Bestiary)`)}return}
+    if(a==="encnew"){const en={id:uid(),name:`${hookTitle(h)}: fight ${C.encounters.filter(e=>e.jobId===h.id).length+1}`,jobId:h.id,groups:[]};C.encounters.unshift(en);commit();App.go("bestiary",`[data-enc="${en.id}"]`);return}
+    if(a==="encmore")return suggestEnc(h);
+    const [L,i]=ideaAt(h,v),e=L&&L[i];if(!e)return;
+    if(a==="encdrop"){L.splice(i,1);commit();App.render();return}
+    if(a==="encsave"){const {missing}=await Bestiary.fromText(e.name,e.monsters,h.id,e.reskin||"");L.splice(i,1);commit();App.render();
+      toast(missing.length?`Saved; not in the Bestiary yet: ${missing.join(", ")}`:`${e.name} saved to this quest`)}}
   function expandedHTML(h,x,b){
     return `<div class="expanded">${x.note?`<p class="muted">${esc(x.note)}</p>`:""}
      ${x.summary?`<p>${esc(x.summary)}</p>`:""}
      <h4>Beats</h4><ol>${(x.beats||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
      <h4>Encounters</h4>
      <div class="muted" style="font-size:14.5px">Budget for ${S.partySize} × lvl ${S.partyLevel}: Low ${fmt(b.low)} · Moderate ${fmt(b.mod)} · High ${fmt(b.high)} XP. ${esc(b.plan)}.</div>
-     ${(x.encounters||[]).length?`<ul>${x.encounters.map(e=>`<li><b>${esc(e.name)}</b> (${esc(e.difficulty)}, ${fmt(+e.xp||0)} XP): ${esc(e.monsters)}<br><i class="muted">${esc(e.reskin||"")}</i></li>`).join("")}</ul>`:'<p class="muted">Pick monsters within the budget.</p>'}
+     <p class="muted" style="font-size:14.5px">Claude's ideas and your saved fights are in the Encounters section below.</p>
+     ${x.notice&&!h.accepted?`<p class="muted" style="font-size:14.5px">Players still see the plain notice${h.final?"":" (once it's final)"}. The title and notice Claude wrote show up for them when you add this to the party's quests (⋯ menu).</p>`:""}
      ${x.complication?`<div class="dm"><b>Complication:</b> ${esc(x.complication)}</div>`:""}
      <h4>Reward</h4><p>${fmt(h.gold)} gp + ${esc(h.incentive.item)} (${h.incentive.rarity})${h.bonus?`. Bonus: ${esc(h.bonus.item)}`:""}. ${esc(x.rewardNote||"")}</p></div>`;
   }
-  const noticeData=h=>h.expanded?.notice||basicNotice(h);
+  const noticeData=h=>Object.assign({},h.accepted&&h.expanded?.notice||basicNotice(h),{signature:h.patron.name}); // the signature is always just the patron's name
   function noticeWhere(h){const where=h.site?Places.label(h.site):Worlds.label(h)||(h.world?.genre?"Another world (gate assigned by the Guild)":h.location);
     const giver=h.giverAt?`${esc(h.patron.name)}, ${esc(Places.label(h.giverAt))}`:esc(h.patron.name);
     if(isOpenJob(h)||h.accepted)return `<div class="nwhere"><div><b>Job site:</b> ${esc(where)}</div><div><b>${h.accepted&&!isOpenJob(h)?"Contact:":"Questions?"}</b> ${h.accepted&&!isOpenJob(h)?giver:`Find ${giver}.`}</div></div>`;
@@ -257,7 +304,7 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
     if(x){s+=`\n\n${x.summary||""}\nBeats:\n${(x.beats||[]).map((t,i)=>`${i+1}. ${t}`).join("\n")}\nBudget: Low ${b.low} / Moderate ${b.mod} / High ${b.high} XP. ${b.plan}`;
       (x.encounters||[]).forEach(e=>s+=`\n- ${e.name} (${e.difficulty}, ${e.xp} XP): ${e.monsters}. ${e.reskin||""}`)}
     return s}
-  function acceptedHTML(){const f=C.jobs.filter(h=>h.final&&!h.done&&h.accepted&&!isOpenJob(h));if(!f.length)return "";
+  function acceptedHTML(){const f=C.jobs.filter(h=>h.final&&!h.done&&h.accepted);if(!f.length)return "";
     return `<h2 class="pv-h">Our guild's quests</h2><div class="pr-notices">${f.map(h=>`<div class="pr-notice accepted" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
   function noticesPrintHTML(){const f=C.jobs.filter(onBoard);if(!f.length)return "";
     return `<div class="pr-notices">${f.map(h=>`<div class="pr-notice" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
@@ -278,5 +325,5 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
     $("#vDM").onclick=()=>{UI.jobView="dm";saveUI();initControls();render()};
     $("#vNotice").onclick=()=>{UI.jobView="notice";saveUI();initControls();render()};
   }
-  return {reloadTables,render,initControls,bind,dmCard,hookTitle,setOpen,budget,noticesPrintHTML,acceptedHTML,isOpenJob,PRINT_CSS,genName,rollGenre,tables:()=>T};
+  return {reloadTables,render,initControls,bind,dmCard,hookTitle,playerTitle,setOpen,budget,noticesPrintHTML,acceptedHTML,isOpenJob,PRINT_CSS,genName,rollGenre,tables:()=>T};
 })();

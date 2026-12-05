@@ -17,7 +17,7 @@ const Live=(()=>{
   const R=p=>F.D.ref(db,`live/${KEY}/${p}`);
   const find=(t,id)=>({npc:C.roster,pc:C.roster,map:C.maps,job:C.jobs,shop:C.shops}[t]||[]).find(x=>x.id===id);
   const isOn=(t,o)=>t==="pc"?true:t==="npc"?!!o.shown:t==="map"?!o.hidden:t==="job"?!!o.final&&!o.done:!!o.kept; // what players can see
-  const nameOf=(t,o)=>t==="job"?Jobs.hookTitle(o):o.name||(t==="map"?"Map":"it");
+  const nameOf=(t,o)=>t==="job"?Jobs.playerTitle(o):o.name||(t==="map"?"Map":"it");
   const put=(t,o,v)=>{if(t==="npc")o.shown=v;else o.hidden=!v};
   const savedMs=()=>Date.parse(C.savedAt||0)||0;
 

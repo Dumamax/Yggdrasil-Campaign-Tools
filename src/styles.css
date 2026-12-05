@@ -753,3 +753,13 @@ a.elink{color:inherit;text-decoration:underline dotted var(--gold);text-underlin
 .qs-box.el-modal{width:min(560px,94vw)}
 body.mobile .cb-big b{font-size:40px}body.mobile .cb-grid{grid-template-columns:1fr}
 body.mobile .cb-prow{grid-template-columns:1fr auto}body.mobile .cb-prow .cb-pstat{grid-column:1/-1;grid-row:2}
+
+/* quest encounters (jobboard.js encHTML) */
+.q-enc{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-size:15.5px}
+.q-enc h4{margin:2px 0 4px;font:600 14px "Cinzel",serif;color:var(--leaf);letter-spacing:.03em;display:flex;gap:8px;align-items:center}
+.q-enc-b{font-size:14px;margin-bottom:4px}
+.q-encs,.q-idea{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(74,64,51,.5)}
+.q-encs>div:first-child,.q-idea>div:first-child{flex:1;min-width:0}.q-encs .actions,.q-idea .actions{flex-wrap:nowrap;margin:0}
+.q-ideas{margin-top:4px;padding:4px 8px;border-left:2px solid var(--gold);background:rgba(214,168,74,.05)}
+.enc-note{font-size:14px;margin:2px 0}
+body.mobile .q-encs,body.mobile .q-idea{flex-direction:column}

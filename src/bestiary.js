@@ -182,11 +182,20 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
   function difficulty(en){const xp=en.groups.reduce((a,g)=>a+xpOf(get(g.mid)||{})*g.n,0),lv=Math.min(20,Math.max(1,+S.partyLevel||1)),n=Math.max(1,+S.partySize||4),[lo,mo,hi]=BUDGET[lv].map(x=>x*n);
     const lab=xp===0?"Empty":xp<lo?"Easy (under Low)":xp<mo?"Low":xp<hi?"Moderate":xp<=hi*1.05?"High":"Beyond High (very deadly)";
     const cls=xp<mo?"leaf":xp<hi?"gold":"red";return {xp,lab,cls,txt:`${fmt(xp)} XP · <b>${lab}</b> for ${n} level-${lv} characters <span class="muted">(Low ${fmt(lo)} · Moderate ${fmt(mo)} · High ${fmt(hi)})</span>`}}
-  function renderEnc(){const h=$("#encList");if(!h)return;const J=C.jobs.filter(j=>j.kept||j.final);
+  /* "2 × Gnoll (CR 1/2), 1 × Hyena" → groups; names not in the Bestiary come back in missing */
+  async function fromText(name,txt,jobId,note){try{await load()}catch(e){}const groups=[],missing=[];
+    String(txt||"").split(/,|;|\band\b|\+/).map(x=>x.trim()).filter(Boolean).forEach(part=>{
+      const mm=part.match(/^(\d+)\s*(?:[×x*]\s*)?(.+)$/i),n=mm?+mm[1]:1,raw=(mm?mm[2]:part).replace(/\(.*?\)/g,"").trim(),k=raw.toLowerCase();
+      const cands=[k,k.replace(/ies$/,"y"),k.replace(/ves$/,"f"),k.replace(/ves$/,"fe"),k.replace(/es$/,""),k.replace(/s$/,"")],m=all().find(z=>cands.includes(z.name.toLowerCase()));
+      if(!m){if(raw)missing.push(n>1?`${n} × ${raw}`:raw);return}const g=groups.find(z=>z.mid===m.id);if(g)g.n+=n;else groups.push({mid:m.id,n})});
+    const en={id:uid(),name:name||`Encounter ${encs().length+1}`,jobId:jobId||"",groups,note:note||"",missing};syncLive(en);encs().unshift(en);return {en,missing}}
+  const summary=en=>en.groups.map(g=>`${g.n} × ${get(g.mid)?.name||"?"}`).concat((en.missing||[]).map(x=>x+" (not in Bestiary)")).join(", ");
+  function renderEnc(){const h=$("#encList");if(!h)return;const J=C.jobs.filter(j=>j.kept||j.final||encs().some(e=>e.jobId===j.id));
     h.innerHTML=encs().length?encs().map(en=>{const d=difficulty(en);return `<div class="card enc-card" data-enc="${en.id}">
       <div class="bx-row"><input class="enc-name" data-e="name" value="${esc(en.name)}"><select data-e="job"><option value="">— no quest —</option>${J.map(j=>`<option value="${j.id}"${en.jobId===j.id?" selected":""}>${esc(Jobs.hookTitle(j))}</option>`).join("")}</select></div>
       <div class="enc-groups">${en.groups.map((g,i)=>{const m=get(g.mid);return `<div class="enc-g"><a href="#" data-mon="${esc(g.mid)}">${esc(m?m.name:"(loading…)")}</a> <span class="muted">CR ${esc(m?.cr||"?")}</span>
         <span class="enc-n"><button class="btn small ghost" data-e="minus" data-i="${i}">−</button><b>${g.n}</b><button class="btn small ghost" data-e="plus" data-i="${i}">＋</button></span></div>`}).join("")||'<p class="muted">Add monsters: search below and open one, or type a name here.</p>'}</div>
+      ${en.note?`<div class="muted enc-note">${esc(en.note)}</div>`:""}${(en.missing||[]).length?`<div class="muted enc-note">Not in the Bestiary yet: ${esc(en.missing.join(", "))} (add them as your own monsters, then add them here)</div>`:""}
       <div class="bx-row"><input data-e="add" list="encNames" placeholder="＋ Add a monster by name" style="flex:1"></div>
       <div class="badge ${d.cls} enc-diff">${d.txt}</div>
       <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button><button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
@@ -251,4 +260,4 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
