@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T07:12:29.984Z",
+ "savedAt": "2026-12-05T07:12:54.771Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -448,6 +448,91 @@
   }
  ],
  "shops": [
+  {
+   "id": "f4s6pp5a",
+   "type": "Alchemist & Apothecary",
+   "custom": "",
+   "place": "The City (base bazaar)",
+   "wealth": "Modest",
+   "tier": 0,
+   "kept": true,
+   "ai": false,
+   "tagline": "",
+   "readAloud": "",
+   "prompt": null,
+   "note": null,
+   "staff": [
+    {
+     "name": "Sir Ilse Foxglove",
+     "role": "Alchemist",
+     "ancestry": "aarakocra",
+     "look": "thick-necked and square-jawed, with snow-white plumage with grey tips and a pierced eyebrow; in a bright yellow raincoat",
+     "personality": "bored and sarcastic",
+     "voice": "answers questions with exactly one word",
+     "want": "wants someone to tell them the truth about their past"
+    }
+   ],
+   "name": "Quiet Mortar Apothecary",
+   "look": {
+    "exterior": "A striped awning wedged between two bigger stalls",
+    "interior": "Jars of floating things watch from the shelves",
+    "sensory": "Sap-sweet air from the Tree mixes with lamp oil",
+    "detail": "The scales on the counter weigh honesty as well as goods"
+   },
+   "stock": [
+    {
+     "name": "Smelling salts",
+     "price": 0.56,
+     "desc": "Wakes the unconscious and annoys the dead.",
+     "rarity": null
+    },
+    {
+     "name": "Hangover cure",
+     "price": 0.95,
+     "desc": "Tastes worse than the hangover.",
+     "rarity": null
+    },
+    {
+     "name": "Acid (vial)",
+     "price": 27,
+     "desc": "Eats through locks and patience.",
+     "rarity": null
+    },
+    {
+     "name": "Alchemist's supplies",
+     "price": 46,
+     "desc": "Glassware, burners, and reagents.",
+     "rarity": null
+    },
+    {
+     "name": "Potion of Healing",
+     "price": 49,
+     "desc": "Red, fizzy, cherry-flavored.",
+     "rarity": null
+    },
+    {
+     "name": "Basic poison (vial)",
+     "price": 105,
+     "desc": "Sold 'for pest control.'",
+     "rarity": null
+    },
+    {
+     "name": "Hat of Disguise",
+     "price": 395,
+     "desc": "Become someone else, at least on the outside.",
+     "rarity": "uncommon"
+    },
+    {
+     "name": "+1 Weapon",
+     "price": 490,
+     "desc": "A finely balanced blade or bow with a faint glow.",
+     "rarity": "uncommon"
+    }
+   ],
+   "quirk": "everything is sold with a story, whether you want it or not",
+   "rumor": "The owner is secretly the heir to a minor branch-world throne.",
+   "haggle": "Won't haggle, but gives a discount for interesting trade goods."
+  },
   {
    "id": "ym26s7vy",
    "type": "Food Stall & Bakery",
@@ -1666,7 +1751,8 @@
    "Anjali",
    "Xavi",
    "Juno",
-   "Arlo"
+   "Arlo",
+   "Ilse"
   ],
   "last": [
    "Mendoza",
@@ -1697,7 +1783,8 @@
    "Hartwell",
    "Winterbourne",
    "Eastwind",
-   "Singh"
+   "Singh",
+   "Foxglove"
   ],
   "nanc:Dark fantasy / grimdark": [
    "human"
@@ -1802,7 +1889,8 @@
    "orc",
    "thri-kreen",
    "hadozee",
-   "tortle"
+   "tortle",
+   "aarakocra"
   ],
   "slook": [
    "spectacles on a chain, pushed up into wild hair",
@@ -1820,19 +1908,22 @@
    "fiercely independent",
    "pious and earnest",
    "generous with time, stingy with coin",
-   "quietly observant, speaks rarely"
+   "quietly observant, speaks rarely",
+   "bored and sarcastic"
   ],
   "svoice": [
    "laughs at the end of every sentence",
    "calls everyone 'friend' in a slightly threatening way",
    "uses baby talk on adults, unironically",
-   "speaks like a town crier"
+   "speaks like a town crier",
+   "answers questions with exactly one word"
   ],
   "swant": [
    "is hunting for a specific rare coin",
    "is saving up to move the shop closer to the Tree",
    "wants a rare plant for a sick friend",
-   "wants their stolen name back (it's complicated)"
+   "wants their stolen name back (it's complicated)",
+   "wants someone to tell them the truth about their past"
   ],
   "lk:face": [
    "a nose like a hawk's beak",
@@ -1854,7 +1945,8 @@
    "three fingers on one hand",
    "a limp they don't talk about",
    "a sprinkle of glitter that never comes off",
-   "faint glowing runes on their wrists"
+   "faint glowing runes on their wrists",
+   "a pierced eyebrow"
   ],
   "lk:build": [
    "powerfully built, gentle-eyed",
@@ -1872,59 +1964,65 @@
    "tidy and compact",
    "small and wiry",
    "tall, with a permanent slouch",
-   "slight, easy to overlook"
+   "slight, easy to overlook",
+   "thick-necked and square-jawed"
   ],
   "shopname": [
    "{owner} & Kin, {kind}",
    "The {noun} & {noun2}",
-   "{kind} of the {adj} {noun}"
+   "{kind} of the {adj} {noun}",
+   "{adj} {noun} {kind}"
   ],
   "shopadj": [
    "Honest",
    "Velvet",
-   "Lopsided"
+   "Lopsided",
+   "Quiet"
   ],
   "sext:The City (base bazaar)": [
-   "a narrow storefront built into a root that broke through the street",
    "a tall, skinny shop with a crooked chimney and a hand-painted sign",
-   "a stall on stilts above the bazaar crowd, reached by rope ladder"
+   "a stall on stilts above the bazaar crowd, reached by rope ladder",
+   "a striped awning wedged between two bigger stalls"
   ],
   "sint:Alchemist & Apothecary": [
-   "bundles of drying herbs hang so low you have to duck",
-   "bubbling flasks on every surface, connected by glass tubing"
+   "bubbling flasks on every surface, connected by glass tubing",
+   "jars of floating things watch from the shelves"
   ],
   "ssen:The City (base bazaar)": [
-   "street-food smoke and haggling drift in from outside",
-   "bells from the Tree's entrance ring every hour"
+   "bells from the Tree's entrance ring every hour",
+   "sap-sweet air from the Tree mixes with lamp oil"
   ],
   "sdet": [
    "a portrait of the founder whose eyes follow gold, not people",
    "a 'You break it, you've adopted it' sign",
-   "a guest book signed by adventurers, some famous, some deceased"
+   "a guest book signed by adventurers, some famous, some deceased",
+   "the scales on the counter weigh honesty as well as goods"
   ],
   "smag:common": [
    "Rope of Mending"
   ],
   "stock:Alchemist & Apothecary": [
-   "Smelling salts",
-   "Basic poison (vial)",
-   "Alchemist's supplies",
-   "Holy water (flask)",
-   "Antitoxin",
-   "Healer's kit",
    "Sleep tonic",
    "Alchemist's fire",
-   "Glowsap lamp oil"
+   "Glowsap lamp oil",
+   "Hangover cure",
+   "Smelling salts",
+   "Potion of Healing",
+   "Basic poison (vial)",
+   "Acid (vial)",
+   "Alchemist's supplies"
   ],
   "squirk": [
    "a ghostly previous owner still offers unsolicited advice",
    "the stock changes completely every new moon",
-   "all receipts are written as tiny poems"
+   "all receipts are written as tiny poems",
+   "everything is sold with a story, whether you want it or not"
   ],
   "srumor": [
    "The owner would pay well for a rare ingredient from a dangerous world.",
    "Something in the back room was bought from a world that no longer exists.",
-   "Goods keep vanishing from the stockroom overnight, and the tracks are small."
+   "Goods keep vanishing from the stockroom overnight, and the tracks are small.",
+   "The owner is secretly the heir to a minor branch-world throne."
   ],
   "lk:fur": [
    "scruffy brown fur, groomed only on the face"
@@ -2139,7 +2237,8 @@
    "in a tailcoat over bare feet",
    "in a velvet jacket the colour of plums",
    "in a priest's stole over working clothes",
-   "in an apron of leather scorched black"
+   "in an apron of leather scorched black",
+   "in a bright yellow raincoat"
   ],
   "nanc:High fantasy": [
    "human",
@@ -2253,6 +2352,13 @@
    "Branch-world fruit",
    "Celebration cake",
    "Cook's utensils"
+  ],
+  "lk:feathers": [
+   "snow-white plumage with grey tips"
+  ],
+  "smag:uncommon": [
+   "Hat of Disguise",
+   "+1 Weapon"
   ]
  },
  "home": {
@@ -2328,7 +2434,7 @@
   },
   "a4pi8o": {
    "label": "Tablet / phone",
-   "at": 1796454749985,
+   "at": 1796454774771,
    "since": 1794731874461,
    "tabs": {
     "home": 10,
