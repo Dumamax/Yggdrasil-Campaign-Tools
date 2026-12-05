@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:52:49.917Z",
+ "savedAt": "2026-12-05T20:57:46.006Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2447,10 +2447,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796503969917,
+   "at": 1796504266007,
    "since": 1794728609411,
    "tabs": {
-    "home": 17,
+    "home": 18,
     "npcs": 23,
     "council": 9,
     "bestiary": 19,
@@ -2475,7 +2475,7 @@
     "home:resize": 28,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 26,
+    "monster:open": 33,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -2611,7 +2611,7 @@
    "actions": [
     [
      "Bite",
-     "Melee Attack Roll: +6, reach 10 ft. Hit: 11 (2d6 + 4) Piercing damage."
+     "Melee Attack Roll: +6, reach 10 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13). While Grappled, the target has the Restrained condition."
     ]
    ],
    "reskinOf": "Plesiosaurus",
@@ -2789,7 +2789,7 @@
      "n": 4
     }
    ],
-   "note": "The Plesiosaurus is the oversized croc, a long-snouted, moss-backed bruiser, and the Crocodiles are her half-grown brood, swimming through flooded reading rooms.",
+   "note": "The Mossback Crocodile is the oversized croc, a long-snouted, moss-backed bruiser, and the Crocodile Hatchlings are her half-grown brood, swimming through flooded reading rooms.",
    "missing": [],
    "live": {
     "cr": [
