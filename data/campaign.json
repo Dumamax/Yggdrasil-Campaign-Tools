@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T03:45:25.550Z",
+ "savedAt": "2026-12-05T03:52:54.000Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -116,7 +116,9 @@
     "kind": "favor",
     "rarity": "common",
     "item": "An introduction to a useful local"
-   }
+   },
+   "open": true,
+   "accepted": false
   },
   {
    "id": "kekr7d3d",
@@ -161,7 +163,9 @@
     "kind": "info",
     "rarity": "common",
     "item": "A hint about an upcoming Council job"
-   }
+   },
+   "open": false,
+   "accepted": false
   },
   {
    "id": "0kljjiu8",
@@ -200,7 +204,9 @@
    },
    "site": null,
    "bonus": null,
-   "worldId": "gc9hy2w6"
+   "worldId": "gc9hy2w6",
+   "open": false,
+   "accepted": false
   },
   {
    "id": "t4v72fnl",
@@ -245,7 +251,9 @@
     "kind": "favor",
     "rarity": "common",
     "item": "A small favor owed"
-   }
+   },
+   "open": false,
+   "accepted": false
   },
   {
    "id": "gyrt4g3l",
@@ -285,7 +293,9 @@
    "site": {
     "a": "tumbleroot",
     "p": "the Wanted Wall"
-   }
+   },
+   "open": false,
+   "accepted": false
   },
   {
    "id": "r63sw7dl",
@@ -336,7 +346,9 @@
     "rarity": "uncommon",
     "item": "A standing discount with the patron"
    },
-   "worldId": "k4ia6eeq"
+   "worldId": "k4ia6eeq",
+   "open": true,
+   "accepted": false
   },
   {
    "id": "blv57yvn",
@@ -385,7 +397,9 @@
      "req": "Can you have the reward be 2x Climbing Potions instead of only 1",
      "changes": "The incentive is now two Potions of Climbing (still common) instead of one; everything else is unchanged."
     }
-   ]
+   ],
+   "open": true,
+   "accepted": false
   },
   {
    "id": "p0ivlk60",
@@ -428,7 +442,9 @@
     "rarity": "common",
     "item": "A spare room whenever you're in town"
    },
-   "worldId": "hb89fhb4"
+   "worldId": "hb89fhb4",
+   "open": false,
+   "accepted": false
   }
  ],
  "shops": [],
