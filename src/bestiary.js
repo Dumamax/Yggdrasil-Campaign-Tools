@@ -126,7 +126,7 @@ const Bestiary=(()=>{
     if(ex){ex.n+=g.n;en.groups.splice(en.groups.indexOf(g),1)}else g.mid=newId;
     (en.live?.cr||[]).forEach(c=>{if(c.mid===oldId){c.mid=newId;c.k=c.k.replace(oldId,newId)}});if(en.skins)delete en.skins[oldId];
     refreshLive(en,newId);commit();renderEnc();if(UI.tab==="home")Home.render();toast(`${en.name} now uses ${get(newId)?.name||"the new monster"}`)}
-  function save(m,quiet){const i=mine().findIndex(z=>z.id===m.id);if(i>=0)mine()[i]=m;else{m.id=m.id||uid();mine().unshift(m)}encs().forEach(en=>{if(en.groups.some(g=>g.mid===m.id))refreshLive(en,m.id)});commit();if(!quiet)toast(`${m.name} saved to the Bestiary`);F().src="all";rerender();return m}
+  function save(m,quiet){const i=mine().findIndex(z=>z.id===m.id);if(i>=0)mine()[i]=m;else{m.id=m.id||uid();mine().unshift(m)}encs().forEach(en=>{resolveMissing(en);if(en.groups.some(g=>g.mid===m.id))refreshLive(en,m.id)});commit();if(!quiet)toast(`${m.name} saved to the Bestiary`);F().src="all";rerender();return m}
   function editor(m0,after){const m=m0?clone(m0):{name:"",size:"Medium",type:"",align:"",ac:12,hp:10,hd:"3d8",speed:"30 ft.",ab:[10,10,10,10,10,10],cr:"1",src:"Homebrew"};
     const fld=(k,l,w)=>`<label${w?` style="flex:${w}"`:""}>${l}<input name="${k}" value="${esc(m[k]??"")}"></label>`;
     const md=modal(`<h2>${m0&&m0.id?"Edit":"New"} monster</h2><form class="bx-form"><div class="bx-row">${fld("name","Name",3)}${fld("cr","CR",1)}</div>
@@ -233,11 +233,19 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
   async function fromText(name,txt,jobId,note){try{await load()}catch(e){}const groups=[],missing=[];
     String(txt||"").split(/,|;|\band\b|\+/).map(x=>x.trim()).filter(Boolean).forEach(part=>{
       const mm=part.match(/^(\d+)\s*(?:[×x*]\s*)?(.+)$/i),n=mm?+mm[1]:1,raw=(mm?mm[2]:part).replace(/\(.*?\)/g,"").trim(),k=raw.toLowerCase();
-      const cands=[k,k.replace(/ies$/,"y"),k.replace(/ves$/,"f"),k.replace(/ves$/,"fe"),k.replace(/es$/,""),k.replace(/s$/,"")],m=all().find(z=>cands.includes(z.name.toLowerCase()));
+      const m=byName(raw);
       if(!m){if(raw)missing.push(n>1?`${n} × ${raw}`:raw);return}const g=groups.find(z=>z.mid===m.id);if(g)g.n+=n;else groups.push({mid:m.id,n})});
     const en={id:uid(),name:name||`Encounter ${encs().length+1}`,jobId:jobId||"",groups,note:note||"",missing};syncLive(en);encs().unshift(en);return {en,missing}}
+  /* a typed monster name ("Wolves", "Myconid Adult") → a Bestiary monster, plurals handled; own monsters win over free-rules ones */
+  function byName(raw){const k=String(raw||"").replace(/\(.*?\)/g,"").trim().toLowerCase();if(!k)return null;
+    const cands=[k,k.replace(/ies$/,"y"),k.replace(/ves$/,"f"),k.replace(/ves$/,"fe"),k.replace(/es$/,""),k.replace(/s$/,"")];return all().find(z=>cands.includes(z.name.toLowerCase()))||null}
+  /* "not in the Bestiary yet" entries clear themselves once that monster exists: already in the fight → dropped; in the Bestiary → added with its count */
+  function resolveMissing(en){if(!(en.missing||[]).length)return false;const keep=[];let ch=false;
+    en.missing.forEach(x=>{const mm=String(x).match(/^(\d+)\s*[×x*]\s*(.+)$/i),n=mm?+mm[1]:1,m=byName(mm?mm[2]:x);
+      if(!m){keep.push(x);return}ch=true;if(!en.groups.some(g=>g.mid===m.id||get(g.mid)?.name.toLowerCase()===m.name.toLowerCase()))en.groups.push({mid:m.id,n})});
+    if(ch){en.missing=keep;syncLive(en)}return ch}
   const summary=en=>en.groups.map(g=>{const n=get(g.mid)?.name||"?",sk=skinOf(en,g.mid);return `${g.n} × ${sk&&sk.name!==n?`${sk.name} (${n})`:n}`}).concat((en.missing||[]).map(x=>x+" (not in Bestiary)")).join(", ");
-  function renderEnc(){const h=$("#encList");if(!h)return;const J=C.jobs.filter(j=>j.kept||j.final||encs().some(e=>e.jobId===j.id));
+  function renderEnc(){const h=$("#encList");if(!h)return;if(encs().map(resolveMissing).some(Boolean))commit();const J=C.jobs.filter(j=>j.kept||j.final||encs().some(e=>e.jobId===j.id));
     h.innerHTML=encs().length?encs().map(en=>{const d=difficulty(en);return `<div class="card enc-card" data-enc="${en.id}">
       <div class="bx-row"><input class="enc-name" data-e="name" value="${esc(en.name)}"><select data-e="job"><option value="">— no quest —</option>${J.map(j=>`<option value="${j.id}"${en.jobId===j.id?" selected":""}>${esc(Jobs.hookTitle(j))}</option>`).join("")}</select></div>
       <div class="enc-groups">${en.groups.map((g,i)=>{const m=get(g.mid);return `<div class="enc-g"><a href="#" data-mon="${esc(g.mid)}">${esc(skinOf(en,g.mid)?.name||(m?m.name:"(loading…)"))}</a>${skinOf(en,g.mid)&&m&&skinOf(en,g.mid).name!==m.name?` <span class="muted">(${esc(m.name)})</span>`:""} <span class="muted">CR ${esc(m?.cr||"?")}</span>
@@ -346,4 +354,4 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {resolveMissing,groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();

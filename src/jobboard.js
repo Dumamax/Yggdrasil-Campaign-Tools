@@ -234,7 +234,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
   /* ---------- quest encounters (DM only): saved = C.encounters with jobId, ideas = Claude's builds not saved yet ---------- */
   const ideas=h=>[...(h.expanded?.encounters||[]).map((e,i)=>({e,k:"x"+i})),...(h.encIdeas||[]).map((e,i)=>({e,k:"i"+i}))];
   const ideaAt=(h,k)=>k[0]==="x"?[h.expanded.encounters,+k.slice(1)]:[h.encIdeas,+k.slice(1)];
-  function encHTML(h,b,compact){const S0=C.encounters.filter(e=>e.jobId===h.id),I=compact?[]:ideas(h),others=C.encounters.filter(e=>e.jobId!==h.id);
+  function encHTML(h,b,compact){const S0=C.encounters.filter(e=>e.jobId===h.id);if(S0.map(Bestiary.resolveMissing).some(Boolean))setTimeout(commit,0);const I=compact?[]:ideas(h),others=C.encounters.filter(e=>e.jobId!==h.id);
     if(compact&&!S0.length)return "";
     return `<div class="q-enc"><h4>Encounters <span class="badge">DM only</span></h4>
       ${!compact?`<div class="muted q-enc-b">Budget for ${S.partySize} × lvl ${S.partyLevel}: Low ${fmt(b.low)} · Moderate ${fmt(b.mod)} · High ${fmt(b.high)} XP</div>`:""}

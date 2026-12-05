@@ -811,3 +811,4 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .ra-req{display:block;margin:8px 0}.ra-req input{width:100%}
 .q-enc .actions{flex-wrap:wrap}.q-enc select{flex:1 1 160px;min-width:0;max-width:100%;width:100%;text-overflow:ellipsis}
 .card select{max-width:100%}
+.q-encs{flex-direction:column}.q-encs .actions{flex-wrap:wrap}
