@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T07:11:47.545Z",
+ "savedAt": "2026-12-05T07:12:29.984Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -447,7 +447,93 @@
    "accepted": false
   }
  ],
- "shops": [],
+ "shops": [
+  {
+   "id": "ym26s7vy",
+   "type": "Food Stall & Bakery",
+   "custom": "",
+   "place": "The City (base bazaar)",
+   "wealth": "Modest",
+   "tier": 0,
+   "kept": true,
+   "ai": false,
+   "tagline": "",
+   "readAloud": "",
+   "prompt": null,
+   "note": null,
+   "staff": [
+    {
+     "name": "Arlo Singh",
+     "role": "Head baker",
+     "ancestry": "tortle",
+     "look": "slight, easy to overlook, with dull green scales flecked with gold and faint glowing runes on their wrists; in an apron of leather scorched black",
+     "personality": "quietly observant, speaks rarely",
+     "voice": "speaks like a town crier",
+     "want": "wants their stolen name back (it's complicated)"
+    }
+   ],
+   "name": "Bakery of the Lopsided Pie",
+   "look": {
+    "exterior": "A stall on stilts above the bazaar crowd, reached by rope ladder",
+    "interior": "Jars of sweets in colors that don't exist on most worlds",
+    "sensory": "Bells from the Tree's entrance ring every hour",
+    "detail": "A guest book signed by adventurers, some famous, some deceased"
+   },
+   "stock": [
+    {
+     "name": "Loaf of bread",
+     "price": 0.02,
+     "desc": "Crusty and warm.",
+     "rarity": null
+    },
+    {
+     "name": "Honey cake",
+     "price": 0.1,
+     "desc": "Sticky, golden, beloved.",
+     "rarity": null
+    },
+    {
+     "name": "Branch-world fruit",
+     "price": 0.18,
+     "desc": "Tastes like music. Odd.",
+     "rarity": null
+    },
+    {
+     "name": "Spiced sausages (string)",
+     "price": 0.3,
+     "desc": "Smoky and hot.",
+     "rarity": null
+    },
+    {
+     "name": "Cook's utensils",
+     "price": 1.1,
+     "desc": "Pans, ladles, and a cleaver.",
+     "rarity": null
+    },
+    {
+     "name": "Picnic basket",
+     "price": 2.2,
+     "desc": "Everything for a party of four.",
+     "rarity": null
+    },
+    {
+     "name": "Trail rations (5 days)",
+     "price": 2.4,
+     "desc": "Dense, filling, keeps forever.",
+     "rarity": null
+    },
+    {
+     "name": "Celebration cake",
+     "price": 5,
+     "desc": "Custom message included.",
+     "rarity": null
+    }
+   ],
+   "quirk": "all receipts are written as tiny poems",
+   "rumor": "Goods keep vanishing from the stockroom overnight, and the tracks are small.",
+   "haggle": "Tough nut: DC 15 Persuasion; failure raises prices 10% for the day."
+  }
+ ],
  "guild": {
   "treasury": null,
   "owned": {
@@ -1579,7 +1665,8 @@
    "Bartholomew",
    "Anjali",
    "Xavi",
-   "Juno"
+   "Juno",
+   "Arlo"
   ],
   "last": [
    "Mendoza",
@@ -1609,7 +1696,8 @@
    "Kingsley",
    "Hartwell",
    "Winterbourne",
-   "Eastwind"
+   "Eastwind",
+   "Singh"
   ],
   "nanc:Dark fantasy / grimdark": [
    "human"
@@ -1713,7 +1801,8 @@
   "sanc": [
    "orc",
    "thri-kreen",
-   "hadozee"
+   "hadozee",
+   "tortle"
   ],
   "slook": [
    "spectacles on a chain, pushed up into wild hair",
@@ -1730,17 +1819,20 @@
   "spers": [
    "fiercely independent",
    "pious and earnest",
-   "generous with time, stingy with coin"
+   "generous with time, stingy with coin",
+   "quietly observant, speaks rarely"
   ],
   "svoice": [
    "laughs at the end of every sentence",
    "calls everyone 'friend' in a slightly threatening way",
-   "uses baby talk on adults, unironically"
+   "uses baby talk on adults, unironically",
+   "speaks like a town crier"
   ],
   "swant": [
    "is hunting for a specific rare coin",
    "is saving up to move the shop closer to the Tree",
-   "wants a rare plant for a sick friend"
+   "wants a rare plant for a sick friend",
+   "wants their stolen name back (it's complicated)"
   ],
   "lk:face": [
    "a nose like a hawk's beak",
@@ -1761,7 +1853,8 @@
    "hands covered in tiny cuts",
    "three fingers on one hand",
    "a limp they don't talk about",
-   "a sprinkle of glitter that never comes off"
+   "a sprinkle of glitter that never comes off",
+   "faint glowing runes on their wrists"
   ],
   "lk:build": [
    "powerfully built, gentle-eyed",
@@ -1778,31 +1871,36 @@
    "sturdy, with workman's hands",
    "tidy and compact",
    "small and wiry",
-   "tall, with a permanent slouch"
+   "tall, with a permanent slouch",
+   "slight, easy to overlook"
   ],
   "shopname": [
    "{owner} & Kin, {kind}",
-   "The {noun} & {noun2}"
+   "The {noun} & {noun2}",
+   "{kind} of the {adj} {noun}"
   ],
   "shopadj": [
    "Honest",
-   "Velvet"
+   "Velvet",
+   "Lopsided"
   ],
   "sext:The City (base bazaar)": [
    "a narrow storefront built into a root that broke through the street",
-   "a tall, skinny shop with a crooked chimney and a hand-painted sign"
+   "a tall, skinny shop with a crooked chimney and a hand-painted sign",
+   "a stall on stilts above the bazaar crowd, reached by rope ladder"
   ],
   "sint:Alchemist & Apothecary": [
    "bundles of drying herbs hang so low you have to duck",
    "bubbling flasks on every surface, connected by glass tubing"
   ],
   "ssen:The City (base bazaar)": [
-   "sap-sweet air from the Tree mixes with lamp oil",
-   "street-food smoke and haggling drift in from outside"
+   "street-food smoke and haggling drift in from outside",
+   "bells from the Tree's entrance ring every hour"
   ],
   "sdet": [
    "a portrait of the founder whose eyes follow gold, not people",
-   "a 'You break it, you've adopted it' sign"
+   "a 'You break it, you've adopted it' sign",
+   "a guest book signed by adventurers, some famous, some deceased"
   ],
   "smag:common": [
    "Rope of Mending"
@@ -1820,11 +1918,13 @@
   ],
   "squirk": [
    "a ghostly previous owner still offers unsolicited advice",
-   "the stock changes completely every new moon"
+   "the stock changes completely every new moon",
+   "all receipts are written as tiny poems"
   ],
   "srumor": [
    "The owner would pay well for a rare ingredient from a dangerous world.",
-   "Something in the back room was bought from a world that no longer exists."
+   "Something in the back room was bought from a world that no longer exists.",
+   "Goods keep vanishing from the stockroom overnight, and the tracks are small."
   ],
   "lk:fur": [
    "scruffy brown fur, groomed only on the face"
@@ -2038,7 +2138,8 @@
    "wearing a very large hat with a very small feather",
    "in a tailcoat over bare feet",
    "in a velvet jacket the colour of plums",
-   "in a priest's stole over working clothes"
+   "in a priest's stole over working clothes",
+   "in an apron of leather scorched black"
   ],
   "nanc:High fantasy": [
    "human",
@@ -2114,7 +2215,8 @@
   "lk:scales": [
    "scales polished to a mirror shine",
    "scales painted with tribal swirls",
-   "a frill that flushes colour when they lie"
+   "a frill that flushes colour when they lie",
+   "dull green scales flecked with gold"
   ],
   "nanc:Steampunk / gaslamp": [
    "half-elf",
@@ -2139,6 +2241,18 @@
    "quicklings",
    "twig blights",
    "myconid squatters"
+  ],
+  "sint:Food Stall & Bakery": [
+   "jars of sweets in colors that don't exist on most worlds"
+  ],
+  "stock:Food Stall & Bakery": [
+   "Spiced sausages (string)",
+   "Honey cake",
+   "Trail rations (5 days)",
+   "Picnic basket",
+   "Branch-world fruit",
+   "Celebration cake",
+   "Cook's utensils"
   ]
  },
  "home": {
@@ -2214,15 +2328,15 @@
   },
   "a4pi8o": {
    "label": "Tablet / phone",
-   "at": 1796454707545,
+   "at": 1796454749985,
    "since": 1794731874461,
    "tabs": {
-    "home": 9,
+    "home": 10,
     "jobs": 7,
-    "npcs": 6,
+    "npcs": 7,
     "shop": 1,
-    "members": 6,
-    "market": 2,
+    "members": 7,
+    "market": 3,
     "maps": 3
    },
    "events": {
