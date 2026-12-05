@@ -812,3 +812,4 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .q-enc .actions{flex-wrap:wrap}.q-enc select{flex:1 1 160px;min-width:0;max-width:100%;width:100%;text-overflow:ellipsis}
 .card select{max-width:100%}
 .q-encs{flex-direction:column}.q-encs .actions{flex-wrap:wrap}
+.pc-spedit{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.pc-spedit .pc-spells h3{display:none}

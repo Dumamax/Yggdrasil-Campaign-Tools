@@ -72,9 +72,9 @@ const PCs=(()=>{
       if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close()}
       else if(e.target.closest("[data-edit]")&&isDM())edit();
       else if(e.target.closest("[data-combat]")){md.close();Combat.openSheet(m)}
-      else if(e.target.closest("[data-spinfo]")&&!d)Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
+      else if(e.target.closest("[data-spinfo]")&&!d&&!e.target.closest(".pc-edit"))Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
       else if(e.target.closest("[data-cancel]"))view();
-      else if(e.target.closest("[data-save]")){m.pc=d.pc;m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
+      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
   function confirmLeave(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Discard?";b.classList.add("danger");return false}
 
   /* ---------- Roster editor ---------- */
@@ -89,6 +89,8 @@ const PCs=(()=>{
       <div class="actions"><span class="muted">Saving throws</span>${AB.map(a=>`<label class="inline"><input type="checkbox" data-pcsave="${a}"${(p.saves||[]).includes(a)?" checked":""}> ${ABN[a]}</label>`).join("")}</div>
       <div class="grid"><label>Spellcasting ability <select data-pcsp="ab"><option value="">— none —</option>${AB.slice(3).map(a=>`<option value="${a}"${p.spell?.ab===a?" selected":""}>${ABN[a]}</option>`).join("")}</select></label>
         <label>Senses <input data-pc="senses" value="${esc(p.senses||"")}" placeholder="Darkvision 60 ft"></label><label>Resistances <input data-pc="resist" value="${esc(p.resist||"")}"></label><label>Languages <input data-pc="langs" value="${esc(p.langs||"")}"></label></div>
+      ${(()=>{const real=C.roster.find(x=>x.id===m.id);if(!real)return '<p class="muted">Spells: save the character first, then add spells here.</p>';const T=Combat.casterType(real);
+        return `<div class="pc-spedit"><div class="actions"><b>Spells</b><button type="button" class="btn small" data-pcspell="add">＋ ${T==="book"?"Spellbook":"Add spells"}</button><button type="button" class="btn small" data-pcspell="paste">📋 Paste a list</button>${T!=="known"?'<button type="button" class="btn small" data-pcspell="prep">📖 Prepare spells</button>':""}<span class="muted">Saved right away (no need to press Save).</span></div>${Combat.listHTML(real)||'<p class="muted">No spells yet.</p>'}</div>`})()}
       <label>Attacks <span class="muted">(one per line: Name | to hit | damage)</span><textarea data-pc="attacks" rows="3" placeholder="Longsword | +5 | 1d8+3 slashing">${esc(p.attacks||"")}</textarea></label>
       <label>Features the DM should know at the table <span class="muted">(one per line, no backstory)</span><textarea data-pc="features" rows="4" placeholder="Rage (3/long rest): resistance to bludgeoning, piercing, slashing&#10;Lucky (3/long rest)">${esc(p.features||"")}</textarea></label>
       <p class="hint">Skill and save bonuses, passives and spell DC are worked out from these, the level, and the skills list above.</p></details>`}
@@ -103,7 +105,9 @@ const PCs=(()=>{
       else if(t.dataset.pcsp){(p.spell=p.spell||{})[t.dataset.pcsp]=t.value}
       else if(t.dataset.pcimg!=null&&t.files[0]){try{const v=await cropShrink(t.files[0],1);t.value="";if(v){p.portrait=v;rerender()}}catch(err){toast("Couldn't read that image")}}
       else if(t.dataset.pcbody!=null&&t.files[0]){try{const v=await cropShrink(t.files[0],0,1000,0.8,true);t.value="";if(v){p.body=v;rerender()}}catch(err){toast("Couldn't read that image")}}});
-    host.addEventListener("click",e=>{if(e.target.dataset.pcnoimg!=null){e.preventDefault();m.pc.portrait=null;rerender()}
+    host.addEventListener("click",e=>{const sb=e.target.closest("[data-pcspell],[data-spinfo]");if(sb&&sb.closest(".pc-edit")){e.preventDefault();const real=C.roster.find(x=>x.id===m.id);if(!real)return;
+        if(sb.dataset.pcspell==="add")Combat.addSpell(real);else if(sb.dataset.pcspell==="paste")Combat.addSpell(real,true);else if(sb.dataset.pcspell==="prep")Combat.prepModal(real);else Combat.spellView(real,+sb.dataset.spinfo);return}
+      if(e.target.dataset.pcnoimg!=null){e.preventDefault();m.pc.portrait=null;rerender()}
       else if(e.target.dataset.pcnobody!=null){e.preventDefault();m.pc.body=null;rerender()}})}
   /* crop before upload: drag the box, drag a corner to resize (aspect 1 = square). Resolves a PNG Blob, the original file for
      "Use whole image", or null when cancelled. Works with mouse and touch (pointer events). */

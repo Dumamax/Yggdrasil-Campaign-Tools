@@ -253,10 +253,18 @@ const Combat=(()=>{
     SP.forEach(s=>{const k=s.name.toLowerCase();if(have.has(k)||seen.has(k)||k.length<4)return;
       if(new RegExp(`[^\\p{L}]${s.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?![\\p{L}])${/\s/.test(s.name)?"":"(?! [a-z])"}`,"u").test(txt)){seen.add(k);out.push(SP.find(x=>x.name===s.name&&x.src===pref)||s)}});return out}
   const edPref=m=>{const L=spells(m);return L.filter(e=>e.id.startsWith("s14:")).length>L.filter(e=>e.id.startsWith("s24:")).length?"2014":"2024"};
-  function addSpell(m){let q="",ed=edPref(m),mine=true;const cls=(String(m.ancestry||"").match(/\b(Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)\b/i)||[])[1];const Cls=cls&&cls[0].toUpperCase()+cls.slice(1).toLowerCase();
+  /* "Fire Bolt, Shield\n1st level: Magic Missile (prepared)…" → SRD matches (edition preferred) + names it couldn't find */
+  function parseList(m,txt,ed){const have=new Set(spells(m).map(e=>e.id)),out=[],miss=[],seen=new Set();
+    String(txt||"").split(/[\n,;•·]+/).map(x=>x.replace(/^\s*[-*•\d.)]+\s*/,"").replace(/^[^:]{0,24}(level|cantrips?|spells?)[^:]{0,12}:\s*/i,"").replace(/\(.*?\)|\[.*?\]/g,"").replace(/\s+/g," ").trim())
+      .filter(x=>x&&x.length>1&&!/^(cantrips?|\d+(st|nd|rd|th)[- ]level( spells)?|level \d+|spells?( known| prepared)?)$/i.test(x)).forEach(x=>{const k=x.toLowerCase().replace(/[’']/g,"'");if(seen.has(k))return;seen.add(k);
+        const look=n=>SP.filter(s=>s.name.toLowerCase().replace(/[’']/g,"'")===n);let L=look(k);if(!L.length)L=look(k.replace(/^\w+'s\s+/,"")); /* SRD drops the wizard's name: Tasha's Hideous Laughter → Hideous Laughter */
+        const s=L.find(z=>z.src===ed)||L[0];if(!s){miss.push(x);return}if(!have.has(s.id)){have.add(s.id);out.push(s)}});return {out,miss}}
+  function addSpell(m,pasteOpen){let q="",ed=edPref(m),mine=true;const cls=(String(m.ancestry||"").match(/\b(Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)\b/i)||[])[1];const Cls=cls&&cls[0].toUpperCase()+cls.slice(1).toLowerCase();
     const w=modal(`<h2>Add a spell to ${esc(m.name)}</h2><div class="cb-addbar"><input type="search" data-k="q" placeholder="Search spells…" autocomplete="off">
       <div class="seg">${["2024","2014"].map(e=>`<button class="btn small${e===ed?" on":""}" data-ed="${e}">${e} rules</button>`).join("")}</div>${Cls?`<label class="inline"><input type="checkbox" data-k="mine" checked> ${esc(Cls)} spells only</label>`:""}</div>
       <div class="cb-results"><p class="muted">Loading the spell list…</p></div>
+      <details class="cb-custom cb-paste"${pasteOpen?" open":""}><summary>📋 Paste a list of spells</summary><p class="muted">One per line or separated by commas; level headings and notes in brackets are ignored. Rules fill in automatically.</p>
+        <textarea data-k="list" rows="6" style="width:100%" placeholder="Fire Bolt, Mage Hand&#10;1st level: Shield, Magic Missile, Detect Magic"></textarea><div class="actions"><button class="btn primary" data-k="paste">Add these spells</button></div><div class="cb-pres"></div></details>
       <details class="cb-custom"><summary>Not on the list? Type it in</summary><div class="grid">
         <label class="wide">Name <input data-f="name"></label><label>Level <input type="number" min="0" max="9" data-f="lvl" value="1"></label><label>Casting time <input data-f="time" placeholder="Action"></label>
         <label>Range <input data-f="range" placeholder="60 feet"></label><label>Duration <input data-f="dur" placeholder="Instantaneous"></label>
@@ -274,6 +282,11 @@ const Combat=(()=>{
       if(t.dataset.close!=null)w.close();else if(t.dataset.ed){ed=t.dataset.ed;w.el.querySelectorAll("[data-ed]").forEach(b=>b.classList.toggle("on",b===t));draw()}
       else if(t.dataset.add){const s0=SPI[t.dataset.add],u=s0.lvl>0&&useFromSheet(m,s0.name);setSpells(m,[...spells(m),Object.assign({id:t.dataset.add},u?{use:u}:{},casterType(m)==="book"&&s0.lvl>0&&!u?{prep:false}:{})]);draw();toast(`${SPI[t.dataset.add].name} added`)}
       else if(t.dataset.info){const v=modal(spellCard(SPI[t.dataset.info])+'<div class="actions"><button class="btn" data-close>Back</button></div>',"cb-modal");v.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))v.close()})}
+      else if(t.dataset.k==="paste"){if(!SP)return toast("The spell list is still loading");const {out,miss}=parseList(m,w.el.querySelector('[data-k="list"]').value,ed);
+        const book=casterType(m)==="book";setSpells(m,[...spells(m),...out.map(s=>{const u=s.lvl>0&&useFromSheet(m,s.name);return Object.assign({id:s.id},u?{use:u}:{},book&&s.lvl>0&&!u?{prep:false}:{})})]);draw();
+        w.el.querySelector(".cb-pres").innerHTML=`<p>${out.length?`<b>Added ${out.length}:</b> ${esc(out.map(s=>s.name).join(", "))}.`:"Nothing new to add."}</p>${miss.length?`<p class="muted">Not in the free rules (type these in below, with your own short summary): ${miss.map(x=>`<button class="btn small" data-k="fill" data-v="${esc(x)}">＋ ${esc(x)}</button>`).join(" ")}</p>`:""}`;
+        if(out.length)toast(`${out.length} spell${out.length>1?"s":""} added`)}
+      else if(t.dataset.k==="fill"){const d=w.el.querySelectorAll("details.cb-custom")[1];d.open=true;d.querySelector('[data-f="name"]').value=t.dataset.v;d.querySelector('[data-f="lvl"]').focus();d.scrollIntoView({block:"nearest"})}
       else if(t.dataset.k==="custom"){const f=k=>w.el.querySelector(`[data-f="${k}"]`),name=f("name").value.trim();if(!name)return toast("Give it a name");
         const sp={id:"c:"+uid(),name,lvl:Math.max(0,Math.min(9,+f("lvl").value||0)),time:f("time").value.trim(),range:f("range").value.trim(),dur:f("dur").value.trim(),conc:f("conc").checked?1:0,rit:f("rit").checked?1:0,desc:f("desc").value.trim()};
         setSpells(m,[...spells(m),sp]);["name","time","range","dur","desc"].forEach(k=>f(k).value="");toast(`${name} added`)}})}
@@ -303,5 +316,5 @@ const Combat=(()=>{
         <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  return {casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
 })();

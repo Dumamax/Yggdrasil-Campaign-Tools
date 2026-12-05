@@ -822,6 +822,7 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .q-enc .actions{flex-wrap:wrap}.q-enc select{flex:1 1 160px;min-width:0;max-width:100%;width:100%;text-overflow:ellipsis}
 .card select{max-width:100%}
 .q-encs{flex-direction:column}.q-encs .actions{flex-wrap:wrap}
+.pc-spedit{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.pc-spedit .pc-spells h3{display:none}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1329,7 +1330,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 15:57";
+const BUILD="Dec 05 16:07";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -6883,7 +6884,8 @@ const Roster=(()=>{
   function bestSkill(m,skills){let best=null;(m.skills||[]).forEach(sk=>{if(skills.some(s=>s.toLowerCase()===String(sk.s||"").toLowerCase())){const g=gradeOf(m,sk);if(!best||GORDER.indexOf(g)>GORDER.indexOf(best.g))best={s:sk.s,g}}});return best}
   const assignName=m=>m.assign?(Upgrades.catItem(m.assign)?.name||m.assign):"";
   const sorted=()=>C.roster.filter(m=>KINDS.includes(m.kind)).sort((a,b)=>KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind)||String(a.name).localeCompare(b.name));
-  function save(m){const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
+  function save(m){const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;
+    const ex=i>=0&&C.roster[i];if(ex&&ex.pc&&m.pc&&(ex.pc.spellsAt||0)>=(m.pc.spellsAt||0)){m.pc.spells=ex.pc.spells;m.pc.spellsAt=ex.pc.spellsAt} /* spells are edited live, not through the draft */if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
   function render(){park();render0();place()}
   /* the editor opens in place, right after the card being edited; parked at the top while lists re-render */
   function park(){const h=$("#editorHost"),home=$("#editorHome");if(h&&home&&h.parentElement!==home){home.appendChild(h);h.classList.remove("inline-ed")}}
@@ -7107,9 +7109,9 @@ const PCs=(()=>{
       if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close()}
       else if(e.target.closest("[data-edit]")&&isDM())edit();
       else if(e.target.closest("[data-combat]")){md.close();Combat.openSheet(m)}
-      else if(e.target.closest("[data-spinfo]")&&!d)Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
+      else if(e.target.closest("[data-spinfo]")&&!d&&!e.target.closest(".pc-edit"))Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
       else if(e.target.closest("[data-cancel]"))view();
-      else if(e.target.closest("[data-save]")){m.pc=d.pc;m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
+      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
   function confirmLeave(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Discard?";b.classList.add("danger");return false}
 
   /* ---------- Roster editor ---------- */
@@ -7124,6 +7126,8 @@ const PCs=(()=>{
       <div class="actions"><span class="muted">Saving throws</span>${AB.map(a=>`<label class="inline"><input type="checkbox" data-pcsave="${a}"${(p.saves||[]).includes(a)?" checked":""}> ${ABN[a]}</label>`).join("")}</div>
       <div class="grid"><label>Spellcasting ability <select data-pcsp="ab"><option value="">— none —</option>${AB.slice(3).map(a=>`<option value="${a}"${p.spell?.ab===a?" selected":""}>${ABN[a]}</option>`).join("")}</select></label>
         <label>Senses <input data-pc="senses" value="${esc(p.senses||"")}" placeholder="Darkvision 60 ft"></label><label>Resistances <input data-pc="resist" value="${esc(p.resist||"")}"></label><label>Languages <input data-pc="langs" value="${esc(p.langs||"")}"></label></div>
+      ${(()=>{const real=C.roster.find(x=>x.id===m.id);if(!real)return '<p class="muted">Spells: save the character first, then add spells here.</p>';const T=Combat.casterType(real);
+        return `<div class="pc-spedit"><div class="actions"><b>Spells</b><button type="button" class="btn small" data-pcspell="add">＋ ${T==="book"?"Spellbook":"Add spells"}</button><button type="button" class="btn small" data-pcspell="paste">📋 Paste a list</button>${T!=="known"?'<button type="button" class="btn small" data-pcspell="prep">📖 Prepare spells</button>':""}<span class="muted">Saved right away (no need to press Save).</span></div>${Combat.listHTML(real)||'<p class="muted">No spells yet.</p>'}</div>`})()}
       <label>Attacks <span class="muted">(one per line: Name | to hit | damage)</span><textarea data-pc="attacks" rows="3" placeholder="Longsword | +5 | 1d8+3 slashing">${esc(p.attacks||"")}</textarea></label>
       <label>Features the DM should know at the table <span class="muted">(one per line, no backstory)</span><textarea data-pc="features" rows="4" placeholder="Rage (3/long rest): resistance to bludgeoning, piercing, slashing&#10;Lucky (3/long rest)">${esc(p.features||"")}</textarea></label>
       <p class="hint">Skill and save bonuses, passives and spell DC are worked out from these, the level, and the skills list above.</p></details>`}
@@ -7138,7 +7142,9 @@ const PCs=(()=>{
       else if(t.dataset.pcsp){(p.spell=p.spell||{})[t.dataset.pcsp]=t.value}
       else if(t.dataset.pcimg!=null&&t.files[0]){try{const v=await cropShrink(t.files[0],1);t.value="";if(v){p.portrait=v;rerender()}}catch(err){toast("Couldn't read that image")}}
       else if(t.dataset.pcbody!=null&&t.files[0]){try{const v=await cropShrink(t.files[0],0,1000,0.8,true);t.value="";if(v){p.body=v;rerender()}}catch(err){toast("Couldn't read that image")}}});
-    host.addEventListener("click",e=>{if(e.target.dataset.pcnoimg!=null){e.preventDefault();m.pc.portrait=null;rerender()}
+    host.addEventListener("click",e=>{const sb=e.target.closest("[data-pcspell],[data-spinfo]");if(sb&&sb.closest(".pc-edit")){e.preventDefault();const real=C.roster.find(x=>x.id===m.id);if(!real)return;
+        if(sb.dataset.pcspell==="add")Combat.addSpell(real);else if(sb.dataset.pcspell==="paste")Combat.addSpell(real,true);else if(sb.dataset.pcspell==="prep")Combat.prepModal(real);else Combat.spellView(real,+sb.dataset.spinfo);return}
+      if(e.target.dataset.pcnoimg!=null){e.preventDefault();m.pc.portrait=null;rerender()}
       else if(e.target.dataset.pcnobody!=null){e.preventDefault();m.pc.body=null;rerender()}})}
   /* crop before upload: drag the box, drag a corner to resize (aspect 1 = square). Resolves a PNG Blob, the original file for
      "Use whole image", or null when cancelled. Works with mouse and touch (pointer events). */
@@ -8802,10 +8808,18 @@ const Combat=(()=>{
     SP.forEach(s=>{const k=s.name.toLowerCase();if(have.has(k)||seen.has(k)||k.length<4)return;
       if(new RegExp(`[^\\p{L}]${s.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?![\\p{L}])${/\s/.test(s.name)?"":"(?! [a-z])"}`,"u").test(txt)){seen.add(k);out.push(SP.find(x=>x.name===s.name&&x.src===pref)||s)}});return out}
   const edPref=m=>{const L=spells(m);return L.filter(e=>e.id.startsWith("s14:")).length>L.filter(e=>e.id.startsWith("s24:")).length?"2014":"2024"};
-  function addSpell(m){let q="",ed=edPref(m),mine=true;const cls=(String(m.ancestry||"").match(/\b(Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)\b/i)||[])[1];const Cls=cls&&cls[0].toUpperCase()+cls.slice(1).toLowerCase();
+  /* "Fire Bolt, Shield\n1st level: Magic Missile (prepared)…" → SRD matches (edition preferred) + names it couldn't find */
+  function parseList(m,txt,ed){const have=new Set(spells(m).map(e=>e.id)),out=[],miss=[],seen=new Set();
+    String(txt||"").split(/[\n,;•·]+/).map(x=>x.replace(/^\s*[-*•\d.)]+\s*/,"").replace(/^[^:]{0,24}(level|cantrips?|spells?)[^:]{0,12}:\s*/i,"").replace(/\(.*?\)|\[.*?\]/g,"").replace(/\s+/g," ").trim())
+      .filter(x=>x&&x.length>1&&!/^(cantrips?|\d+(st|nd|rd|th)[- ]level( spells)?|level \d+|spells?( known| prepared)?)$/i.test(x)).forEach(x=>{const k=x.toLowerCase().replace(/[’']/g,"'");if(seen.has(k))return;seen.add(k);
+        const look=n=>SP.filter(s=>s.name.toLowerCase().replace(/[’']/g,"'")===n);let L=look(k);if(!L.length)L=look(k.replace(/^\w+'s\s+/,"")); /* SRD drops the wizard's name: Tasha's Hideous Laughter → Hideous Laughter */
+        const s=L.find(z=>z.src===ed)||L[0];if(!s){miss.push(x);return}if(!have.has(s.id)){have.add(s.id);out.push(s)}});return {out,miss}}
+  function addSpell(m,pasteOpen){let q="",ed=edPref(m),mine=true;const cls=(String(m.ancestry||"").match(/\b(Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)\b/i)||[])[1];const Cls=cls&&cls[0].toUpperCase()+cls.slice(1).toLowerCase();
     const w=modal(`<h2>Add a spell to ${esc(m.name)}</h2><div class="cb-addbar"><input type="search" data-k="q" placeholder="Search spells…" autocomplete="off">
       <div class="seg">${["2024","2014"].map(e=>`<button class="btn small${e===ed?" on":""}" data-ed="${e}">${e} rules</button>`).join("")}</div>${Cls?`<label class="inline"><input type="checkbox" data-k="mine" checked> ${esc(Cls)} spells only</label>`:""}</div>
       <div class="cb-results"><p class="muted">Loading the spell list…</p></div>
+      <details class="cb-custom cb-paste"${pasteOpen?" open":""}><summary>📋 Paste a list of spells</summary><p class="muted">One per line or separated by commas; level headings and notes in brackets are ignored. Rules fill in automatically.</p>
+        <textarea data-k="list" rows="6" style="width:100%" placeholder="Fire Bolt, Mage Hand&#10;1st level: Shield, Magic Missile, Detect Magic"></textarea><div class="actions"><button class="btn primary" data-k="paste">Add these spells</button></div><div class="cb-pres"></div></details>
       <details class="cb-custom"><summary>Not on the list? Type it in</summary><div class="grid">
         <label class="wide">Name <input data-f="name"></label><label>Level <input type="number" min="0" max="9" data-f="lvl" value="1"></label><label>Casting time <input data-f="time" placeholder="Action"></label>
         <label>Range <input data-f="range" placeholder="60 feet"></label><label>Duration <input data-f="dur" placeholder="Instantaneous"></label>
@@ -8823,6 +8837,11 @@ const Combat=(()=>{
       if(t.dataset.close!=null)w.close();else if(t.dataset.ed){ed=t.dataset.ed;w.el.querySelectorAll("[data-ed]").forEach(b=>b.classList.toggle("on",b===t));draw()}
       else if(t.dataset.add){const s0=SPI[t.dataset.add],u=s0.lvl>0&&useFromSheet(m,s0.name);setSpells(m,[...spells(m),Object.assign({id:t.dataset.add},u?{use:u}:{},casterType(m)==="book"&&s0.lvl>0&&!u?{prep:false}:{})]);draw();toast(`${SPI[t.dataset.add].name} added`)}
       else if(t.dataset.info){const v=modal(spellCard(SPI[t.dataset.info])+'<div class="actions"><button class="btn" data-close>Back</button></div>',"cb-modal");v.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))v.close()})}
+      else if(t.dataset.k==="paste"){if(!SP)return toast("The spell list is still loading");const {out,miss}=parseList(m,w.el.querySelector('[data-k="list"]').value,ed);
+        const book=casterType(m)==="book";setSpells(m,[...spells(m),...out.map(s=>{const u=s.lvl>0&&useFromSheet(m,s.name);return Object.assign({id:s.id},u?{use:u}:{},book&&s.lvl>0&&!u?{prep:false}:{})})]);draw();
+        w.el.querySelector(".cb-pres").innerHTML=`<p>${out.length?`<b>Added ${out.length}:</b> ${esc(out.map(s=>s.name).join(", "))}.`:"Nothing new to add."}</p>${miss.length?`<p class="muted">Not in the free rules (type these in below, with your own short summary): ${miss.map(x=>`<button class="btn small" data-k="fill" data-v="${esc(x)}">＋ ${esc(x)}</button>`).join(" ")}</p>`:""}`;
+        if(out.length)toast(`${out.length} spell${out.length>1?"s":""} added`)}
+      else if(t.dataset.k==="fill"){const d=w.el.querySelectorAll("details.cb-custom")[1];d.open=true;d.querySelector('[data-f="name"]').value=t.dataset.v;d.querySelector('[data-f="lvl"]').focus();d.scrollIntoView({block:"nearest"})}
       else if(t.dataset.k==="custom"){const f=k=>w.el.querySelector(`[data-f="${k}"]`),name=f("name").value.trim();if(!name)return toast("Give it a name");
         const sp={id:"c:"+uid(),name,lvl:Math.max(0,Math.min(9,+f("lvl").value||0)),time:f("time").value.trim(),range:f("range").value.trim(),dur:f("dur").value.trim(),conc:f("conc").checked?1:0,rit:f("rit").checked?1:0,desc:f("desc").value.trim()};
         setSpells(m,[...spells(m),sp]);["name","time","range","dur","desc"].forEach(k=>f(k).value="");toast(`${name} added`)}})}
@@ -8852,7 +8871,7 @@ const Combat=(()=>{
         <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  return {casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
 })();
 
 /* ===== LINKS: names in quests, notices and cards become tappable (NPCs, party members, worlds, places, maps, monsters) =====
