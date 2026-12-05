@@ -228,14 +228,16 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
           <button class="btn small" data-w="dmg" title="Damage: 1, or the amount typed in the box">−</button><input type="number" data-w="amt" placeholder="1" min="0" title="Type an amount, then − to damage or ＋ to heal. Blank = 1"><button class="btn small" data-w="heal" title="Heal: 1, or the amount typed in the box">＋</button></div>
           <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
       <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button></div>`}
+  /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
+  function rollInto(en,st){if(!en.live||!(en.live.cr||[]).length)syncLive(en);const L=en.live.cr.filter(x=>x.hp>0);L.forEach(x=>{const m=get(x.mid);x.init=1+rnd(20)+(m?initOf(m):0)});
+    const cur=st.rows[st.turn]?.n,names=new Set(L.map(x=>x.label));st.rows=st.rows.filter(r=>!names.has(r.n)).concat(L.map(x=>({n:x.label,i:x.init})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
+    const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return L.length}
   function encAct(en,a,e){const ci=+e.target.closest("[data-ci]")?.dataset.ci,c=en.live?.cr[ci];
     if(a==="dmg"||a==="heal"){const box=e.target.closest(".cr-row").querySelector("[data-w=amt]"),v=Math.abs(+box.value||0)||1;
       c.hp=a==="dmg"?Math.max(0,c.hp-v):Math.min(c.max,c.hp+v);commit();return true}
     if(a==="uncond"){c.cond=c.cond.filter(x=>x!==e.target.closest("[data-v]").dataset.v);commit();return true}
-    if(a==="einit"){const L=en.live.cr.filter(x=>x.hp>0);L.forEach(x=>{const m=get(x.mid);x.init=1+rnd(20)+(m?initOf(m):0)});
-      let t=C.home.items.find(i=>i.type==="init");if(!t){t={id:uid(),type:"init",size:"s"};C.home.items.push(t)}t.state=t.state||{rows:[],turn:0,round:1};
-      const cur=t.state.rows[t.state.turn]?.n,names=new Set(L.map(x=>x.label));t.state.rows=t.state.rows.filter(r=>!names.has(r.n)).concat(L.map(x=>({n:x.label,i:x.init})));t.state.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));const ti=t.state.rows.findIndex(r=>r.n===cur);t.state.turn=t.state.started&&ti>=0?ti:0;
-      commit();toast("Initiative rolled and added to the tracker");return true}
+    if(a==="einit"){let t=C.home.items.find(i=>i.type==="init");if(!t){t={id:uid(),type:"init",size:"s"};C.home.items.push(t)}
+      rollInto(en,t.state=t.state||{rows:[],turn:0,round:1});commit();toast("Initiative rolled and added to the tracker");return true}
     if(a==="erollhp"){en.live.cr.forEach(x=>{const m=get(x.mid),r=m&&m.hd&&rollExpr(m.hd);if(r){x.max=r;x.hp=r}});commit();return true}
     if(a==="ereset"){en.live=null;syncLive(en);commit();return true}
     return false}
@@ -260,4 +262,4 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
