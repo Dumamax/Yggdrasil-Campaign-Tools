@@ -56,6 +56,8 @@ A single-file HTML app ("Guild Hall"), hosted on GitHub Pages from this public r
 
 - Encounter reskins: Bestiary encounter card "✎ Reskin with Claude" (`reskinEnc`, via `aiEditModal`) stores `en.skins = {mid:{name,look,rename:{officialEntryName:newName}}}`; stats never change. `skinned(m,sk)` overlays it for display (name, entry names, monster name inside entry text, "reskinned X: same stats" line); `Bestiary.open(id, skin)`, `summary()`, live creature labels (`syncLive`) and the Home encounter tile all use it. "Undo reskin" deletes `en.skins`.
 
+- Monster copies remember their origin: `m.baseOf = {id,name,src}` (earliest original; set by "Make an editable copy" and monster Reskin), shown as a "Based on" line in `statHTML` (click → `open(base)`). `Bestiary.open(id, skin, en)` from an encounter offers "Edit a copy for <encounter>"; saving the copy (or a Claude reskin) runs `swapIn(en, old, new)`: the encounter's group and live creatures switch to the new monster, keeping counts and damage. Saving any own monster calls `refreshLive` for encounters that use it (new max HP keeps damage taken, AC, names).
+
 ## Character import
 Roster → Import character accepts the JSON in the project doc `claude/Guild Hall Import Format.md` (keep `Roster.mapMember` in sync with it), or a sheet's text/PDF sent through Claude.
 

@@ -49,7 +49,7 @@ const Bestiary=(()=>{
       <div class="sb-line"><b>HP</b> ${esc(m.hp)}${m.hd?` (${esc(m.hd)})`:""}</div>${line("Speed",m.speed)}
       <table class="sb-ab"><tr><th></th><th></th><th>Mod</th><th>Save</th><th></th><th></th><th>Mod</th><th>Save</th></tr><tr>${ab[0]}${ab[3]}</tr><tr>${ab[1]}${ab[4]}</tr><tr>${ab[2]}${ab[5]}</tr></table>
       ${line("Skills",m.skills)}${line("Vulnerabilities",m.vuln)}${line("Resistances",m.resist)}${m.immune||m.cimm?`<div class="sb-line"><b>Immunities</b> ${condLinks([m.immune,m.cimm].filter(Boolean).join("; "))}</div>`:""}${line("Gear",m.gear)}${line("Senses",m.senses)}${line("Languages",m.langs)}
-      <div class="sb-line"><b>CR</b> ${esc(m.cr)} <span class="sb-dim">(XP ${fmt(xpOf(m))}; PB ${sg(+m.pb||2)})</span></div><hr>
+      <div class="sb-line"><b>CR</b> ${esc(m.cr)} <span class="sb-dim">(XP ${fmt(xpOf(m))}; PB ${sg(+m.pb||2)})</span></div>${m.baseOf?`<div class="sb-line sb-base"><b>Based on</b> ${get(m.baseOf.id)?`<a href="#" class="base-l" data-base="${esc(m.baseOf.id)}">${esc(m.baseOf.name)}</a>`:esc(m.baseOf.name)}${m.baseOf.src?` <span class="sb-dim">(${esc(m.baseOf.src)})</span>`:""}</div>`:""}<hr>
       ${SECT.map(([k,t])=>sect(k,t)).join("")}${m.notes?`<div class="sb-notes">${esc(m.notes)}</div>`:""}
       <div class="sb-src">${esc(m.src||"Homebrew")}${isSRD(m.id)?" · free rules, CC BY 4.0":""}</div></div>`}
   /* ---------- Bestiary tab ---------- */
@@ -84,11 +84,12 @@ const Bestiary=(()=>{
     h.innerHTML=L.length?`<table class="ref bx-table"><tr><th>Monster</th><th>CR</th><th>AC</th><th>HP</th><th class="bx-hide">Type</th><th class="bx-hide">Source</th></tr>${L.slice(0,f.n).map(m=>`<tr data-mon="${esc(m.id)}"><td><b>${esc(m.name)}</b>${Home.isPinned("mon",m.id)?" 📌":""}</td><td>${esc(m.cr||"—")}</td><td>${esc(m.ac||"—")}</td><td>${esc(m.hp||"—")}</td><td class="bx-hide">${esc(m.size||"")} ${esc(m.type||"")}</td><td class="bx-hide muted">${esc(m.src||"Homebrew")}</td></tr>`).join("")}</table>
       ${L.length>f.n?`<div class="actions"><button class="btn" data-b="more">Show more (${L.length-f.n} left)</button></div>`:""}`:'<p class="muted">No monsters match.</p>'}
   /* ---------- monster detail ---------- */
-  function open(id,sk){const m0=get(id);if(!m0)return;const m=skinned(m0,sk),own=!isSRD(id);Usage.event("monster:open");
+  const baseRef=m=>m.baseOf||{id:m.id,name:m.name,src:m.src||""};
+  function open(id,sk,en){const m0=get(id);if(!m0)return;const m=skinned(m0,sk),own=!isSRD(id),swap=en?s=>swapIn(en,id,s.id):null;Usage.event("monster:open");
     const md=modal(`<div class="bx-modal">${statHTML(m)}</div><div class="actions bx-acts">
       <button class="btn small primary" data-x="pin">${Home.isPinned("mon",id)?"📌 Unpin from Home":"📌 Pin to Home"}</button>
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
-      ${own?`<button class="btn small" data-x="edit">Edit</button>`:`<button class="btn small" data-x="copy">Make an editable copy</button>`}
+      ${own?`<button class="btn small" data-x="edit">Edit${en?" (changes it everywhere)":""}</button>`:""}${!own||en?`<button class="btn small" data-x="copy">${en?`Edit a copy for ${esc(en.name)}`:"Make an editable copy"}</button>`:""}
       ${m.src!=="Book"?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
       ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
     const onImg=async e=>{if(!e.target.files[0])return;
@@ -99,8 +100,8 @@ const Bestiary=(()=>{
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
       if(x==="edit"){md.close();return m0.src==="Book"?bookForm(m0):editor(m0)}
-      if(x==="copy"){md.close();return editor(Object.assign(clone(m),{id:null,src:"Homebrew (from "+m.src+")"}))}
-      if(x==="reskin"){md.close();return reskin(m0)}
+      if(x==="copy"){md.close();return editor(Object.assign(clone(m),{id:null,src:"Homebrew",baseOf:baseRef(m0)}),swap)}
+      if(x==="reskin"){md.close();return reskin(m0,swap)}
       if(x==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}C.monsters=mine().filter(z=>z.id!==id);delete C.monsterImg[id];commit();md.close();rerender();toast("Deleted · Ctrl+Z to undo")}};
     md.el.onchange=e=>{if(e.target.dataset.xImg!=null)return onImg(e);if(e.target.dataset.x!=="enc"||!e.target.value)return;let en=e.target.value==="new"?null:encs().find(z=>z.id===e.target.value);
       if(!en){en={id:uid(),name:`Encounter ${encs().length+1}`,jobId:"",groups:[]};encs().unshift(en)}
@@ -109,8 +110,15 @@ const Bestiary=(()=>{
   /* ---------- your own monsters ---------- */
   const entTxt=L=>(L||[]).map(([n,d])=>`${n}. ${d}`).join("\n");
   const txtEnt=t=>String(t||"").split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>{const x=s.match(/^(.+?)\.\s+([\s\S]*)$/);return x?[x[1],x[2]]:[s,""]});
-  function save(m,quiet){const i=mine().findIndex(z=>z.id===m.id);if(i>=0)mine()[i]=m;else{m.id=m.id||uid();mine().unshift(m)}commit();if(!quiet)toast(`${m.name} saved to the Bestiary`);F().src="all";rerender();return m}
-  function editor(m0){const m=m0?clone(m0):{name:"",size:"Medium",type:"",align:"",ac:12,hp:10,hd:"3d8",speed:"30 ft.",ab:[10,10,10,10,10,10],cr:"1",src:"Homebrew"};
+  /* live creatures follow their stat block: new max HP (damage already taken carries over; the dead stay down), AC and name */
+  function refreshLive(en,mid){const m=get(mid);if(!m||!en.live)return;en.live.cr.forEach(c=>{if(c.mid!==mid)return;const mx=+m.hp||1;if(c.max!==mx){c.hp=c.hp<=0?0:Math.max(1,mx-(c.max-c.hp));c.max=mx}c.ac=m.ac});syncLive(en)}
+  /* an encounter's monster was copied/reskinned from its pop-up: the encounter switches to the new one, keeping counts and fight state */
+  function swapIn(en,oldId,newId){if(!en||oldId===newId)return;const g=en.groups.find(z=>z.mid===oldId);if(!g)return;const ex=en.groups.find(z=>z.mid===newId);
+    if(ex){ex.n+=g.n;en.groups.splice(en.groups.indexOf(g),1)}else g.mid=newId;
+    (en.live?.cr||[]).forEach(c=>{if(c.mid===oldId){c.mid=newId;c.k=c.k.replace(oldId,newId)}});if(en.skins)delete en.skins[oldId];
+    refreshLive(en,newId);commit();renderEnc();if(UI.tab==="home")Home.render();toast(`${en.name} now uses ${get(newId)?.name||"the new monster"}`)}
+  function save(m,quiet){const i=mine().findIndex(z=>z.id===m.id);if(i>=0)mine()[i]=m;else{m.id=m.id||uid();mine().unshift(m)}encs().forEach(en=>{if(en.groups.some(g=>g.mid===m.id))refreshLive(en,m.id)});commit();if(!quiet)toast(`${m.name} saved to the Bestiary`);F().src="all";rerender();return m}
+  function editor(m0,after){const m=m0?clone(m0):{name:"",size:"Medium",type:"",align:"",ac:12,hp:10,hd:"3d8",speed:"30 ft.",ab:[10,10,10,10,10,10],cr:"1",src:"Homebrew"};
     const fld=(k,l,w)=>`<label${w?` style="flex:${w}"`:""}>${l}<input name="${k}" value="${esc(m[k]??"")}"></label>`;
     const md=modal(`<h2>${m0&&m0.id?"Edit":"New"} monster</h2><form class="bx-form"><div class="bx-row">${fld("name","Name",3)}${fld("cr","CR",1)}</div>
       <div class="bx-row">${fld("size","Size")}${fld("type","Type")}${fld("align","Alignment")}</div>
@@ -129,7 +137,7 @@ const Bestiary=(()=>{
       ["name","cr","size","type","align","acn","hd","speed","saves","skills","vuln","resist","immune","cimm","senses","langs","notes"].forEach(k=>o[k]=String(f.get(k)||"").trim());
       ["ac","hp","pb"].forEach(k=>o[k]=+f.get(k)||0);o.init=String(f.get("init")||"").trim();if(o.init==="")delete o.init;else o.init=+o.init;
       o.ab=ABN.map((_,i)=>+f.get("ab"+i)||10);SECT.forEach(([k])=>o[k]=txtEnt(f.get(k)));o.xp=XP[o.cr]||o.xp||0;if(!o.pb)o.pb=2+Math.max(0,Math.floor((crNum(o.cr)-1)/4));
-      if(!o.name){toast("Give it a name");return}if(!o.src||/^SRD/.test(o.src))o.src="Homebrew";md.close();save(o)}}
+      if(!o.name){toast("Give it a name");return}if(!o.src||/^SRD/.test(o.src))o.src="Homebrew";md.close();const s=save(o);after&&after(s)}}
   function bookForm(m0){const m=m0?clone(m0):{src:"Book",book:"Monster Manual (2024)",page:"",name:"",cr:"",ac:"",hp:"",init:""};
     const fld=(k,l,w)=>`<label${w?` style="flex:${w}"`:""}>${l}<input name="${k}" value="${esc(m[k]??"")}"></label>`;
     const md=modal(`<h2>Book monster</h2><p class="muted">Saves a page reference plus the numbers you need at the table. The campaign is stored in a public GitHub repo, so book text isn't copied in; use the notes for your own reminders.</p>
@@ -168,7 +176,7 @@ Setting: one universal World Tree (Yggdrasil) whose branches grow into worlds of
 Concept: ${f.get("c")}
 Challenge Rating: ${f.get("cr")}${f.get("b")?`\nBuild it on this base (adjust as needed to fit the concept and CR): ${base?JSON.stringify(base):f.get("b")}`:""}
 Return ONLY JSON in this shape: ${SHAPE}`,"Claude")}}
-  function reskin(m){const md=modal(`<h2>Reskin ${esc(m.name)}</h2><p class="muted">Claude keeps every number and mechanic, and changes the name, look and the names and wording of its abilities.</p><form class="bx-form"><label>Into what?<textarea name="c" rows="2" required placeholder="a clockwork owlbear from a steampunk branch"></textarea></label>
+  function reskin(m,after){const md=modal(`<h2>Reskin ${esc(m.name)}</h2><p class="muted">Claude keeps every number and mechanic, and changes the name, look and the names and wording of its abilities.</p><form class="bx-form"><label>Into what?<textarea name="c" rows="2" required placeholder="a clockwork owlbear from a steampunk branch"></textarea></label>
       <div class="actions"><button class="btn primary">Reskin</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`,"bx-edit");
     md.el.querySelector("[data-close]").onclick=md.close;
     md.el.querySelector("form").onsubmit=e=>{e.preventDefault();const c=new FormData(e.target).get("c");md.close();Usage.event("monster:reskin");
@@ -176,7 +184,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Claude")}}
       claude(`You are helping a DM reskin a D&D 5e monster. ${RULES}
 Keep every number and mechanic exactly the same (AC, HP, ability scores, CR, attack bonuses, damage dice, DCs, ranges, uses). Change the name, size/type flavor if fitting, and rename and reword traits and actions to fit this idea: ${c}
 Monster: ${JSON.stringify(base)}
-Return ONLY JSON in this shape: ${SHAPE}`,"Claude (reskin of "+m.name+")")}}
+Return ONLY JSON in this shape: ${SHAPE}`,"Claude (reskin of "+m.name+")",r=>{r.baseOf=baseRef(m);commit();after&&after(r)})}}
   function pasteBlock(){const md=modal(`<h2>Paste a stat block</h2><p class="muted">Claude turns pasted text into a stat block you can edit. The campaign is saved to a <b>public</b> GitHub repo, so only paste homebrew or free-rules monsters; for book monsters, use <b>Book monster</b> instead.</p>
       <form class="bx-form"><textarea name="t" rows="10" required placeholder="Paste the stat block text here"></textarea><div class="actions"><button class="btn primary">Convert</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`,"bx-edit");
     md.el.querySelector("[data-close]").onclick=md.close;
@@ -214,7 +222,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
     else if(k==="add"){const v=e.target.value.trim().toLowerCase(),m=all().find(z=>z.name.toLowerCase()===v);if(!m){toast("No monster by that name");return}
       const g=en.groups.find(z=>z.mid===m.id);if(g)g.n++;else en.groups.push({mid:m.id,n:1});syncLive(en);commit();renderEnc()}}
   function encClick(e){const en=encOf(e);if(!en)return;const k=e.target.closest("[data-e]")?.dataset.e;
-    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return open(mon.dataset.mon,skinOf(en,mon.dataset.mon))}
+    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return open(mon.dataset.mon,skinOf(en,mon.dataset.mon),en)}
     if(k==="skin")return reskinEnc(en);
     if(k==="unskin"){delete en.skins;syncLive(en);commit();renderEnc();toast("Back to the official names · Ctrl+Z to undo");return}
     const i=+e.target.closest("[data-i]")?.dataset.i;
@@ -238,6 +246,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
           <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
       <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button></div>`}
   /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
+  document.addEventListener("click",e=>{const a=e.target.closest("a.base-l");if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.base)},true);
   async function reskinEnc(en){try{await load()}catch(e){}
     const G=en.groups.map(g=>{const m=get(g.mid);return m&&{mid:g.mid,count:g.n,official:m.name,type:m.type||"",entries:SECT.flatMap(([k])=>(m[k]||[]).map(x=>x[0])),current:skinOf(en,g.mid)}}).filter(Boolean);
     const job=en.jobId&&C.jobs.find(j=>j.id===en.jobId);

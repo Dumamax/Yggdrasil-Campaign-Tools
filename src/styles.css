@@ -789,3 +789,4 @@ body:has(.qs:not([hidden])){overflow:hidden}
 .is-i{width:20px;text-align:right;color:var(--mute);font-size:13px}
 .is-sub{font-size:14px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.is-sub .is-pc{color:#bfe0ad}.is-sub .is-foe{color:#f0b0a3}.is-sub .is-me{color:var(--gold)}
 a.cond-l{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}a.cond-l:hover{color:#8a2a14}
+a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
