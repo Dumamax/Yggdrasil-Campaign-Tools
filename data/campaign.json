@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:47:35.351Z",
+ "savedAt": "2026-12-05T22:49:04.358Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -615,7 +615,7 @@
    "place": "The City (base bazaar)",
    "wealth": "Modest",
    "tier": 0,
-   "kept": false,
+   "kept": true,
    "ai": false,
    "tagline": "",
    "readAloud": "",
@@ -2603,7 +2603,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796510855351,
+   "at": 1796510944358,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
