@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-03T22:59:03.830Z",
+ "savedAt": "2026-12-05T03:29:37.413Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -275,7 +275,7 @@
    "bounty": false,
    "rank": 0,
    "type": "Hunt",
-   "size": "Major",
+   "size": "Standard",
    "location": "A nearby world",
    "world": {
     "genre": "Steampunk / gaslamp",
@@ -288,15 +288,15 @@
     "quirk": "keeps checking over their shoulder",
     "npcId": "wg0adrbg"
    },
-   "objective": "capture the rogue iron golem alive",
+   "objective": "track down the rogue iron golem in the dome colony (session one), then capture it alive (session two)",
    "incentive": {
     "kind": "wondrous",
-    "rarity": "rare",
-    "item": "Bracers of Defense"
+    "rarity": "uncommon",
+    "item": "Cloak of Protection"
    },
-   "gold": 225,
+   "gold": 90,
    "complication": "Language barrier: the CCV handles coins, not conversations.",
-   "contribution": 8,
+   "contribution": 3,
    "kept": true,
    "final": false,
    "worldBlock": null,
@@ -305,7 +305,15 @@
     "a": "docks",
     "p": "the Skyfreight Warehouses"
    },
-   "site": null
+   "site": null,
+   "title": "Hunt: Rogue Iron Golem",
+   "edits": [
+    {
+     "at": 1796441301856,
+     "req": "Can you work this into a standard length quest? Maybe the first session is tracking it down, and the second is capturing it alive?",
+     "changes": "Resized the job from Major to Standard, split it into a tracking session and a capture session, scaled gold from 225 to 90 (×1), and swapped the rare Bracers of Defense for an uncommon Cloak of Protection to fit the smaller scope."
+    }
+   ]
   },
   {
    "id": "blv57yvn",
@@ -1779,19 +1787,19 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796338743830,
+   "at": 1796441377413,
    "since": 1794728609411,
    "tabs": {
-    "home": 7,
-    "npcs": 15,
-    "council": 7,
-    "bestiary": 7,
-    "jobs": 6,
+    "home": 8,
+    "npcs": 17,
+    "council": 9,
+    "bestiary": 8,
+    "jobs": 10,
     "shop": 8,
-    "members": 12,
+    "members": 13,
     "standing": 4,
     "market": 2,
-    "maps": 5,
+    "maps": 7,
     "worlds": 3
    },
    "events": {
