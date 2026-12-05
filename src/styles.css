@@ -818,3 +818,5 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .cb-pips{display:flex;flex-wrap:wrap;gap:6px}.cb-rpip{width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);background:transparent;cursor:pointer;padding:0;touch-action:manipulation}.cb-rpip.on{background:var(--gold)}
 .cb-rleft{min-width:40px;text-align:right;color:var(--gold)}.cb-resform small{display:block;font-size:12px}
 .pc-resedit{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.back-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;background:var(--gold);color:#221a0e;border:0;border-radius:999px;padding:10px 18px;font:700 16px "Crimson Pro",serif;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
+body.mobile .back-chip{bottom:calc(84px + env(safe-area-inset-bottom))}

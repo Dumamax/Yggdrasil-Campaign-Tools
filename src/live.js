@@ -56,9 +56,18 @@ const Live=(()=>{
     apply();const o=find(p.t,p.id);
     if(!o||(p.t==="job"||p.t==="shop")&&!isOn(p.t,o)){clearTimeout(pendT);if(tries<40)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // not in this copy yet: wait for the GitHub copy
     document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
+    if(!back)back={tab:UI.tab,pNpc:UI.pNpc,y:window.scrollY}; // where the player was before the DM interrupted (kept across several shows in a row)
     UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";saveUI();App.render();window.scrollTo(0,0);
     if(p.t==="npc")NPCs.openBig(o);else if(p.t==="pc")PCs.openBig(o);else if(p.t==="map")App.openMap(o.img,o.name||"Map");else App.flash(`#tab-p [data-${p.t}="${p.id}"]`);
-    toast(`The DM is showing you ${nameOf(p.t,o)}`)}
+    toast(`The DM is showing you ${nameOf(p.t,o)}`);backChip(/^(npc|pc|map)$/.test(p.t))}
+  /* "↩ Back to Combat": closing the shown pop-up returns automatically; for notices/shops a button stays until used (or 2 min) */
+  let back=null,backT=null,backObs=null;const TABN={"p-board":"Quests","p-combat":"Combat","p-party":"Party","p-guild":"Guild","p-council":"NPCs","p-market":"Shops","p-map":"World"};
+  function goBack(){const b=back;back=null;clearTimeout(backT);backObs?.disconnect();$("#backChip")?.remove();if(!b)return;
+    UI.tab=b.tab;UI.pNpc=b.pNpc;saveUI();App.render();requestAnimationFrame(()=>window.scrollTo(0,b.y||0))}
+  function backChip(modal){if(!back||back.tab===UI.tab&&!modal){if(back&&back.tab===UI.tab&&!modal)back=null;return}
+    let c=$("#backChip");if(!c){c=document.createElement("button");c.id="backChip";c.className="back-chip";document.body.appendChild(c);c.onclick=goBack}
+    c.textContent=`↩ Back to ${TABN[back.tab]||"where you were"}`;clearTimeout(backT);backT=setTimeout(()=>{back=null;$("#backChip")?.remove()},120e3);
+    backObs?.disconnect();if(modal){const w=[...document.querySelectorAll(".qs:not(#qs)")].pop();if(w){backObs=new MutationObserver(()=>{if(!w.isConnected){backObs.disconnect();if(back)goBack()}});backObs.observe(document.body,{childList:true})}}}
   function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
 
   /* initiative strip: the DM's first Home initiative tracker, mirrored to players while a fight is running (names and order only) */
