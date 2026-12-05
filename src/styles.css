@@ -765,7 +765,7 @@ body.mobile .cb-prow{grid-template-columns:1fr auto}body.mobile .cb-prow .cb-pst
 body.mobile .q-encs,body.mobile .q-idea{flex-direction:column}
 
 /* pop-ups own the scroll: no scrolling the page behind them (touch scroll chaining) */
-body:has(.qs){overflow:hidden}
+body:has(.qs:not([hidden])){overflow:hidden}
 .qs-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .qs-box.cb-sheetm{padding:14px}
 
