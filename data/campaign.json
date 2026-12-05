@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:27:00.542Z",
+ "savedAt": "2026-12-05T23:27:55.835Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1052,12 +1052,9 @@
      },
      {
       "id": "s24:spiritual-weapon"
-     },
-     {
-      "id": "s24:suggestion"
      }
     ],
-    "spellsAt": 1796513219501
+    "spellsAt": 1796513274793
    }
   },
   {
@@ -2710,7 +2707,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796513220543,
+   "at": 1796513275836,
    "since": 1796511257756,
    "tabs": {
     "home": 4,
