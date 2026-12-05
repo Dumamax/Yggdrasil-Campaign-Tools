@@ -10,13 +10,13 @@ const Live=(()=>{
     databaseURL:"https://yggdrasil-companion-app-default-rtdb.firebaseio.com",projectId:"yggdrasil-companion-app",
     storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
   const DMS=["dumamax@gmail.com","prettybirdcb6@gmail.com"]; // keep in sync with the database rules
-  const TAB={npc:"p-council",map:"p-map",job:"p-board",shop:"p-market"},NEW=new Set();
+  const TAB={npc:"p-council",map:"p-map",job:"p-board",shop:"p-market",pc:"p-party"},NEW=new Set();
   let F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
   const signedIn=()=>!!user&&user.emailVerified&&DMS.includes((user.email||"").toLowerCase());
   const ready=()=>!!db&&signedIn();
   const R=p=>F.D.ref(db,`live/${KEY}/${p}`);
-  const find=(t,id)=>({npc:C.roster,map:C.maps,job:C.jobs,shop:C.shops}[t]||[]).find(x=>x.id===id);
-  const isOn=(t,o)=>t==="npc"?!!o.shown:t==="map"?!o.hidden:t==="job"?!!o.final&&!o.done:!!o.kept; // what players can see
+  const find=(t,id)=>({npc:C.roster,pc:C.roster,map:C.maps,job:C.jobs,shop:C.shops}[t]||[]).find(x=>x.id===id);
+  const isOn=(t,o)=>t==="pc"?true:t==="npc"?!!o.shown:t==="map"?!o.hidden:t==="job"?!!o.final&&!o.done:!!o.kept; // what players can see
   const nameOf=(t,o)=>t==="job"?Jobs.hookTitle(o):o.name||(t==="map"?"Map":"it");
   const put=(t,o,v)=>{if(t==="npc")o.shown=v;else o.hidden=!v};
   const savedMs=()=>Date.parse(C.savedAt||0)||0;
@@ -45,14 +45,14 @@ const Live=(()=>{
     if(!o||(p.t==="job"||p.t==="shop")&&!isOn(p.t,o)){clearTimeout(pendT);if(tries<10)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // not in this copy yet: wait for the GitHub copy
     document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
     UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";saveUI();App.render();window.scrollTo(0,0);
-    if(p.t==="npc")NPCs.openBig(o);else if(p.t==="map")App.openMap(o.img,o.name||"Map");else App.flash(`#tab-p [data-${p.t}="${p.id}"]`);
+    if(p.t==="npc")NPCs.openBig(o);else if(p.t==="pc")PCs.openBig(o);else if(p.t==="map")App.openMap(o.img,o.name||"Map");else App.flash(`#tab-p [data-${p.t}="${p.id}"]`);
     toast(`The DM is showing you ${nameOf(p.t,o)}`)}
   function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
 
   /* DM side */
   function setVis(t,id,v){if(!ready())return false;
     F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
-  function present(t,id){const o=find(t,id);if(!o)return;
+  function present(t,id){const o=find(t,id);if(!o)return;if(t==="npc"&&/PC$/.test(o.kind||""))t="pc"; // Home pins of party members use the npc type
     if(!ready()){toast(db?"Sign in with a DM Google account first: ⋯ → Settings → Live table":"Live table isn't connected");return}
     if(!isOn(t,o)){if(t==="job")return toast("Only quests on the board can be shown: mark it Final first");
       if(t==="shop"){o.kept=true;commit();Sync.soon()}else{put(t,o,true);commit();setVis(t,id,true);Sync.soon()}}

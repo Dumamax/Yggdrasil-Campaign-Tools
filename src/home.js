@@ -49,7 +49,8 @@ const Home=(()=>{
       order.forEach(it=>{try{g.appendChild(tile(it))}catch(e){console.error(e)}});if(!phone())layout(g)}
     el.onclick=onClick;el.oninput=onInput;el.onchange=onChange;
     if(g&&!phone()){g.onpointerdown=startDrag;g.ondblclick=e=>{if(!e.target.closest(".tile-rs"))return;const it=items().find(i=>i.id===e.target.closest(".tile").dataset.id);if(it){it.h=null;commit();render()}}}}
-  let rzT=null;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(UI.tab==="home"&&isDM())render()},200)});
+  /* re-lay tiles only when the width changes: a phone keyboard opening shrinks the height, and re-rendering then would kill the box being typed in */
+  let rzT=null,rzW=innerWidth;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(innerWidth===rzW)return;const f=document.activeElement;if(f&&f.closest?.("#tab-home")&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))return;rzW=innerWidth;if(UI.tab==="home"&&isDM())render()},200)});
   const BW=g=>Math.max(320,g.clientWidth);
   function place(g,it,d){const bw=BW(g),w=Math.min(it.w||W0[it.size||"m"],bw);d.style.width=w+"px";d.style.height=it.h&&!AUTOH.has(it.type)?it.h+"px":"";
     d.style.left=Math.max(0,Math.min(it.x||0,bw-w))+"px";d.style.top=Math.max(0,it.y||0)+"px";d.style.zIndex=it.z||0}

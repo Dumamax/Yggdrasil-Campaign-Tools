@@ -84,7 +84,7 @@ const Bestiary=(()=>{
       ${own?`<button class="btn small" data-x="edit">Edit</button>`:`<button class="btn small" data-x="copy">Make an editable copy</button>`}
       ${m.src!=="Book"?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
       ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
-    md.el.onchange=async e=>{if(e.target.dataset.xImg==null||!e.target.files[0])return;
+    const onImg=async e=>{if(!e.target.files[0])return;
       try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
     md.el.onclick=e=>{const x=e.target.closest("[data-x]")?.dataset.x;if(e.target.closest("[data-close]"))return md.close();if(!x||x==="enc")return;
       if(x==="art")return ArtPrompt.openMonster(m);
@@ -95,7 +95,7 @@ const Bestiary=(()=>{
       if(x==="copy"){md.close();return editor(Object.assign(clone(m),{id:null,src:"Homebrew (from "+m.src+")"}))}
       if(x==="reskin"){md.close();return reskin(m)}
       if(x==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}C.monsters=mine().filter(z=>z.id!==id);delete C.monsterImg[id];commit();md.close();rerender();toast("Deleted · Ctrl+Z to undo")}};
-    md.el.onchange=e=>{if(e.target.dataset.x!=="enc"||!e.target.value)return;let en=e.target.value==="new"?null:encs().find(z=>z.id===e.target.value);
+    md.el.onchange=e=>{if(e.target.dataset.xImg!=null)return onImg(e);if(e.target.dataset.x!=="enc"||!e.target.value)return;let en=e.target.value==="new"?null:encs().find(z=>z.id===e.target.value);
       if(!en){en={id:uid(),name:`Encounter ${encs().length+1}`,jobId:"",groups:[]};encs().unshift(en)}
       const g=en.groups.find(z=>z.mid===id);if(g)g.n++;else en.groups.push({mid:id,n:1});syncLive(en);commit();toast(`Added to ${en.name}`);e.target.value="";rerender()}}
   const rerender=()=>{if(UI.tab==="bestiary")render();else if(UI.tab==="home")Home.render()};
