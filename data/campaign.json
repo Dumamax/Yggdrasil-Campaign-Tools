@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:44:20.531Z",
+ "savedAt": "2026-12-05T22:46:17.045Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2661,7 +2661,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796510660531,
+   "at": 1796510777045,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
