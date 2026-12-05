@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:26:00.585Z",
+ "savedAt": "2026-12-05T20:27:50.397Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -958,7 +958,13 @@
     "attacks": "Longsword | +5 | 1d8+3 slashing (1d10+3 two-handed), +2 raging; Sap\nJavelin | +5 | 1d6+3 piercing, +2 raging; thrown 30/120; Slow\nThorn Whip | +3 | 1d6 piercing, pulls 10 ft; 30 ft",
     "features": "Rage (3/Long Rest, regain 1 on Short Rest): +2 Str damage, resistance to B/P/S, Adv on Str checks/saves; no spells\nUnarmored Defense: AC 10 + Dex + Con\nReckless Attack: Adv on Str attacks; attacks against him have Adv until his next turn\nDanger Sense: Adv on Dex saves\nVitality of the Tree: +3 temp HP when raging; each turn while raging, ally within 10 ft gets 2d6 temp HP\nLucky (2/Long Rest): Adv on own d20 test, or Disadv on an attack against him\nResourceful: Heroic Inspiration after each Long Rest\nSpells (Magic Initiate, Cha): Thorn Whip, Guidance, Jump 1/Long Rest",
     "portrait": "ghimg:680e7a8fd4a76231d51e6c5e.jpg",
-    "body": "ghimg:8ff3190ac5a71a9e629de51a.webp"
+    "body": "ghimg:8ff3190ac5a71a9e629de51a.webp",
+    "spells": [
+     {
+      "id": "s24:jump"
+     }
+    ],
+    "spellsAt": 1796502468894
    }
   },
   {
@@ -2440,14 +2446,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796502360585,
+   "at": 1796502470397,
    "since": 1794728609411,
    "tabs": {
-    "home": 12,
+    "home": 13,
     "npcs": 20,
     "council": 9,
     "bestiary": 14,
-    "jobs": 19,
+    "jobs": 20,
     "shop": 8,
     "members": 14,
     "standing": 4,
