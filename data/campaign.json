@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T21:05:36.967Z",
+ "savedAt": "2026-12-05T21:10:04.652Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2530,16 +2530,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796504736967,
+   "at": 1796505004653,
    "since": 1794728609411,
    "tabs": {
-    "home": 19,
+    "home": 20,
     "npcs": 23,
     "council": 9,
-    "bestiary": 19,
-    "jobs": 22,
+    "bestiary": 20,
+    "jobs": 23,
     "shop": 8,
-    "members": 18,
+    "members": 19,
     "standing": 4,
     "market": 2,
     "maps": 8,
@@ -2829,58 +2829,6 @@
       "hp": 45,
       "max": 45,
       "ac": 11,
-      "init": null,
-      "cond": []
-     }
-    ],
-    "round": 1
-   }
-  },
-  {
-   "id": "tb78bbqt",
-   "name": "Smoke and Whispers",
-   "jobId": "",
-   "groups": [
-    {
-     "mid": "s24:specter",
-     "n": 2
-    },
-    {
-     "mid": "s24:gargoyle",
-     "n": 1
-    }
-   ],
-   "note": "Two smoke-wreathed ghost foremen drift in from the boiler pipes to guard a brass-and-iron vent gargoyle that looks like part of the machinery until it moves.",
-   "missing": [],
-   "live": {
-    "cr": [
-     {
-      "k": "s24:specter#1",
-      "mid": "s24:specter",
-      "label": "Specter 1",
-      "hp": 22,
-      "max": 22,
-      "ac": 12,
-      "init": null,
-      "cond": []
-     },
-     {
-      "k": "s24:specter#2",
-      "mid": "s24:specter",
-      "label": "Specter 2",
-      "hp": 22,
-      "max": 22,
-      "ac": 12,
-      "init": null,
-      "cond": []
-     },
-     {
-      "k": "s24:gargoyle#1",
-      "mid": "s24:gargoyle",
-      "label": "Gargoyle",
-      "hp": 67,
-      "max": 67,
-      "ac": 15,
       "init": null,
       "cond": []
      }
