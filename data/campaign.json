@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:57:46.006Z",
+ "savedAt": "2026-12-05T21:03:51.940Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -170,7 +170,27 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "The Hollow Under Smogstack",
+    "summary": "Grubb of the Thieves' guild wants to know what lies buried beneath a warehouse in the soot-black boiler yard by the Root Docks, and he won't say why he cares. The answer is a buried brass clock-heart and the restless stoker's ghost that has guarded it, with its attendant smoke and cinders, ever since.",
+    "beats": [
+     "At the Knothole Tavern, Grubb pays the guild's 13 gp fee, taps his handless pocket watch, and mutters that it is \"nearly time\" before giving only vague details and a map to the yard.",
+     "In Smogstack Yard the party questions boiler-tenders about the ghost, follows trails of cold soot and ticking sounds, and pries up the warehouse floor to find a shaft leading down to a root-wrapped vault.",
+     "In the vault a brass clock-heart with no hands ticks in the roots, and the haunting stoker and his cinder-spirits rise to defend it, so the party must survive the fight and decide what to report back to Grubb."
+    ],
+    "encounters": [],
+    "complication": null,
+    "rewardNote": "Grubb pays the 50 gp and hands over the Enduring Spellbook once the party reports what is down there, then leans in and shares his hint about the upcoming Council job. The hint works like a favor owed: once per future job tied to the Council, the party may ask him for one useful detail (a name, a back door, or a bribe that works), and the better they treat him, the more useful it is.",
+    "notice": {
+     "heading": "HELP WANTED",
+     "title": "Quiet Digging, Loud Pay",
+     "body": "Something is under a warehouse near the Root Docks, and I would very much like to know what. Sharp eyes and stout boots are preferred, and a talent for not telling the Watch is a plus. Apply at the Knothole Tavern and ask for Grubb. I'm the one checking his watch, which is never wrong, trust me.",
+     "reward": "50 gp, a common spellbook that won't fall apart, and a tip about a Council job.",
+     "deadline": "",
+     "signature": "Grubb, friend of the Thieves' guild (and the hour)"
+    }
+   },
    "giverAt": {
     "a": "iron",
     "p": "the Knothole Tavern"
@@ -2447,14 +2467,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796504266007,
+   "at": 1796504631941,
    "since": 1794728609411,
    "tabs": {
     "home": 18,
     "npcs": 23,
     "council": 9,
     "bestiary": 19,
-    "jobs": 21,
+    "jobs": 22,
     "shop": 8,
     "members": 18,
     "standing": 4,
@@ -2723,6 +2743,88 @@
   }
  ],
  "encounters": [
+  {
+   "id": "kin81ztl",
+   "name": "The Stoker Who Never Clocked Out",
+   "jobId": "kekr7d3d",
+   "groups": [
+    {
+     "mid": "s24:ghost",
+     "n": 1
+    }
+   ],
+   "note": "The Ghost is the long-dead head stoker, still working his shift in a coal-dusted apron, and the Smoke Mephits are soot-sprites that billow out of the cold boilers as he calls his crew.",
+   "missing": [
+    "5 × Smoke Mephit"
+   ],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:ghost#1",
+      "mid": "s24:ghost",
+      "label": "Ghost",
+      "hp": 45,
+      "max": 45,
+      "ac": 11,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
+  {
+   "id": "tb78bbqt",
+   "name": "Smoke and Whispers",
+   "jobId": "",
+   "groups": [
+    {
+     "mid": "s24:specter",
+     "n": 2
+    },
+    {
+     "mid": "s24:gargoyle",
+     "n": 1
+    }
+   ],
+   "note": "Two smoke-wreathed ghost foremen drift in from the boiler pipes to guard a brass-and-iron vent gargoyle that looks like part of the machinery until it moves.",
+   "missing": [],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:specter#1",
+      "mid": "s24:specter",
+      "label": "Specter 1",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:specter#2",
+      "mid": "s24:specter",
+      "label": "Specter 2",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:gargoyle#1",
+      "mid": "s24:gargoyle",
+      "label": "Gargoyle",
+      "hp": 67,
+      "max": 67,
+      "ac": 15,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
   {
    "id": "iz2gpfaz",
    "name": "The Queen of the Stacks",
