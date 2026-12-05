@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:29:36.076Z",
+ "savedAt": "2026-12-05T22:39:15.908Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1732,7 +1732,8 @@
    "seat": "",
    "rival": false,
    "pinned": false,
-   "shown": false
+   "shown": false,
+   "img": "ghimg:69081e2ffed8c253698ad017.webp"
   },
   {
    "id": "o3dqh6q7",
@@ -1853,7 +1854,8 @@
    "public": "",
    "seat": "",
    "rival": false,
-   "pinned": false
+   "pinned": false,
+   "img": "ghimg:11e36f220eb8dd9eab5472ec.webp"
   },
   {
    "id": "8gznj2wp",
@@ -1945,7 +1947,8 @@
    "seat": "",
    "rival": false,
    "pinned": false,
-   "worldId": "hb89fhb4"
+   "worldId": "hb89fhb4",
+   "img": "ghimg:c582c6a0e3686689bc207f29.webp"
   }
  ],
  "expanded": {},
@@ -2652,7 +2655,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796509776076,
+   "at": 1796510355908,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
@@ -4495,6 +4498,20 @@
   "npc:2psfp5e8": {
    "text": "The smell reaches you first: cloves, so thick and warm it tickles the back of your throat before you've even rounded the stall. Then you see him. A giff, broad as a barrel and tall as a doorway, with a hippo's heavy gray head and a soft, drooping jowl. He wears a leather apron stained in a dozen colors. Behind him, shelves of corked bottles glow faintly in the root-light, some amber, some a green that seems to move on its own.\n\nHe is holding a battered brown felt hat in both huge hands, tilted toward him like a confidant. \"Hm-hm. Ahem. No, no, I think they look sturdy,\" he murmurs to it, then pauses to clear his throat with a rumble like a cart on cobblestones. \"Ahem. Yes. Quite.\" Then his small bright eyes lift and find you, and his whole face creases into a grin. \"Ah! Ahem! Customers. Or, better yet, guild folk. Come in, come in, mind the bottles. The hat says you look interesting.\"",
    "at": 1796509739587
+  }
+ },
+ "artPrompts": {
+  "npc:txo5h92v": {
+   "text": "Head-and-shoulders portrait of a gnome, a small humanoid fantasy folk with pointed ears, a slightly oversized nose, and a slender frame, though this one is unusually tall for the kind and slouches permanently, shoulders curled forward like a question mark. A stiff crest of hair stands straight up from the scalp like a rooster's comb. The face is stern and square-jawed, softened by a rehearsed, slightly strained smile. A priest's stole embroidered with tiny golden branches hangs a little crooked over scuffed, plain working clothes. One brass prosthetic hand grips a clipboard and a wet-tipped quill. Soft light falls through a root-lined hall of twisting wood.",
+   "descAt": 1796509460982
+  },
+  "npc:t3sflrvw": {
+   "text": "Head-and-shoulders portrait of a plasmoid, an amorphous humanoid being whose body is translucent like set honey, amber and gelatinous, with light passing through the skin and pooling in a soft glow near the chest. This middle-aged, comfortable-looking figure has a rounded, soft build and a warm, lopsided smile with three teeth missing. Their eyes are red-rimmed and their cheeks are damp, as if they have been crying, though they seem eager to hide it. They wear a cloak of hundreds of overlapping leaves, green at the shoulders and gold toward the hem. They sit relaxed with a friendly, welcoming expression. Behind them is a dim root-hollow with twisting roots and a faint trickle of water, lit by gentle golden-green light.",
+   "descAt": 1796509495095
+  },
+  "npc:5o8vlrvb": {
+   "text": "Head-and-shoulders portrait of a dragonborn, a bipedal dragon-like humanoid with a reptilian snout, fine overlapping soft weathered green scales, no hair, and a small wiry build. A delicate frill fans back from his jaw like thin damp paper, tinged with a faint blush of colour. Deep laugh lines crease the corners of his bright amused eyes, and his head tilts with curious delight. He wears a velvet jacket the colour of ripe plums. Behind him, crooked bookstalls hold books with bark covers, one glowing faintly along its spine, under the warm light of a drifting lantern-moth among tangled tree roots.",
+   "descAt": 1796509564816
   }
  }
 }
