@@ -21,6 +21,10 @@ const Live=(()=>{
   const put=(t,o,v)=>{if(t==="npc")o.shown=v;else o.hidden=!v};
   const savedMs=()=>Date.parse(C.savedAt||0)||0;
 
+  /* generic table state for other modules (Combat): anyone may read; writes depend on the database rules for that path */
+  const subs=[];
+  function sub(p,cb){subs.push([p,cb]);if(db)F.D.onValue(R(p),s=>cb(s.val()))}
+  function putPath(p,v){return db?F.D.set(R(p),v):Promise.reject(new Error("Live table isn't connected"))}
   async function start(){if(F||failed)return;
     try{const [A,D,U]=await Promise.all(["app","database","auth"].map(n=>import(CDN+`firebase-${n}.js`)));
       F={A,D,U};const app=A.initializeApp(CFG);db=D.getDatabase(app);auth=U.getAuth(app);
@@ -29,6 +33,7 @@ const Live=(()=>{
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
       D.onValue(R("init"),s=>{ini=s.val();strip()});
+      subs.forEach(([p,cb])=>D.onValue(R(p),s=>cb(s.val())));
     }catch(e){failed=true;F=null;console.warn("Live table unavailable",e)}}
 
   /* players: lay live reveals newer than the loaded save over it (runs before every Player View render) */
@@ -77,4 +82,4 @@ const Live=(()=>{
   function refresh(){const h=$("#liveSettings");if(h&&UI.tab==="settings")h.innerHTML=settingsHTML()}
   const label=()=>db&&up?" · ● Live":"";
 
-  return {start,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent,init:v=>{ini=v;strip()}}}})(); // _sim: feed fake events when testing
+  return {start,sub,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent,init:v=>{ini=v;strip()}}}})(); // _sim: feed fake events when testing

@@ -11,6 +11,7 @@ const Home=(()=>{
     notes:{g:"Tools",n:"Notepad",d:"Quick notes that save with the campaign",size:"m"},
     timer:{g:"Tools",n:"Timer",d:"Countdown with a chime",size:"s"},
     init:{g:"Tools",n:"Initiative tracker",d:"Turn order and rounds",size:"s"},
+    combat:{g:"Guild & party",n:"Party status",d:"Live HP, mana, concentration and conditions for every PC",size:"l"},
     party:{g:"Guild & party",n:"Party",d:"The PCs' play stat cards",size:"l"},
     quests:{g:"Guild & party",n:"Quests in play",d:"Every kept or final quest",size:"m"},
     npcsplay:{g:"Guild & party",n:"NPCs in play",d:"Quest patrons, the Iron Seat, pinned people",size:"m"},
@@ -37,7 +38,7 @@ const Home=(()=>{
   /* free board: each item has its own x/y/w (and optional h) in px and a z order; moving or resizing brings it to the top.
      Positions are clamped to the board's width so nothing can be dragged off-screen; the board grows downward to fit. Phone layout stacks them. */
   const phone=()=>document.body.classList.contains("mobile");
-  function render(){const el=$("#homeView");if(!el)return;sync();Live.initSync(items().find(i=>i.type==="init")?.state);
+  function render(){const el=$("#homeView");if(!el)return;sync();if(!H().combatAdded&&isDM()){H().combatAdded=1;if(!items().some(i=>i.type==="combat"))add("combat");commit()}Live.initSync(items().find(i=>i.type==="init")?.state);
     const L=items();
     el.innerHTML=`<div class="controls home-bar"><button class="btn primary" data-h="add">＋ Add widget</button>
       <button class="btn" data-h="tidy" title="Line everything up neatly, top to bottom">Tidy up</button>
@@ -135,6 +136,7 @@ const Home=(()=>{
           <table class="ref init">${R.map((r,i)=>`<tr class="${st.started&&i===st.turn?"on":""}"><td>${esc(r.n)}</td><td><input class="init-in${r.i==null?" need":""}" type="number" data-w="iset" data-v="${i}" value="${r.i??""}" placeholder="?"></td><td><button class="btn small ghost" data-w="irm" data-v="${i}">✕</button></td></tr>`).join("")}</table>
           <form class="dice-row" data-w="iadd">${whoSel(st)}<input name="n" placeholder="Name" hidden style="flex:1;min-width:90px"><input name="i" type="number" placeholder="Roll" title="Leave blank to roll d20 + their initiative bonus" style="width:64px"><button class="btn small">Add</button></form>`}
       case "party":return PCs.tableSection();
+      case "combat":return Combat.partyEl();
       case "quests":{const w=document.createElement("div");w.className="tile-stack";const L=C.jobs.filter(h=>(h.kept||h.final)&&!h.done);
         if(!L.length)w.innerHTML='<p class="muted">Keep or finalize quests on the Quests tab and they show up here.</p>';L.forEach(h=>w.appendChild(Jobs.dmCard(h,true)));return w}
       case "npcsplay":return NPCs.tableEl();
