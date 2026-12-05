@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:49:04.358Z",
+ "savedAt": "2026-12-05T22:49:23.087Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -607,93 +607,7 @@
    "accepted": false
   }
  ],
- "shops": [
-  {
-   "id": "fv0z506t",
-   "type": "Blacksmith & Armorer",
-   "custom": "",
-   "place": "The City (base bazaar)",
-   "wealth": "Modest",
-   "tier": 0,
-   "kept": true,
-   "ai": false,
-   "tagline": "",
-   "readAloud": "",
-   "prompt": null,
-   "note": null,
-   "staff": [
-    {
-     "name": "Lorcan Larkin",
-     "role": "Master smith",
-     "ancestry": "halfling",
-     "look": "heavily freckled and sunburned, with hair dyed a startling blue and a mechanical hand that clicks; an eyepatch that switches eyes daily",
-     "personality": "cautious, double-checks everything",
-     "voice": "uses sailing terms for everything",
-     "want": "hopes to be featured on a Platinum guild's endorsement list"
-    }
-   ],
-   "name": "Lorcan's Ironworks",
-   "look": {
-    "exterior": "A cart that stopped moving years ago and grew a porch",
-    "interior": "A roaring forge throws orange light over racks of armor",
-    "sensory": "A busker plays the same three songs just outside the door",
-    "detail": "A jar by the register holds coins from a dozen worlds"
-   },
-   "stock": [
-    {
-     "name": "Iron spikes (10)",
-     "price": 1,
-     "desc": "Hand-forged, still warm.",
-     "rarity": null
-    },
-    {
-     "name": "Manacles",
-     "price": 2,
-     "desc": "Key included. Probably.",
-     "rarity": null
-    },
-    {
-     "name": "Shield",
-     "price": 10,
-     "desc": "Oak and iron, +2 AC.",
-     "rarity": null
-    },
-    {
-     "name": "Leather armor",
-     "price": 11,
-     "desc": "Boiled and oiled, AC 11.",
-     "rarity": null
-    },
-    {
-     "name": "Scale mail",
-     "price": 53,
-     "desc": "Overlapping plates like a fish, AC 14.",
-     "rarity": null
-    },
-    {
-     "name": "Splint armor",
-     "price": 215,
-     "desc": "Strips of metal on leather, AC 17.",
-     "rarity": null
-    },
-    {
-     "name": "Breastplate",
-     "price": 385,
-     "desc": "Polished steel, AC 14.",
-     "rarity": null
-    },
-    {
-     "name": "Plate armor",
-     "price": 1645,
-     "desc": "Custom-fit, takes a week, AC 18.",
-     "rarity": null
-    }
-   ],
-   "quirk": "one shelf is 'not for sale,' and the owner gets nervous if asked why",
-   "rumor": "A rival shop across the bazaar has been sabotaging deliveries.",
-   "haggle": "Tough nut: DC 15 Persuasion; failure raises prices 10% for the day."
-  }
- ],
+ "shops": [],
  "guild": {
   "treasury": null,
   "owned": {
@@ -2603,7 +2517,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796510944358,
+   "at": 1796510963087,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
