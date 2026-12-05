@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:38:33.895Z",
+ "savedAt": "2026-12-05T23:38:38.620Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1658,7 +1658,7 @@
       }
      }
     ],
-    "spellsAt": 1796513912565,
+    "spellsAt": 1796513915320,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -1666,6 +1666,12 @@
       "name": "Rage",
       "rest": "long",
       "sr": 1
+     },
+     {
+      "id": "r:qlmi23jm",
+      "max": "1",
+      "name": "Wind Caller",
+      "rest": "long"
      }
     ]
    }
@@ -2725,7 +2731,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796513913896,
+   "at": 1796513918621,
    "since": 1796511257756,
    "tabs": {
     "home": 6,
