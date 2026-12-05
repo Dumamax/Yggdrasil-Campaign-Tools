@@ -803,6 +803,10 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .cb-use{color:var(--gold)}
 .cb-how{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.cb-how summary{cursor:pointer}
 .cb-howrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.cb-count{font:600 13px "Crimson Pro",serif;color:var(--leaf);border:1px solid var(--leaf);border-radius:10px;padding:0 7px;margin-left:6px;text-transform:none;letter-spacing:0}.cb-count.over{color:var(--red);border-color:var(--red)}
+.cb-book{margin-top:8px}.cb-book summary{cursor:pointer;color:var(--mute)}
+.cb-prep h4{margin:10px 0 2px;font:600 14px Cinzel,serif;color:var(--gold)}.cb-pchk input{width:20px;height:20px}
+.cb-star{background:transparent;border:0;font-size:18px;color:var(--line);cursor:pointer;padding:2px 6px}.cb-star.on{color:var(--gold)}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1310,7 +1314,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 14:01";
+const BUILD="Dec 05 14:08";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8575,13 +8579,51 @@ const Combat=(()=>{
     const btn=u&&u.atwill?["Cast",false]:u&&u.n!=null?(left?[`Cast · ${left}/${useMax(m,u)}`,false]:manaOk&&sp.lvl>0&&manaMax(m)?[`Cast · ${c}`,short]:["Used",true]):[cant?"Cast":`Cast · ${c}`,short];
     return `<div class="cb-sp"><button class="cb-spn" data-c="spell" data-v="${i}">${esc(sp.name)}${sp.conc?' <i class="cb-tag" title="Concentration">C</i>':""}${sp.rit?' <i class="cb-tag" title="Ritual">R</i>':""}<span class="muted">${esc(String(sp.time||"").split(",")[0])}${sp.range?` · ${esc(sp.range)}`:""}${u?` · <span class="cb-use">${esc(useLabel(m,u))}</span>`:""}</span></button>
       <button class="btn small${btn[1]?" ghost":" primary"}" data-c="cast" data-v="${i}">${btn[0]}</button></div>`}
-  function spellsBlock(m,s,edit){const L=spells(m),mx=manaMax(m);
+  /* caster types: "book" = Wizard (spellbook, prepare from it), "prep" = Cleric/Druid/Paladin/Artificer (prepare from the class list),
+     "known" = everyone else (the list is what they know). Entries: prep:false = not prepared today; always:1 = always prepared
+     (domain/subclass spells, don't count); entries with a free-use rule count as always prepared. Cantrips are always ready. */
+  const PREP24={cleric:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],wizard:[4,5,6,7,9,10,11,12,14,15,16,16,17,18,19,21,22,23,24,25],paladin:[2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15]};PREP24.druid=PREP24.cleric;
+  const clsOf=m=>((String(m.ancestry||"").match(/\b(Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)\b/i)||[])[1]||"").toLowerCase();
+  const casterType=m=>{const c=clsOf(m);return c==="wizard"?"book":/^(cleric|druid|paladin|artificer)$/.test(c)?"prep":"known"};
+  function prepMax(m){const c=clsOf(m),L=Math.max(1,Math.min(20,+m.level||1)),ab=P(m).spell?.ab,mod=ab?Math.floor(((+(P(m).stats?.[ab])||10)-10)/2):0;
+    if(c==="artificer")return Math.max(1,mod+Math.ceil(L/2));
+    if(edPref(m)==="2014")return Math.max(1,mod+(c==="paladin"?Math.floor(L/2):L));return (PREP24[c]||[])[L-1]||0}
+  const freeE=e=>!!(e.always||e.use);
+  const ready=(m,e)=>{const sp=spellOf(e);return casterType(m)==="known"||!sp||sp.lvl===0||e.prep!==false||freeE(e)};
+  const prepCount=m=>spells(m).filter(e=>{const sp=spellOf(e);return sp&&sp.lvl>0&&e.prep!==false&&!freeE(e)}).length;
+  const lvGroups=(m,list,s,edit)=>{const mx=manaMax(m),g={};list.forEach(([e,i])=>{const sp=spellOf(e),l=sp?sp.lvl:0;(g[l]=g[l]||[]).push([e,i])});
+    return Object.keys(g).sort((a,b)=>a-b).map(l=>`<div class="cb-lv"><h4>${l==0?"Cantrips":`${ORD[l]} level`}${l>0&&mx?` <span class="muted">· ${cost(+l)} mana</span>`:""}</h4>
+      ${g[l].map(([e,i])=>edit?`<div class="cb-sp"><span class="cb-spn">${esc(spellOf(e)?.name||e.name||"?")}</span><button class="btn small danger" data-c="rmsp" data-v="${i}">Remove</button></div>`:spellRow(m,e,i,s)).join("")}</div>`).join("")};
+  function spellsBlock(m,s,edit){const L=spells(m),T=casterType(m);
     if(!SP)load().catch(()=>{});
-    const g={};L.forEach((e,i)=>{const sp=spellOf(e),l=sp?sp.lvl:0;(g[l]=g[l]||[]).push([e,i])});
-    return `<section class="cb-box cb-spells"><div class="cb-row"><h3>Spells</h3><span><button class="btn small" data-c="addsp">＋ Add</button>${L.length?`<button class="btn small ghost${edit?" on":""}" data-c="editsp">${edit?"Done":"Remove…"}</button>`:""}</span></div>
-      ${L.length?Object.keys(g).sort((a,b)=>a-b).map(l=>`<div class="cb-lv"><h4>${l==0?"Cantrips":`${ORD[l]} level`}${l>0&&mx?` <span class="muted">· ${cost(+l)} mana</span>`:""}</h4>
-        ${g[l].map(([e,i])=>edit?`<div class="cb-sp"><span class="cb-spn">${esc(spellOf(e)?.name||e.name||"?")}</span><button class="btn small danger" data-c="rmsp" data-v="${i}">Remove</button></div>`:spellRow(m,e,i,s)).join("")}</div>`).join("")
-        :`<p class="muted">No spells yet. Tap ＋ Add to pick them from the rules list (rules fill in automatically), or type your own.</p>`}${found(m).length&&!edit?`<p class="cb-hint">Spells mentioned on the sheet: ${found(m).map(x=>`<button class="btn small" data-c="addfound" data-v="${x.id}">＋ ${esc(x.name)}</button>`).join(" ")} <button class="btn small ghost" data-c="addfound" data-v="*">Add all</button></p>`:""}</section>`}
+    const all=L.map((e,i)=>[e,i]),rdy=all.filter(([e])=>ready(m,e)),book=T==="book"?all.filter(([e])=>!ready(m,e)):[],pm=prepMax(m),pc=prepCount(m);
+    const title=T==="known"?"Spells known":"Prepared spells";
+    return `<section class="cb-box cb-spells"><div class="cb-row"><h3>${title}${T!=="known"&&pm?` <span class="cb-count${pc>pm?" over":""}" title="Prepared today (cantrips and always-prepared spells don't count)">${pc}/${pm}</span>`:""}</h3>
+        <span>${T!=="known"?'<button class="btn small primary" data-c="prepsp">📖 Prepare spells</button>':""}<button class="btn small" data-c="addsp">${T==="book"?"＋ Spellbook":"＋ Add"}</button>${L.length?`<button class="btn small ghost${edit?" on":""}" data-c="editsp">${edit?"Done":"Remove…"}</button>`:""}</span></div>
+      ${L.length?(edit?lvGroups(m,all,s,true):lvGroups(m,rdy,s)||'<p class="muted">Nothing prepared. Tap 📖 Prepare spells.</p>')
+        :`<p class="muted">No spells yet. ${T==="prep"?"Tap 📖 Prepare spells to pick today's spells from your class list, or ＋ Add for spells from feats and features.":T==="book"?"Tap ＋ Spellbook to copy spells into the spellbook, then 📖 Prepare spells.":"Tap ＋ Add to pick them from the rules list (rules fill in automatically), or type your own."}</p>`}
+      ${book.length&&!edit?`<details class="cb-book"><summary>Spellbook: ${book.length} more not prepared today</summary>${book.map(([e,i])=>{const sp=spellOf(e);return `<div class="cb-sp"><button class="cb-spn" data-c="spell" data-v="${i}">${esc(sp?.name||e.name||"?")} <span class="muted">${sp?(sp.lvl?ORD[sp.lvl]+" level":"cantrip"):""}</span></button></div>`}).join("")}</details>`:""}
+      ${found(m).length&&!edit?`<p class="cb-hint">Spells mentioned on the sheet: ${found(m).map(x=>`<button class="btn small" data-c="addfound" data-v="${x.id}">＋ ${esc(x.name)}</button>`).join(" ")} <button class="btn small ghost" data-c="addfound" data-v="*">Add all</button></p>`:""}</section>`}
+  /* daily preparation: tick today's spells (from the spellbook, or the whole class list), ★ marks always-prepared ones */
+  async function prepModal(m){try{await load()}catch(e){return toast(e.message)}const T=casterType(m),C0=clsOf(m),Cls=C0[0].toUpperCase()+C0.slice(1),ml=maxLv(m)||1,ed=edPref(m);let q="";
+    const w=modal(`<h2>Prepare spells</h2><p class="muted">${T==="book"?"Pick today's spells from your spellbook.":`Pick today's spells from the ${Cls} list.`} You can change them after a long rest. ★ = always prepared (domain or subclass spells; they don't count).</p>
+      <div class="cb-addbar"><b class="cb-pc"></b>${T==="prep"?'<input type="search" data-k="q" placeholder="Filter…" autocomplete="off">':""}</div><div class="cb-results cb-prep"></div><div class="actions"><button class="btn primary" data-close>Done</button></div>`,"cb-modal cb-addm");
+    const R=w.el.querySelector(".cb-prep");
+    const pool=()=>{const L=spells(m),have=new Map(L.map(e=>[e.id,e]));let P0;
+      if(T==="book")P0=L.filter(e=>{const sp=spellOf(e);return sp&&sp.lvl>0}).map(e=>spellOf(e));
+      else{P0=SP.filter(sp=>sp.src===ed&&sp.lvl>0&&sp.lvl<=ml&&(sp.cls||[]).includes(Cls));L.forEach(e=>{const sp=spellOf(e);if(sp&&sp.lvl>0&&!P0.some(x=>x.id===e.id))P0.push(Object.assign({},sp,{id:e.id}))})}
+      return P0.filter(sp=>!q||sp.name.toLowerCase().includes(q)).sort((a,b)=>a.lvl-b.lvl||a.name.localeCompare(b.name)).map(sp=>({sp,e:have.get(sp.id)}))};
+    const draw=()=>{const pc=prepCount(m),pm=prepMax(m);w.el.querySelector(".cb-pc").innerHTML=`Prepared: <span class="cb-count${pc>pm?" over":""}">${pc} / ${pm}</span>`;
+      let last=-1;R.innerHTML=pool().map(({sp,e})=>{const on=e&&e.prep!==false,al=e&&freeE(e);const h=sp.lvl!==last?`<h4>${ORD[last=sp.lvl]} level</h4>`:"";
+        return `${h}<div class="cb-res"><label class="inline cb-pchk"><input type="checkbox" data-p="${sp.id}"${on||al?" checked":""}${al?" disabled":""}></label><button class="cb-spn" data-info="${sp.id}">${esc(sp.name)}${sp.conc?' <i class="cb-tag">C</i>':""}${sp.rit?' <i class="cb-tag">R</i>':""}</button><button class="cb-star${e&&e.always?" on":""}" data-al="${sp.id}" title="Always prepared">★</button></div>`}).join("")||`<p class="muted">${T==="book"?"The spellbook is empty: add spells with ＋ Spellbook.":"No spells match."}</p>`};
+    const upd=(id,f)=>{const L=spells(m).slice(),i=L.findIndex(e=>e.id===id);const e=i>=0?Object.assign({},L[i]):{id};f(e);
+      const keep=T==="book"||e.prep!==false||freeE(e)||/^c:/.test(id);if(i>=0){if(keep)L[i]=e;else L.splice(i,1)}else if(keep)L.push(e);setSpells(m,L);draw()};
+    load().then(draw);
+    w.el.addEventListener("input",e=>{if(e.target.dataset.k==="q"){q=e.target.value.toLowerCase();draw()}});
+    w.el.addEventListener("change",e=>{const id=e.target.dataset.p;if(id)upd(id,x=>{x.prep=e.target.checked})});
+    w.el.addEventListener("click",e=>{const t=e.target.closest("[data-close],[data-info],[data-al]");if(!t)return;if(t.dataset.close!=null)return w.close();
+      if(t.dataset.al)return upd(t.dataset.al,x=>{x.always=x.always?0:1;if(x.always)x.prep=true});
+      const sp=SPI[t.dataset.info]||spellOf(spells(m).find(x=>x.id===t.dataset.info));if(sp){const v=modal(spellCard(sp)+'<div class="actions"><button class="btn" data-close>Back</button></div>',"cb-modal");v.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))v.close()})}})}
   function attacksBlock(m){const L=String(P(m).attacks||"").split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length)return "";
     return `<section class="cb-box"><h3>Attacks</h3><table class="cb-att">${L.map(l=>{const [n,h,d]=l.split("|").map(x=>x.trim());return `<tr><td><b>${esc(n)}</b></td><td>${esc(h||"")}</td><td>${esc(d||"")}</td></tr>`}).join("")}</table></section>`}
   function sheetHTML(m,o={}){const s=st(m),p=P(m),sp=p.spell?.ab?p.spell:null,ab=sp&&+(p.stats?.[sp.ab]??10),pb=2+Math.floor(((+m.level||1)-1)/4),mod=ab!=null?Math.floor((ab-10)/2):0;
@@ -8609,7 +8651,7 @@ const Combat=(()=>{
       else if(a==="endconc")save(mm,{conc:null,chk:null});else if(a==="kept")save(mm,{chk:null});else if(a==="lost"){toast(`Concentration on ${s.conc} ends`);save(mm,{conc:null,chk:null})}
       else if(a==="rmcond")save(mm,{cond:s.cond.filter(c=>c!==v)});else if(a==="condinfo")condInfo(v)
       else if(a==="spell")spellView(mm,+v);else if(a==="cast")castPick(mm,+v)
-      else if(a==="addsp")addSpell(mm);else if(a==="editsp"){h.o.edit=!h.o.edit;h.draw()}
+      else if(a==="addsp")addSpell(mm);else if(a==="prepsp")prepModal(mm);else if(a==="editsp"){h.o.edit=!h.o.edit;h.draw()}
       else if(a==="rmsp"){const L=spells(mm).slice();L.splice(+v,1);setSpells(mm,L)}
       else if(a==="addfound"){const F=found(mm),pick=v==="*"?F:F.filter(x=>x.id===v);setSpells(mm,[...spells(mm),...pick.map(x=>{const u=x.lvl>0&&useFromSheet(mm,x.name);return u?{id:x.id,use:u}:{id:x.id}})])}
       else if(a==="rest")longRest(mm);else if(a==="srest")shortRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
@@ -8671,7 +8713,7 @@ const Combat=(()=>{
     w.el.addEventListener("change",e=>{if(e.target.dataset.k==="mine"){mine=e.target.checked;draw()}});
     w.el.addEventListener("click",e=>{const t=e.target.closest("[data-close],[data-ed],[data-add],[data-info],[data-k]");if(!t)return;
       if(t.dataset.close!=null)w.close();else if(t.dataset.ed){ed=t.dataset.ed;w.el.querySelectorAll("[data-ed]").forEach(b=>b.classList.toggle("on",b===t));draw()}
-      else if(t.dataset.add){const s0=SPI[t.dataset.add],u=s0.lvl>0&&useFromSheet(m,s0.name);setSpells(m,[...spells(m),u?{id:t.dataset.add,use:u}:{id:t.dataset.add}]);draw();toast(`${SPI[t.dataset.add].name} added`)}
+      else if(t.dataset.add){const s0=SPI[t.dataset.add],u=s0.lvl>0&&useFromSheet(m,s0.name);setSpells(m,[...spells(m),Object.assign({id:t.dataset.add},u?{use:u}:{},casterType(m)==="book"&&s0.lvl>0&&!u?{prep:false}:{})]);draw();toast(`${SPI[t.dataset.add].name} added`)}
       else if(t.dataset.info){const v=modal(spellCard(SPI[t.dataset.info])+'<div class="actions"><button class="btn" data-close>Back</button></div>',"cb-modal");v.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))v.close()})}
       else if(t.dataset.k==="custom"){const f=k=>w.el.querySelector(`[data-f="${k}"]`),name=f("name").value.trim();if(!name)return toast("Give it a name");
         const sp={id:"c:"+uid(),name,lvl:Math.max(0,Math.min(9,+f("lvl").value||0)),time:f("time").value.trim(),range:f("range").value.trim(),dur:f("dur").value.trim(),conc:f("conc").checked?1:0,rit:f("rit").checked?1:0,desc:f("desc").value.trim()};

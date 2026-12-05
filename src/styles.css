@@ -793,3 +793,7 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .cb-use{color:var(--gold)}
 .cb-how{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.cb-how summary{cursor:pointer}
 .cb-howrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.cb-count{font:600 13px "Crimson Pro",serif;color:var(--leaf);border:1px solid var(--leaf);border-radius:10px;padding:0 7px;margin-left:6px;text-transform:none;letter-spacing:0}.cb-count.over{color:var(--red);border-color:var(--red)}
+.cb-book{margin-top:8px}.cb-book summary{cursor:pointer;color:var(--mute)}
+.cb-prep h4{margin:10px 0 2px;font:600 14px Cinzel,serif;color:var(--gold)}.cb-pchk input{width:20px;height:20px}
+.cb-star{background:transparent;border:0;font-size:18px;color:var(--line);cursor:pointer;padding:2px 6px}.cb-star.on{color:var(--gold)}
