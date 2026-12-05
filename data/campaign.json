@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T07:50:44.452Z",
+ "savedAt": "2026-12-05T20:07:33.738Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1492,7 +1492,7 @@
    "seat": "",
    "rival": false,
    "pinned": false,
-   "shown": true
+   "shown": false
   },
   {
    "id": "o3dqh6q7",
@@ -2382,29 +2382,41 @@
     "id": "kza5dkcv",
     "type": "party",
     "size": "l",
-    "w": 1384,
+    "w": 905,
     "auto": false,
-    "x": 315,
+    "x": 955,
     "y": 0,
-    "z": 6,
-    "h": 678
+    "z": 8,
+    "h": 1102
+   },
+   {
+    "id": "vh5kjh74",
+    "type": "combat",
+    "size": "l",
+    "w": 487,
+    "auto": false,
+    "x": 5,
+    "y": 169,
+    "z": 11,
+    "h": 408
    }
-  ]
+  ],
+  "combatAdded": 1
  },
  "feedback": [],
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796445956255,
+   "at": 1796501253739,
    "since": 1794728609411,
    "tabs": {
-    "home": 9,
-    "npcs": 17,
+    "home": 11,
+    "npcs": 19,
     "council": 9,
     "bestiary": 8,
-    "jobs": 12,
+    "jobs": 15,
     "shop": 8,
-    "members": 13,
+    "members": 14,
     "standing": 4,
     "market": 2,
     "maps": 8,
@@ -2419,11 +2431,11 @@
     "widget:timer": 1,
     "widget:init": 2,
     "widget:party": 2,
-    "home:move": 23,
-    "home:resize": 22,
+    "home:move": 26,
+    "home:resize": 24,
     "widget:quests": 1,
     "widget:npcsplay": 1,
-    "monster:open": 2,
+    "monster:open": 5,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -2503,7 +2515,19 @@
    "legendary": []
   }
  ],
- "encounters": [],
+ "encounters": [
+  {
+   "id": "amgraty2",
+   "name": "Giant Crocodiles",
+   "jobId": "",
+   "groups": [
+    {
+     "mid": "s24:giant-crocodile",
+     "n": 1
+    }
+   ]
+  }
+ ],
  "councilSeeded": true,
  "maps": [
   {
