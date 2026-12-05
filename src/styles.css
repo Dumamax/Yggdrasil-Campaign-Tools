@@ -809,3 +809,5 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .ra-box{margin:10px 0;padding:14px 18px;border-left:4px solid var(--gold);background:linear-gradient(90deg,rgba(214,168,74,.12),rgba(214,168,74,.03));border-radius:6px;font-style:italic;font-size:18px;line-height:1.6}
 .ra-box p{margin:0 0 10px}.ra-box p:last-child{margin:0}.ra-box .ra-empty{font-style:normal}
 .ra-req{display:block;margin:8px 0}.ra-req input{width:100%}
+.q-enc .actions{flex-wrap:wrap}.q-enc select{flex:1 1 160px;min-width:0;max-width:100%;width:100%;text-overflow:ellipsis}
+.card select{max-width:100%}

@@ -819,6 +819,8 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .ra-box{margin:10px 0;padding:14px 18px;border-left:4px solid var(--gold);background:linear-gradient(90deg,rgba(214,168,74,.12),rgba(214,168,74,.03));border-radius:6px;font-style:italic;font-size:18px;line-height:1.6}
 .ra-box p{margin:0 0 10px}.ra-box p:last-child{margin:0}.ra-box .ra-empty{font-style:normal}
 .ra-req{display:block;margin:8px 0}.ra-req input{width:100%}
+.q-enc .actions{flex-wrap:wrap}.q-enc select{flex:1 1 160px;min-width:0;max-width:100%;width:100%;text-overflow:ellipsis}
+.card select{max-width:100%}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1326,7 +1328,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 14:55";
+const BUILD="Dec 05 15:04";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
