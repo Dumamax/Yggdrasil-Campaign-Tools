@@ -773,3 +773,4 @@ body:has(.qs:not([hidden])){overflow:hidden}
 .cb-step{width:52px;height:52px;flex:none;border-radius:50%;background:var(--panel2);border:2px solid var(--line);font:700 30px/1 "Crimson Pro",serif;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
 .cb-step.cb-dmg{border-color:var(--red);color:#f0b0a3}.cb-step.cb-heal{border-color:var(--leaf);color:#bfe0ad}
 .cb-step:active{transform:scale(.94)}
+.sb-skin{font-style:italic;margin:4px 0 0;font-size:.95em}

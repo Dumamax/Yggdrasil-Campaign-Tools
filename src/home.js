@@ -188,7 +188,7 @@ const Home=(()=>{
     if(t==="rm"){if(it.type==="npc"){const m=C.roster.find(x=>x.id===it.ref);if(m)m.pinned=false}L.splice(i,1);commit();render();toast("Removed from Home · Ctrl+Z to undo");return}
     if(t==="open")return openRef(it);
     if(t==="present"){Live.present(it.type,it.ref);return render()}
-    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return Bestiary.open(mon.dataset.mon)}
+    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();const en=it.type==="enc"&&C.encounters.find(x=>x.id===it.ref);return Bestiary.open(mon.dataset.mon,en?Bestiary.skinOf(en,mon.dataset.mon):null)}
     const w=e.target.closest("[data-w]");if(!w||w.tagName==="INPUT"||w.tagName==="TEXTAREA"||w.tagName==="FORM")return;const a=w.dataset.w,v=w.dataset.v;
     if(it.type==="enc"){const en=C.encounters.find(x=>x.id===it.ref);if(en&&Bestiary.encAct(en,a,e))render();return}
     if(a==="bigview"){const m=C.roster.find(x=>x.id===it.ref);if(m)(m.pc?PCs:NPCs).openBig(m);return}

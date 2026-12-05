@@ -783,6 +783,7 @@ body:has(.qs:not([hidden])){overflow:hidden}
 .cb-step{width:52px;height:52px;flex:none;border-radius:50%;background:var(--panel2);border:2px solid var(--line);font:700 30px/1 "Crimson Pro",serif;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
 .cb-step.cb-dmg{border-color:var(--red);color:#f0b0a3}.cb-step.cb-heal{border-color:var(--leaf);color:#bfe0ad}
 .cb-step:active{transform:scale(.94)}
+.sb-skin{font-style:italic;margin:4px 0 0;font-size:.95em}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1290,7 +1291,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 13:33";
+const BUILD="Dec 05 13:36";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8129,6 +8130,10 @@ const Bestiary=(()=>{
   const initOf=m=>m.init!=null&&m.init!==""?+m.init:mod((m.ab||[])[1]);
   const xpOf=m=>+m.xp||XP[String(m.cr)]||0;
   /* ---------- stat block ---------- */
+  /* encounter reskins: en.skins = {mid:{name,look,rename:{officialEntryName:newName}}}; stats and mechanics never change */
+  const skinOf=(en,mid)=>en&&en.skins&&en.skins[mid]||null;
+  function skinned(m,sk){if(!m||!sk||!sk.name)return m;const r=clone(m),re=new RegExp(`\\b${m.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`,"gi");
+    SECT.forEach(([k])=>{if(m[k])r[k]=m[k].map(([n,d])=>[(sk.rename||{})[n]||n,String(d||"").replace(re,sk.name)])});r.name=sk.name;r.reskinOf=m.name;r.look=sk.look||"";return r}
   function statHTML(m,o={}){if(!m)return '<p class="muted">Monster not found.</p>';
     const line=(k,v)=>v?`<div class="sb-line"><b>${k}</b> ${esc(v)}</div>`:"";
     if(m.src==="Book")return `<div class="sb-block sb-book"><h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.book,m.page?"p. "+m.page:""].filter(Boolean).join(", "))}</div><hr>
@@ -8138,7 +8143,7 @@ const Bestiary=(()=>{
     const ab=(m.ab||[10,10,10,10,10,10]).map((s,i)=>{const md=mod(s),k=ABN[i],save=sv[k]!=null?+sv[k]:md;return `<td class="sb-k">${k}</td><td>${s}</td><td>${sg(md)}</td><td${sv[k]!=null?' class="sb-p"':""}>${sg(save)}</td>`});
     const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${esc(d)}</p>`).join("")}`:"";
     const im=C.monsterImg&&C.monsterImg[m.id];
-    return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div><hr>
+    return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div>${m.reskinOf?`<div class="sb-skin">${m.look?esc(m.look)+" ":""}<span class="sb-dim">(reskinned ${esc(m.reskinOf)}: same stats)</span></div>`:""}<hr>
       <div class="sb-line"><b>AC</b> ${esc(m.ac)}${m.acn?` <span class="sb-dim">(${esc(m.acn)})</span>`:""} <b class="sb-gap">Initiative</b> ${sg(initOf(m))} (${10+initOf(m)})</div>
       <div class="sb-line"><b>HP</b> ${esc(m.hp)}${m.hd?` (${esc(m.hd)})`:""}</div>${line("Speed",m.speed)}
       <table class="sb-ab"><tr><th></th><th></th><th>Mod</th><th>Save</th><th></th><th></th><th>Mod</th><th>Save</th></tr><tr>${ab[0]}${ab[3]}</tr><tr>${ab[1]}${ab[4]}</tr><tr>${ab[2]}${ab[5]}</tr></table>
@@ -8178,7 +8183,7 @@ const Bestiary=(()=>{
     h.innerHTML=L.length?`<table class="ref bx-table"><tr><th>Monster</th><th>CR</th><th>AC</th><th>HP</th><th class="bx-hide">Type</th><th class="bx-hide">Source</th></tr>${L.slice(0,f.n).map(m=>`<tr data-mon="${esc(m.id)}"><td><b>${esc(m.name)}</b>${Home.isPinned("mon",m.id)?" 📌":""}</td><td>${esc(m.cr||"—")}</td><td>${esc(m.ac||"—")}</td><td>${esc(m.hp||"—")}</td><td class="bx-hide">${esc(m.size||"")} ${esc(m.type||"")}</td><td class="bx-hide muted">${esc(m.src||"Homebrew")}</td></tr>`).join("")}</table>
       ${L.length>f.n?`<div class="actions"><button class="btn" data-b="more">Show more (${L.length-f.n} left)</button></div>`:""}`:'<p class="muted">No monsters match.</p>'}
   /* ---------- monster detail ---------- */
-  function open(id){const m=get(id);if(!m)return;const own=!isSRD(id);Usage.event("monster:open");
+  function open(id,sk){const m0=get(id);if(!m0)return;const m=skinned(m0,sk),own=!isSRD(id);Usage.event("monster:open");
     const md=modal(`<div class="bx-modal">${statHTML(m)}</div><div class="actions bx-acts">
       <button class="btn small primary" data-x="pin">${Home.isPinned("mon",id)?"📌 Unpin from Home":"📌 Pin to Home"}</button>
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
@@ -8192,9 +8197,9 @@ const Bestiary=(()=>{
       if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
-      if(x==="edit"){md.close();return m.src==="Book"?bookForm(m):editor(m)}
+      if(x==="edit"){md.close();return m0.src==="Book"?bookForm(m0):editor(m0)}
       if(x==="copy"){md.close();return editor(Object.assign(clone(m),{id:null,src:"Homebrew (from "+m.src+")"}))}
-      if(x==="reskin"){md.close();return reskin(m)}
+      if(x==="reskin"){md.close();return reskin(m0)}
       if(x==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}C.monsters=mine().filter(z=>z.id!==id);delete C.monsterImg[id];commit();md.close();rerender();toast("Deleted · Ctrl+Z to undo")}};
     md.el.onchange=e=>{if(e.target.dataset.xImg!=null)return onImg(e);if(e.target.dataset.x!=="enc"||!e.target.value)return;let en=e.target.value==="new"?null:encs().find(z=>z.id===e.target.value);
       if(!en){en={id:uid(),name:`Encounter ${encs().length+1}`,jobId:"",groups:[]};encs().unshift(en)}
@@ -8290,16 +8295,16 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
       const cands=[k,k.replace(/ies$/,"y"),k.replace(/ves$/,"f"),k.replace(/ves$/,"fe"),k.replace(/es$/,""),k.replace(/s$/,"")],m=all().find(z=>cands.includes(z.name.toLowerCase()));
       if(!m){if(raw)missing.push(n>1?`${n} × ${raw}`:raw);return}const g=groups.find(z=>z.mid===m.id);if(g)g.n+=n;else groups.push({mid:m.id,n})});
     const en={id:uid(),name:name||`Encounter ${encs().length+1}`,jobId:jobId||"",groups,note:note||"",missing};syncLive(en);encs().unshift(en);return {en,missing}}
-  const summary=en=>en.groups.map(g=>`${g.n} × ${get(g.mid)?.name||"?"}`).concat((en.missing||[]).map(x=>x+" (not in Bestiary)")).join(", ");
+  const summary=en=>en.groups.map(g=>{const n=get(g.mid)?.name||"?",sk=skinOf(en,g.mid);return `${g.n} × ${sk?`${sk.name} (${n})`:n}`}).concat((en.missing||[]).map(x=>x+" (not in Bestiary)")).join(", ");
   function renderEnc(){const h=$("#encList");if(!h)return;const J=C.jobs.filter(j=>j.kept||j.final||encs().some(e=>e.jobId===j.id));
     h.innerHTML=encs().length?encs().map(en=>{const d=difficulty(en);return `<div class="card enc-card" data-enc="${en.id}">
       <div class="bx-row"><input class="enc-name" data-e="name" value="${esc(en.name)}"><select data-e="job"><option value="">— no quest —</option>${J.map(j=>`<option value="${j.id}"${en.jobId===j.id?" selected":""}>${esc(Jobs.hookTitle(j))}</option>`).join("")}</select></div>
-      <div class="enc-groups">${en.groups.map((g,i)=>{const m=get(g.mid);return `<div class="enc-g"><a href="#" data-mon="${esc(g.mid)}">${esc(m?m.name:"(loading…)")}</a> <span class="muted">CR ${esc(m?.cr||"?")}</span>
+      <div class="enc-groups">${en.groups.map((g,i)=>{const m=get(g.mid);return `<div class="enc-g"><a href="#" data-mon="${esc(g.mid)}">${esc(skinOf(en,g.mid)?.name||(m?m.name:"(loading…)"))}</a>${skinOf(en,g.mid)&&m?` <span class="muted">(${esc(m.name)})</span>`:""} <span class="muted">CR ${esc(m?.cr||"?")}</span>
         <span class="enc-n"><button class="btn small ghost" data-e="minus" data-i="${i}">−</button><b>${g.n}</b><button class="btn small ghost" data-e="plus" data-i="${i}">＋</button></span></div>`}).join("")||'<p class="muted">Add monsters: search below and open one, or type a name here.</p>'}</div>
       ${en.note?`<div class="muted enc-note">${esc(en.note)}</div>`:""}${(en.missing||[]).length?`<div class="muted enc-note">Not in the Bestiary yet: ${esc(en.missing.join(", "))} (add them as your own monsters, then add them here)</div>`:""}
       <div class="bx-row"><input data-e="add" list="encNames" placeholder="＋ Add a monster by name" style="flex:1"></div>
       <div class="badge ${d.cls} enc-diff">${d.txt}</div>
-      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button><button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
+      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${en.groups.length?`<button class="btn small" data-e="skin" title="Rename the monsters and their attacks to fit the scene; stats stay the same">✎ Reskin with Claude</button>`:""}${en.skins&&Object.keys(en.skins).length?'<button class="btn small ghost" data-e="unskin">Undo reskin</button>':""}<button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
       `<datalist id="encNames">${all().map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`:'<p class="muted">Build a fight: add monsters, see how hard it is for the party, then run it on Home with HP and initiative tracking.</p>'}
   function encOf(e){const c=e.target.closest(".enc-card");return c&&encs().find(z=>z.id===c.dataset.enc)}
   function encChange(e){const en=encOf(e);if(!en)return;const k=e.target.dataset.e;
@@ -8308,7 +8313,9 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
     else if(k==="add"){const v=e.target.value.trim().toLowerCase(),m=all().find(z=>z.name.toLowerCase()===v);if(!m){toast("No monster by that name");return}
       const g=en.groups.find(z=>z.mid===m.id);if(g)g.n++;else en.groups.push({mid:m.id,n:1});syncLive(en);commit();renderEnc()}}
   function encClick(e){const en=encOf(e);if(!en)return;const k=e.target.closest("[data-e]")?.dataset.e;
-    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return open(mon.dataset.mon)}
+    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return open(mon.dataset.mon,skinOf(en,mon.dataset.mon))}
+    if(k==="skin")return reskinEnc(en);
+    if(k==="unskin"){delete en.skins;syncLive(en);commit();renderEnc();toast("Back to the official names · Ctrl+Z to undo");return}
     const i=+e.target.closest("[data-i]")?.dataset.i;
     if(k==="plus"){en.groups[i].n++;syncLive(en);commit();renderEnc()}
     else if(k==="minus"){en.groups[i].n--;if(en.groups[i].n<=0)en.groups.splice(i,1);syncLive(en);commit();renderEnc()}
@@ -8317,8 +8324,8 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
   /* live creatures follow the groups; existing ones keep their HP and conditions */
   function syncLive(en){const L=(en.live=en.live||{cr:[],round:1}).cr,keep=[];
     en.groups.forEach(g=>{const m=get(g.mid);for(let n=1;n<=g.n;n++){const k=g.mid+"#"+n;let c=L.find(z=>z.k===k);
-      if(!c)c={k,mid:g.mid,label:(m?m.name:"Monster")+(g.n>1||n>1?" "+n:""),hp:+(m?.hp)||1,max:+(m?.hp)||1,ac:m?.ac||"",init:null,cond:[]};
-      else if(m&&g.n>1&&!/ \d+$/.test(c.label))c.label+=" "+n;keep.push(c)}});
+      if(!c)c={k,mid:g.mid,label:(skinOf(en,g.mid)?.name||(m?m.name:"Monster"))+(g.n>1||n>1?" "+n:""),hp:+(m?.hp)||1,max:+(m?.hp)||1,ac:m?.ac||"",init:null,cond:[]};
+      else if(m)c.label=(skinOf(en,g.mid)?.name||m.name)+(g.n>1||n>1?" "+n:"");keep.push(c)}});
     en.live.cr=keep}
   /* Home tile: run the fight */
   function encTile(en){if(!en.live||!en.live.cr.length)syncLive(en);const L=en.live.cr,d=difficulty(en);
@@ -8330,6 +8337,21 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
           <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
       <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button></div>`}
   /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
+  async function reskinEnc(en){try{await load()}catch(e){}
+    const G=en.groups.map(g=>{const m=get(g.mid);return m&&{mid:g.mid,count:g.n,official:m.name,type:m.type||"",entries:SECT.flatMap(([k])=>(m[k]||[]).map(x=>x[0])),current:skinOf(en,g.mid)}}).filter(Boolean);
+    const job=en.jobId&&C.jobs.find(j=>j.id===en.jobId);
+    aiEditModal({title:en.name,sub:"Describe the scene; Claude renames the monsters and their attacks to fit it. Every stat, number and effect stays exactly the same, so the fight stays balanced.",
+      placeholder:"e.g. They're clockwork guards in a brass city · fungus creatures from the roots · the wolves are thorn-hounds bred by the patron",
+      prompt:req=>`You are reskinning monsters for a D&D 5e encounter in a whimsical-weird guild campaign set around a World Tree whose branches reach worlds of every genre.
+Change ONLY names and flavor. Every stat, number, range, damage type, save and mechanical effect stays exactly as it is, so the encounter stays balanced.
+ENCOUNTER: ${en.name}${en.note?` (${en.note})`:""}${job?`\nQUEST: ${Jobs.hookTitle(job)}: ${job.objective}. Location: ${job.location}${job.world?.genre?` (${job.world.genre}: ${job.world.line})`:""}`:""}
+MONSTERS (JSON; "entries" are the exact names of each trait and action):
+${JSON.stringify(G,null,1)}
+THE DM'S REQUEST: ${req}
+Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singular, Title Case), "look": one sentence on how it looks and fights, "rename": {"<exact entry name>": "new name", one for every entry; keep any usage note in parentheses such as (Recharge 5–6) or (3/Day)}}], "encounterName": a new encounter name if it fits, else "", "changes": one short sentence}`,
+      apply:r=>{const sk={};(r.skins||[]).forEach(s=>{const g=G.find(x=>x.mid===s.mid);if(!g||!s.name)return;const ren={};Object.entries(s.rename||{}).forEach(([k,v])=>{if(g.entries.includes(k)&&v)ren[k]=String(v)});
+          sk[g.mid]={name:String(s.name),look:String(s.look||""),rename:ren}});
+        if(!Object.keys(sk).length)return toast("No reskin in that reply");en.skins=Object.assign(en.skins||{},sk);if(r.encounterName)en.name=String(r.encounterName);syncLive(en);commit();renderEnc();if(UI.tab==="home")Home.render()}})}
   function rollInto(en,st){if(!en.live||!(en.live.cr||[]).length)syncLive(en);const L=en.live.cr.filter(x=>x.hp>0);L.forEach(x=>{const m=get(x.mid);x.init=1+rnd(20)+(m?initOf(m):0)});
     const cur=st.rows[st.turn]?.n,names=new Set(L.map(x=>x.label));st.rows=st.rows.filter(r=>!names.has(r.n)).concat(L.map(x=>({n:x.label,i:x.init})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
     const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return L.length}
@@ -8363,7 +8385,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
 
 /* ===== COMBAT: the player combat sheet (HP, mana, concentration, conditions, spells) + the DM's live Party status =====
    Mana = the DMG "Spell Points" variant: cost by spell level, max by caster level, spells of 6th level+ once each per long rest.
@@ -8847,7 +8869,7 @@ const Home=(()=>{
     if(t==="rm"){if(it.type==="npc"){const m=C.roster.find(x=>x.id===it.ref);if(m)m.pinned=false}L.splice(i,1);commit();render();toast("Removed from Home · Ctrl+Z to undo");return}
     if(t==="open")return openRef(it);
     if(t==="present"){Live.present(it.type,it.ref);return render()}
-    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return Bestiary.open(mon.dataset.mon)}
+    const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();const en=it.type==="enc"&&C.encounters.find(x=>x.id===it.ref);return Bestiary.open(mon.dataset.mon,en?Bestiary.skinOf(en,mon.dataset.mon):null)}
     const w=e.target.closest("[data-w]");if(!w||w.tagName==="INPUT"||w.tagName==="TEXTAREA"||w.tagName==="FORM")return;const a=w.dataset.w,v=w.dataset.v;
     if(it.type==="enc"){const en=C.encounters.find(x=>x.id===it.ref);if(en&&Bestiary.encAct(en,a,e))render();return}
     if(a==="bigview"){const m=C.roster.find(x=>x.id===it.ref);if(m)(m.pc?PCs:NPCs).openBig(m);return}
