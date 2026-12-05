@@ -54,7 +54,7 @@ const Live=(()=>{
     if(tries===0){seen=p.at;lsSet("ygh.presentSeen",p.at)}
     if(isDM()||Date.now()-p.at>120e3)return; // only fresh requests; never replay an old one on page load
     apply();const o=find(p.t,p.id);
-    if(!o||(p.t==="job"||p.t==="shop")&&!isOn(p.t,o)){clearTimeout(pendT);if(tries<10)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // not in this copy yet: wait for the GitHub copy
+    if(!o||(p.t==="job"||p.t==="shop")&&!isOn(p.t,o)){clearTimeout(pendT);if(tries<40)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // not in this copy yet: wait for the GitHub copy
     document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
     UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";saveUI();App.render();window.scrollTo(0,0);
     if(p.t==="npc")NPCs.openBig(o);else if(p.t==="pc")PCs.openBig(o);else if(p.t==="map")App.openMap(o.img,o.name||"Map");else App.flash(`#tab-p [data-${p.t}="${p.id}"]`);
@@ -85,7 +85,7 @@ const Live=(()=>{
   function present(t,id){const o=find(t,id);if(!o)return;if(t==="npc"&&/^(Active|Inactive|Retired) PC$/.test(o.kind||""))t="pc"; // Home pins of party members use the npc type
     if(!ready()){toast(db?"Sign in with a DM Google account first: ⋯ → Settings → Live table":"Live table isn't connected");return}
     if(!isOn(t,o)){if(t==="job")return toast("Only quests on the board can be shown: mark it Final first");
-      if(t==="shop"){o.kept=true;commit();Sync.soon()}else{put(t,o,true);commit();setVis(t,id,true);Sync.soon()}}
+      if(t==="shop"){o.kept=true;commit();Sync.soon();toast(`${nameOf(t,o)} is now kept; players will see it as soon as it saves`)}else{put(t,o,true);commit();setVis(t,id,true);Sync.soon()}}
     F.D.set(R("present"),{t,id,at:Date.now()}).then(()=>toast(`Showing ${nameOf(t,o)} on players' screens`)).catch(e=>toast("Couldn't reach players: "+e.message))}
   function signIn(){if(!auth)return toast("Live table isn't connected");
     F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).then(r=>{if(!signedIn())toast(`${r.user.email} isn't a DM account`)}).catch(e=>toast("Sign-in failed: "+e.message))}
