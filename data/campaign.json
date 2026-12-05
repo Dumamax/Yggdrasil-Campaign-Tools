@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T03:29:37.413Z",
+ "savedAt": "2026-12-05T03:35:08.184Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -85,9 +85,9 @@
    },
    "objective": "track the giant crocodile to its den near a sunken library and put an end to it",
    "incentive": {
-    "kind": "favor",
-    "rarity": "uncommon",
-    "item": "Access to a private library or archive"
+    "kind": "wondrous",
+    "rarity": "common",
+    "item": "Staff of Flowers"
    },
    "gold": 58,
    "complication": null,
@@ -111,7 +111,12 @@
      "req": "Since this is primarily just finding and killing a giant crocodile, this seems like it should be closer to a single session quest",
      "changes": "Changed the size from Standard to Small, making it a one-session hunt with a single Moderate fight, and halved the gold from 115 to 58; the objective now ends with the kill."
     }
-   ]
+   ],
+   "bonus": {
+    "kind": "favor",
+    "rarity": "common",
+    "item": "An introduction to a useful local"
+   }
   },
   {
    "id": "kekr7d3d",
@@ -151,6 +156,11 @@
    "site": {
     "a": "gaslamp",
     "p": "Smogstack Yard"
+   },
+   "bonus": {
+    "kind": "info",
+    "rarity": "common",
+    "item": "A hint about an upcoming Council job"
    }
   },
   {
@@ -188,7 +198,8 @@
     "a": "iron",
     "p": "the Apprentice Hostel"
    },
-   "site": null
+   "site": null,
+   "bonus": null
   },
   {
    "id": "t4v72fnl",
@@ -210,9 +221,9 @@
    },
    "objective": "collect a debt of a bag of very angry seeds from a burned-out manor",
    "incentive": {
-    "kind": "favor",
-    "rarity": "common",
-    "item": "A small favor owed"
+    "kind": "wondrous",
+    "rarity": "uncommon",
+    "item": "Ring of Jumping"
    },
    "gold": 120,
    "complication": "The patron is lying about what the job really is.",
@@ -228,6 +239,11 @@
    "site": {
     "a": "docks",
     "p": "the Lookout Nest"
+   },
+   "bonus": {
+    "kind": "favor",
+    "rarity": "common",
+    "item": "A small favor owed"
    }
   },
   {
@@ -313,7 +329,12 @@
      "req": "Can you work this into a standard length quest? Maybe the first session is tracking it down, and the second is capturing it alive?",
      "changes": "Resized the job from Major to Standard, split it into a tracking session and a capture session, scaled gold from 225 to 90 (×1), and swapped the rare Bracers of Defense for an uncommon Cloak of Protection to fit the smaller scope."
     }
-   ]
+   ],
+   "bonus": {
+    "kind": "favor",
+    "rarity": "uncommon",
+    "item": "A standing discount with the patron"
+   }
   },
   {
    "id": "blv57yvn",
@@ -337,7 +358,7 @@
    "incentive": {
     "kind": "potion",
     "rarity": "common",
-    "item": "Potion of Climbing"
+    "item": "2x Potion of Climbing"
    },
    "gold": 45,
    "complication": null,
@@ -353,7 +374,16 @@
    "site": {
     "a": "heartwood",
     "p": "the Rootstair"
-   }
+   },
+   "title": "Rescue: Iron Quarter Landlord",
+   "bonus": null,
+   "edits": [
+    {
+     "at": 1796441653608,
+     "req": "Can you have the reward be 2x Climbing Potions instead of only 1",
+     "changes": "The incentive is now two Potions of Climbing (still common) instead of one; everything else is unchanged."
+    }
+   ]
   },
   {
    "id": "p0ivlk60",
@@ -390,7 +420,12 @@
     "a": "rootgate",
     "p": "the Last Lantern Post"
    },
-   "site": null
+   "site": null,
+   "bonus": {
+    "kind": "favor",
+    "rarity": "common",
+    "item": "A spare room whenever you're in town"
+   }
   }
  ],
  "shops": [],
@@ -1510,9 +1545,10 @@
    "the city watch"
   ],
   "item:favor:common": [
-   "A spare room whenever you're in town",
+   "Directions nobody else knows",
+   "An introduction to a useful local",
    "A small favor owed",
-   "A promise to put in a good word"
+   "A spare room whenever you're in town"
   ],
   "lq:The Roots": [
    "paths shift when no one is watching"
@@ -1550,7 +1586,8 @@
   ],
   "item:favor:uncommon": [
    "Access to a private library or archive",
-   "A letter of recommendation to a guild"
+   "A letter of recommendation to a guild",
+   "A standing discount with the patron"
   ],
   "recurring": [
    "Grubb",
@@ -1567,7 +1604,9 @@
    "Clothes of Mending",
    "Orb of Time",
    "Enduring Spellbook",
-   "Wand of Pyrotechnics"
+   "Wand of Pyrotechnics",
+   "Cloak of Many Fashions",
+   "Staff of Flowers"
   ],
   "place:High fantasy": [
    "a dwarven hold carved into a living mountain",
@@ -1650,9 +1689,9 @@
    "wants the guild on retainer if this goes well"
   ],
   "item:info:common": [
-   "Who to bribe at the docks",
-   "Gossip about a rival guild",
-   "A useful rumor"
+   "A useful rumor",
+   "A hint about an upcoming Council job",
+   "The location of a decent tavern in every nearby world"
   ],
   "ntitle:Adventurer": [
    "monster hunter",
@@ -1703,7 +1742,8 @@
   ],
   "item:wondrous:uncommon": [
    "Driftglobe",
-   "Goggles of Night"
+   "Goggles of Night",
+   "Ring of Jumping"
   ],
   "fill:faction2": [
    "a druid circle",
@@ -1787,7 +1827,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796441377413,
+   "at": 1796441708184,
    "since": 1794728609411,
    "tabs": {
     "home": 8,
