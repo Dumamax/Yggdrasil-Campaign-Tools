@@ -763,3 +763,8 @@ body.mobile .cb-prow{grid-template-columns:1fr auto}body.mobile .cb-prow .cb-pst
 .q-ideas{margin-top:4px;padding:4px 8px;border-left:2px solid var(--gold);background:rgba(214,168,74,.05)}
 .enc-note{font-size:14px;margin:2px 0}
 body.mobile .q-encs,body.mobile .q-idea{flex-direction:column}
+
+/* pop-ups own the scroll: no scrolling the page behind them (touch scroll chaining) */
+body:has(.qs){overflow:hidden}
+.qs-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.qs-box.cb-sheetm{padding:14px}

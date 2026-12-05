@@ -131,7 +131,7 @@ const Combat=(()=>{
 
   /* mount: renders the sheet into host and keeps it updated */
   function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,keep=f&&host.contains(f)&&f.dataset.c==="amt"?f.value:null;
-      host.innerHTML=sheetHTML(mm,h.o);if(keep!=null){const i=host.querySelector('[data-c="amt"]');i.value=keep;i.focus()}}};
+      const sc=host.scrollTop;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(keep!=null){const i=host.querySelector('[data-c="amt"]');i.value=keep;i.focus()}}};
     hosts.add(h);h.draw();
     host.onchange=e=>{const t=e.target,mm=byId(h.id);if(!mm)return;
       if(t.dataset.c==="addcond"&&t.value){const s=st(mm);save(mm,{cond:[...s.cond,t.value]})}};
@@ -202,7 +202,7 @@ const Combat=(()=>{
       el.onclick=e=>{const b=e.target.closest("[data-who]");if(b){lsSet("ygh.myPc",b.dataset.who);App.render()}};return}
     el.onclick=null;const host=document.createElement("div");el.append(host);mount(host,m,{switch:true})}
   /* full sheet as a pop-up (DM, or from a party card) */
-  function openSheet(m){const w=modal("","cb-modal cb-sheetm");const host=w.el.querySelector(".qs-box");mount(host,m,{close:true});
+  function openSheet(m){const w=modal("","pc-modal cb-sheetm");const host=w.el.querySelector(".qs-box");mount(host,m,{close:true});
     host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
 
   /* ---------- DM: Party status (Home widget) ---------- */

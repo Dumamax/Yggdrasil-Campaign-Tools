@@ -774,6 +774,11 @@ body.mobile .cb-prow{grid-template-columns:1fr auto}body.mobile .cb-prow .cb-pst
 .enc-note{font-size:14px;margin:2px 0}
 body.mobile .q-encs,body.mobile .q-idea{flex-direction:column}
 
+/* pop-ups own the scroll: no scrolling the page behind them (touch scroll chaining) */
+body:has(.qs){overflow:hidden}
+.qs-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.qs-box.cb-sheetm{padding:14px}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1280,7 +1285,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 13:20";
+const BUILD="Dec 05 13:24";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8485,7 +8490,7 @@ const Combat=(()=>{
 
   /* mount: renders the sheet into host and keeps it updated */
   function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,keep=f&&host.contains(f)&&f.dataset.c==="amt"?f.value:null;
-      host.innerHTML=sheetHTML(mm,h.o);if(keep!=null){const i=host.querySelector('[data-c="amt"]');i.value=keep;i.focus()}}};
+      const sc=host.scrollTop;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(keep!=null){const i=host.querySelector('[data-c="amt"]');i.value=keep;i.focus()}}};
     hosts.add(h);h.draw();
     host.onchange=e=>{const t=e.target,mm=byId(h.id);if(!mm)return;
       if(t.dataset.c==="addcond"&&t.value){const s=st(mm);save(mm,{cond:[...s.cond,t.value]})}};
@@ -8556,7 +8561,7 @@ const Combat=(()=>{
       el.onclick=e=>{const b=e.target.closest("[data-who]");if(b){lsSet("ygh.myPc",b.dataset.who);App.render()}};return}
     el.onclick=null;const host=document.createElement("div");el.append(host);mount(host,m,{switch:true})}
   /* full sheet as a pop-up (DM, or from a party card) */
-  function openSheet(m){const w=modal("","cb-modal cb-sheetm");const host=w.el.querySelector(".qs-box");mount(host,m,{close:true});
+  function openSheet(m){const w=modal("","pc-modal cb-sheetm");const host=w.el.querySelector(".qs-box");mount(host,m,{close:true});
     host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
 
   /* ---------- DM: Party status (Home widget) ---------- */
