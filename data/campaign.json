@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:36:06.833Z",
+ "savedAt": "2026-12-05T20:46:39.438Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2403,62 +2403,18 @@
     "type": "init",
     "size": "s",
     "state": {
-     "rows": [
-      {
-       "n": "Vrekka Copperquill",
-       "i": 22
-      },
-      {
-       "n": "Crocodile 1",
-       "i": 20
-      },
-      {
-       "n": "Crocodile 4",
-       "i": 20
-      },
-      {
-       "n": "Plesiosaurus",
-       "i": 18
-      },
-      {
-       "n": "Tigress",
-       "i": 18
-      },
-      {
-       "n": "Crocodile 2",
-       "i": 15
-      },
-      {
-       "n": "Birdy",
-       "i": 15
-      },
-      {
-       "n": "Silas Evermere",
-       "i": 8
-      },
-      {
-       "n": "Dirgen Ironmaul",
-       "i": 7
-      },
-      {
-       "n": "Dante Oscura ",
-       "i": 6
-      },
-      {
-       "n": "Crocodile 3",
-       "i": 3
-      }
-     ],
-     "turn": 1,
+     "rows": [],
+     "turn": 0,
      "round": 1,
      "started": false
     },
-    "w": 326,
+    "w": 484,
     "auto": false,
     "x": 0,
     "y": 418,
-    "z": 21,
-    "h": null
+    "z": 23,
+    "h": null,
+    "locked": true
    },
    {
     "id": "kza5dkcv",
@@ -2469,7 +2425,8 @@
     "x": 949,
     "y": 0,
     "z": 20,
-    "h": 1102
+    "h": 1102,
+    "locked": true
    },
    {
     "id": "vh5kjh74",
@@ -2480,19 +2437,8 @@
     "x": 0,
     "y": 0,
     "z": 16,
-    "h": 408
-   },
-   {
-    "id": "fwufj6ur",
-    "type": "enc",
-    "size": "m",
-    "ref": "m8fe43gv",
-    "w": 435,
-    "auto": false,
-    "x": 496,
-    "y": 0,
-    "z": 17,
-    "h": 649
+    "h": 408,
+    "locked": true
    }
   ],
   "combatAdded": 1
@@ -2501,16 +2447,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796502966833,
+   "at": 1796503599438,
    "since": 1794728609411,
    "tabs": {
-    "home": 15,
+    "home": 17,
     "npcs": 23,
     "council": 9,
-    "bestiary": 16,
+    "bestiary": 17,
     "jobs": 21,
     "shop": 8,
-    "members": 17,
+    "members": 18,
     "standing": 4,
     "market": 2,
     "maps": 8,
@@ -2526,16 +2472,17 @@
     "widget:init": 2,
     "widget:party": 2,
     "home:move": 34,
-    "home:resize": 26,
+    "home:resize": 28,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 10,
+    "monster:open": 14,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
     "menu:settings": 2,
     "menu:load": 1,
-    "menu:sync": 2
+    "menu:sync": 2,
+    "init:start": 2
    },
    "search": []
   },
@@ -2569,6 +2516,56 @@
   }
  },
  "monsters": [
+  {
+   "id": "77wvk9cu",
+   "name": "Crocodile Hatchling",
+   "src": "Homebrew (from SRD 2024)",
+   "size": "Large",
+   "type": "beast",
+   "align": "unaligned",
+   "ac": 12,
+   "hp": 13,
+   "hd": "2d10 + 2",
+   "speed": "20 ft., swim 30 ft.",
+   "ab": [
+    15,
+    10,
+    13,
+    2,
+    10,
+    5
+   ],
+   "saves": "Con +3",
+   "skills": "Stealth +2",
+   "senses": "Passive Perception 10",
+   "langs": "None",
+   "cr": "1/2",
+   "xp": 100,
+   "pb": 2,
+   "traits": [
+    [
+     "Silent Reading Breath",
+     "The Cardcatalog Crocodile Hatchling can hold its breath for 1 hour."
+    ]
+   ],
+   "actions": [
+    [
+     "Snap Shut Like a Book",
+     "Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 12). While Grappled, the target has the Restrained condition."
+    ]
+   ],
+   "reskinOf": "Crocodile",
+   "look": "A half-grown, ink-stained crocodile with paper-cut scars along its snout, which glides silently between submerged shelves before snapping at ankles from below.",
+   "acn": "",
+   "vuln": "",
+   "resist": "",
+   "immune": "",
+   "cimm": "",
+   "notes": "",
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
   {
    "id": "g250co9q",
    "src": "Claude (reskin of Animated Rug of Smothering)",
@@ -2664,7 +2661,7 @@
   },
   {
    "id": "m8fe43gv",
-   "name": "Hatchling Run",
+   "name": "Hatchling Run of the Reading Room Crocs",
    "jobId": "z70t5z3g",
    "groups": [
     {
@@ -2672,7 +2669,7 @@
      "n": 1
     },
     {
-     "mid": "s24:crocodile",
+     "mid": "77wvk9cu",
      "n": 4
     }
    ],
@@ -2683,57 +2680,73 @@
      {
       "k": "s24:plesiosaurus#1",
       "mid": "s24:plesiosaurus",
-      "label": "Plesiosaurus",
+      "label": "Dowager Mossback Crocodile",
       "hp": 68,
       "max": 68,
       "ac": 13,
-      "init": 18,
+      "init": 14,
       "cond": []
      },
      {
-      "k": "s24:crocodile#1",
-      "mid": "s24:crocodile",
-      "label": "Crocodile 1",
-      "hp": 13,
-      "max": 13,
-      "ac": 12,
-      "init": 20,
-      "cond": []
-     },
-     {
-      "k": "s24:crocodile#2",
-      "mid": "s24:crocodile",
-      "label": "Crocodile 2",
+      "k": "77wvk9cu#1",
+      "mid": "77wvk9cu",
+      "label": "Crocodile Hatchling 1",
       "hp": 13,
       "max": 13,
       "ac": 12,
       "init": 15,
-      "cond": [
-       "Prone"
-      ]
-     },
-     {
-      "k": "s24:crocodile#3",
-      "mid": "s24:crocodile",
-      "label": "Crocodile 3",
-      "hp": 13,
-      "max": 13,
-      "ac": 12,
-      "init": 3,
       "cond": []
      },
      {
-      "k": "s24:crocodile#4",
-      "mid": "s24:crocodile",
-      "label": "Crocodile 4",
+      "k": "77wvk9cu#2",
+      "mid": "77wvk9cu",
+      "label": "Crocodile Hatchling 2",
       "hp": 13,
       "max": 13,
       "ac": 12,
-      "init": 20,
+      "init": 5,
+      "cond": []
+     },
+     {
+      "k": "77wvk9cu#3",
+      "mid": "77wvk9cu",
+      "label": "Crocodile Hatchling 3",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": 2,
+      "cond": []
+     },
+     {
+      "k": "77wvk9cu#4",
+      "mid": "77wvk9cu",
+      "label": "Crocodile Hatchling 4",
+      "hp": 13,
+      "max": 13,
+      "ac": 12,
+      "init": 16,
       "cond": []
      }
     ],
     "round": 1
+   },
+   "skins": {
+    "s24:plesiosaurus": {
+     "name": "Dowager Mossback Crocodile",
+     "look": "A bus-sized, long-snouted crocodile with a thick pelt of damp library moss and a few soggy bookmarks stuck between her scutes, who surges through the flooded reading rooms and clamps down on anything that squeaks.",
+     "rename": {
+      "Hold Breath": "Held Breath Between Chapters",
+      "Bite": "Overdue Fine Bite"
+     }
+    },
+    "s24:crocodile": {
+     "name": "Cardcatalog Crocodile Hatchling",
+     "look": "A half-grown, ink-stained crocodile with paper-cut scars along its snout, which glides silently between submerged shelves before snapping at ankles from below.",
+     "rename": {
+      "Hold Breath": "Silent Reading Breath",
+      "Bite": "Snap Shut Like a Book"
+     }
+    }
    }
   }
  ],
