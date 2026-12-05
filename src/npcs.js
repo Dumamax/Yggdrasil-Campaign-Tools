@@ -38,11 +38,15 @@ const NPCs=(()=>{
   function add(m,quiet){C.roster.push(m);commit();if(!quiet)toast(`${m.name} saved to NPCs`);return m}
 
   /* ---------- bridges from other tabs ---------- */
+  /* some patron archetypes are groups or institutions, not people: a saved patron NPC gets the person who speaks for them */
+  const PERSON={"Tier-mandated order":"Council officer (delivers tier mandates)","Street urchin crew":"Ringleader of a street urchin crew","Mages' guild":"Mages' guild envoy",
+    "Healers' hall":"Healers' hall physician","Thieves' guild":"Thieves' guild fixer","Higher-tier guild (outsourcing)":"Liaison from a higher-tier guild","Cartographers' guild":"Cartographers' guild surveyor"};
+  const personTitle=t=>PERSON[t]||t;
   function fromPatron(h,quiet){
     const p=h.patron;let m=p.npcId&&byId(p.npcId);if(m)return m;
     m=C.roster.find(x=>x.name===p.name);if(m){p.npcId=m.id;commit();return m}
     m=generate({con:"Patron",genre:h.world.genre||"Tree-born",occ:(T.patronOccupations||{})[p.cat]});
-    Object.assign(m,{name:p.name,title:p.arch,manner:p.quirk,want:`wants the party to ${h.objective}`,notes:`Patron: ${h.expanded?.title||h.type}.`});
+    Object.assign(m,{name:p.name,title:personTitle(p.arch),manner:p.quirk,want:`wants the party to ${h.objective}`,notes:`Patron: ${h.expanded?.title||h.type}.`});
     if(h.worldId)m.worldId=h.worldId;p.npcId=m.id;return add(m,quiet)}
   function usePatron(h,id){const m=byId(id);if(!m)return;Object.assign(h.patron,{name:m.name,npcId:m.id,quirk:m.manner||m.voice||h.patron.quirk});commit()}
   function fromOffer(o){let m=o.npcId&&byId(o.npcId);if(m){toast(`${m.name} is already saved`);return m}
@@ -104,7 +108,7 @@ Return ONLY JSON:
   function seatNPC(t,id){const cur=seatHolder(t);if(cur)cur.seat="";const m=byId(id);if(m)m.seat=t;commit();App.render()}
 
   /* seed Council + Mordecai's profile fields (old campaigns get them on load) */
-  function ensure(){let ch=false;
+  function ensure(){let ch=false;C.roster.forEach(m=>{if(m.kind==="NPC"&&PERSON[m.title]){m.title=PERSON[m.title];ch=true}});
     if(!C.councilSeeded){(T.council.starting||[]).forEach(s=>{if(!C.roster.some(m=>m.name===s.name)){C.roster.push(Object.assign({id:uid(),kind:"NPC",status:"",skills:[],role:"",player:"",assign:"",notes:"",rival:false,pinned:s.seat==="Iron"},clone(s)))}});C.councilSeeded=true;ch=true}
     const mo=C.roster.find(m=>m.kind==="Founder");
     if(mo&&mo.forms==null){Object.assign(mo,{forms:["Rat Folk (current form)"],motive:"",occupation:"Adventurer",archetype:mo.archetype||"Support",look:mo.look||"a scruffy, grey-whiskered rat-folk with tired eyes and a stained vest",voice:mo.voice||"a gravelly mutter, mostly complaints",manner:mo.manner||"gruff, sarcastic, secretly caring"});ch=true}
