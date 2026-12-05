@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T07:11:42.503Z",
+ "savedAt": "2026-12-05T07:11:47.545Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2214,7 +2214,7 @@
   },
   "a4pi8o": {
    "label": "Tablet / phone",
-   "at": 1796454702503,
+   "at": 1796454707545,
    "since": 1794731874461,
    "tabs": {
     "home": 9,
@@ -2249,7 +2249,7 @@
   },
   {
    "id": "wncvmnsf",
-   "hidden": false,
+   "hidden": true,
    "name": "Gaslamp Lane",
    "img": "ghimg:2010094ce6786743279a3f05.webp#5"
   },
