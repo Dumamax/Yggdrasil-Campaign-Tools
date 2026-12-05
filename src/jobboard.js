@@ -169,7 +169,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}${h.bonus?` <span class="muted">+ bonus</span>`:""}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
@@ -191,7 +191,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;
@@ -199,6 +199,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
   function onCardChange(h,ev){if(ev.target.dataset.wsel!=null){Worlds.setJobWorld(h,ev.target.value);App.render()}}
   function onCardClick(h,ev){const f=ev.target.dataset.f,a=ev.target.dataset.act;if(!f&&!a)return;
       ev.target.closest("details.more")?.removeAttribute("open");
+      if(a==="present"){Live.present("job",h.id);return}
       if(a==="toggle"){setOpen(h,!isOpen(h));render();return}
       if(f)rerollField(h,f);
       else if(a==="wb")h.worldBlock=h.worldBlock?null:rollWorldBlock();
@@ -257,9 +258,9 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
       (x.encounters||[]).forEach(e=>s+=`\n- ${e.name} (${e.difficulty}, ${e.xp} XP): ${e.monsters}. ${e.reskin||""}`)}
     return s}
   function acceptedHTML(){const f=C.jobs.filter(h=>h.final&&!h.done&&h.accepted&&!isOpenJob(h));if(!f.length)return "";
-    return `<h2 class="pv-h">Our guild's quests</h2><div class="pr-notices">${f.map(h=>`<div class="pr-notice accepted">${noticeHTML(h,0)}</div>`).join("")}</div>`}
+    return `<h2 class="pv-h">Our guild's quests</h2><div class="pr-notices">${f.map(h=>`<div class="pr-notice accepted" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
   function noticesPrintHTML(){const f=C.jobs.filter(onBoard);if(!f.length)return "";
-    return `<div class="pr-notices">${f.map(h=>`<div class="pr-notice">${noticeHTML(h,0)}</div>`).join("")}</div>`}
+    return `<div class="pr-notices">${f.map(h=>`<div class="pr-notice" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
   const PRINT_CSS=NOTICE_CSS+`.pr-notices{display:grid;grid-template-columns:1fr;gap:24px;max-width:640px;margin:0 auto}.pr-notice{break-inside:avoid;page-break-inside:avoid;padding-top:12px}.notice{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
 
   function initControls(){

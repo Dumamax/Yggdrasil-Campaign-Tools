@@ -1205,7 +1205,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 04 21:40";
+const BUILD="Dec 04 21:47";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1451,13 +1451,14 @@ const Live=(()=>{
     databaseURL:"https://yggdrasil-companion-app-default-rtdb.firebaseio.com",projectId:"yggdrasil-companion-app",
     storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
   const DMS=["dumamax@gmail.com","prettybirdcb6@gmail.com"]; // keep in sync with the database rules
-  const TAB={npc:"p-council",map:"p-map"},NEW=new Set();
+  const TAB={npc:"p-council",map:"p-map",job:"p-board",shop:"p-market"},NEW=new Set();
   let F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
   const signedIn=()=>!!user&&user.emailVerified&&DMS.includes((user.email||"").toLowerCase());
   const ready=()=>!!db&&signedIn();
   const R=p=>F.D.ref(db,`live/${KEY}/${p}`);
-  const find=(t,id)=>t==="npc"?C.roster.find(m=>m.id===id):C.maps.find(m=>m.id===id);
-  const isOn=(t,o)=>t==="npc"?!!o.shown:!o.hidden;
+  const find=(t,id)=>({npc:C.roster,map:C.maps,job:C.jobs,shop:C.shops}[t]||[]).find(x=>x.id===id);
+  const isOn=(t,o)=>t==="npc"?!!o.shown:t==="map"?!o.hidden:t==="job"?!!o.final&&!o.done:!!o.kept; // what players can see
+  const nameOf=(t,o)=>t==="job"?Jobs.hookTitle(o):o.name||(t==="map"?"Map":"it");
   const put=(t,o,v)=>{if(t==="npc")o.shown=v;else o.hidden=!v};
   const savedMs=()=>Date.parse(C.savedAt||0)||0;
 
@@ -1482,11 +1483,11 @@ const Live=(()=>{
     if(tries===0){seen=p.at;lsSet("ygh.presentSeen",p.at)}
     if(isDM()||Date.now()-p.at>120e3)return; // only fresh requests; never replay an old one on page load
     apply();const o=find(p.t,p.id);
-    if(!o){clearTimeout(pendT);if(tries<10)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // new item: wait for the GitHub copy
+    if(!o||(p.t==="job"||p.t==="shop")&&!isOn(p.t,o)){clearTimeout(pendT);if(tries<10)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // not in this copy yet: wait for the GitHub copy
     document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
     UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";saveUI();App.render();window.scrollTo(0,0);
-    if(p.t==="npc")NPCs.openBig(o);else App.openMap(o.img,o.name||"Map");
-    toast(`The DM is showing you ${o.name||"this"}`)}
+    if(p.t==="npc")NPCs.openBig(o);else if(p.t==="map")App.openMap(o.img,o.name||"Map");else App.flash(`#tab-p [data-${p.t}="${p.id}"]`);
+    toast(`The DM is showing you ${nameOf(p.t,o)}`)}
   function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
 
   /* DM side */
@@ -1494,8 +1495,9 @@ const Live=(()=>{
     F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
   function present(t,id){const o=find(t,id);if(!o)return;
     if(!ready()){toast(db?"Sign in with a DM Google account first: ⋯ → Settings → Live table":"Live table isn't connected");return}
-    if(!isOn(t,o)){put(t,o,true);commit();setVis(t,id,true);Sync.soon()}
-    F.D.set(R("present"),{t,id,at:Date.now()}).then(()=>toast(`Showing ${o.name||"it"} on players' screens`)).catch(e=>toast("Couldn't reach players: "+e.message))}
+    if(!isOn(t,o)){if(t==="job")return toast("Only quests on the board can be shown: mark it Final first");
+      if(t==="shop"){o.kept=true;commit();Sync.soon()}else{put(t,o,true);commit();setVis(t,id,true);Sync.soon()}}
+    F.D.set(R("present"),{t,id,at:Date.now()}).then(()=>toast(`Showing ${nameOf(t,o)} on players' screens`)).catch(e=>toast("Couldn't reach players: "+e.message))}
   function signIn(){if(!auth)return toast("Live table isn't connected");
     F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).then(r=>{if(!signedIn())toast(`${r.user.email} isn't a DM account`)}).catch(e=>toast("Sign-in failed: "+e.message))}
 
@@ -6204,7 +6206,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}${h.bonus?` <span class="muted">+ bonus</span>`:""}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
@@ -6226,7 +6228,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;
@@ -6234,6 +6236,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
   function onCardChange(h,ev){if(ev.target.dataset.wsel!=null){Worlds.setJobWorld(h,ev.target.value);App.render()}}
   function onCardClick(h,ev){const f=ev.target.dataset.f,a=ev.target.dataset.act;if(!f&&!a)return;
       ev.target.closest("details.more")?.removeAttribute("open");
+      if(a==="present"){Live.present("job",h.id);return}
       if(a==="toggle"){setOpen(h,!isOpen(h));render();return}
       if(f)rerollField(h,f);
       else if(a==="wb")h.worldBlock=h.worldBlock?null:rollWorldBlock();
@@ -6292,9 +6295,9 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
       (x.encounters||[]).forEach(e=>s+=`\n- ${e.name} (${e.difficulty}, ${e.xp} XP): ${e.monsters}. ${e.reskin||""}`)}
     return s}
   function acceptedHTML(){const f=C.jobs.filter(h=>h.final&&!h.done&&h.accepted&&!isOpenJob(h));if(!f.length)return "";
-    return `<h2 class="pv-h">Our guild's quests</h2><div class="pr-notices">${f.map(h=>`<div class="pr-notice accepted">${noticeHTML(h,0)}</div>`).join("")}</div>`}
+    return `<h2 class="pv-h">Our guild's quests</h2><div class="pr-notices">${f.map(h=>`<div class="pr-notice accepted" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
   function noticesPrintHTML(){const f=C.jobs.filter(onBoard);if(!f.length)return "";
-    return `<div class="pr-notices">${f.map(h=>`<div class="pr-notice">${noticeHTML(h,0)}</div>`).join("")}</div>`}
+    return `<div class="pr-notices">${f.map(h=>`<div class="pr-notice" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
   const PRINT_CSS=NOTICE_CSS+`.pr-notices{display:grid;grid-template-columns:1fr;gap:24px;max-width:640px;margin:0 auto}.pr-notice{break-inside:avoid;page-break-inside:avoid;padding-top:12px}.notice{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
 
   function initControls(){
@@ -7149,11 +7152,12 @@ Use official names for standard gear and magic items, add a few invented local g
     <div class="dm"><b>Quirk:</b> ${esc(s.quirk)}${rr("quirk","Reroll")}<br><b>Rumor:</b> ${esc(s.rumor)}${rr("rumor","Reroll")}<br><b>Haggling:</b> ${esc(s.haggle)}${rr("haggle","Reroll")}</div>
     ${s.note?`<p class="muted" style="font-size:14px;margin:0">${esc(s.note)}</p>`:""}
     <div class="actions"><button class="btn small primary" data-act="ai">${s.ai?"Rewrite with Claude":"Write up with Claude"}</button>
-      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
+      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="present" title="Open this shop on every player's screen (keeps it, if not kept yet)">📺 Show players</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
     if(s.prompt)d.querySelector(".actions").appendChild(aiButtons(s,r=>{fromAI(s,r);commit();render()}));
     d.addEventListener("click",e=>{const a=e.target.dataset.act;if(!a)return;
       if(a==="ai"){writeUp(s,e.target);return}
       if(a==="aiedit"){suggestEdit(s);return}
+      if(a==="present"){Live.present("shop",s.id);render();return}
       if(a==="snpc"){NPCs.fromStaff(s,s.staff[+e.target.dataset.i]);return}
       if(a==="copy"){copyText(shopText(s));return}
       if(a==="re"){const f=e.target.dataset.f;
@@ -7193,7 +7197,7 @@ Quirk: ${s.quirk}\nRumor: ${s.rumor}\nHaggling: ${s.haggle}`}
   function tableHTML(){const k=C.shops.filter(s=>s.kept);if(!k.length)return '<p class="muted">Keep shops in the Shop Generator and they show up here.</p>';
     return k.map(s=>`<details class="addons" style="margin-bottom:6px"><summary><b style="color:var(--ink)">${esc(s.name)}</b> <span class="muted">${esc(typeName(s))} · ${esc(s.staff[0]?.name||"")}</span></summary>
       <p class="hint">${esc(s.haggle)}</p><table class="ref">${s.stock.map(i=>`<tr><td>${esc(i.name)}</td><td>${coins(i.price)}</td></tr>`).join("")}</table></details>`).join("")}
-  function printHTML(){const k=C.shops.filter(s=>s.kept);return k.length?`<div class="pr-shops">${k.map(s=>`<div class="pr-shop">${sheetHTML(s)}</div>`).join("")}</div>`:""}
+  function printHTML(){const k=C.shops.filter(s=>s.kept);return k.length?`<div class="pr-shops">${k.map(s=>`<div class="pr-shop" data-shop="${s.id}">${sheetHTML(s)}</div>`).join("")}</div>`:""}
   const PRINT_CSS=`.shopsheet{background:#f4e9cf;color:#2b1d0e;font-family:"IM Fell English",Georgia,serif;border:2px solid #7a5a2e;border-radius:4px;padding:16px 22px;max-width:620px;margin:0 auto;box-shadow:inset 0 0 40px rgba(120,80,30,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .shopsheet .sh-type{text-align:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#6b4d26}
 .shopsheet .sh-name{font-family:"IM Fell English SC",serif;font-size:28px;text-align:center;line-height:1.1}
@@ -8264,7 +8268,7 @@ const Home=(()=>{
   function tile(it){const d=document.createElement("div");d.className=`panel tile${it.locked?" locked":""}`;d.dataset.id=it.id;if(it.ref)d.dataset.ref=it.ref;
     const kind=it.ref?PIN_TYPES[it.type]:WIDGETS[it.type]?.g.replace(/s$/,"")||"";
     d.innerHTML=`<div class="tile-head"><span class="tile-kind">${esc(kind)}</span><h3>${esc(title(it))}</h3><span class="tile-ctl">
-      ${it.ref?`<button class="btn small ghost" data-t="open" title="Open where it lives">↗</button>`:""}
+      ${it.ref&&/^(npc|job|shop|map)$/.test(it.type)?`<button class="btn small ghost" data-t="present" title="Show on every player's screen">📺</button>`:""}${it.ref?`<button class="btn small ghost" data-t="open" title="Open where it lives">↗</button>`:""}
       <button class="btn small ghost lockbtn${it.locked?" on":""}" data-t="lock" title="${it.locked?"Locked: stays when you clear pins (click to unlock)":"Lock so Clear unlocked pins keeps it"}">${it.locked?"🔒":"🔓"}</button>
       <button class="btn small ghost" data-t="rm" title="Remove from Home">✕</button></span></div><div class="tile-body"></div><div class="tile-rs" title="Drag to resize; double-click to fit the height"></div>`;
     const b=d.querySelector(".tile-body"),c=body(it);if(typeof c==="string")b.innerHTML=c;else if(c)b.appendChild(c);return d}
@@ -8347,6 +8351,7 @@ const Home=(()=>{
     if(t==="lock"){it.locked=!it.locked;commit();return render()}
     if(t==="rm"){if(it.type==="npc"){const m=C.roster.find(x=>x.id===it.ref);if(m)m.pinned=false}L.splice(i,1);commit();render();toast("Removed from Home · Ctrl+Z to undo");return}
     if(t==="open")return openRef(it);
+    if(t==="present"){Live.present(it.type,it.ref);return render()}
     const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return Bestiary.open(mon.dataset.mon)}
     const w=e.target.closest("[data-w]");if(!w||w.tagName==="INPUT"||w.tagName==="TEXTAREA"||w.tagName==="FORM")return;const a=w.dataset.w,v=w.dataset.v;
     if(it.type==="enc"){const en=C.encounters.find(x=>x.id===it.ref);if(en&&Bestiary.encAct(en,a,e))render();return}

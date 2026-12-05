@@ -130,11 +130,12 @@ Use official names for standard gear and magic items, add a few invented local g
     <div class="dm"><b>Quirk:</b> ${esc(s.quirk)}${rr("quirk","Reroll")}<br><b>Rumor:</b> ${esc(s.rumor)}${rr("rumor","Reroll")}<br><b>Haggling:</b> ${esc(s.haggle)}${rr("haggle","Reroll")}</div>
     ${s.note?`<p class="muted" style="font-size:14px;margin:0">${esc(s.note)}</p>`:""}
     <div class="actions"><button class="btn small primary" data-act="ai">${s.ai?"Rewrite with Claude":"Write up with Claude"}</button>
-      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
+      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="present" title="Open this shop on every player's screen (keeps it, if not kept yet)">📺 Show players</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
     if(s.prompt)d.querySelector(".actions").appendChild(aiButtons(s,r=>{fromAI(s,r);commit();render()}));
     d.addEventListener("click",e=>{const a=e.target.dataset.act;if(!a)return;
       if(a==="ai"){writeUp(s,e.target);return}
       if(a==="aiedit"){suggestEdit(s);return}
+      if(a==="present"){Live.present("shop",s.id);render();return}
       if(a==="snpc"){NPCs.fromStaff(s,s.staff[+e.target.dataset.i]);return}
       if(a==="copy"){copyText(shopText(s));return}
       if(a==="re"){const f=e.target.dataset.f;
@@ -174,7 +175,7 @@ Quirk: ${s.quirk}\nRumor: ${s.rumor}\nHaggling: ${s.haggle}`}
   function tableHTML(){const k=C.shops.filter(s=>s.kept);if(!k.length)return '<p class="muted">Keep shops in the Shop Generator and they show up here.</p>';
     return k.map(s=>`<details class="addons" style="margin-bottom:6px"><summary><b style="color:var(--ink)">${esc(s.name)}</b> <span class="muted">${esc(typeName(s))} · ${esc(s.staff[0]?.name||"")}</span></summary>
       <p class="hint">${esc(s.haggle)}</p><table class="ref">${s.stock.map(i=>`<tr><td>${esc(i.name)}</td><td>${coins(i.price)}</td></tr>`).join("")}</table></details>`).join("")}
-  function printHTML(){const k=C.shops.filter(s=>s.kept);return k.length?`<div class="pr-shops">${k.map(s=>`<div class="pr-shop">${sheetHTML(s)}</div>`).join("")}</div>`:""}
+  function printHTML(){const k=C.shops.filter(s=>s.kept);return k.length?`<div class="pr-shops">${k.map(s=>`<div class="pr-shop" data-shop="${s.id}">${sheetHTML(s)}</div>`).join("")}</div>`:""}
   const PRINT_CSS=`.shopsheet{background:#f4e9cf;color:#2b1d0e;font-family:"IM Fell English",Georgia,serif;border:2px solid #7a5a2e;border-radius:4px;padding:16px 22px;max-width:620px;margin:0 auto;box-shadow:inset 0 0 40px rgba(120,80,30,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .shopsheet .sh-type{text-align:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#6b4d26}
 .shopsheet .sh-name{font-family:"IM Fell English SC",serif;font-size:28px;text-align:center;line-height:1.1}
