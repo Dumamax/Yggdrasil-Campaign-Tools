@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T21:29:25.965Z",
+ "savedAt": "2026-12-05T22:03:29.559Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -307,29 +307,7 @@
      "On the Lookout Nest, the party climbs through the charred manor, where scorched topiary, vine-wrapped furniture and snapping brambles guard a muttering, rattling bag in the highest room.",
      "Once the party has the bag and understands what the seeds are, they must choose whether to haul them back to Dashiell's ledger or plant them in the open sky-soil of the Nest and calm them."
     ],
-    "encounters": [
-     {
-      "name": "The Manor Wakes Up",
-      "difficulty": "Low",
-      "monsters": "1 × Awakened Tree (CR 2), 2 × Vine Blight (CR 1/2), 4 × Needle Blight (CR 1/4)",
-      "xp": 850,
-      "reskin": "The manor's old topiary butler and its ivy-bound footmen hurl cutlery-sharp needles and demand to see an invitation, because the seeds' rage has spread into the garden."
-     },
-     {
-      "name": "Briar Court at the Top of the Tree",
-      "difficulty": "Moderate",
-      "monsters": "1 × Assassin Vine (CR 3), 3 × Vine Blight (CR 1/2), 6 × Needle Blight (CR 1/4)",
-      "xp": 1300,
-      "reskin": "A choking, wind-whipped wisteria that has grown through the manor's ruined roof leads a court of thorn-clad guards, all of them furious on behalf of the bag."
-     },
-     {
-      "name": "The Seeds Throw a Tantrum",
-      "difficulty": "High",
-      "monsters": "2 × Awakened Tree (CR 2), 1 × Assassin Vine (CR 3), 4 × Vine Blight (CR 1/2)",
-      "xp": 2000,
-      "reskin": "When the bag is opened or Dashiell's lie comes out, the Lookout Nest erupts. Gnarled guardians in the form of the manor's rocking chair, grandfather clock and staircase rail pull free of the wreckage and stomp, thrash and shout in seed-language."
-     }
-    ],
+    "encounters": [],
     "complication": "The 'debtor' never existed. A soot-stained ledger and a singed Council seal in the manor show Dashiell was the one who stole the seeds and set the fire while forcing them to sprout, and the seeds whisper it to anyone who speaks Sylvan or touches the bag.",
     "rewardNote": "Dashiell pays 120 gp and hands over the Ring of Jumping at the Heartwood Atrium. If the party plants the seeds rather than turn them over, he pays grudgingly and the owed favor arrives as a stamped, hastily written chit that works as a one-time 'Clerk's Pardon', which can expedite, misplace or approve a single piece of Council paperwork. If it is used well, the party may get it renewed.",
     "notice": {
@@ -387,7 +365,27 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "Handle With Questions",
+    "summary": "Brother Amsel, a bookseller who speaks only in questions, needs a crate of volatile alchemy walked from the Bough Docks to the bazaar's night market. The route runs past the Wanted Wall at Tumbleroot Post, where the crate's contents finally react to all the jostling and the party must keep it from becoming a street-wide incident.",
+    "beats": [
+     "At the Harbormaster's Perch, Brother Amsel peppers the party with questions (\"Can you carry it without humming? Have you ever met a crate that wanted to be a cloud?\") while the crate quietly fizzes in the corner.",
+     "Crossing the Wanted Wall at Tumbleroot Post, the crate's seals start to sweat as passersby pin up new bounties and scratch out old faces, and the alchemy bursts into a fight with living vapors and sludge.",
+     "With the mess contained, the party delivers the crate to the night market, where Amsel's stall-neighbors ask if everyone is quite sure it was supposed to be glowing."
+    ],
+    "encounters": [],
+    "complication": null,
+    "rewardNote": "Brother Amsel pays 50 gp and hands over the spell scroll at his night market stall once the crate is safely delivered, while the 13 gp fee goes to the guild through Mordecai's ledger.",
+    "notice": {
+     "heading": "HELP WANTED",
+     "title": "Guards for a Crate of Dubious Contents",
+     "body": "Might you be a stout sort who can carry a crate without asking it too many questions? Would a bookseller lie about a shipment that fizzes a little? Shall details be shared once you have accepted and signed with the guild? Inquire at the Harbormaster's Perch, Bough Docks.",
+     "reward": "50 gp and a spell scroll, if the crate arrives intact",
+     "deadline": "Before the night market opens at dusk",
+     "signature": "Brother Amsel, Bookseller (Is that not obvious?)"
+    }
+   },
    "giverAt": {
     "a": "docks",
     "p": "the Harbormaster's Perch"
@@ -429,7 +427,27 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "The Iron Fellow Who Walked Off Shift",
+    "summary": "Desmond Lightfoot's hired iron golem, a gentle hulking worker the colonists call the Iron Fellow, has downed tools mid-shift and wandered the Kettlewhistle dome colony. The party must find it in session one, dodging loitering tickets from clockwork constables, then in session two bring it back undamaged, which gets harder once they learn it only wants to see the sky past the dome glass.",
+    "beats": [
+     "At the Skyfreight Warehouses, Desmond whispers the job between crates that keep rattling from the inside, and hands over a Gate N-94 pass and a smudged map of Kettlewhistle.",
+     "Under the dome, the party follows a trail of dropped rivets and politely bent lampposts while constables ticket them for loitering near machinery, and the colonists' whistle-talk reaches them only as prices.",
+     "The Iron Fellow is found at the top of the old ore-lift, gazing up at the dome glass, and the party must calm it, outwit its guardians, and bring it down alive."
+    ],
+    "encounters": [],
+    "complication": "The CCV renders coins flawlessly but conversation only as price quotes, so the colonists' whistle-talk and the Iron Fellow's grinding hums reach the party as haggling ('That's three bits, friend'), and they must find ways to communicate beyond words.",
+    "rewardNote": "Desmond hands over the Cloak of Protection and 90 gp when the Iron Fellow is back and undamaged at the Skyfreight Warehouses, along with a small brass loupe-token worth a standing 'Fellow's Rate': show it and he will appraise anything free, sell gems or trinkets at a steep discount, and 'accidentally' undervalue his own stock when asked politely, as long as the party brings him a good story each time.",
+    "notice": {
+     "heading": "HELP WANTED",
+     "title": "Lost: One Iron Fellow, Large, Politely Wandering",
+     "body": "My iron worker has left his shift in the Kettlewhistle dome colony and, I suspect, is wandering somewhere near the machinery. He's gentle, but any rough handling will cost me dearly, so please bring him back in one piece. Do not loiter while you search, as the constables will ticket you. Inquire at the Skyfreight Warehouses, Bough Docks, and please keep your voice down.",
+     "reward": "90 gp, one fine cloak, and a jeweler's good graces",
+     "deadline": "",
+     "signature": "D. Lightfoot, Jeweler (do glance behind you)"
+    }
+   },
    "giverAt": {
     "a": "docks",
     "p": "the Skyfreight Warehouses"
@@ -2567,12 +2585,12 @@
     "id": "kza5dkcv",
     "type": "party",
     "size": "l",
-    "w": 905,
+    "w": 912,
     "auto": false,
     "x": 949,
     "y": 0,
-    "z": 20,
-    "h": 1102,
+    "z": 24,
+    "h": 863,
     "locked": true
    },
    {
@@ -2594,16 +2612,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796506165965,
+   "at": 1796508209559,
    "since": 1794728609411,
    "tabs": {
-    "home": 24,
+    "home": 26,
     "npcs": 23,
     "council": 9,
-    "bestiary": 20,
-    "jobs": 26,
+    "bestiary": 23,
+    "jobs": 29,
     "shop": 8,
-    "members": 21,
+    "members": 22,
     "standing": 4,
     "market": 2,
     "maps": 8,
@@ -2619,10 +2637,10 @@
     "widget:init": 2,
     "widget:party": 2,
     "home:move": 34,
-    "home:resize": 28,
+    "home:resize": 29,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 39,
+    "monster:open": 54,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -2630,7 +2648,7 @@
     "menu:load": 2,
     "menu:sync": 2,
     "init:start": 2,
-    "monster:paste": 1
+    "monster:paste": 7
    },
    "search": []
   },
@@ -2664,6 +2682,318 @@
   }
  },
  "monsters": [
+  {
+   "id": "m6kixafa",
+   "src": "Homebrew",
+   "name": "Helmed Horror",
+   "size": "Medium",
+   "type": "construct",
+   "align": "neutral",
+   "acn": "plate, shield",
+   "hd": "8d8 + 24",
+   "speed": "30 ft., fly 30 ft.",
+   "skills": "Perception +4",
+   "resist": "bludgeoning, piercing, and slashing from nonmagical attacks that aren't adamantine",
+   "immune": "force, necrotic, poison",
+   "cimm": "blinded, charmed, deafened, frightened, paralyzed, petrified, poisoned, stunned",
+   "senses": "blindsight 60 ft. (blind beyond this radius); passive Perception 14",
+   "langs": "understands the languages of its creator but can't speak",
+   "notes": "It flies into melee and makes two longsword attacks per turn, relying on AC 20, magic resistance, and its spell immunities to shrug off casters. Story hook: its creator chose three spells it ignores, so finding out which ones (and why) could reveal who built it and what they feared.",
+   "ac": 20,
+   "hp": 60,
+   "cr": "4",
+   "xp": 1100,
+   "pb": 2,
+   "init": 1,
+   "ab": [
+    18,
+    13,
+    16,
+    10,
+    10,
+    10
+   ],
+   "traits": [
+    [
+     "Magic Resistance",
+     "The helmed horror has advantage on saving throws against spells and other magical effects."
+    ],
+    [
+     "Spell Immunity",
+     "The helmed horror is immune to three spells chosen by its creator. Typical immunities include fireball, heat metal, and lightning bolt."
+    ]
+   ],
+   "actions": [
+    [
+     "Multiattack",
+     "The helmed horror makes two longsword attacks."
+    ],
+    [
+     "Longsword",
+     "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) slashing damage, or 9 (1d10 + 4) slashing damage if used with two hands."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
+  {
+   "id": "jws3m9n3",
+   "src": "Homebrew",
+   "name": "Quadrone",
+   "size": "Medium",
+   "type": "construct",
+   "align": "lawful neutral",
+   "acn": "natural armor",
+   "hd": "4d8 + 4",
+   "speed": "30 ft., fly 30 ft.",
+   "skills": "Perception +2",
+   "senses": "truesight 120 ft.; passive Perception 12",
+   "langs": "Modron",
+   "notes": "It prefers to hover at range and fire four shortbow shots a round (+4 to hit, 5 damage each), switching to two fist strikes only when engaged in melee. Because it can't be compelled to act against its instructions, a quadrone could be left to guard a site and keep obeying its orders long after its makers are gone.",
+   "ac": 16,
+   "hp": 22,
+   "cr": "1",
+   "xp": 200,
+   "pb": 2,
+   "init": 2,
+   "ab": [
+    12,
+    14,
+    12,
+    10,
+    10,
+    11
+   ],
+   "traits": [
+    [
+     "Axiomatic Mind",
+     "The quadrone can't be compelled to act in a manner contrary to its nature or its instructions."
+    ],
+    [
+     "Disintegration",
+     "If the quadrone dies, its body disintegrates into dust, leaving behind its weapons and anything else it was carrying."
+    ]
+   ],
+   "actions": [
+    [
+     "Multiattack",
+     "The quadrone makes two fist attacks or four shortbow attacks."
+    ],
+    [
+     "Fist",
+     "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage."
+    ],
+    [
+     "Shortbow",
+     "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
+  {
+   "id": "jagr8mu0",
+   "src": "Homebrew",
+   "name": "Pentadrone",
+   "size": "Large",
+   "type": "construct",
+   "align": "lawful neutral",
+   "acn": "natural armor",
+   "hd": "5d10 + 5",
+   "speed": "40 ft.",
+   "skills": "Perception +4",
+   "senses": "Truesight 120 ft.; Passive Perception 14",
+   "langs": "Madron",
+   "notes": "It opens with Paralysis Gas on clustered targets, then pounds paralyzed or nearby foes with five arm attacks each turn. Story hook: the pentadrone speaks only Madron, so a party that learns the language could question it or discover who built it and why it was sent.",
+   "ac": 16,
+   "hp": 32,
+   "cr": "2",
+   "xp": 450,
+   "pb": 2,
+   "init": 2,
+   "ab": [
+    15,
+    14,
+    12,
+    10,
+    10,
+    13
+   ],
+   "traits": [
+    [
+     "Axiomatic Mind",
+     ""
+    ],
+    [
+     "Disintegration",
+     ""
+    ]
+   ],
+   "actions": [
+    [
+     "Multiattack",
+     "The pentadrone makes five arm attacks."
+    ],
+    [
+     "Arm",
+     "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage."
+    ],
+    [
+     "Paralysis Gas (Recharge 5–6)",
+     "The pentadrone exhales a 30- foot cone of gas. Each creature in that area must succeed on a DC 11 Constitution saving throw or be paralyzed for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
+  {
+   "id": "2alxi01m",
+   "src": "Homebrew",
+   "name": "Assassin Vine",
+   "size": "Large",
+   "type": "plant",
+   "align": "unaligned",
+   "acn": "natural armor",
+   "hd": "10d10 + 30",
+   "speed": "5 ft., climb 5 ft.",
+   "resist": "cold, fire",
+   "cimm": "blinded, deafened, exhaustion, prone",
+   "senses": "Blindsight 30 ft.; Passive Perception 10",
+   "langs": "—",
+   "notes": "It lies in wait disguised as ordinary vegetation, entangles an area to pin down foes, then grapples one target at a time with its 20-foot reach while poison damage accumulates. Story hook: a trade road or garden path has gone overgrown, and travelers who wandered into the vines have not come back.",
+   "ac": 13,
+   "hp": 85,
+   "cr": "3",
+   "xp": 700,
+   "pb": 2,
+   "init": 0,
+   "ab": [
+    18,
+    10,
+    16,
+    1,
+    10,
+    1
+   ],
+   "traits": [
+    [
+     "False Appearance.",
+     ""
+    ]
+   ],
+   "actions": [
+    [
+     "Constrict",
+     "Melee attack (+6 to hit, reach 20 ft.) dealing 2d6 + 4 bludgeoning damage and grappling the target (escape DC 14). A grappled target is restrained and takes 4d6 poison damage at the start of each of its turns; it can only constrict one creature at a time."
+    ],
+    [
+     "Entangling Vines",
+     "Animates normal vines and roots in a 15-foot square within 30 feet, turning it into difficult terrain. Creatures in the area must make a DC 13 Strength save or become restrained (DC 13 Athletics check as an action to escape), lasting up to 1 minute or until the vine dies or uses the ability again."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": [],
+   "saves": "",
+   "skills": "",
+   "vuln": "",
+   "immune": ""
+  },
+  {
+   "id": "fzxsecdf",
+   "src": "Homebrew",
+   "name": "Needle Blight",
+   "size": "Medium",
+   "type": "plant",
+   "align": "neutral evil",
+   "acn": "natural armor",
+   "hd": "2d8 + 2",
+   "speed": "30 ft.",
+   "cimm": "blinded, deafened",
+   "senses": "Blindsight 60 ft. (blind beyond this radius); Passive Perception 9",
+   "langs": "Understands Common but can't speak",
+   "notes": "It fires Needles from range and closes to rake with Claws, relying on blindsight rather than sight. Story hook: a patch of woodland has been overrun by blights, and the party must find out what is driving them toward the nearby road.",
+   "ac": 12,
+   "hp": 11,
+   "cr": "1/4",
+   "xp": 50,
+   "pb": 2,
+   "init": 1,
+   "ab": [
+    12,
+    12,
+    13,
+    4,
+    8,
+    3
+   ],
+   "traits": [],
+   "actions": [
+    [
+     "Claws",
+     "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) piercing damage."
+    ],
+    [
+     "Needles",
+     "Ranged Weapon Attack: +3 to hit, range 30/60 ft., one target. Hit: 8 (2d6 + 1) piercing damage."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
+  {
+   "id": "o7rv1xqc",
+   "src": "Homebrew",
+   "name": "Vine Blight",
+   "size": "Medium",
+   "type": "plant",
+   "align": "neutral evil",
+   "acn": "natural armor",
+   "hd": "4d8 + 8",
+   "speed": "10 ft.",
+   "skills": "Stealth +1",
+   "cimm": "blinded, deafened",
+   "senses": "Blindsight 60 ft. (blind beyond this radius); Passive Perception 10",
+   "langs": "Common",
+   "notes": "The blight lies motionless as a tangle of vines, then uses Entangling Plants to restrain intruders and Constrict (10 ft. reach) to grapple one target at a time. Story hook: a overgrown path that travelers have stopped using is actually the hunting ground of a blight, and the locals need someone to clear it.",
+   "ac": 12,
+   "hp": 26,
+   "cr": "1/2",
+   "xp": 100,
+   "pb": 2,
+   "init": -1,
+   "ab": [
+    15,
+    8,
+    14,
+    5,
+    10,
+    3
+   ],
+   "traits": [
+    [
+     "False Appearance",
+     "While the blight remains motionless, it is indistinguishable from a tangle of vines."
+    ]
+   ],
+   "actions": [
+    [
+     "Constrict",
+     "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 9 (2d6 + 2) bludgeoning damage, and a Large or smaller target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the blight can't constrict another target."
+    ],
+    [
+     "Entangling Plants (Recharge 5-6)",
+     "Grasping roots and vines sprout in a 15-foot radius centered on the blight, withering away after 1 minute. For the duration, that area is difficult terrain for nonplant creatures. In addition, each creature of the blight's choice in that area when the plants appear must succeed on a DC 12 Strength saving throw or become restrained. A creature can use its action to make a DC 12 Strength check, freeing it self or another entangled creature within reach on a success."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
   {
    "id": "8ratrm6w",
    "src": "Homebrew",
@@ -2924,6 +3254,327 @@
   }
  ],
  "encounters": [
+  {
+   "id": "zbp4od70",
+   "name": "The Fellow's Foremen",
+   "jobId": "r63sw7dl",
+   "groups": [
+    {
+     "mid": "s14:flying-sword",
+     "n": 5
+    },
+    {
+     "mid": "m6kixafa",
+     "n": 1
+    }
+   ],
+   "note": "The Iron Fellow (Helmed Horror, sized up and iron-plated) stands guard at the lift while four spanner-swarms (Flying Swords) loop around to protect it. Reducing it to 0 hit points means it sits down rather than falls.",
+   "missing": [
+    "Helmed Horror"
+   ],
+   "live": {
+    "cr": [
+     {
+      "k": "s14:flying-sword#1",
+      "mid": "s14:flying-sword",
+      "label": "Flying Sword 1",
+      "hp": 17,
+      "max": 17,
+      "ac": 17,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s14:flying-sword#2",
+      "mid": "s14:flying-sword",
+      "label": "Flying Sword 2",
+      "hp": 17,
+      "max": 17,
+      "ac": 17,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s14:flying-sword#3",
+      "mid": "s14:flying-sword",
+      "label": "Flying Sword 3",
+      "hp": 17,
+      "max": 17,
+      "ac": 17,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s14:flying-sword#4",
+      "mid": "s14:flying-sword",
+      "label": "Flying Sword 4",
+      "hp": 17,
+      "max": 17,
+      "ac": 17,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s14:flying-sword#5",
+      "mid": "s14:flying-sword",
+      "label": "Flying Sword 5",
+      "hp": 17,
+      "max": 17,
+      "ac": 17,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "m6kixafa#1",
+      "mid": "m6kixafa",
+      "label": "Helmed Horror",
+      "hp": 60,
+      "max": 60,
+      "ac": 20,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
+  {
+   "id": "g2es2uy2",
+   "name": "Loitering Is Fined at Four Bits",
+   "jobId": "r63sw7dl",
+   "groups": [
+    {
+     "mid": "jagr8mu0",
+     "n": 1
+    },
+    {
+     "mid": "jws3m9n3",
+     "n": 2
+    }
+   ],
+   "note": "A Chief Constable (Pentadrone) and two junior constables (Quadrones) are brass-and-whistle clockwork lawmen who issue tickets, then escalate to wrench-fisted enforcement of the 'no loitering near machinery' ordinance.",
+   "missing": [
+    "Pentadrone",
+    "2 × Quadrone"
+   ],
+   "live": {
+    "cr": [
+     {
+      "k": "jagr8mu0#1",
+      "mid": "jagr8mu0",
+      "label": "Pentadrone",
+      "hp": 32,
+      "max": 32,
+      "ac": 16,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "jws3m9n3#1",
+      "mid": "jws3m9n3",
+      "label": "Quadrone 1",
+      "hp": 22,
+      "max": 22,
+      "ac": 16,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "jws3m9n3#2",
+      "mid": "jws3m9n3",
+      "label": "Quadrone 2",
+      "hp": 22,
+      "max": 22,
+      "ac": 16,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
+  {
+   "id": "m9ux0dlv",
+   "name": "Spill at the Wanted Wall",
+   "jobId": "gyrt4g3l",
+   "groups": [
+    {
+     "mid": "s24:ochre-jelly",
+     "n": 2
+    },
+    {
+     "mid": "s24:dust-mephit",
+     "n": 4
+    }
+   ],
+   "note": "The Ochre Jellies are pools of curdled alchemical sludge that slither out of the cracked crate, and the Dust Mephits are glittering reagent-clouds that giggle in the voices of the faces crossed off the wall.",
+   "missing": [],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:ochre-jelly#1",
+      "mid": "s24:ochre-jelly",
+      "label": "Ochre Jelly 1",
+      "hp": 52,
+      "max": 52,
+      "ac": 8,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:ochre-jelly#2",
+      "mid": "s24:ochre-jelly",
+      "label": "Ochre Jelly 2",
+      "hp": 52,
+      "max": 52,
+      "ac": 8,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:dust-mephit#1",
+      "mid": "s24:dust-mephit",
+      "label": "Dust Mephit 1",
+      "hp": 17,
+      "max": 17,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:dust-mephit#2",
+      "mid": "s24:dust-mephit",
+      "label": "Dust Mephit 2",
+      "hp": 17,
+      "max": 17,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:dust-mephit#3",
+      "mid": "s24:dust-mephit",
+      "label": "Dust Mephit 3",
+      "hp": 17,
+      "max": 17,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:dust-mephit#4",
+      "mid": "s24:dust-mephit",
+      "label": "Dust Mephit 4",
+      "hp": 17,
+      "max": 17,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
+  {
+   "id": "mco7ppby",
+   "name": "Briar Court at the Top of the Tree",
+   "jobId": "t4v72fnl",
+   "groups": [
+    {
+     "mid": "o7rv1xqc",
+     "n": 4
+    },
+    {
+     "mid": "fzxsecdf",
+     "n": 2
+    },
+    {
+     "mid": "2alxi01m",
+     "n": 1
+    }
+   ],
+   "note": "A choking, wind-whipped wisteria that has grown through the manor's ruined roof leads a court of thorn-clad guards, all of them furious on behalf of the bag.",
+   "missing": [
+    "Assassin Vine",
+    "3 × Vine Blight",
+    "6 × Needle Blight"
+   ],
+   "live": {
+    "cr": [
+     {
+      "k": "o7rv1xqc#1",
+      "mid": "o7rv1xqc",
+      "label": "Vine Blight 1",
+      "hp": 26,
+      "max": 26,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "o7rv1xqc#2",
+      "mid": "o7rv1xqc",
+      "label": "Vine Blight 2",
+      "hp": 26,
+      "max": 26,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "o7rv1xqc#3",
+      "mid": "o7rv1xqc",
+      "label": "Vine Blight 3",
+      "hp": 26,
+      "max": 26,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "o7rv1xqc#4",
+      "mid": "o7rv1xqc",
+      "label": "Vine Blight 4",
+      "hp": 26,
+      "max": 26,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "fzxsecdf#1",
+      "mid": "fzxsecdf",
+      "label": "Needle Blight 1",
+      "hp": 11,
+      "max": 11,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "fzxsecdf#2",
+      "mid": "fzxsecdf",
+      "label": "Needle Blight 2",
+      "hp": 11,
+      "max": 11,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "2alxi01m#1",
+      "mid": "2alxi01m",
+      "label": "Assassin Vine",
+      "hp": 85,
+      "max": 85,
+      "ac": 13,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
   {
    "id": "y41e679x",
    "name": "Thistle Terrace Ambush",
