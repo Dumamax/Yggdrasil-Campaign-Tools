@@ -1307,7 +1307,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 13:45";
+const BUILD="Dec 05 13:52";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8158,8 +8158,8 @@ const Bestiary=(()=>{
   /* ---------- stat block ---------- */
   /* encounter reskins: en.skins = {mid:{name,look,rename:{officialEntryName:newName}}}; stats and mechanics never change */
   const skinOf=(en,mid)=>en&&en.skins&&en.skins[mid]||null;
-  function skinned(m,sk){if(!m||!sk||!sk.name)return m;const r=clone(m),re=new RegExp(`\\b${m.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`,"gi");
-    SECT.forEach(([k])=>{if(m[k])r[k]=m[k].map(([n,d])=>[(sk.rename||{})[n]||n,String(d||"").replace(re,sk.name)])});r.name=sk.name;r.reskinOf=m.name;r.look=sk.look||"";return r}
+  function skinned(m,sk){if(!m||!sk)return m;sk=Object.assign({name:m.name},sk);const r=clone(m),re=new RegExp(`\\b${m.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`,"gi");
+    SECT.forEach(([k])=>{if(m[k])r[k]=m[k].map(([n,d])=>[(sk.rename||{})[n]||n,String(d||"").replace(re,sk.name)])});r.name=sk.name;r.reskinOf=sk.name!==m.name?m.name:"";r.look=sk.look||"";return r}
   /* condition names in stat block text become links to their rules (Combat.condInfo) */
   const COND_RE=/\b(blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious)\b/gi;
   const condLinks=t=>esc(t).replace(COND_RE,w=>`<a href="#" class="cond-l" data-cond="${w[0].toUpperCase()+w.slice(1).toLowerCase()}">${w}</a>`);
@@ -8172,7 +8172,7 @@ const Bestiary=(()=>{
     const ab=(m.ab||[10,10,10,10,10,10]).map((s,i)=>{const md=mod(s),k=ABN[i],save=sv[k]!=null?+sv[k]:md;return `<td class="sb-k">${k}</td><td>${s}</td><td>${sg(md)}</td><td${sv[k]!=null?' class="sb-p"':""}>${sg(save)}</td>`});
     const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${condLinks(d)}</p>`).join("")}`:"";
     const im=C.monsterImg&&C.monsterImg[m.id];
-    return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div>${m.reskinOf?`<div class="sb-skin">${m.look?esc(m.look)+" ":""}<span class="sb-dim">(reskinned ${esc(m.reskinOf)}: same stats)</span></div>`:""}<hr>
+    return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div>${m.reskinOf||m.look?`<div class="sb-skin">${m.look?esc(m.look)+" ":""}${m.reskinOf?`<span class="sb-dim">(reskinned ${esc(m.reskinOf)}: same stats)</span>`:""}</div>`:""}<hr>
       <div class="sb-line"><b>AC</b> ${esc(m.ac)}${m.acn?` <span class="sb-dim">(${esc(m.acn)})</span>`:""} <b class="sb-gap">Initiative</b> ${sg(initOf(m))} (${10+initOf(m)})</div>
       <div class="sb-line"><b>HP</b> ${esc(m.hp)}${m.hd?` (${esc(m.hd)})`:""}</div>${line("Speed",m.speed)}
       <table class="sb-ab"><tr><th></th><th></th><th>Mod</th><th>Save</th><th></th><th></th><th>Mod</th><th>Save</th></tr><tr>${ab[0]}${ab[3]}</tr><tr>${ab[1]}${ab[4]}</tr><tr>${ab[2]}${ab[5]}</tr></table>
@@ -8332,16 +8332,16 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
       const cands=[k,k.replace(/ies$/,"y"),k.replace(/ves$/,"f"),k.replace(/ves$/,"fe"),k.replace(/es$/,""),k.replace(/s$/,"")],m=all().find(z=>cands.includes(z.name.toLowerCase()));
       if(!m){if(raw)missing.push(n>1?`${n} × ${raw}`:raw);return}const g=groups.find(z=>z.mid===m.id);if(g)g.n+=n;else groups.push({mid:m.id,n})});
     const en={id:uid(),name:name||`Encounter ${encs().length+1}`,jobId:jobId||"",groups,note:note||"",missing};syncLive(en);encs().unshift(en);return {en,missing}}
-  const summary=en=>en.groups.map(g=>{const n=get(g.mid)?.name||"?",sk=skinOf(en,g.mid);return `${g.n} × ${sk?`${sk.name} (${n})`:n}`}).concat((en.missing||[]).map(x=>x+" (not in Bestiary)")).join(", ");
+  const summary=en=>en.groups.map(g=>{const n=get(g.mid)?.name||"?",sk=skinOf(en,g.mid);return `${g.n} × ${sk&&sk.name!==n?`${sk.name} (${n})`:n}`}).concat((en.missing||[]).map(x=>x+" (not in Bestiary)")).join(", ");
   function renderEnc(){const h=$("#encList");if(!h)return;const J=C.jobs.filter(j=>j.kept||j.final||encs().some(e=>e.jobId===j.id));
     h.innerHTML=encs().length?encs().map(en=>{const d=difficulty(en);return `<div class="card enc-card" data-enc="${en.id}">
       <div class="bx-row"><input class="enc-name" data-e="name" value="${esc(en.name)}"><select data-e="job"><option value="">— no quest —</option>${J.map(j=>`<option value="${j.id}"${en.jobId===j.id?" selected":""}>${esc(Jobs.hookTitle(j))}</option>`).join("")}</select></div>
-      <div class="enc-groups">${en.groups.map((g,i)=>{const m=get(g.mid);return `<div class="enc-g"><a href="#" data-mon="${esc(g.mid)}">${esc(skinOf(en,g.mid)?.name||(m?m.name:"(loading…)"))}</a>${skinOf(en,g.mid)&&m?` <span class="muted">(${esc(m.name)})</span>`:""} <span class="muted">CR ${esc(m?.cr||"?")}</span>
+      <div class="enc-groups">${en.groups.map((g,i)=>{const m=get(g.mid);return `<div class="enc-g"><a href="#" data-mon="${esc(g.mid)}">${esc(skinOf(en,g.mid)?.name||(m?m.name:"(loading…)"))}</a>${skinOf(en,g.mid)&&m&&skinOf(en,g.mid).name!==m.name?` <span class="muted">(${esc(m.name)})</span>`:""} <span class="muted">CR ${esc(m?.cr||"?")}</span>
         <span class="enc-n"><button class="btn small ghost" data-e="minus" data-i="${i}">−</button><b>${g.n}</b><button class="btn small ghost" data-e="plus" data-i="${i}">＋</button></span></div>`}).join("")||'<p class="muted">Add monsters: search below and open one, or type a name here.</p>'}</div>
       ${en.note?`<div class="muted enc-note">${esc(en.note)}</div>`:""}${(en.missing||[]).length?`<div class="muted enc-note">Not in the Bestiary yet: ${esc(en.missing.join(", "))} (add them as your own monsters, then add them here)</div>`:""}
       <div class="bx-row"><input data-e="add" list="encNames" placeholder="＋ Add a monster by name" style="flex:1"></div>
       <div class="badge ${d.cls} enc-diff">${d.txt}</div>
-      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${en.groups.length?`<button class="btn small" data-e="skin" title="Rename the monsters and their attacks to fit the scene; stats stay the same">✎ Reskin with Claude</button>`:""}${en.skins&&Object.keys(en.skins).length?'<button class="btn small ghost" data-e="unskin">Undo reskin</button>':""}<button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
+      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${en.groups.length?`<button class="btn small" data-e="aiedit" title="Ask for specific changes: the description, a monster's name or look, single attack names">✎ Suggest edits</button>`:""}${en.groups.length?`<button class="btn small" data-e="skin" title="Rename the monsters and their attacks to fit the scene; stats stay the same">✎ Reskin with Claude</button>`:""}${en.skins&&Object.keys(en.skins).length?'<button class="btn small ghost" data-e="unskin">Undo all renames</button>':""}<button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
       `<datalist id="encNames">${all().map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`:'<p class="muted">Build a fight: add monsters, see how hard it is for the party, then run it on Home with HP and initiative tracking.</p>'}
   function encOf(e){const c=e.target.closest(".enc-card");return c&&encs().find(z=>z.id===c.dataset.enc)}
   function encChange(e){const en=encOf(e);if(!en)return;const k=e.target.dataset.e;
@@ -8352,6 +8352,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
   function encClick(e){const en=encOf(e);if(!en)return;const k=e.target.closest("[data-e]")?.dataset.e;
     const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return open(mon.dataset.mon,skinOf(en,mon.dataset.mon),en)}
     if(k==="skin")return reskinEnc(en);
+    if(k==="aiedit")return editEnc(en);
     if(k==="unskin"){delete en.skins;syncLive(en);commit();renderEnc();toast("Back to the official names · Ctrl+Z to undo");return}
     const i=+e.target.closest("[data-i]")?.dataset.i;
     if(k==="plus"){en.groups[i].n++;syncLive(en);commit();renderEnc()}
@@ -8375,6 +8376,19 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
       <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button></div>`}
   /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
   document.addEventListener("click",e=>{const a=e.target.closest("a.base-l");if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.base)},true);
+  /* targeted edits: only what the DM asks for changes (name, description, a monster's name/look, single attack names); stats never change */
+  async function editEnc(en){try{await load()}catch(e){}
+    const G=en.groups.map(g=>{const m=get(g.mid);if(!m)return null;const sk=skinOf(en,g.mid)||{},E=SECT.flatMap(([k])=>(m[k]||[]).map(x=>x[0]));
+      return {mid:g.mid,count:g.n,official:m.name,name:sk.name||m.name,look:sk.look||"",attacks:Object.fromEntries(E.map(n=>[n,(sk.rename||{})[n]||n]))}}).filter(Boolean);
+    const data={name:en.name,description:en.note||"",monsters:G};const job=en.jobId&&C.jobs.find(j=>j.id===en.jobId);
+    aiEditModal({title:en.name,sub:"Ask for specific changes; everything you don't mention stays as it is. Stats and what each attack does never change.",
+      placeholder:"e.g. Rename the wolves' Bite to Thorn Snap · Write a short description of the ambush · Call the captain 'Old Mother Moss'",
+      prompt:req=>editPrompt("encounter",data,`"description" is a short DM-facing note on the scene and tactics. In "monsters", only "name", "look" and the values of "attacks" may change; keep every "mid", "count", "official" and every "attacks" key exactly as given (keys are the official trait/action names; values are the names shown at the table; keep usage notes like (Recharge 5–6)). Never change numbers or mechanics.${job?` The encounter is for the quest "${Jobs.hookTitle(job)}": ${job.objective}.`:""}`,req),
+      apply:r=>{const d=r.data||r;if(typeof d.name==="string"&&d.name.trim())en.name=d.name.trim();if(typeof d.description==="string")en.note=d.description.trim();
+        (d.monsters||[]).forEach(x=>{const g=G.find(z=>z.mid===x.mid);if(!g)return;const name=String(x.name||g.name).trim(),look=String(x.look??g.look).trim(),ren={};
+          Object.entries(x.attacks||{}).forEach(([k,v])=>{if(k in g.attacks&&v&&String(v)!==k)ren[k]=String(v)});
+          if(name===g.official&&!look&&!Object.keys(ren).length){if(en.skins)delete en.skins[g.mid]}else(en.skins=en.skins||{})[g.mid]={name,look,rename:ren}});
+        syncLive(en);commit();renderEnc();if(UI.tab==="home")Home.render()}})}
   async function reskinEnc(en){try{await load()}catch(e){}
     const G=en.groups.map(g=>{const m=get(g.mid);return m&&{mid:g.mid,count:g.n,official:m.name,type:m.type||"",entries:SECT.flatMap(([k])=>(m[k]||[]).map(x=>x[0])),current:skinOf(en,g.mid)}}).filter(Boolean);
     const job=en.jobId&&C.jobs.find(j=>j.id===en.jobId);
