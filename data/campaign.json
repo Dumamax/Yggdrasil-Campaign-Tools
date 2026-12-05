@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:27:55.251Z",
+ "savedAt": "2026-12-05T20:31:28.248Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -895,7 +895,7 @@
   {
    "id": "3q5tgsia",
    "name": "Rowan Sorrel",
-   "kind": "Active PC",
+   "kind": "Inactive PC",
    "status": "Adventuring",
    "level": 3,
    "ancestry": "Human Barbarian (Path of the World Tree)",
@@ -2449,16 +2449,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796502475251,
+   "at": 1796502688248,
    "since": 1794728609411,
    "tabs": {
     "home": 13,
-    "npcs": 20,
+    "npcs": 22,
     "council": 9,
-    "bestiary": 14,
+    "bestiary": 15,
     "jobs": 20,
     "shop": 8,
-    "members": 14,
+    "members": 16,
     "standing": 4,
     "market": 2,
     "maps": 8,
