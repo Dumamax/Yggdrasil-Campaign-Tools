@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:48:25.523Z",
+ "savedAt": "2026-12-05T23:53:26.522Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -333,7 +333,7 @@
     "item": "A small favor owed"
    },
    "open": false,
-   "accepted": false
+   "accepted": true
   },
   {
    "id": "gyrt4g3l",
@@ -2745,11 +2745,11 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796514505523,
+   "at": 1796514806522,
    "since": 1796511257756,
    "tabs": {
-    "home": 6,
-    "jobs": 4,
+    "home": 7,
+    "jobs": 5,
     "shop": 6,
     "npcs": 1,
     "members": 5
