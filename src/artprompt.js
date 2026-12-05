@@ -30,7 +30,7 @@ Return ONLY JSON: {"prompt": "the paragraph"}`}
   function open(o){const md=modal(`<h2>Image prompt: ${esc(o.name||"")}</h2>
       <p class="muted">One block, style included: copy it into Gemini (or any image generator), then add the picture back with Replace image / ＋ Image.</p>
       <textarea class="ap-text" rows="9" style="width:100%"></textarea>
-      <div class="actions"><button class="btn primary" data-ap="copy">Copy prompt</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a>
+      <div class="actions"><button class="btn primary" data-ap="copy">Copy prompt</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a>${o.setImg?`<label class="btn">${o.hasImg&&o.hasImg()?"Replace image":"＋ Add image"}<input type="file" accept="image/*" data-ap="img" hidden></label>`:""}
         <button class="btn" data-ap="ai">✦ ${saved(o.key)?"Rewrite":"Write a better prompt"} with Claude${C.readAloud?.[o.key]?" (matches the 📜 description)":""}</button><button class="btn ghost" data-close>Close</button></div><div class="ap-fb"></div>
       <details style="margin-top:8px"><summary class="muted">Change the campaign art style <span>(already included in the prompt above)</span></summary><textarea class="ap-style" rows="2" style="width:100%;margin-top:6px"></textarea><div class="actions"><button class="btn small ghost" data-ap="reset">Default style</button></div></details>`,"ap-modal");
     const tx=md.el.querySelector(".ap-text"),st=md.el.querySelector(".ap-style"),fb=md.el.querySelector(".ap-fb"),aiBtn=md.el.querySelector('[data-ap="ai"]');
@@ -39,12 +39,14 @@ Return ONLY JSON: {"prompt": "the paragraph"}`}
     st.onchange=()=>{S.artStyle=st.value.trim()&&st.value.trim()!==STYLE?st.value.trim():"";commit();tx.value=build()};
     const done=r=>{const t=String(r.prompt||r.text||"").trim();if(!t)return toast("No prompt in that reply");(C.artPrompts=C.artPrompts||{})[o.key]={text:t,descAt:C.readAloud?.[o.key]?.at||0};commit();fb.innerHTML="";fill();aiBtn.disabled=false;aiBtn.textContent="✦ Rewrite with Claude";toast("Prompt written")};
     const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);fb.appendChild(pasteBox(done));aiBtn.disabled=false};
-    md.el.addEventListener("click",async e=>{const a=e.target.closest("[data-ap]")?.dataset.ap;if(e.target.closest("[data-close]"))return md.close();
+    md.el.addEventListener("change",async e=>{if(e.target.dataset.ap!=="img"||!e.target.files[0])return;
+      try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);e.target.value="";if(!v)return;o.setImg(v);commit();App.render();md.close();toast(`Picture added to ${o.name}`)}catch(err){toast("Couldn't read that image")}});
+    md.el.addEventListener("click",async e=>{const a=e.target.closest("[data-ap]")?.dataset.ap;if(a==="img")return;if(e.target.closest("[data-close]"))return md.close();
       if(a==="copy")copyText(tx.value);else if(a==="reset"){S.artStyle="";commit();fill()}
       else if(a==="ai"){const pr=claudePrompt(o.kind,o.data,o.key);if(AI.mode()==="none")return manual(pr,"No Claude connection: copy this into Claude, then paste its reply here.");
         aiBtn.disabled=true;aiBtn.innerHTML='<span class="spin">✦</span> Writing…';try{done(await AI.json(pr))}catch(err){manual(pr,`Claude couldn't do it (${err.message}). You can copy the prompt and paste a result.`)}}})}
   const npcData=m=>({ancestry:m.ancestry||"",occupation:m.occupation||"",title:m.title||"",world:m.genre||"",look:m.look||"",label:m.label||"",manner:m.manner||"",attitude:m.attitude||"",level:m.level||""});
   const monData=m=>({creature:m.name,size:m.size||"",type:m.type||"",alignment:m.align||"",look:m.look||"",abilities:[...(m.traits||[]),...(m.actions||[])].map(e=>e[0]).filter(x=>!/^(multiattack|spellcasting)$/i.test(x)).slice(0,8)});
   return {npc,monster,open,
-    openNpc:m=>open({name:m.name,key:"npc:"+m.id,kind:"npc",data:npcData(m),body:()=>npcBody(m),tail:tailNpc}),
-    openMonster:(m,key)=>open({name:m.name,key:key||"mon:"+m.id,kind:"mon",data:monData(m),body:()=>monBody(m),tail:tailMon})}})();
+    openNpc:m=>open({name:m.name,key:"npc:"+m.id,kind:"npc",data:npcData(m),body:()=>npcBody(m),tail:tailNpc,hasImg:()=>!!m.img,setImg:v=>{m.img=v}}),
+    openMonster:(m,key)=>open({name:m.name,key:key||"mon:"+m.id,kind:"mon",data:monData(m),body:()=>monBody(m),tail:tailMon,hasImg:()=>!!C.monsterImg[m.id],setImg:v=>{C.monsterImg[m.id]=v}})}})();
