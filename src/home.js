@@ -37,7 +37,7 @@ const Home=(()=>{
   /* free board: each item has its own x/y/w (and optional h) in px and a z order; moving or resizing brings it to the top.
      Positions are clamped to the board's width so nothing can be dragged off-screen; the board grows downward to fit. Phone layout stacks them. */
   const phone=()=>document.body.classList.contains("mobile");
-  function render(){const el=$("#homeView");if(!el)return;sync();
+  function render(){const el=$("#homeView");if(!el)return;sync();Live.initSync(items().find(i=>i.type==="init")?.state);
     const L=items();
     el.innerHTML=`<div class="controls home-bar"><button class="btn primary" data-h="add">＋ Add widget</button>
       <button class="btn" data-h="tidy" title="Line everything up neatly, top to bottom">Tidy up</button>

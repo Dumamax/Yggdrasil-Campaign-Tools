@@ -699,6 +699,14 @@ nav button.newdot{position:relative}
 nav button.newdot::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:#e0533d;box-shadow:0 0 0 2px var(--panel2,#2a241d);animation:newdot 1.4s ease-in-out infinite}
 @keyframes newdot{50%{transform:scale(1.35);opacity:.6}}
 
+/* live initiative strip (players, while the DM runs a fight) */
+.init-strip{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:6px 14px;background:var(--panel2,#2a241d);border-bottom:1px solid var(--gold);box-shadow:0 2px 8px #0006}
+.init-strip[hidden]{display:none}
+.is-round{font:700 14px "Cinzel",serif;color:var(--gold);white-space:nowrap}
+.is-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.is-chip{flex:0 0 auto;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--mute);white-space:nowrap}
+.is-chip.on{background:var(--gold);color:#221a0e;border-color:var(--gold);font-weight:700}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1205,7 +1213,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 00:25";
+const BUILD="Dec 05 00:40";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1452,7 +1460,7 @@ const Live=(()=>{
     storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
   const DMS=["dumamax@gmail.com","prettybirdcb6@gmail.com"]; // keep in sync with the database rules
   const TAB={npc:"p-council",map:"p-map",job:"p-board",shop:"p-market",pc:"p-party"},NEW=new Set();
-  let F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
+  let ini=null,lastIni="",F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
   const signedIn=()=>!!user&&user.emailVerified&&DMS.includes((user.email||"").toLowerCase());
   const ready=()=>!!db&&signedIn();
   const R=p=>F.D.ref(db,`live/${KEY}/${p}`);
@@ -1469,6 +1477,7 @@ const Live=(()=>{
       D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
+      D.onValue(R("init"),s=>{ini=s.val();strip()});
     }catch(e){failed=true;F=null;console.warn("Live table unavailable",e)}}
 
   /* players: lay live reveals newer than the loaded save over it (runs before every Player View render) */
@@ -1490,6 +1499,14 @@ const Live=(()=>{
     toast(`The DM is showing you ${nameOf(p.t,o)}`)}
   function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
 
+  /* initiative strip: the DM's first Home initiative tracker, mirrored to players while a fight is running (names and order only) */
+  function initSync(st){if(!ready())return;const v=st&&st.started&&st.rows.length?{round:st.round,turn:st.turn,rows:st.rows.map(r=>String(r.n||"?"))}:null;
+    const k=JSON.stringify(v);if(k===lastIni)return;lastIni=k;F.D.set(R("init"),v&&Object.assign(v,{at:Date.now()})).catch(()=>{lastIni=""})}
+  function strip(){let el=$("#initStrip");if(!el){el=document.createElement("div");el.id="initStrip";el.className="init-strip";$("#tab-p")?.before(el)}
+    const v=ini,on=v&&v.rows&&!isDM()&&Date.now()-(v.at||0)<12*3600e3;el.hidden=!on;if(!on)return;
+    el.innerHTML=`<b class="is-round">Round ${v.round}</b><div class="is-row">${v.rows.map((n,i)=>`<span class="is-chip${i===v.turn?" on":""}">${esc(n)}</span>`).join("")}</div>`;
+    el.querySelector(".is-chip.on")?.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+
   /* DM side */
   function setVis(t,id,v){if(!ready())return false;
     F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
@@ -1509,7 +1526,7 @@ const Live=(()=>{
   function refresh(){const h=$("#liveSettings");if(h&&UI.tab==="settings")h.innerHTML=settingsHTML()}
   const label=()=>db&&up?" · ● Live":"";
 
-  return {start,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent}}})(); // _sim: feed fake events when testing
+  return {start,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent,init:v=>{ini=v;strip()}}}})(); // _sim: feed fake events when testing
 
 /* ================= IMAGE PROMPTS (for Gemini or any image generator) =================
    Builds a text prompt from an NPC (head-and-shoulders portrait) or a monster (full body), shown in an editable box with Copy.
@@ -8242,7 +8259,7 @@ const Home=(()=>{
   /* free board: each item has its own x/y/w (and optional h) in px and a z order; moving or resizing brings it to the top.
      Positions are clamped to the board's width so nothing can be dragged off-screen; the board grows downward to fit. Phone layout stacks them. */
   const phone=()=>document.body.classList.contains("mobile");
-  function render(){const el=$("#homeView");if(!el)return;sync();
+  function render(){const el=$("#homeView");if(!el)return;sync();Live.initSync(items().find(i=>i.type==="init")?.state);
     const L=items();
     el.innerHTML=`<div class="controls home-bar"><button class="btn primary" data-h="add">＋ Add widget</button>
       <button class="btn" data-h="tidy" title="Line everything up neatly, top to bottom">Tidy up</button>
@@ -8513,7 +8530,7 @@ const App=(()=>{
     $("#aiMode").textContent=AI.label();$("#aiMode").classList.toggle("on",AI.mode()!=="none");
     banner();
   }
-  function render(){nav();Standing.render();({home:Home.render,jobs:Jobs.render,shop:Upgrades.render,members:Roster.render,npcs:Roster.render,council:Roster.render,worlds:Roster.render,bestiary:Bestiary.render,market:Shops.render,print:renderPrint,settings:renderSettings,maps:renderMaps}[UI.tab]||(pl=>UI.tab.startsWith("p-")&&renderPlayer()))();Standing.render();Live.dots()}
+  function render(){nav();Standing.render();({home:Home.render,jobs:Jobs.render,shop:Upgrades.render,members:Roster.render,npcs:Roster.render,council:Roster.render,worlds:Roster.render,bestiary:Bestiary.render,market:Shops.render,print:renderPrint,settings:renderSettings,maps:renderMaps}[UI.tab]||(pl=>UI.tab.startsWith("p-")&&renderPlayer()))();Standing.render();Live.dots();Live.strip()}
   function reloadAll(){Jobs.reloadTables();Upgrades.reloadTables();Shops.reloadTables();NPCs.reloadTables();NPCs.ensure();Jobs.initControls();render()}
 
   /* ---------- player view (read-only handouts) ---------- */

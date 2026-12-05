@@ -11,7 +11,7 @@ const Live=(()=>{
     storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
   const DMS=["dumamax@gmail.com","prettybirdcb6@gmail.com"]; // keep in sync with the database rules
   const TAB={npc:"p-council",map:"p-map",job:"p-board",shop:"p-market",pc:"p-party"},NEW=new Set();
-  let F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
+  let ini=null,lastIni="",F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
   const signedIn=()=>!!user&&user.emailVerified&&DMS.includes((user.email||"").toLowerCase());
   const ready=()=>!!db&&signedIn();
   const R=p=>F.D.ref(db,`live/${KEY}/${p}`);
@@ -28,6 +28,7 @@ const Live=(()=>{
       D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
+      D.onValue(R("init"),s=>{ini=s.val();strip()});
     }catch(e){failed=true;F=null;console.warn("Live table unavailable",e)}}
 
   /* players: lay live reveals newer than the loaded save over it (runs before every Player View render) */
@@ -49,6 +50,14 @@ const Live=(()=>{
     toast(`The DM is showing you ${nameOf(p.t,o)}`)}
   function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
 
+  /* initiative strip: the DM's first Home initiative tracker, mirrored to players while a fight is running (names and order only) */
+  function initSync(st){if(!ready())return;const v=st&&st.started&&st.rows.length?{round:st.round,turn:st.turn,rows:st.rows.map(r=>String(r.n||"?"))}:null;
+    const k=JSON.stringify(v);if(k===lastIni)return;lastIni=k;F.D.set(R("init"),v&&Object.assign(v,{at:Date.now()})).catch(()=>{lastIni=""})}
+  function strip(){let el=$("#initStrip");if(!el){el=document.createElement("div");el.id="initStrip";el.className="init-strip";$("#tab-p")?.before(el)}
+    const v=ini,on=v&&v.rows&&!isDM()&&Date.now()-(v.at||0)<12*3600e3;el.hidden=!on;if(!on)return;
+    el.innerHTML=`<b class="is-round">Round ${v.round}</b><div class="is-row">${v.rows.map((n,i)=>`<span class="is-chip${i===v.turn?" on":""}">${esc(n)}</span>`).join("")}</div>`;
+    el.querySelector(".is-chip.on")?.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+
   /* DM side */
   function setVis(t,id,v){if(!ready())return false;
     F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
@@ -68,4 +77,4 @@ const Live=(()=>{
   function refresh(){const h=$("#liveSettings");if(h&&UI.tab==="settings")h.innerHTML=settingsHTML()}
   const label=()=>db&&up?" · ● Live":"";
 
-  return {start,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent}}})(); // _sim: feed fake events when testing
+  return {start,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{onVis,onPresent,init:v=>{ini=v;strip()}}}})(); // _sim: feed fake events when testing
