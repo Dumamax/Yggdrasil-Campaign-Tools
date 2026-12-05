@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T21:13:52.295Z",
+ "savedAt": "2026-12-05T21:29:25.965Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -237,7 +237,27 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "A Cartload of Cold Comfort",
+    "summary": "Gorm Crane, a cartographer in debt to someone at the table, needs a full cartload of frost-thistle hauled out of the singing dwarven hold of Silverrun before the season turns. The thistle grows on the cold upper slopes of the living mountain, and the day of the job is complicated by a hold-wide festival that changes who wants the thistle and who can reach it.",
+    "beats": [
+     "At the Apprentice Hostel, Gorm unrolls a hand-inked map covered in corrections, admits he owes the party's coin-holder a debt, and promises the thistle will square it.",
+     "Through Gate F-97 and up the mountain's winding halls, the party hears a royal herald sing a proclamation so badly that half the hold has learned to ignore it, and the other half has started harmonizing out of pity.",
+     "On the frozen terraces the party finds the thistle patches guarded, cuts and loads a full cart, and must haul it back through the festival crowds to Gorm before the season ends."
+    ],
+    "encounters": [],
+    "complication": "The day of the harvest is the Founding Proclamation Festival: the heralds sing the king's longest decree at the lower gates, the cart routes are blocked by singing processions, and every dwarf in the hold suddenly wants frost-thistle for ceremonial wreaths, so rivals are cutting the same terraces.",
+    "rewardNote": "Gorm pays 110 gp and hands over the Staff of Birdcalls on delivery of the full cart at the Apprentice Hostel, grumbling that it was the only thing he owned that wasn't a map.",
+    "notice": {
+     "heading": "HELP WANTED",
+     "title": "Cartload of Frost-Thistle, Freshly Cut",
+     "body": "Seeking sturdy adventurers to fetch a full cartload of frost-thistle from a distant mountain world. I have charted the route twice and been wrong once, so bring your own sense of direction. Apply in person at the Apprentice Hostel, Iron Ward, and I will explain the particulars once you have agreed to the job.",
+     "reward": "110 gp and a Staff of Birdcalls (it works, mostly)",
+     "deadline": "Before the season ends.",
+     "signature": "Gorm Crane, Cartographers' Guild (map-corrector, debtor, optimist)"
+    }
+   },
    "giverAt": {
     "a": "iron",
     "p": "the Apprentice Hostel"
@@ -278,7 +298,49 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "The Bag of Very Angry Seeds",
+    "summary": "Clerk Dashiell Mistral hires the party to 'collect a debt' of a bag of angry seeds from a burned-out manor on the Bough Docks' Lookout Nest. In truth there is no debtor. The seeds are living Yggdrasil seedlings that Dashiell stole and tried to force-sprout, and the fire was his doing. They are furious at being bagged, and the manor's overgrown remains are defending them.",
+    "beats": [
+     "At the Heartwood Atrium, Dashiell Mistral peers up at the tallest party member, makes everyone sit, and gives a rehearsed story about a defaulting debtor and a smoldering manor at the Lookout Nest.",
+     "On the Lookout Nest, the party climbs through the charred manor, where scorched topiary, vine-wrapped furniture and snapping brambles guard a muttering, rattling bag in the highest room.",
+     "Once the party has the bag and understands what the seeds are, they must choose whether to haul them back to Dashiell's ledger or plant them in the open sky-soil of the Nest and calm them."
+    ],
+    "encounters": [
+     {
+      "name": "The Manor Wakes Up",
+      "difficulty": "Low",
+      "monsters": "1 × Awakened Tree (CR 2), 2 × Vine Blight (CR 1/2), 4 × Needle Blight (CR 1/4)",
+      "xp": 850,
+      "reskin": "The manor's old topiary butler and its ivy-bound footmen hurl cutlery-sharp needles and demand to see an invitation, because the seeds' rage has spread into the garden."
+     },
+     {
+      "name": "Briar Court at the Top of the Tree",
+      "difficulty": "Moderate",
+      "monsters": "1 × Assassin Vine (CR 3), 3 × Vine Blight (CR 1/2), 6 × Needle Blight (CR 1/4)",
+      "xp": 1300,
+      "reskin": "A choking, wind-whipped wisteria that has grown through the manor's ruined roof leads a court of thorn-clad guards, all of them furious on behalf of the bag."
+     },
+     {
+      "name": "The Seeds Throw a Tantrum",
+      "difficulty": "High",
+      "monsters": "2 × Awakened Tree (CR 2), 1 × Assassin Vine (CR 3), 4 × Vine Blight (CR 1/2)",
+      "xp": 2000,
+      "reskin": "When the bag is opened or Dashiell's lie comes out, the Lookout Nest erupts. Gnarled guardians in the form of the manor's rocking chair, grandfather clock and staircase rail pull free of the wreckage and stomp, thrash and shout in seed-language."
+     }
+    ],
+    "complication": "The 'debtor' never existed. A soot-stained ledger and a singed Council seal in the manor show Dashiell was the one who stole the seeds and set the fire while forcing them to sprout, and the seeds whisper it to anyone who speaks Sylvan or touches the bag.",
+    "rewardNote": "Dashiell pays 120 gp and hands over the Ring of Jumping at the Heartwood Atrium. If the party plants the seeds rather than turn them over, he pays grudgingly and the owed favor arrives as a stamped, hastily written chit that works as a one-time 'Clerk's Pardon', which can expedite, misplace or approve a single piece of Council paperwork. If it is used well, the party may get it renewed.",
+    "notice": {
+     "heading": "HELP WANTED",
+     "title": "Debt Collection: One Bag, Quite Cross",
+     "body": "A small matter of owed goods requires retrieval: one sack of seeds, in a disagreeable mood. Applicants should be reliable, sensible, and willing to remain seated during interviews. Preferably they should also not loom. Details will be given to those who apply in person at the Council Hall.",
+     "reward": "120 gp, a Ring of Jumping, and a small favor owed by the Council clerk",
+     "deadline": "",
+     "signature": "Dashiell Mistral, Iron Seat Clerk (I am taller than I look)"
+    }
+   },
    "giverAt": {
     "a": "heartwood",
     "p": "the Council Hall"
@@ -2532,14 +2594,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796505232295,
+   "at": 1796506165965,
    "since": 1794728609411,
    "tabs": {
-    "home": 22,
+    "home": 24,
     "npcs": 23,
     "council": 9,
     "bestiary": 20,
-    "jobs": 23,
+    "jobs": 26,
     "shop": 8,
     "members": 21,
     "standing": 4,
@@ -2560,14 +2622,15 @@
     "home:resize": 28,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 33,
+    "monster:open": 39,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
     "menu:settings": 2,
     "menu:load": 2,
     "menu:sync": 2,
-    "init:start": 2
+    "init:start": 2,
+    "monster:paste": 1
    },
    "search": []
   },
@@ -2601,6 +2664,59 @@
   }
  },
  "monsters": [
+  {
+   "id": "8ratrm6w",
+   "src": "Homebrew",
+   "name": "Smoke Mephit",
+   "size": "Small",
+   "type": "elemental",
+   "align": "neutral evil",
+   "hd": "5d6 + 5",
+   "speed": "30 ft., fly 30 ft.",
+   "skills": "Perception +2, Stealth +4",
+   "immune": "fire, poison",
+   "cimm": "poisoned",
+   "senses": "Darkvision 60 ft.; Passive Perception 12",
+   "langs": "Auran, Ignan",
+   "notes": "It opens with Cinder Breath to blind enemies, then claws at them while flying, and its death cloud helps cover its allies' escape. Hook: a smoke mephit has been summoned to a chimney sweep's shop to sabotage rivals, and its summoner would rather the party not find out who sent it.",
+   "ac": 12,
+   "hp": 22,
+   "cr": "1/4",
+   "xp": 50,
+   "pb": 2,
+   "init": 2,
+   "ab": [
+    6,
+    14,
+    12,
+    10,
+    10,
+    11
+   ],
+   "traits": [
+    [
+     "Death Burst",
+     "When the mephit dies, it leaves behind a cloud of smoke that fills a 5-foot-radius sphere centered on its space. The sphere is heavily obscured. Wind disperses the cloud, which otherwise lasts for 1 minute."
+    ],
+    [
+     "Innate Spellcasting (1/Day)",
+     "The mephit can innately cast dancing lights, requiring no material components. Its innate spellcasting ability is Charisma."
+    ]
+   ],
+   "actions": [
+    [
+     "Claws",
+     "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) slashing damage."
+    ],
+    [
+     "Cinder Breath (Recharge 6)",
+     "The mephit exhales a 15-foot cone of smoldering ash. Each creature in that area must succeed on a DC 10 Dexterity saving throw or be blinded until the end of the mephit's next turn."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
   {
    "id": "0426fmcz",
    "name": "Crocodile Matriarch",
@@ -2809,6 +2925,174 @@
  ],
  "encounters": [
   {
+   "id": "y41e679x",
+   "name": "Thistle Terrace Ambush",
+   "jobId": "0kljjiu8",
+   "groups": [
+    {
+     "mid": "s14:duergar",
+     "n": 4
+    },
+    {
+     "mid": "s24:giant-spider",
+     "n": 1
+    }
+   ],
+   "note": "The duergar are the Undercroft Thistle Syndicate, a gang of grim dwarves who sell frost-thistle at inflated prices and have trained a huge, wreath-wearing spider to guard the patch.",
+   "missing": [],
+   "live": {
+    "cr": [
+     {
+      "k": "s14:duergar#1",
+      "mid": "s14:duergar",
+      "label": "Duergar 1",
+      "hp": 26,
+      "max": 26,
+      "ac": 16,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s14:duergar#2",
+      "mid": "s14:duergar",
+      "label": "Duergar 2",
+      "hp": 26,
+      "max": 26,
+      "ac": 16,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s14:duergar#3",
+      "mid": "s14:duergar",
+      "label": "Duergar 3",
+      "hp": 26,
+      "max": 26,
+      "ac": 16,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s14:duergar#4",
+      "mid": "s14:duergar",
+      "label": "Duergar 4",
+      "hp": 26,
+      "max": 26,
+      "ac": 16,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:giant-spider#1",
+      "mid": "s24:giant-spider",
+      "label": "Giant Spider",
+      "hp": 26,
+      "max": 26,
+      "ac": 14,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
+  {
+   "id": "pz81ugz0",
+   "name": "Frostbitten Pasture",
+   "jobId": "0kljjiu8",
+   "groups": [
+    {
+     "mid": "s24:winter-wolf",
+     "n": 1
+    },
+    {
+     "mid": "s24:ice-mephit",
+     "n": 2
+    },
+    {
+     "mid": "s24:wolf",
+     "n": 4
+    }
+   ],
+   "note": "The winter wolf is the Hold-Hound of the Upper Slope, a shaggy mountain guardian who howls in harmony with the heralds, while sneezing thistle-sprites (ice mephits) and a pair of mountain wolves swirl around the patches.",
+   "missing": [],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:winter-wolf#1",
+      "mid": "s24:winter-wolf",
+      "label": "Winter Wolf",
+      "hp": 75,
+      "max": 75,
+      "ac": 13,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:ice-mephit#1",
+      "mid": "s24:ice-mephit",
+      "label": "Ice Mephit 1",
+      "hp": 21,
+      "max": 21,
+      "ac": 11,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:ice-mephit#2",
+      "mid": "s24:ice-mephit",
+      "label": "Ice Mephit 2",
+      "hp": 21,
+      "max": 21,
+      "ac": 11,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:wolf#1",
+      "mid": "s24:wolf",
+      "label": "Wolf 1",
+      "hp": 11,
+      "max": 11,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:wolf#2",
+      "mid": "s24:wolf",
+      "label": "Wolf 2",
+      "hp": 11,
+      "max": 11,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:wolf#3",
+      "mid": "s24:wolf",
+      "label": "Wolf 3",
+      "hp": 11,
+      "max": 11,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:wolf#4",
+      "mid": "s24:wolf",
+      "label": "Wolf 4",
+      "hp": 11,
+      "max": 11,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
+  {
    "id": "kin81ztl",
    "name": "The Stoker Who Never Clocked Out",
    "jobId": "kekr7d3d",
@@ -2816,6 +3100,10 @@
     {
      "mid": "s24:ghost",
      "n": 1
+    },
+    {
+     "mid": "8ratrm6w",
+     "n": 5
     }
    ],
    "note": "The Ghost is the long-dead head stoker, still working his shift in a coal-dusted apron, and the Smoke Mephits are soot-sprites that billow out of the cold boilers as he calls his crew.",
@@ -2831,6 +3119,56 @@
       "hp": 45,
       "max": 45,
       "ac": 11,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "8ratrm6w#1",
+      "mid": "8ratrm6w",
+      "label": "Smoke Mephit 1",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "8ratrm6w#2",
+      "mid": "8ratrm6w",
+      "label": "Smoke Mephit 2",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "8ratrm6w#3",
+      "mid": "8ratrm6w",
+      "label": "Smoke Mephit 3",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "8ratrm6w#4",
+      "mid": "8ratrm6w",
+      "label": "Smoke Mephit 4",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "8ratrm6w#5",
+      "mid": "8ratrm6w",
+      "label": "Smoke Mephit 5",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
       "init": null,
       "cond": []
      }
