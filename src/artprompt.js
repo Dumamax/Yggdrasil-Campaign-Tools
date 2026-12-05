@@ -20,9 +20,9 @@ const ArtPrompt=(()=>{
       +(traits.length?sent("Show traits that suggest: "+traits.join(", ")):"")+(acts.length?sent("It fights with: "+acts.join(", ")):"")
       +`Style: ${style()}. Portrait 3:4 framing with the whole body in view, plain neutral background so it is easy to cut out. No text, letters, borders or watermarks.`}
   function open(build,name,key){const md=modal(`<h2>Image prompt: ${esc(name||"")}</h2>
-      <p class="muted">Copy this into Gemini (or any image generator), then add the picture back with Replace image / ＋ Image.${key&&C.readAloud?.[key]?" Uses the 📜 description so the picture matches it.":""}</p>
+      <p class="muted">One block, style included: copy it into Gemini (or any image generator), then add the picture back with Replace image / ＋ Image.${key&&C.readAloud?.[key]?" Uses the 📜 description so the picture matches it.":""}</p>
       <textarea class="ap-text" rows="9" style="width:100%"></textarea>
-      <label style="display:block;margin-top:8px">Campaign art style <span class="muted">(used for every prompt; edits are saved)</span><textarea class="ap-style" rows="2" style="width:100%"></textarea></label>
+      <details style="margin-top:8px"><summary class="muted">Change the campaign art style <span>(already included in the prompt above)</span></summary><textarea class="ap-style" rows="2" style="width:100%;margin-top:6px"></textarea><p class="muted" style="font-size:13px;margin:2px 0 0">Used for every image prompt; changes are saved and update the prompt above.</p></details>
       <div class="actions"><button class="btn primary" data-ap="copy">Copy prompt</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a><button class="btn ghost" data-ap="reset">Default style</button><button class="btn ghost" data-close>Close</button></div>`,"ap-modal");
     const tx=md.el.querySelector(".ap-text"),st=md.el.querySelector(".ap-style"),fill=()=>{tx.value=build();st.value=style()};fill();
     st.onchange=()=>{S.artStyle=st.value.trim()&&st.value.trim()!==STYLE?st.value.trim():"";commit();tx.value=build()};
