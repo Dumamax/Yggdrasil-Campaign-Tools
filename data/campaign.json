@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:23:21.222Z",
+ "savedAt": "2026-12-05T23:27:00.542Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1048,9 +1048,6 @@
       "id": "s24:healing-word"
      },
      {
-      "id": "s24:identify"
-     },
-     {
       "id": "s24:lesser-restoration"
      },
      {
@@ -1060,7 +1057,7 @@
       "id": "s24:suggestion"
      }
     ],
-    "spellsAt": 1796512657449
+    "spellsAt": 1796513219501
    }
   },
   {
@@ -2713,18 +2710,20 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796513001222,
+   "at": 1796513220543,
    "since": 1796511257756,
    "tabs": {
-    "home": 2,
-    "jobs": 1,
-    "shop": 1,
-    "npcs": 1
+    "home": 4,
+    "jobs": 2,
+    "shop": 2,
+    "npcs": 1,
+    "members": 2
    },
    "events": {
     "home:resize": 4,
     "home:move": 4,
-    "widget:quests": 1
+    "widget:quests": 1,
+    "menu:settings": 1
    },
    "search": []
   }
