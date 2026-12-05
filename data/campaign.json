@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:15:54.696Z",
+ "savedAt": "2026-12-05T23:16:09.121Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1375,11 +1375,11 @@
      },
      {
       "id": "s24:alarm",
-      "prep": true
+      "prep": false
      },
      {
       "id": "s24:detect-magic",
-      "prep": true
+      "prep": false
      },
      {
       "id": "s24:feather-fall",
@@ -1432,7 +1432,7 @@
       "prep": true
      }
     ],
-    "spellsAt": 1796512553194
+    "spellsAt": 1796512567608
    }
   },
   {
@@ -2595,7 +2595,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796512554696,
+   "at": 1796512569121,
    "since": 1794728609411,
    "tabs": {
     "home": 31,
