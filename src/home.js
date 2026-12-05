@@ -13,7 +13,7 @@ const Home=(()=>{
     init:{g:"Tools",n:"Initiative tracker",d:"Turn order and rounds",size:"s"},
     combat:{g:"Guild & party",n:"Party status",d:"Live HP, mana, concentration and conditions for every PC",size:"l"},
     party:{g:"Guild & party",n:"Party",d:"The PCs' play stat cards",size:"l"},
-    quests:{g:"Guild & party",n:"Quests in play",d:"Every kept or final quest",size:"m"},
+    quests:{g:"Guild & party",n:"Quests in play",d:"Quests the party has taken on",size:"m"},
     npcsplay:{g:"Guild & party",n:"NPCs in play",d:"Quest patrons, the Iron Seat, pinned people",size:"m"},
     standing:{g:"Guild & party",n:"Guild standing",d:"Rank progress and points",size:"m"},
     hall:{g:"Guild & party",n:"The guild hall",d:"Treasury and owned upgrades",size:"m"},
@@ -137,8 +137,8 @@ const Home=(()=>{
           <form class="dice-row" data-w="iadd">${whoSel(st)}<input name="n" placeholder="Name" hidden style="flex:1;min-width:90px"><input name="i" type="number" placeholder="Roll" title="Leave blank to roll d20 + their initiative bonus" style="width:64px"><button class="btn small">Add</button></form>`}
       case "party":return PCs.tableSection();
       case "combat":return Combat.partyEl();
-      case "quests":{const w=document.createElement("div");w.className="tile-stack";const L=C.jobs.filter(h=>(h.kept||h.final)&&!h.done);
-        if(!L.length)w.innerHTML='<p class="muted">Keep or finalize quests on the Quests tab and they show up here.</p>';L.forEach(h=>w.appendChild(Jobs.dmCard(h,true)));return w}
+      case "quests":{const w=document.createElement("div");w.className="tile-stack";const L=C.jobs.filter(h=>h.accepted&&!h.done);
+        if(!L.length)w.innerHTML='<p class="muted">No quests in play. On the Quests tab, use ⋯ → "Add to the party\'s quests" and they show up here.</p>';L.forEach(h=>w.appendChild(Jobs.dmCard(h,true)));return w}
       case "npcsplay":return NPCs.tableEl();
       case "standing":return Standing.tablePanel();
       case "hall":{const UT=Upgrades.tables(),g=C.guild,owned=UT.catalog.filter(u=>(g.owned[u.id]||0)>0);
