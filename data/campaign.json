@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T03:52:54.000Z",
+ "savedAt": "2026-12-05T04:45:56.255Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2173,20 +2173,20 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796442325550,
+   "at": 1796445956255,
    "since": 1794728609411,
    "tabs": {
     "home": 9,
     "npcs": 17,
     "council": 9,
     "bestiary": 8,
-    "jobs": 11,
+    "jobs": 12,
     "shop": 8,
     "members": 13,
     "standing": 4,
     "market": 2,
-    "maps": 7,
-    "worlds": 3
+    "maps": 8,
+    "worlds": 4
    },
    "events": {
     "widget:gen-name": 1,
@@ -2205,7 +2205,7 @@
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
-    "menu:settings": 1,
+    "menu:settings": 2,
     "menu:load": 1,
     "menu:sync": 2
    },
@@ -2388,7 +2388,7 @@
   },
   {
    "id": "hb89fhb4",
-   "name": "Silverrun, the Seven Crowns",
+   "name": "Brightmere",
    "gate": "Gate N-23",
    "genre": "High fantasy",
    "line": "A river kingdom, where river spirits demand a loaf of bread at every bridge",
