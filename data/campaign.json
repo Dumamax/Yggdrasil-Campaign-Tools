@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:39:15.908Z",
+ "savedAt": "2026-12-05T22:43:24.097Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1763,7 +1763,8 @@
    "public": "",
    "seat": "",
    "rival": false,
-   "pinned": false
+   "pinned": false,
+   "img": "ghimg:9dfcb33b43175237b606c908.webp"
   },
   {
    "id": "s714cx2d",
@@ -1794,7 +1795,8 @@
    "seat": "",
    "rival": false,
    "pinned": false,
-   "worldId": "gc9hy2w6"
+   "worldId": "gc9hy2w6",
+   "img": "ghimg:72ca9672f00c2a8db51dd124.webp"
   },
   {
    "id": "fn9osgin",
@@ -1824,7 +1826,8 @@
    "public": "",
    "seat": "",
    "rival": false,
-   "pinned": false
+   "pinned": false,
+   "img": "ghimg:5e4db57f308c5f841933b007.webp"
   },
   {
    "id": "5o8vlrvb",
@@ -1886,7 +1889,8 @@
    "seat": "",
    "rival": false,
    "pinned": false,
-   "worldId": "k4ia6eeq"
+   "worldId": "k4ia6eeq",
+   "img": "ghimg:16dd08691488c5a96818261c.webp"
   },
   {
    "id": "2psfp5e8",
@@ -1916,7 +1920,8 @@
    "public": "",
    "seat": "",
    "rival": false,
-   "pinned": false
+   "pinned": false,
+   "img": "ghimg:d7f9030ca08f69d5df643944.webp"
   },
   {
    "id": "txo5h92v",
@@ -1948,7 +1953,8 @@
    "rival": false,
    "pinned": false,
    "worldId": "hb89fhb4",
-   "img": "ghimg:c582c6a0e3686689bc207f29.webp"
+   "img": "ghimg:c582c6a0e3686689bc207f29.webp",
+   "shown": true
   }
  ],
  "expanded": {},
@@ -2655,7 +2661,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796510355908,
+   "at": 1796510604097,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
@@ -4512,6 +4518,26 @@
   "npc:5o8vlrvb": {
    "text": "Head-and-shoulders portrait of a dragonborn, a bipedal dragon-like humanoid with a reptilian snout, fine overlapping soft weathered green scales, no hair, and a small wiry build. A delicate frill fans back from his jaw like thin damp paper, tinged with a faint blush of colour. Deep laugh lines crease the corners of his bright amused eyes, and his head tilts with curious delight. He wears a velvet jacket the colour of ripe plums. Behind him, crooked bookstalls hold books with bark covers, one glowing faintly along its spine, under the warm light of a drifting lantern-moth among tangled tree roots.",
    "descAt": 1796509564816
+  },
+  "npc:fn9osgin": {
+   "text": "Head-and-shoulders portrait of a dwarf, a short, stocky, broad-shouldered humanoid with a compact, sturdy build, here neat and tidy, sitting very upright. His face looks carved from a knot of old wood, deep-grained, weathered and unmoving, with a heavy brow and a tightened, suspicious mouth. Greasy, lank hair hangs in flat strands, smoothed down by an ink-stained hand. He wears a dark tailcoat buttoned to the chin. His eyes glance sharply upward, wary, chin lifted. Behind him, a black iron counter curves like a grown root, with squared towers of paper and a brass stamp at his elbow. Warm lamplight glows against damp, bark-brown shadows.",
+   "descAt": 1796509572973
+  },
+  "npc:8gznj2wp": {
+   "text": "Head-and-shoulders portrait of a male tiefling, a fantasy humanoid with deep plum-colored skin, two curling horns sweeping back from the brow and threaded with fine copper wire, and a lean, slightly wiry build. He wears a waistcoat the color of old brass over a coat with a dark lining, and a jeweler's loupe hangs from a glinting chain at his neck. His expression is wary and a little hurried, head turned slightly as he glances back over one shoulder, then half-smiling. Two ringed fingers are raised in a beckoning gesture. Behind him, a narrow cart of velvet trays holds rings, brooches and tiny clockwork beetles, with steam-pipe railings and hissing lamp posts glowing in warm gaslight.",
+   "descAt": 1796509625827
+  },
+  "npc:s714cx2d": {
+   "text": "Head-and-shoulders portrait of a tiefling, a horned humanoid with human-like features, a sturdy build, and skin in a deep warm red-violet tone. Two thick horns curve up and back from her brow, rising through a tight bun of dark hair stabbed with so many pencils it bristles like a small graphite porcupine. Her bright, wide eyes glance sideways, quick and alert, with a flicker of guilty unease. Broad, ink-stained workman's hands smooth a corner of parchment at the frame's edge. On her shoulder, a green-shelled beetle the size of a loaf of bread perches, a red leash looped around her wrist. She wears a sturdy canvas vest over a rolled-sleeve shirt. Warm tavern firelight glows behind her, with rolled maps and a mug blurred in the background.",
+   "descAt": 1796509705069
+  },
+  "npc:o3dqh6q7": {
+   "text": "Head-and-shoulders portrait of a goliath, a towering human-like giant with gray, stone-toned skin marked by lighter mottled patches, a heavy brow, broad shoulders and a powerfully muscled build. Silver hair cut in a severe, perfectly straight bob frames an ageless face that could be thirty or three hundred, with glitter dusting the cheekbones and hair tips. A huge wide-brimmed hat sags at the edges, topped with one tiny feather in the band. The goliath grins broadly, friendly and cheerful, one hand holding up a handless brass pocket watch, with crumbs on a vest. Behind them, thick tree roots glow in warm lantern light.",
+   "descAt": 1796509720830
+  },
+  "npc:2psfp5e8": {
+   "text": "Head-and-shoulders portrait of a giff, a bipedal hippopotamus-headed humanoid, shown here as a broad barrel-chested male with smooth gray skin, a heavy blunt hippo head, small round ears, wide flat snout, drooping jowls, and small bright eyes. He wears a leather apron stained in a dozen colors and holds a battered brown felt hat in both huge hands, tilted toward his face as if confiding in it. His whole face creases into a warm, friendly grin. Behind him, shelves of corked bottles glow softly in amber and a shifting green, lit by gentle root-light among twisting tree roots.",
+   "descAt": 1796509739587
   }
  }
 }
