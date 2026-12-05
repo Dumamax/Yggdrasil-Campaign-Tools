@@ -29,7 +29,7 @@ const App=(()=>{
   /* ---------- player view (read-only handouts) ---------- */
   const none=msg=>`<p class="pv-empty">${msg}</p>`;
   function playerRoster(){const L=Roster.sorted().filter(m=>m.status!=="Left");if(!L.length)return "";
-    return `<div class="pr pr-sheet"><h1>Members</h1><div class="prsub">${rankName(S.tierRank)}</div><table>${L.map(m=>`<tr><td class="nm">${esc(m.name)}</td><td>${esc(m.kind==="Active PC"?"Adventurer":m.kind==="Retired PC"?"Retired adventurer":m.kind==="Hired NPC"?(m.role||"Staff"):m.kind)}${m.level?` · level ${m.level}`:""}</td><td>${esc(m.ancestry||"")}</td></tr>`).join("")}</table></div>`}
+    return `<div class="pr pr-sheet"><h1>Members</h1><div class="prsub">${rankName(S.tierRank)}</div><table>${L.map(m=>`<tr><td class="nm">${esc(m.name)}</td><td>${esc(/^(Active|Inactive) PC$/.test(m.kind)?"Adventurer":m.kind==="Retired PC"?"Retired adventurer":m.kind==="Hired NPC"?(m.role||"Staff"):m.kind)}${m.level?` · level ${m.level}`:""}</td><td>${esc(m.ancestry||"")}</td></tr>`).join("")}</table></div>`}
   function renderPlayer(){const el=$("#tab-p");Live.apply();
     const P={"p-board":()=>(Jobs.noticesPrintHTML()||none("No notices are posted right now. Check back soon."))+Jobs.acceptedHTML(),
       "p-party":()=>"",

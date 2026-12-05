@@ -1290,7 +1290,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 13:27";
+const BUILD="Dec 05 13:30";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1592,7 +1592,7 @@ const Live=(()=>{
   /* DM side */
   function setVis(t,id,v){if(!ready())return false;
     F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
-  function present(t,id){const o=find(t,id);if(!o)return;if(t==="npc"&&/PC$/.test(o.kind||""))t="pc"; // Home pins of party members use the npc type
+  function present(t,id){const o=find(t,id);if(!o)return;if(t==="npc"&&/^(Active|Inactive|Retired) PC$/.test(o.kind||""))t="pc"; // Home pins of party members use the npc type
     if(!ready()){toast(db?"Sign in with a DM Google account first: ⋯ → Settings → Live table":"Live table isn't connected");return}
     if(!isOn(t,o)){if(t==="job")return toast("Only quests on the board can be shown: mark it Final first");
       if(t==="shop"){o.kept=true;commit();Sync.soon()}else{put(t,o,true);commit();setVis(t,id,true);Sync.soon()}}
@@ -6797,7 +6797,7 @@ Don't change the perk's mechanics.`;
 
 /* ================= GUILD ROSTER ================= */
 const Roster=(()=>{
-  const KINDS=["Founder","Active PC","Retired PC","Hired NPC"],STATUSES=["In the hall","Adventuring","Away","Fallen"],GORDER=["Novice","Skilled","Expert","Master"];
+  const KINDS=["Founder","Active PC","Inactive PC","Retired PC","Hired NPC"],STATUSES=["In the hall","Adventuring","Away","Fallen"],GORDER=["Novice","Skilled","Expert","Master"];
   const SKILL_HINTS=["Alchemist's Supplies","Smith's Tools","Cook's Utensils","Herbalism Kit","Arcana","History","Medicine","Religion","Nature","Persuasion","Guild Administration","Tinker's Tools","Calligrapher's Supplies","Carpenter's Tools","Leatherworker's Tools","Brewer's Supplies","Jeweler's Tools","Woodcarver's Tools"];
   let editing=null,filter="all",importing=false;
   function gradeOf(m,sk){if(sk.g==="Prof")return "Skilled";if(sk.g==="Exp")return (m.level||0)>=11?"Master":"Expert";return sk.g||"Skilled"}
@@ -6819,8 +6819,8 @@ const Roster=(()=>{
     const el=$("#roster");if(!el)return;el.innerHTML="";renderImport();
     $$("#rFilter button").forEach(b=>b.classList.toggle("on",b.dataset.f===filter));
     let list=sorted();
-    if(filter==="pc")list=list.filter(m=>m.kind==="Active PC");
-    if(filter==="hall")list=list.filter(m=>m.kind!=="Active PC"&&m.status==="In the hall");
+    if(filter==="pc")list=list.filter(m=>m.kind==="Active PC"||m.kind==="Inactive PC");
+    if(filter==="hall")list=list.filter(m=>m.kind!=="Active PC"&&m.kind!=="Inactive PC"&&m.status==="In the hall");
     if(!list.length){el.innerHTML=`<p class="muted">${C.roster.length?"No one matches this filter.":"The roster is empty."}</p>`;return}
     list.forEach(m=>{const d=document.createElement("div");d.className="card";d.dataset.member=m.id;
       d.innerHTML=`<div class="card-head">${thumb(m)}<h3>${esc(m.name)}</h3></div>
@@ -6828,11 +6828,12 @@ const Roster=(()=>{
       <div class="row">${m.level?`Level ${esc(m.level)} `:""}${esc(m.ancestry||"")}${m.player?` <span class="muted">· played by ${esc(m.player)}</span>`:""}</div>
       ${(m.skills||[]).length?`<div class="chips">${m.skills.map(s=>`<span class="chip">${esc(s.s)} · <b>${gradeOf(m,s)}</b></span>`).join("")}</div>`:'<div class="muted" style="font-size:14px">No working skills listed.</div>'}
       ${m.look||(m.forms||[]).length||m.want?NPCs.profileHTML(m,true,true):""}${m.assign?`<div class="row"><b>Operating:</b> ${esc(assignName(m))}</div>`:""}${m.notes?`<div class="row muted">${esc(m.notes)}</div>`:""}
-      <div class="actions"><button class="btn small" data-a="edit">Edit</button>${m.kind==="Active PC"?'<button class="btn small primary" data-a="retire">Retire → NPC</button>':""}${m.kind==="Active PC"?'<button class="btn small" data-a="present" title="Open this character\'s card on every player\'s screen">📺 Show players</button>':""}${m.kind==="Hired NPC"||m.kind==="Retired PC"?'<button class="btn small" data-a="leave">Leave guild</button>':""}<button class="btn small danger" data-a="del">Delete</button></div>`;
+      <div class="actions"><button class="btn small" data-a="edit">Edit</button>${m.kind==="Active PC"?'<button class="btn small" data-a="sitout" title="Hide them from the party, combat and initiative (e.g. their player is away) without retiring them">💤 Sit out</button>':m.kind==="Inactive PC"?'<button class="btn small primary" data-a="sitout">↩ Back in the party</button>':""}${/^(Active|Inactive) PC$/.test(m.kind)?'<button class="btn small" data-a="retire">Retire → NPC</button>':""}${m.kind==="Active PC"?'<button class="btn small" data-a="present" title="Open this character\'s card on every player\'s screen">📺 Show players</button>':""}${m.kind==="Hired NPC"||m.kind==="Retired PC"?'<button class="btn small" data-a="leave">Leave guild</button>':""}<button class="btn small danger" data-a="del">Delete</button></div>`;
       d.addEventListener("click",ev=>{const a=ev.target.dataset.a;if(!a)return;if(a==="present"){Live.present("pc",m.id);return}
         if(a==="view"){openFull(m);return}
         if(a==="edit"){editing=clone(m);renderEditor();place(true)}
         else if(a==="leave"){NPCs.leaveGuild(m);return}
+        else if(a==="sitout"){m.kind=m.kind==="Active PC"?"Inactive PC":"Active PC";commit();Sync.soon();toast(m.kind==="Inactive PC"?`${m.name} sits this one out (hidden from the party)`:`${m.name} is back in the party`);render()}
         else if(a==="retire"){m.kind="Retired PC";m.status="In the hall";commit();toast(`${m.name} retires to the hall`);render()}
         else if(a==="del"){if(ev.target.dataset.sure){C.roster=C.roster.filter(x=>x.id!==m.id);commit();render()}else{ev.target.dataset.sure=1;ev.target.textContent="Confirm delete?"}}});
       el.appendChild(d)});
@@ -6865,7 +6866,7 @@ const Roster=(()=>{
       if(t.dataset.sg!=null)m.skills[+t.dataset.sg].g=t.value};
     h.onclick=e=>{const t=e.target;
       if(t.dataset.npcimgx!=null){delete m.img;renderEditor();return}
-      if(t.id==="addSkill"){(m.skills=m.skills||[]).push({s:"",g:m.kind==="Active PC"?"Prof":"Skilled"});rows()}
+      if(t.id==="addSkill"){(m.skills=m.skills||[]).push({s:"",g:/^(Active|Inactive) PC$/.test(m.kind)?"Prof":"Skilled"});rows()}
       else if(t.dataset.sx!=null){m.skills.splice(+t.dataset.sx,1);rows()}
       else if(t.id==="cancelMem"){editing=null;renderEditor();park()}
       else if(t.id==="saveMem"){if(!String(m.name||"").trim()){toast("Give them a name");return}
@@ -6927,21 +6928,21 @@ ${t}`:""}`;
   /* profile fields (NPC card) shown in the editor for everyone except active PCs */
   function profileEditor(m){const NT=NPCs.tables(),sel=(k,list,blank)=>`<select data-k="${k}">${blank?'<option value="">—</option>':""}${list.map(x=>`<option${x===(m[k]||(k==="attitude"?"Neutral":""))?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
     const inp=(k,l,ph)=>`<label>${l} <input data-k="${k}" value="${esc(m[k]||"")}"${ph?` placeholder="${esc(ph)}"`:""}></label>`;
-    return `<details class="addons"${m.kind!=="Active PC"?" open":""}><summary>NPC profile</summary><div class="grid" style="margin-top:6px">
+    return `<details class="addons"${/^(Active|Inactive) PC$/.test(m.kind)?"":" open"}><summary>NPC profile</summary><div class="grid" style="margin-top:6px">
       <label>Occupation ${sel("occupation",Object.keys(NT.occupations),1)}</label>${inp("title","Job / title","e.g. glassblower")}
       <label>Connection ${sel("connection",Object.keys(NT.connections),1)}</label><label>Attitude ${sel("attitude",NPCs.ATT)}</label>
       ${inp("genre","Home world / genre","Tree-born")}<label>Archetype ${sel("archetype",Object.keys(NT.archetypes),1)}</label>
       ${inp("label","Fighting flavor","e.g. ex-sky-pirate with a hook blade")}${inp("guild","Guild")}
       ${inp("look","Look")}${inp("voice","Voice")}${inp("manner","Manner")}${inp("want","Wants")}
       ${inp("secret","Secret (DM)")}${inp("public","Public face (players)")}
-      ${/^(Active|Retired) PC$/.test(m.kind)?"":`<div class="npc-imgrow" style="grid-column:1/-1">${m.img?`<img class="npc-thumb" src="${esc(m.img)}" alt="">`:""}<label class="btn small">${m.img?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-npcimg hidden></label>${m.img?'<button class="btn small ghost" data-npcimgx>Remove image</button>':""}<label class="inline"><input type="checkbox" data-k="shown"${m.shown?" checked":""}> Player viewable</label></div>`}
+      ${/^(Active|Inactive|Retired) PC$/.test(m.kind)?"":`<div class="npc-imgrow" style="grid-column:1/-1">${m.img?`<img class="npc-thumb" src="${esc(m.img)}" alt="">`:""}<label class="btn small">${m.img?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-npcimg hidden></label>${m.img?'<button class="btn small ghost" data-npcimgx>Remove image</button>':""}<label class="inline"><input type="checkbox" data-k="shown"${m.shown?" checked":""}> Player viewable</label></div>`}
       <label>Council seat ${sel("seat",TIERS,1)}</label>
       <label class="inline"><input type="checkbox" data-k="rival"${m.rival?" checked":""}> Rival</label><label class="inline"><input type="checkbox" data-k="pinned"${m.pinned?" checked":""}> Pinned</label></div>
       ${m.kind==="Founder"?`<label>Secrets / motive (DM) <textarea data-k="motive" rows="2">${esc(m.motive||"")}</textarea></label><label>Forms (one per line, in order) <textarea data-k="forms" rows="2">${esc((m.forms||[]).join("\n"))}</textarea></label>`:""}</details>`}
   /* at-a-glance picture for DM cards: PC portrait (or full-body), else the NPC image, else initials. Click opens the full card. */
   function thumb(m){const src=m.pc?.portrait||m.pc?.body||m.img;
     return src?`<img class="npc-thumb" src="${esc(src)}" alt="" data-a="view" title="Open full view">`:`<div class="npc-thumb npc-noimg" data-a="view" title="Open full view">${esc((((m.name||"?").replace(/[^\p{L}\s]/gu,"").trim().match(/\S+/g))||["?"]).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</div>`}
-  function openFull(m){/^(Active|Retired) PC$/.test(m.kind)?PCs.openBig(m):NPCs.openBig(m)}
+  function openFull(m){/^(Active|Inactive|Retired) PC$/.test(m.kind)?PCs.openBig(m):NPCs.openBig(m)}
   function edit(m){editing=clone(m);renderEditor();if(!document.querySelector(`.card[data-npc="${m.id}"],.card[data-member="${m.id}"]`)){$("#editorHost").scrollIntoView({behavior:"smooth"});return}place(true)}
   function bind(){
     $("#rSub").onclick=e=>{const s=e.target.dataset.sub;if(!s)return;UI.rosterSub=s;saveUI();editing=null;render()};
@@ -7029,7 +7030,7 @@ const PCs=(()=>{
   function confirmLeave(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Discard?";b.classList.add("danger");return false}
 
   /* ---------- Roster editor ---------- */
-  function editorHTML(m){if(!/^(Active|Retired) PC$/.test(m.kind))return "";const p=P(m);
+  function editorHTML(m){if(!/^(Active|Inactive|Retired) PC$/.test(m.kind))return "";const p=P(m);
     return `<details class="pc-edit"${has(m)?"":" open"}><summary><b>Play stats</b> <span class="muted">for the Table Mode character card</span></summary>
       <div class="pc-edit-top"><div class="pc-portrait">${pic(m,"pc-pic")}<div class="actions"><label class="btn small">Upload portrait<input type="file" accept="image/*" data-pcimg hidden></label>${p.portrait?'<button class="btn small ghost" data-pcnoimg>Remove</button>':""}</div>
         <input data-pc="portraitUrl" placeholder="…or paste an image link" value="${p.portrait&&!/^data:|^https:\/\/raw\.githubusercontent\.com\/.*\/data\/img\//.test(p.portrait)?esc(p.portrait):""}"></div>
@@ -7507,7 +7508,7 @@ const DEFAULT_NPC_TABLES={
 const NPCs=(()=>{
   let T=DEFAULT_NPC_TABLES;
   function reloadTables(){T=C.tables.npcs||DEFAULT_NPC_TABLES}
-  const GUILD_KINDS=["Founder","Active PC","Retired PC","Hired NPC"],ATT=["Hostile","Wary","Neutral","Friendly","Devoted"];
+  const GUILD_KINDS=["Founder","Active PC","Inactive PC","Retired PC","Hired NPC"],ATT=["Hostile","Wary","Neutral","Friendly","Devoted"];
   const isMember=m=>GUILD_KINDS.includes(m.kind);
   const all=()=>C.roster.filter(m=>!isMember(m)).sort((a,b)=>String(a.name).localeCompare(b.name));
   const byId=id=>C.roster.find(m=>m.id===id);
@@ -7642,7 +7643,7 @@ Return ONLY JSON:
   function openBig(m){const dm=isDM(),md=modal(bigHTML(m,dm),"pc-modal");
     md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();editAnywhere(m)}else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
   /* Player View: NPCs the DM marked "Player viewable" */
-  function playerSection(){const L=C.roster.filter(m=>m.shown&&m.kind!=="Active PC"&&m.kind!=="Retired PC");const d=document.createElement("section");d.className="pc-section";
+  function playerSection(){const L=C.roster.filter(m=>m.shown&&!/^(Active|Inactive|Retired) PC$/.test(m.kind));const d=document.createElement("section");d.className="pc-section";
     if(!L.length)return d;
     d.innerHTML=`<div class="np-cards">${L.map(m=>`<button class="np-card" data-np="${m.id}">${m.img?`<img src="${esc(m.img)}" alt="">`:`<div class="np-noimg">${esc((m.name||"?").trim()[0]||"?")}</div>`}<div class="np-name">${esc(m.name)}</div>${sub(m)?`<div class="np-sub">${sub(m)}</div>`:""}${m.public?`<div class="np-pub">${esc(m.public)}</div>`:""}</button>`).join("")}</div>`;
     d.onclick=e=>{const b=e.target.closest("[data-np]");if(!b)return;const m=byId(b.dataset.np);if(m)openBig(m)};return d}
@@ -8600,7 +8601,7 @@ const Links=(()=>{
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   function build(){const dm=isDM(),E=[];const add=(n,t,id,ci)=>{n=String(n||"").trim();if(n.length>=3)E.push({n,t,id,ci})};
     const lastSeen={};
-    C.roster.forEach(m=>{const pc=/^(Active|Retired) PC$/.test(m.kind||""),mem=NPCs.isMember(m);if(!dm&&!pc&&!mem&&!m.shown)return;
+    C.roster.forEach(m=>{const pc=/^(Active|Inactive|Retired) PC$/.test(m.kind||""),mem=NPCs.isMember(m);if(!dm&&!pc&&!mem&&!m.shown)return;
       const n=String(m.name||"").trim();if(!n)return;add(n,"npc",m.id);
       const plain=n.replace(/\s*["“][^"”]+["”]\s*/g," ").replace(/\s+/g," ").trim();if(plain!==n)add(plain,"npc",m.id);
       const nick=(n.match(/["“]([^"”]{4,})["”]/)||[])[1];if(nick)add(nick,"npc",m.id);
@@ -8632,7 +8633,7 @@ const Links=(()=>{
   function all(){$$(SCOPE).forEach(walk)}
   function flush(){t=null;const R=[...pend];pend.clear();R.filter(r=>!R.some(o=>o!==r&&o.contains(r))).forEach(walk)}
   function open(t,id){const dm=isDM();
-    if(t==="npc"){const m=C.roster.find(x=>x.id===id);if(!m)return;return /^(Active|Retired) PC$/.test(m.kind||"")?PCs.openBig(m):NPCs.openBig(m)}
+    if(t==="npc"){const m=C.roster.find(x=>x.id===id);if(!m)return;return /^(Active|Inactive|Retired) PC$/.test(m.kind||"")?PCs.openBig(m):NPCs.openBig(m)}
     if(t==="map"){const m=C.maps.find(x=>x.id===id);if(m)App.openMap(m.img,m.name||"Map");return}
     if(t==="mon"){if(dm)Bestiary.open(id);return}
     if(t==="world"){const w=(C.worlds||[]).find(x=>x.id===id);if(!w)return;const maps=(C.maps||[]).filter(m=>m.worldId===w.id&&(dm||!m.hidden));
@@ -8972,7 +8973,7 @@ const App=(()=>{
   /* ---------- player view (read-only handouts) ---------- */
   const none=msg=>`<p class="pv-empty">${msg}</p>`;
   function playerRoster(){const L=Roster.sorted().filter(m=>m.status!=="Left");if(!L.length)return "";
-    return `<div class="pr pr-sheet"><h1>Members</h1><div class="prsub">${rankName(S.tierRank)}</div><table>${L.map(m=>`<tr><td class="nm">${esc(m.name)}</td><td>${esc(m.kind==="Active PC"?"Adventurer":m.kind==="Retired PC"?"Retired adventurer":m.kind==="Hired NPC"?(m.role||"Staff"):m.kind)}${m.level?` · level ${m.level}`:""}</td><td>${esc(m.ancestry||"")}</td></tr>`).join("")}</table></div>`}
+    return `<div class="pr pr-sheet"><h1>Members</h1><div class="prsub">${rankName(S.tierRank)}</div><table>${L.map(m=>`<tr><td class="nm">${esc(m.name)}</td><td>${esc(/^(Active|Inactive) PC$/.test(m.kind)?"Adventurer":m.kind==="Retired PC"?"Retired adventurer":m.kind==="Hired NPC"?(m.role||"Staff"):m.kind)}${m.level?` · level ${m.level}`:""}</td><td>${esc(m.ancestry||"")}</td></tr>`).join("")}</table></div>`}
   function renderPlayer(){const el=$("#tab-p");Live.apply();
     const P={"p-board":()=>(Jobs.noticesPrintHTML()||none("No notices are posted right now. Check back soon."))+Jobs.acceptedHTML(),
       "p-party":()=>"",

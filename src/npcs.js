@@ -2,7 +2,7 @@
 const NPCs=(()=>{
   let T=DEFAULT_NPC_TABLES;
   function reloadTables(){T=C.tables.npcs||DEFAULT_NPC_TABLES}
-  const GUILD_KINDS=["Founder","Active PC","Retired PC","Hired NPC"],ATT=["Hostile","Wary","Neutral","Friendly","Devoted"];
+  const GUILD_KINDS=["Founder","Active PC","Inactive PC","Retired PC","Hired NPC"],ATT=["Hostile","Wary","Neutral","Friendly","Devoted"];
   const isMember=m=>GUILD_KINDS.includes(m.kind);
   const all=()=>C.roster.filter(m=>!isMember(m)).sort((a,b)=>String(a.name).localeCompare(b.name));
   const byId=id=>C.roster.find(m=>m.id===id);
@@ -137,7 +137,7 @@ Return ONLY JSON:
   function openBig(m){const dm=isDM(),md=modal(bigHTML(m,dm),"pc-modal");
     md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();editAnywhere(m)}else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
   /* Player View: NPCs the DM marked "Player viewable" */
-  function playerSection(){const L=C.roster.filter(m=>m.shown&&m.kind!=="Active PC"&&m.kind!=="Retired PC");const d=document.createElement("section");d.className="pc-section";
+  function playerSection(){const L=C.roster.filter(m=>m.shown&&!/^(Active|Inactive|Retired) PC$/.test(m.kind));const d=document.createElement("section");d.className="pc-section";
     if(!L.length)return d;
     d.innerHTML=`<div class="np-cards">${L.map(m=>`<button class="np-card" data-np="${m.id}">${m.img?`<img src="${esc(m.img)}" alt="">`:`<div class="np-noimg">${esc((m.name||"?").trim()[0]||"?")}</div>`}<div class="np-name">${esc(m.name)}</div>${sub(m)?`<div class="np-sub">${sub(m)}</div>`:""}${m.public?`<div class="np-pub">${esc(m.public)}</div>`:""}</button>`).join("")}</div>`;
     d.onclick=e=>{const b=e.target.closest("[data-np]");if(!b)return;const m=byId(b.dataset.np);if(m)openBig(m)};return d}

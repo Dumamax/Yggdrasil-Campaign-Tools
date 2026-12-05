@@ -66,7 +66,7 @@ const Live=(()=>{
   /* DM side */
   function setVis(t,id,v){if(!ready())return false;
     F.D.set(R(`vis/${t}_${id}`),{v:!!v,at:Date.now()}).catch(e=>toast("Live update failed: "+e.message));return true}
-  function present(t,id){const o=find(t,id);if(!o)return;if(t==="npc"&&/PC$/.test(o.kind||""))t="pc"; // Home pins of party members use the npc type
+  function present(t,id){const o=find(t,id);if(!o)return;if(t==="npc"&&/^(Active|Inactive|Retired) PC$/.test(o.kind||""))t="pc"; // Home pins of party members use the npc type
     if(!ready()){toast(db?"Sign in with a DM Google account first: ⋯ → Settings → Live table":"Live table isn't connected");return}
     if(!isOn(t,o)){if(t==="job")return toast("Only quests on the board can be shown: mark it Final first");
       if(t==="shop"){o.kept=true;commit();Sync.soon()}else{put(t,o,true);commit();setVis(t,id,true);Sync.soon()}}

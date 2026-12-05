@@ -10,7 +10,7 @@ const Links=(()=>{
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   function build(){const dm=isDM(),E=[];const add=(n,t,id,ci)=>{n=String(n||"").trim();if(n.length>=3)E.push({n,t,id,ci})};
     const lastSeen={};
-    C.roster.forEach(m=>{const pc=/^(Active|Retired) PC$/.test(m.kind||""),mem=NPCs.isMember(m);if(!dm&&!pc&&!mem&&!m.shown)return;
+    C.roster.forEach(m=>{const pc=/^(Active|Inactive|Retired) PC$/.test(m.kind||""),mem=NPCs.isMember(m);if(!dm&&!pc&&!mem&&!m.shown)return;
       const n=String(m.name||"").trim();if(!n)return;add(n,"npc",m.id);
       const plain=n.replace(/\s*["“][^"”]+["”]\s*/g," ").replace(/\s+/g," ").trim();if(plain!==n)add(plain,"npc",m.id);
       const nick=(n.match(/["“]([^"”]{4,})["”]/)||[])[1];if(nick)add(nick,"npc",m.id);
@@ -42,7 +42,7 @@ const Links=(()=>{
   function all(){$$(SCOPE).forEach(walk)}
   function flush(){t=null;const R=[...pend];pend.clear();R.filter(r=>!R.some(o=>o!==r&&o.contains(r))).forEach(walk)}
   function open(t,id){const dm=isDM();
-    if(t==="npc"){const m=C.roster.find(x=>x.id===id);if(!m)return;return /^(Active|Retired) PC$/.test(m.kind||"")?PCs.openBig(m):NPCs.openBig(m)}
+    if(t==="npc"){const m=C.roster.find(x=>x.id===id);if(!m)return;return /^(Active|Inactive|Retired) PC$/.test(m.kind||"")?PCs.openBig(m):NPCs.openBig(m)}
     if(t==="map"){const m=C.maps.find(x=>x.id===id);if(m)App.openMap(m.img,m.name||"Map");return}
     if(t==="mon"){if(dm)Bestiary.open(id);return}
     if(t==="world"){const w=(C.worlds||[]).find(x=>x.id===id);if(!w)return;const maps=(C.maps||[]).filter(m=>m.worldId===w.id&&(dm||!m.hidden));
