@@ -96,12 +96,13 @@ const Bestiary=(()=>{
       <button class="btn small primary" data-x="pin">${Home.isPinned("mon",id)?"📌 Unpin from Home":"📌 Pin to Home"}</button>
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
       ${own?`<button class="btn small" data-x="edit">Edit${en?" (changes it everywhere)":""}</button>`:""}${raw(id)?.src==="Book"?`<button class="btn small${m.priv?"":" primary"}" data-x="privadd">${m.priv?"📋 Replace private stat block":"📋 Add full stat block (private)"}</button>${m.priv?'<button class="btn small ghost" data-x="privdel">Remove private stat block</button>':""}`:""}${(!own||en)&&!m.priv?`<button class="btn small" data-x="copy">${en?`Edit a copy for ${esc(en.name)}`:"Make an editable copy"}</button>`:""}
-      ${m.src!=="Book"&&!m.priv?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
+      ${m.src!=="Book"&&!m.priv?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="ra" title="Read-aloud description for the players">📜 Describe</button><button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
       ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
     const onImg=async e=>{if(!e.target.files[0])return;
       try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
     md.el.onclick=e=>{const x=e.target.closest("[data-x]")?.dataset.x;if(e.target.closest("[data-close]"))return md.close();if(!x||x==="enc")return;
       if(x==="art")return ArtPrompt.openMonster(m);
+      if(x==="ra")return ReadAloud.open(ReadAloud.mon(id,en));
       if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
@@ -244,7 +245,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
       ${en.note?`<div class="muted enc-note">${esc(en.note)}</div>`:""}${(en.missing||[]).length?`<div class="muted enc-note">Not in the Bestiary yet: ${esc(en.missing.join(", "))} (add them as your own monsters, then add them here)</div>`:""}
       <div class="bx-row"><input data-e="add" list="encNames" placeholder="＋ Add a monster by name" style="flex:1"></div>
       <div class="badge ${d.cls} enc-diff">${d.txt}</div>
-      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${en.groups.length?`<button class="btn small" data-e="aiedit" title="Ask for specific changes: the description, a monster's name or look, single attack names">✎ Suggest edits</button>`:""}${en.groups.length?`<button class="btn small" data-e="skin" title="Rename the monsters and their attacks to fit the scene; stats stay the same">✎ Reskin with Claude</button>`:""}${en.skins&&Object.keys(en.skins).length?'<button class="btn small ghost" data-e="unskin">Undo all renames</button>':""}<button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
+      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${en.groups.length?`<button class="btn small" data-e="ra" title="Read-aloud description of the fight's opening">📜 Describe</button>`:""}${en.groups.length?`<button class="btn small" data-e="aiedit" title="Ask for specific changes: the description, a monster's name or look, single attack names">✎ Suggest edits</button>`:""}${en.groups.length?`<button class="btn small" data-e="skin" title="Rename the monsters and their attacks to fit the scene; stats stay the same">✎ Reskin with Claude</button>`:""}${en.skins&&Object.keys(en.skins).length?'<button class="btn small ghost" data-e="unskin">Undo all renames</button>':""}<button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
       `<datalist id="encNames">${all().map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`:'<p class="muted">Build a fight: add monsters, see how hard it is for the party, then run it on Home with HP and initiative tracking.</p>'}
   function encOf(e){const c=e.target.closest(".enc-card");return c&&encs().find(z=>z.id===c.dataset.enc)}
   function encChange(e){const en=encOf(e);if(!en)return;const k=e.target.dataset.e;
@@ -256,6 +257,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
     const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return open(mon.dataset.mon,skinOf(en,mon.dataset.mon),en)}
     if(k==="skin")return reskinEnc(en);
     if(k==="aiedit")return editEnc(en);
+    if(k==="ra")return ReadAloud.open(ReadAloud.enc(en));
     if(k==="unskin"){delete en.skins;syncLive(en);commit();renderEnc();toast("Back to the official names · Ctrl+Z to undo");return}
     const i=+e.target.closest("[data-i]")?.dataset.i;
     if(k==="plus"){en.groups[i].n++;syncLive(en);commit();renderEnc()}
@@ -276,7 +278,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
           <div class="cr-hp"><div class="hpbar${bl?" bl":""}"><i style="width:${p}%"></i><span>${c.hp} / ${c.max}</span></div>
           <button class="btn small" data-w="dmg" title="Damage: 1, or the amount typed in the box">−</button><input type="number" data-w="amt" placeholder="1" min="0" title="Type an amount, then − to damage or ＋ to heal. Blank = 1"><button class="btn small" data-w="heal" title="Heal: 1, or the amount typed in the box">＋</button></div>
           <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
-      <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button></div>`}
+      <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button><button class="btn small" data-w="era" title="Read-aloud description of the fight's opening">📜 Describe</button></div>`}
   /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
   document.addEventListener("click",e=>{const a=e.target.closest("a.base-l");if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.base)},true);
   /* targeted edits: only what the DM asks for changes (name, description, a monster's name/look, single attack names); stats never change */
@@ -314,7 +316,7 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
     G.forEach(x=>{x.i=1+rnd(20)+x.b;x.L.forEach(c=>c.init=x.i)});
     const cur=st.rows[st.turn]?.n;st.rows=st.rows.filter(r=>!labels.has(r.n)&&!gs.has(r.g)&&!(r.g&&r.g.startsWith(en.id+":"))).concat(G.map(x=>({n:x.n,i:x.i,g:x.g})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
     const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return G.reduce((a,x)=>a+x.L.length,0)}
-  function encAct(en,a,e){const ci=+e.target.closest("[data-ci]")?.dataset.ci,c=en.live?.cr[ci];
+  function encAct(en,a,e){if(a==="era"){ReadAloud.open(ReadAloud.enc(en));return false}const ci=+e.target.closest("[data-ci]")?.dataset.ci,c=en.live?.cr[ci];
     if(a==="dmg"||a==="heal"){const box=e.target.closest(".cr-row").querySelector("[data-w=amt]"),v=Math.abs(+box.value||0)||1;
       c.hp=a==="dmg"?Math.max(0,c.hp-v):Math.min(c.max,c.hp+v);commit();return true}
     if(a==="uncond"){c.cond=c.cond.filter(x=>x!==e.target.closest("[data-v]").dataset.v);commit();return true}

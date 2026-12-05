@@ -815,6 +815,10 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .pc-left section{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pc-left h3{font:700 15px "Cinzel",serif;color:var(--gold);margin:0 0 6px;letter-spacing:.04em}
 .pc-left .pc-bodyimg{position:static;max-height:60dvh}
 .pc-grid .mob-only{display:none}body.mobile .pc-grid .mob-only{display:block}body.mobile .pc-left{display:block}body.mobile .pc-left section{display:none}
+.qs-box.ra-modal{width:min(640px,96vw)}.ra{padding:4px}
+.ra-box{margin:10px 0;padding:14px 18px;border-left:4px solid var(--gold);background:linear-gradient(90deg,rgba(214,168,74,.12),rgba(214,168,74,.03));border-radius:6px;font-style:italic;font-size:18px;line-height:1.6}
+.ra-box p{margin:0 0 10px}.ra-box p:last-child{margin:0}.ra-box .ra-empty{font-style:normal}
+.ra-req{display:block;margin:8px 0}.ra-req input{width:100%}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1322,7 +1326,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 14:36";
+const BUILD="Dec 05 14:55";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -6386,7 +6390,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}${h.bonus?` <span class="muted">+ bonus</span>`:""}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Remove from the party's quests (simple notice back on the board)":"✓ Add to the party's quests (players see the full name and details)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Remove from the party's quests (simple notice back on the board)":"✓ Add to the party's quests (players see the full name and details)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="ra">📜 Read-aloud intro</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
@@ -6409,7 +6413,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Remove from the party's quests (simple notice back on the board)":"✓ Add to the party's quests (players see the full name and details)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.final&&!h.done?`<button class="btn small ghost" data-act="present">📺 Show players</button>`:""}${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Remove from the party's quests (simple notice back on the board)":"✓ Add to the party's quests (players see the full name and details)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="ra">📜 Read-aloud intro</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;
@@ -6441,6 +6445,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       else if(a==="del"){C.jobs.splice(C.jobs.indexOf(h),1);setTimeout(()=>toast("Job deleted · Ctrl+Z to undo"),0)}
       else if(a==="copy"){copyText(cardText(h));return}
       else if(a==="aiedit"){suggestEdit(h);return}
+      else if(a==="ra"){ReadAloud.open(ReadAloud.job(h));return}
       commit();App.render()}
   function patronLinks(h){const m=h.patron.npcId&&C.roster.find(x=>x.id===h.patron.npcId);
     return ` ${m?'<span class="badge leaf">saved NPC</span>':'<span class="reroll" data-act="savenpc" title="Save the patron to Roster → NPCs">save NPC</span>'} <span class="reroll" data-act="usenpc" title="Use a saved NPC as the patron">⇄ use NPC</span> ${m&&NPCs.isMember(m)?"":'<span class="reroll" data-act="pguild" title="Add the patron to the guild">＋ guild</span>'}`}
@@ -7383,11 +7388,12 @@ Use official names for standard gear and magic items, add a few invented local g
     <div class="dm"><b>Quirk:</b> ${esc(s.quirk)}${rr("quirk","Reroll")}<br><b>Rumor:</b> ${esc(s.rumor)}${rr("rumor","Reroll")}<br><b>Haggling:</b> ${esc(s.haggle)}${rr("haggle","Reroll")}</div>
     ${s.note?`<p class="muted" style="font-size:14px;margin:0">${esc(s.note)}</p>`:""}
     <div class="actions"><button class="btn small primary" data-act="ai">${s.ai?"Rewrite with Claude":"Write up with Claude"}</button>
-      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="present" title="Open this shop on every player's screen (keeps it, if not kept yet)">📺 Show players</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
+      <button class="btn small" data-act="ra" title="Read-aloud description of walking in">📜 Describe</button><button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="present" title="Open this shop on every player's screen (keeps it, if not kept yet)">📺 Show players</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
     if(s.prompt)d.querySelector(".actions").appendChild(aiButtons(s,r=>{fromAI(s,r);commit();render()}));
     d.addEventListener("click",e=>{const a=e.target.dataset.act;if(!a)return;
       if(a==="ai"){writeUp(s,e.target);return}
       if(a==="aiedit"){suggestEdit(s);return}
+      if(a==="ra"){ReadAloud.open(ReadAloud.shop(s));return}
       if(a==="present"){Live.present("shop",s.id);render();return}
       if(a==="snpc"){NPCs.fromStaff(s,s.staff[+e.target.dataset.i]);return}
       if(a==="copy"){copyText(shopText(s));return}
@@ -7686,14 +7692,14 @@ Return ONLY JSON:
     <span class="badge">${esc(m.archetype||"Noncombatant")}${m.level?` · Lvl ${esc(m.level)}`:""}</span>${m.label?`<span class="badge"><i>${esc(m.label)}</i></span>`:""}<span class="badge ${attCls(m.attitude)}">${esc(m.attitude||"Neutral")}</span>${m.rival?'<span class="badge t-hostile">Rival</span>':""}${m.pinned?'<span class="badge gold">📌 On Home</span>':""}${m.shown?'<span class="badge">👁 Players can see</span>':""}</div>`}
   /* full view (click a card): one image + profile. Players get only the public side. */
   function sub(m){return [m.title&&cap(m.title),m.guild,m.ancestry].filter(Boolean).map(esc).join(" · ")}
-  function bigHTML(m,dm){return `<div class="pc-big npc-big${m.img?" has-body":""}">${m.img?`<img class="pc-bodyimg" src="${esc(m.img)}" alt="" data-zoom title="Zoom">`:""}<div><div class="pc-tools">${dm?'<button class="btn small" data-edit>✎ Edit</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  function bigHTML(m,dm){return `<div class="pc-big npc-big${m.img?" has-body":""}">${m.img?`<img class="pc-bodyimg" src="${esc(m.img)}" alt="" data-zoom title="Zoom">`:""}<div><div class="pc-tools">${dm?'<button class="btn small" data-ra>📜 Describe</button><button class="btn small" data-edit>✎ Edit</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
       <h2>${esc(m.name)}</h2>${sub(m)?`<div class="pc-sub">${sub(m)}</div>`:""}${dm?badges(m)+profileHTML(m,true,true):publicHTML(m)}</div></div>`}
   function publicHTML(m){return `${m.look||m.voice||m.manner?`<div class="row">${esc(cap(m.look||""))}${m.look?". ":""}${m.voice?`<i>${esc(cap(m.voice))}</i>`:""}${m.manner?`; ${esc(m.manner)}`:""}.</div>`:""}
       ${m.public?`<div class="row"><b>Known for:</b> ${esc(m.public)}</div>`:""}${m.seat?`<div class="row"><b>Council:</b> ${esc(m.seat)} Seat</div>`:""}`}
   /* the roster editor lives in the NPCs/Members tab: go there first when Edit is pressed from a pop-up elsewhere (quests, Home, links) */
   function editAnywhere(m){if(!document.querySelector(`.card[data-npc="${m.id}"],.card[data-member="${m.id}"]`)){UI.tab=isMember(m)?"members":m.seat?"council":"npcs";filt="all";q="";saveUI();App.render()}Roster.edit(m)}
   function openBig(m){const dm=isDM(),md=modal(bigHTML(m,dm),"pc-modal");
-    md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();editAnywhere(m)}else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
+    md.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.npc(m));if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();editAnywhere(m)}else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
   /* Player View: NPCs the DM marked "Player viewable" */
   function playerSection(){const L=C.roster.filter(m=>m.shown&&!/^(Active|Inactive|Retired) PC$/.test(m.kind));const d=document.createElement("section");d.className="pc-section";
     if(!L.length)return d;
@@ -7705,7 +7711,7 @@ Return ONLY JSON:
       ${(m.skills||[]).length?`<div class="chips">${m.skills.map(s=>`<span class="chip">${esc(s.s)} · <b>${Roster.gradeOf(m,s)}</b></span>`).join("")}${m.role?` <span class="muted" style="font-size:14px">suits: ${esc(m.role)}</span>`:""}</div>`:""}
       ${m.notes?`<div class="row muted">${esc(m.notes)}</div>`:""}
       <div class="actions">${candidate?`<button class="btn small primary" data-a="keep">Save NPC</button><button class="btn small" data-a="reroll">Reroll</button>`:
-      `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Players can see"}</button><button class="btn small" data-a="present" title="Open this NPC on every player's screen">📺 Show players</button><button class="btn small" data-a="art" title="Make a portrait prompt for Gemini">🎨 Image prompt</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
+      `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="ra" title="Read-aloud description for the players">📜 Describe</button><button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Players can see"}</button><button class="btn small" data-a="present" title="Open this NPC on every player's screen">📺 Show players</button><button class="btn small" data-a="art" title="Make a portrait prompt for Gemini">🎨 Image prompt</button><button class="btn small" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button>
       <button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button><button class="btn small" data-a="aiedit">✎ Suggest edits</button><button class="btn small" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small" data-a="join">Add to Guild</button><button class="btn small danger" data-a="del">Delete</button>`}</div>`;
     if(!candidate){const acts=d.querySelector(".actions");if(m.x&&m.x.prompt)acts.appendChild(aiButtons(m.x,r=>{merge(m,r);commit();App.render()}));
       if(m.sb&&m.sb.prompt){const w=aiButtons(m.sb,r=>{m.sb=r;commit();App.render()});w.querySelectorAll("button").forEach(b=>b.textContent=b.textContent.replace("Claude prompt","stat block prompt").replace("Paste result","Paste stat block"));acts.appendChild(w)}}
@@ -7716,6 +7722,7 @@ Return ONLY JSON:
       if(a==="shown"){m.shown=!m.shown;commit();render();const now=Live.vis("npc",m.id,m.shown),live=Sync.soon();toast((m.shown?`${m.name} is visible in Player View`:`${m.name} is hidden from players`)+(now?" now":live?"; updating their screens":""));return}
       if(a==="present"){Live.present("npc",m.id);render();return}
       if(a==="art"){ArtPrompt.openNpc(m);return}
+      if(a==="ra"){ReadAloud.open(ReadAloud.npc(m));return}
       if(a==="pin")m.pinned=!m.pinned;else if(a==="rival")m.rival=!m.rival;
       else if(a==="write"){writeUp(m,ev.target);return}else if(a==="aiedit"){suggestEdit(m);return}else if(a==="sb"){statBlock(m,ev.target);return}
       else if(a==="join"){addToGuild(m);return}
@@ -8022,7 +8029,7 @@ const Worlds=(()=>{
       <div class="row"><b>Maps:</b> ${(C.maps||[]).filter(m=>m.worldId===w.id).map(m=>`<img class="w-map" src="${m.img}" alt="${esc(m.name||"Map")}" title="${esc(m.name||"Map")}" data-wmap="${m.id}">`).join("")||'<span class="muted">none linked</span>'}
         ${(C.maps||[]).some(m=>m.worldId!==w.id)?`<select data-wmaplink><option value="">＋ Link a map…</option>${C.maps.filter(m=>m.worldId!==w.id).map(m=>`<option value="${m.id}">${esc(m.name||"Map")}</option>`).join("")}</select>`:""}</div>
       <label class="w-notes">Notes <textarea data-wf="notes" rows="2" placeholder="What happened there, who owes whom, the state of its Tree…">${esc(w.notes||"")}</textarea></label>
-      <div class="actions"><button class="btn small" data-wa="aiedit">✎ Suggest edits</button><button class="btn small ghost danger" data-wa="del">Delete world</button></div></div>`}
+      <div class="actions"><button class="btn small" data-wa="ra" title="Read-aloud description of arriving in this world">📜 Describe</button><button class="btn small" data-wa="aiedit">✎ Suggest edits</button><button class="btn small ghost danger" data-wa="del">Delete world</button></div></div>`}
   function render(host){const L=list();
     host.innerHTML=`<div class="controls" style="margin-bottom:12px"><span class="muted" style="flex:1;min-width:220px">Every world the guild has been sent to. Jobs in other worlds get a name and a gate here when marked final.</span>
       <label>Genre <select id="wGenre">${Object.keys((C.tables.places||DEFAULT_PLACES).worldNames).filter(g=>g!=="_").map(g=>`<option>${esc(g)}</option>`).join("")}</select></label><label>Distance <select id="wDist"><option>A nearby world</option><option>A distant world</option><option>A strange, far-flung world</option></select></label><button class="btn" id="wAdd">＋ Add a world</button></div>
@@ -8037,6 +8044,7 @@ const Worlds=(()=>{
       if(e.target.dataset.npcgo){e.preventDefault();const m=C.roster.find(x=>x.id===e.target.dataset.npcgo);if(!m)return;UI.rosterSub=NPCs.isMember(m)?"members":m.seat?"council":"npcs";NPCs.reset();saveUI();App.render();App.flash(NPCs.isMember(m)?`[data-member="${m.id}"]`:`[data-npc="${m.id}"]`);return}
       if(e.target.dataset.wmap){const m=C.maps.find(x=>x.id===e.target.dataset.wmap);if(m)App.openMap(m.img,m.name||"Map");return}
       if(e.target.dataset.unlink){w.npcs=(w.npcs||[]).filter(x=>x!==e.target.dataset.unlink);commit();render(host);return}
+      if(a==="ra"){ReadAloud.open(ReadAloud.world(w));return}
       if(a==="aiedit"){const data={name:w.name,gate:w.gate,genre:w.genre||"",line:w.line||"",status:w.status,notes:w.notes||""};if(w.block)data.block={magic:w.block.magic||"",faction:w.block.faction||"",threat:w.block.threat||""};
         aiEditModal({title:w.name,placeholder:"e.g. Make it a steampunk sky-archipelago · It's dying of a creeping frost · Rename it something more ominous",
           prompt:req=>editPrompt("world",data,`"line" is a one-line description of the world and its everyday quirk; "block" holds its magic, local power and threat. Status must be one of: ${STATUS.join(", ")}. Gate IDs look like N-07 / F-12 / X-03 (nearby / far / far-flung).`,req),
@@ -8249,12 +8257,13 @@ const Bestiary=(()=>{
       <button class="btn small primary" data-x="pin">${Home.isPinned("mon",id)?"📌 Unpin from Home":"📌 Pin to Home"}</button>
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
       ${own?`<button class="btn small" data-x="edit">Edit${en?" (changes it everywhere)":""}</button>`:""}${raw(id)?.src==="Book"?`<button class="btn small${m.priv?"":" primary"}" data-x="privadd">${m.priv?"📋 Replace private stat block":"📋 Add full stat block (private)"}</button>${m.priv?'<button class="btn small ghost" data-x="privdel">Remove private stat block</button>':""}`:""}${(!own||en)&&!m.priv?`<button class="btn small" data-x="copy">${en?`Edit a copy for ${esc(en.name)}`:"Make an editable copy"}</button>`:""}
-      ${m.src!=="Book"&&!m.priv?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
+      ${m.src!=="Book"&&!m.priv?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="ra" title="Read-aloud description for the players">📜 Describe</button><button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
       ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
     const onImg=async e=>{if(!e.target.files[0])return;
       try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
     md.el.onclick=e=>{const x=e.target.closest("[data-x]")?.dataset.x;if(e.target.closest("[data-close]"))return md.close();if(!x||x==="enc")return;
       if(x==="art")return ArtPrompt.openMonster(m);
+      if(x==="ra")return ReadAloud.open(ReadAloud.mon(id,en));
       if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
@@ -8397,7 +8406,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
       ${en.note?`<div class="muted enc-note">${esc(en.note)}</div>`:""}${(en.missing||[]).length?`<div class="muted enc-note">Not in the Bestiary yet: ${esc(en.missing.join(", "))} (add them as your own monsters, then add them here)</div>`:""}
       <div class="bx-row"><input data-e="add" list="encNames" placeholder="＋ Add a monster by name" style="flex:1"></div>
       <div class="badge ${d.cls} enc-diff">${d.txt}</div>
-      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${en.groups.length?`<button class="btn small" data-e="aiedit" title="Ask for specific changes: the description, a monster's name or look, single attack names">✎ Suggest edits</button>`:""}${en.groups.length?`<button class="btn small" data-e="skin" title="Rename the monsters and their attacks to fit the scene; stats stay the same">✎ Reskin with Claude</button>`:""}${en.skins&&Object.keys(en.skins).length?'<button class="btn small ghost" data-e="unskin">Undo all renames</button>':""}<button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
+      <div class="actions"><button class="btn small primary" data-e="run">${Home.isPinned("enc",en.id)?"Open on Home":"📌 Run on Home"}</button>${en.groups.length?`<button class="btn small" data-e="ra" title="Read-aloud description of the fight's opening">📜 Describe</button>`:""}${en.groups.length?`<button class="btn small" data-e="aiedit" title="Ask for specific changes: the description, a monster's name or look, single attack names">✎ Suggest edits</button>`:""}${en.groups.length?`<button class="btn small" data-e="skin" title="Rename the monsters and their attacks to fit the scene; stats stay the same">✎ Reskin with Claude</button>`:""}${en.skins&&Object.keys(en.skins).length?'<button class="btn small ghost" data-e="unskin">Undo all renames</button>':""}<button class="btn small ghost danger" data-e="del">Delete</button></div></div>`}).join("")+
       `<datalist id="encNames">${all().map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`:'<p class="muted">Build a fight: add monsters, see how hard it is for the party, then run it on Home with HP and initiative tracking.</p>'}
   function encOf(e){const c=e.target.closest(".enc-card");return c&&encs().find(z=>z.id===c.dataset.enc)}
   function encChange(e){const en=encOf(e);if(!en)return;const k=e.target.dataset.e;
@@ -8409,6 +8418,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
     const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();return open(mon.dataset.mon,skinOf(en,mon.dataset.mon),en)}
     if(k==="skin")return reskinEnc(en);
     if(k==="aiedit")return editEnc(en);
+    if(k==="ra")return ReadAloud.open(ReadAloud.enc(en));
     if(k==="unskin"){delete en.skins;syncLive(en);commit();renderEnc();toast("Back to the official names · Ctrl+Z to undo");return}
     const i=+e.target.closest("[data-i]")?.dataset.i;
     if(k==="plus"){en.groups[i].n++;syncLive(en);commit();renderEnc()}
@@ -8429,7 +8439,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
           <div class="cr-hp"><div class="hpbar${bl?" bl":""}"><i style="width:${p}%"></i><span>${c.hp} / ${c.max}</span></div>
           <button class="btn small" data-w="dmg" title="Damage: 1, or the amount typed in the box">−</button><input type="number" data-w="amt" placeholder="1" min="0" title="Type an amount, then − to damage or ＋ to heal. Blank = 1"><button class="btn small" data-w="heal" title="Heal: 1, or the amount typed in the box">＋</button></div>
           <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
-      <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button></div>`}
+      <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button><button class="btn small" data-w="era" title="Read-aloud description of the fight's opening">📜 Describe</button></div>`}
   /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
   document.addEventListener("click",e=>{const a=e.target.closest("a.base-l");if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.base)},true);
   /* targeted edits: only what the DM asks for changes (name, description, a monster's name/look, single attack names); stats never change */
@@ -8467,7 +8477,7 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
     G.forEach(x=>{x.i=1+rnd(20)+x.b;x.L.forEach(c=>c.init=x.i)});
     const cur=st.rows[st.turn]?.n;st.rows=st.rows.filter(r=>!labels.has(r.n)&&!gs.has(r.g)&&!(r.g&&r.g.startsWith(en.id+":"))).concat(G.map(x=>({n:x.n,i:x.i,g:x.g})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
     const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return G.reduce((a,x)=>a+x.L.length,0)}
-  function encAct(en,a,e){const ci=+e.target.closest("[data-ci]")?.dataset.ci,c=en.live?.cr[ci];
+  function encAct(en,a,e){if(a==="era"){ReadAloud.open(ReadAloud.enc(en));return false}const ci=+e.target.closest("[data-ci]")?.dataset.ci,c=en.live?.cr[ci];
     if(a==="dmg"||a==="heal"){const box=e.target.closest(".cr-row").querySelector("[data-w=amt]"),v=Math.abs(+box.value||0)||1;
       c.hp=a==="dmg"?Math.max(0,c.hp-v):Math.min(c.max,c.hp+v);commit();return true}
     if(a==="uncond"){c.cond=c.cond.filter(x=>x!==e.target.closest("[data-v]").dataset.v);commit();return true}
@@ -8860,18 +8870,73 @@ const Links=(()=>{
         ${w.line?`<p>${esc(cap(w.line))}</p>`:""}${dm&&w.block?`<p class="muted">${esc(w.block.magic)}. Local power: ${esc(w.block.faction)}. Threat: ${esc(w.block.threat)}.</p>`:""}${dm&&w.notes?`<p><b>Notes:</b> ${esc(w.notes)}</p>`:""}
         ${people.length?`<p><b>People:</b> ${people.map(m=>`<a href="#" class="elink" data-l="npc:${m.id}">${esc(m.name)}</a>`).join(" · ")}</p>`:""}
         ${maps.length?`<div class="el-maps">${maps.map(m=>`<a href="#" class="elink" data-l="map:${m.id}"><img src="${m.img}" alt="${esc(m.name||"Map")}"></a>`).join("")}</div>`:""}
-        <div class="actions">${dm?'<button class="btn small" data-go>Open in Worlds</button>':""}<button class="btn" data-close>Close</button></div>`,"el-modal");
-      x.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-go]")){x.close();UI.tab="worlds";saveUI();App.render();App.flash(`[data-world="${w.id}"]`)}});return}
+        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button><button class="btn small" data-go>Open in Worlds</button>':""}<button class="btn" data-close>Close</button></div>`,"el-modal");
+      x.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.world(w));if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-go]")){x.close();UI.tab="worlds";saveUI();App.render();App.flash(`[data-world="${w.id}"]`)}});return}
     if(t==="area"||t==="place"){const [aid,pi]=id.split("|"),a=Places.areas().find(x=>x.id===aid);if(!a)return;const p=pi!=null?a.places[+pi]:null;
       const map=(C.maps||[]).find(m=>(dm||!m.hidden)&&m.name&&a.name&&m.name.toLowerCase().includes(a.name.toLowerCase()));
       const x=modal(`<h2>${esc(cap(p?p.n:a.name))}</h2><div class="muted">${p?`${esc(a.name)} · `:""}${esc(a.group||"")}</div>${p?`<p>${esc(cap(p.b||""))}.</p>`:""}<p class="${p?"muted":""}">${esc(a.blurb||"")}</p>
-        <div class="actions">${map?`<button class="btn small" data-map>View the ${esc(a.name)} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
-      x.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-map]")){x.close();App.openMap(map.img,map.name)}})}}
+        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button>':""}${map?`<button class="btn small" data-map>View the ${esc(a.name)} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
+      x.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.place(id));if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-map]")){x.close();App.openMap(map.img,map.name)}})}}
   function start(){new MutationObserver(R=>{R.forEach(r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;if(!el||el.closest(".elink,[data-timer]"))return;pend.add(el)});if(pend.size&&!t)t=setTimeout(flush,60)})
       .observe(document.body,{childList:true,subtree:true,characterData:true});
     document.addEventListener("click",e=>{const a=e.target.closest("a.elink");if(!a)return;e.preventDefault();e.stopPropagation();const i=a.dataset.l.indexOf(":");open(a.dataset.l.slice(0,i),a.dataset.l.slice(i+1))},true);
     all()}
   return {start,all,open,_matches:t=>matches(t).map(o=>o.e.t+":"+o.n)}})();
+
+/* ===== READ-ALOUD: "📜 Describe" boxed text the DM can read word for word (monsters, encounters, NPCs, places, worlds, shops, quests) =====
+   Saved in C.readAloud = {key:{text,at,req}} (keys like "npc:<id>", "mon:<id>", "mon:<id>@<encId>", "enc:<id>", "place:<area|i>",
+   "area:<id>", "world:<id>", "shop:<id>", "job:<id>"). Written by Claude (API or copy/paste); DM only. It's original writing, so it can
+   live in the public save, but it never includes book text: monsters are described from name, type and look only. */
+const ReadAloud=(()=>{
+  const store=()=>C.readAloud||(C.readAloud={});
+  const paras=t=>String(t||"").split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
+  function prompt(o,req,prev){return `You are writing boxed "read-aloud" text for a D&D 5e game: the passage the DM reads word for word to the players, like the italic boxed text in a published adventure module or a well-written fantasy novel.
+Campaign: one universal World Tree (Yggdrasil) whose branches reach worlds of every genre; a city sits at its base and inside its roots; the players belong to a young adventurers' guild. Tone: whimsical and strange with a hopeful heart, vivid but grounded.
+WHAT TO DESCRIBE: ${o.what}
+DETAILS (for you; the players don't know all of this):
+${JSON.stringify(o.data,null,1)}
+${o.context?`CONTEXT: ${o.context}\n`:""}${prev?`PREVIOUS VERSION (improve on it, don't repeat it):\n${prev}\n`:""}${req?`THE DM ASKS FOR: ${req}\n`:""}
+Rules: write in second person, present tense, as if the players are experiencing it now ("You see…"). Lead with the strongest image, then use sight, sound, smell and motion; end on something the players can react to. 2 short paragraphs, about 90-160 words, unless the DM asks otherwise. No game terms or numbers (no AC, HP, CR, damage, DCs, condition names as rules). Never reveal secrets, hidden motives, stats or names the players wouldn't know yet; describe what they can perceive. Plain text, no headings, no quotation marks around the whole thing.
+Return ONLY JSON: {"text": "the read-aloud text, paragraphs separated by a blank line"}`}
+  /* o = {key, title, what, data, context} */
+  function open(o){const cur=store()[o.key];
+    const md=modal(`<div class="ra"><h2>📜 ${esc(o.title)}</h2><p class="muted">Read-aloud description: read it word for word to the players.</p>
+      <div class="ra-box">${cur?paras(cur.text):'<p class="muted ra-empty">Nothing written yet.</p>'}</div>
+      <label class="ra-req">Direction for Claude <span class="muted">(optional)</span><input placeholder="e.g. shorter · spookier · they arrive at night in the rain · focus on the smell"></label>
+      <div class="actions"><button class="btn primary" data-r="go">${cur?"↻ Rewrite":"✦ Write it"}${AI.mode()==="none"?" (Claude prompt)":""}</button>${cur?'<button class="btn" data-r="copy">Copy</button><button class="btn ghost" data-r="del">Delete</button>':""}<button class="btn ghost" data-close>Close</button></div><div class="ra-fb"></div></div>`,"ra-modal");
+    const el=md.el,fb=el.querySelector(".ra-fb"),go=el.querySelector('[data-r="go"]');
+    const done=r=>{const t=String(r.text||r.data?.text||"").trim();if(!t){toast("No text in that reply");return}store()[o.key]={text:t,at:Date.now()};commit();md.close();open(o)};
+    const manual=(pr,msg)=>{fb.innerHTML=`<p class="muted">${esc(msg)}</p><div class="actions"><button class="btn small">Copy Claude prompt</button></div>`;fb.querySelector("button").onclick=()=>copyText(pr);fb.appendChild(pasteBox(done));go.disabled=false;go.textContent="↻ Try again"};
+    el.addEventListener("click",async e=>{const a=e.target.closest("[data-r]")?.dataset.r;if(e.target.closest("[data-close]"))return md.close();if(!a)return;
+      if(a==="copy")return copyText(store()[o.key]?.text||"");
+      if(a==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}delete store()[o.key];commit();md.close();return open(o)}
+      if(a==="go"){const pr=prompt(o,el.querySelector(".ra-req input").value.trim(),store()[o.key]?.text);
+        if(AI.mode()==="none")return manual(pr,"No Claude connection: copy the prompt into Claude, then paste its reply here.");
+        go.disabled=true;go.innerHTML='<span class="spin">✦</span> Writing…';try{done(await AI.json(pr))}catch(err){manual(pr,`Claude couldn't do it (${err.message}). You can copy the prompt and paste a result.`)}}});
+    el.querySelector(".ra-req input").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go.click()}})}
+  const has=key=>!!(C.readAloud&&C.readAloud[key]);
+  const btn=(attrs,label)=>`<button class="btn small" ${attrs} title="Read-aloud description for the players">📜 ${label||"Describe"}${""}</button>`;
+
+  /* ---------- builders for each kind of thing ---------- */
+  const job=h=>({key:"job:"+h.id,title:Jobs.hookTitle(h),what:"the opening of this quest: the moment the party meets the patron (or reaches the place where it starts). Describe the patron and setting as the party first encounters them.",
+    data:{quest:Jobs.hookTitle(h),objective:h.objective,patron:h.patron&&{name:h.patron.name,who:h.patron.arch,quirk:h.patron.quirk},where:h.location,world:h.world?.genre?h.world.line:"",meetingPlace:h.giverAt?Places.label(h.giverAt)+": "+Places.blurb(h.giverAt):"",site:h.site?Places.label(h.site)+": "+Places.blurb(h.site):"",summary:h.expanded?.summary||""},
+    context:h.complication?`DM-only complication (hint at it at most, never reveal): ${h.complication}`:""});
+  const npc=m=>({key:"npc:"+m.id,title:m.name,what:"this person as the party first meets them: appearance, bearing, voice and what they're doing. Don't state their name unless they'd introduce themselves.",
+    data:{name:m.name,ancestry:m.ancestry||"",occupation:m.occupation||m.role||"",title:m.title||"",look:m.look||"",voice:m.voice||"",manner:m.manner||"",attitude:m.attitude||"",world:m.genre||"",public:m.public||"",label:m.label||""}});
+  function mon(id,en){const m=Bestiary.get(id);if(!m)return null;const sk=en&&Bestiary.skinOf(en,id),n=sk?.name||m.name;
+    return {key:"mon:"+id+(sk?"@"+en.id:""),title:n,what:"this creature as the party first sees it: size, shape, movement, sounds, smell and how it behaves. Don't name it.",
+      data:{creature:n,officialCreature:m.name,size:m.size||"",type:m.type||"",look:sk?.look||"",abilities:[...(m.traits||[]),...(m.actions||[])].map(x=>(sk?.rename||{})[x[0]]||x[0]),group:en?en.groups.find(g=>g.mid===id)?.n||1:1},
+      context:en?`It appears in the encounter "${en.name}"${en.note?`: ${en.note}`:""}.`:""}}
+  function enc(en){return {key:"enc:"+en.id,title:en.name,what:"the start of this fight: the scene as the creatures appear or the ambush is sprung, so the players know what they face and where.",
+    data:{encounter:en.name,description:en.note||"",creatures:Bestiary.summary(en)},context:(()=>{const j=en.jobId&&C.jobs.find(x=>x.id===en.jobId);return j?`Part of the quest "${Jobs.hookTitle(j)}": ${j.objective}. Location: ${j.location}.`:""})()}}
+  const world=w=>({key:"world:"+w.id,title:w.name,what:"stepping through the gate into this world for the first time: the sky, land, air and the first signs of life.",
+    data:{name:w.name,genre:w.genre||"",line:w.line||"",magic:w.block?.magic||"",localPower:w.block?.faction||"",state:w.status||""},context:w.block?.threat?`DM-only threat (hint at most): ${w.block.threat}`:""});
+  function place(k){const [aid,pi]=k.split("|"),a=Places.areas().find(x=>x.id===aid);if(!a)return null;const p=pi!=null?a.places[+pi]:null;
+    return {key:p?"place:"+k:"area:"+aid,title:cap(p?p.n:a.name),what:p?"arriving at this place in the city at the base of the World Tree.":"walking into this district of the city at the base of the World Tree.",
+      data:p?{place:p.n,description:p.b,district:a.name,districtDescription:a.blurb}:{district:a.name,part:a.group||"",description:a.blurb,landmarks:(a.places||[]).map(x=>x.n)}}}
+  const shop=s=>({key:"shop:"+s.id,title:s.name,what:"walking into this shop: the storefront, the smell and sound inside, the wares on display and the shopkeeper at work.",
+    data:{name:s.name,type:s.type||s.kind||"",line:s.line||s.blurb||s.desc||"",staff:(s.staff||[]).map(x=>[x.name,x.role||x.job||"",x.look||x.quirk||""].filter(Boolean).join(", ")),wares:(s.stock||[]).slice(0,8).map(x=>x.name)}});
+  return {open,has,btn,job,npc,mon,enc,world,place,shop}})();
 
 /* ================= HOME: the DM's pinned page (pins + widgets), feedback notes, usage counts =================
    C.home.items = [{id,type,ref?,size:"s"|"m"|"l",locked?,text?,state?}]. Pinned NPCs/members mirror m.pinned (one source of truth

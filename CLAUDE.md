@@ -64,6 +64,8 @@ A single-file HTML app ("Guild Hall"), hosted on GitHub Pages from this public r
 
 - Initiative groups monsters by kind: `Bestiary.groupsOf(en)` → one roll and one tracker row per monster type ("Wolf ×5", `row.g = "<encId>:<mid>"`), every creature of that kind gets the same `init`; re-rolling replaces rows by `g`. The tracker's picker offers the same groups.
 
+- `readaloud.js` (`ReadAloud`): "📜 Describe" boxed read-aloud text (DM only) on NPC cards/full view, monster view (skin-aware when opened from an encounter), encounter cards + Home encounter tiles, world cards and world/place link pop-ups, shop cards, and the quest ⋯ menu ("Read-aloud intro"). Builders (`npc/mon/enc/world/place/shop/job`) make `{key,title,what,data,context}`; Claude writes 2 short second-person paragraphs, no mechanics or secrets (optional direction; Rewrite improves on the previous one); saved in `C.readAloud[key] = {text,at}`. Monsters are described from name/type/look/ability names only, never book text.
+
 ## Character import
 Roster → Import character accepts the JSON in the project doc `claude/Guild Hall Import Format.md` (keep `Roster.mapMember` in sync with it), or a sheet's text/PDF sent through Claude.
 

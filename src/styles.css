@@ -805,3 +805,7 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .pc-left section{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pc-left h3{font:700 15px "Cinzel",serif;color:var(--gold);margin:0 0 6px;letter-spacing:.04em}
 .pc-left .pc-bodyimg{position:static;max-height:60dvh}
 .pc-grid .mob-only{display:none}body.mobile .pc-grid .mob-only{display:block}body.mobile .pc-left{display:block}body.mobile .pc-left section{display:none}
+.qs-box.ra-modal{width:min(640px,96vw)}.ra{padding:4px}
+.ra-box{margin:10px 0;padding:14px 18px;border-left:4px solid var(--gold);background:linear-gradient(90deg,rgba(214,168,74,.12),rgba(214,168,74,.03));border-radius:6px;font-style:italic;font-size:18px;line-height:1.6}
+.ra-box p{margin:0 0 10px}.ra-box p:last-child{margin:0}.ra-box .ra-empty{font-style:normal}
+.ra-req{display:block;margin:8px 0}.ra-req input{width:100%}

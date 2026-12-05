@@ -130,11 +130,12 @@ Use official names for standard gear and magic items, add a few invented local g
     <div class="dm"><b>Quirk:</b> ${esc(s.quirk)}${rr("quirk","Reroll")}<br><b>Rumor:</b> ${esc(s.rumor)}${rr("rumor","Reroll")}<br><b>Haggling:</b> ${esc(s.haggle)}${rr("haggle","Reroll")}</div>
     ${s.note?`<p class="muted" style="font-size:14px;margin:0">${esc(s.note)}</p>`:""}
     <div class="actions"><button class="btn small primary" data-act="ai">${s.ai?"Rewrite with Claude":"Write up with Claude"}</button>
-      <button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="present" title="Open this shop on every player's screen (keeps it, if not kept yet)">📺 Show players</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
+      <button class="btn small" data-act="ra" title="Read-aloud description of walking in">📜 Describe</button><button class="btn small" data-act="aiedit">✎ Suggest edits</button><button class="btn small" data-act="present" title="Open this shop on every player's screen (keeps it, if not kept yet)">📺 Show players</button><button class="btn small" data-act="keep">${s.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="del">✕</button></div>`;
     if(s.prompt)d.querySelector(".actions").appendChild(aiButtons(s,r=>{fromAI(s,r);commit();render()}));
     d.addEventListener("click",e=>{const a=e.target.dataset.act;if(!a)return;
       if(a==="ai"){writeUp(s,e.target);return}
       if(a==="aiedit"){suggestEdit(s);return}
+      if(a==="ra"){ReadAloud.open(ReadAloud.shop(s));return}
       if(a==="present"){Live.present("shop",s.id);render();return}
       if(a==="snpc"){NPCs.fromStaff(s,s.staff[+e.target.dataset.i]);return}
       if(a==="copy"){copyText(shopText(s));return}

@@ -31,7 +31,7 @@ const Worlds=(()=>{
       <div class="row"><b>Maps:</b> ${(C.maps||[]).filter(m=>m.worldId===w.id).map(m=>`<img class="w-map" src="${m.img}" alt="${esc(m.name||"Map")}" title="${esc(m.name||"Map")}" data-wmap="${m.id}">`).join("")||'<span class="muted">none linked</span>'}
         ${(C.maps||[]).some(m=>m.worldId!==w.id)?`<select data-wmaplink><option value="">＋ Link a map…</option>${C.maps.filter(m=>m.worldId!==w.id).map(m=>`<option value="${m.id}">${esc(m.name||"Map")}</option>`).join("")}</select>`:""}</div>
       <label class="w-notes">Notes <textarea data-wf="notes" rows="2" placeholder="What happened there, who owes whom, the state of its Tree…">${esc(w.notes||"")}</textarea></label>
-      <div class="actions"><button class="btn small" data-wa="aiedit">✎ Suggest edits</button><button class="btn small ghost danger" data-wa="del">Delete world</button></div></div>`}
+      <div class="actions"><button class="btn small" data-wa="ra" title="Read-aloud description of arriving in this world">📜 Describe</button><button class="btn small" data-wa="aiedit">✎ Suggest edits</button><button class="btn small ghost danger" data-wa="del">Delete world</button></div></div>`}
   function render(host){const L=list();
     host.innerHTML=`<div class="controls" style="margin-bottom:12px"><span class="muted" style="flex:1;min-width:220px">Every world the guild has been sent to. Jobs in other worlds get a name and a gate here when marked final.</span>
       <label>Genre <select id="wGenre">${Object.keys((C.tables.places||DEFAULT_PLACES).worldNames).filter(g=>g!=="_").map(g=>`<option>${esc(g)}</option>`).join("")}</select></label><label>Distance <select id="wDist"><option>A nearby world</option><option>A distant world</option><option>A strange, far-flung world</option></select></label><button class="btn" id="wAdd">＋ Add a world</button></div>
@@ -46,6 +46,7 @@ const Worlds=(()=>{
       if(e.target.dataset.npcgo){e.preventDefault();const m=C.roster.find(x=>x.id===e.target.dataset.npcgo);if(!m)return;UI.rosterSub=NPCs.isMember(m)?"members":m.seat?"council":"npcs";NPCs.reset();saveUI();App.render();App.flash(NPCs.isMember(m)?`[data-member="${m.id}"]`:`[data-npc="${m.id}"]`);return}
       if(e.target.dataset.wmap){const m=C.maps.find(x=>x.id===e.target.dataset.wmap);if(m)App.openMap(m.img,m.name||"Map");return}
       if(e.target.dataset.unlink){w.npcs=(w.npcs||[]).filter(x=>x!==e.target.dataset.unlink);commit();render(host);return}
+      if(a==="ra"){ReadAloud.open(ReadAloud.world(w));return}
       if(a==="aiedit"){const data={name:w.name,gate:w.gate,genre:w.genre||"",line:w.line||"",status:w.status,notes:w.notes||""};if(w.block)data.block={magic:w.block.magic||"",faction:w.block.faction||"",threat:w.block.threat||""};
         aiEditModal({title:w.name,placeholder:"e.g. Make it a steampunk sky-archipelago · It's dying of a creeping frost · Rename it something more ominous",
           prompt:req=>editPrompt("world",data,`"line" is a one-line description of the world and its everyday quirk; "block" holds its magic, local power and threat. Status must be one of: ${STATUS.join(", ")}. Gate IDs look like N-07 / F-12 / X-03 (nearby / far / far-flung).`,req),

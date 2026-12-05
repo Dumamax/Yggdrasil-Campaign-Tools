@@ -51,13 +51,13 @@ const Links=(()=>{
         ${w.line?`<p>${esc(cap(w.line))}</p>`:""}${dm&&w.block?`<p class="muted">${esc(w.block.magic)}. Local power: ${esc(w.block.faction)}. Threat: ${esc(w.block.threat)}.</p>`:""}${dm&&w.notes?`<p><b>Notes:</b> ${esc(w.notes)}</p>`:""}
         ${people.length?`<p><b>People:</b> ${people.map(m=>`<a href="#" class="elink" data-l="npc:${m.id}">${esc(m.name)}</a>`).join(" · ")}</p>`:""}
         ${maps.length?`<div class="el-maps">${maps.map(m=>`<a href="#" class="elink" data-l="map:${m.id}"><img src="${m.img}" alt="${esc(m.name||"Map")}"></a>`).join("")}</div>`:""}
-        <div class="actions">${dm?'<button class="btn small" data-go>Open in Worlds</button>':""}<button class="btn" data-close>Close</button></div>`,"el-modal");
-      x.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-go]")){x.close();UI.tab="worlds";saveUI();App.render();App.flash(`[data-world="${w.id}"]`)}});return}
+        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button><button class="btn small" data-go>Open in Worlds</button>':""}<button class="btn" data-close>Close</button></div>`,"el-modal");
+      x.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.world(w));if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-go]")){x.close();UI.tab="worlds";saveUI();App.render();App.flash(`[data-world="${w.id}"]`)}});return}
     if(t==="area"||t==="place"){const [aid,pi]=id.split("|"),a=Places.areas().find(x=>x.id===aid);if(!a)return;const p=pi!=null?a.places[+pi]:null;
       const map=(C.maps||[]).find(m=>(dm||!m.hidden)&&m.name&&a.name&&m.name.toLowerCase().includes(a.name.toLowerCase()));
       const x=modal(`<h2>${esc(cap(p?p.n:a.name))}</h2><div class="muted">${p?`${esc(a.name)} · `:""}${esc(a.group||"")}</div>${p?`<p>${esc(cap(p.b||""))}.</p>`:""}<p class="${p?"muted":""}">${esc(a.blurb||"")}</p>
-        <div class="actions">${map?`<button class="btn small" data-map>View the ${esc(a.name)} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
-      x.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-map]")){x.close();App.openMap(map.img,map.name)}})}}
+        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button>':""}${map?`<button class="btn small" data-map>View the ${esc(a.name)} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
+      x.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.place(id));if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-map]")){x.close();App.openMap(map.img,map.name)}})}}
   function start(){new MutationObserver(R=>{R.forEach(r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;if(!el||el.closest(".elink,[data-timer]"))return;pend.add(el)});if(pend.size&&!t)t=setTimeout(flush,60)})
       .observe(document.body,{childList:true,subtree:true,characterData:true});
     document.addEventListener("click",e=>{const a=e.target.closest("a.elink");if(!a)return;e.preventDefault();e.stopPropagation();const i=a.dataset.l.indexOf(":");open(a.dataset.l.slice(0,i),a.dataset.l.slice(i+1))},true);
