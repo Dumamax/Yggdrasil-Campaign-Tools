@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:15:11.995Z",
+ "savedAt": "2026-12-05T22:29:36.076Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2652,16 +2652,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796508911995,
+   "at": 1796509776076,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
-    "npcs": 23,
-    "council": 9,
-    "bestiary": 26,
-    "jobs": 33,
+    "npcs": 25,
+    "council": 10,
+    "bestiary": 32,
+    "jobs": 38,
     "shop": 8,
-    "members": 23,
+    "members": 24,
     "standing": 4,
     "market": 2,
     "maps": 8,
@@ -3485,11 +3485,7 @@
     }
    ],
    "note": "The Sovereign holds court in the wizard's old library, wearing a stack of moldering spellbooks as a crown, while the violet fungi pass as overgrown potted plants that no one watered and everyone regrets.",
-   "missing": [
-    "Myconid Sovereign",
-    "3 × Myconid Adult",
-    "2 × Gas Spore"
-   ],
+   "missing": [],
    "live": {
     "cr": [
      {
@@ -3633,9 +3629,7 @@
     }
    ],
    "note": "The Iron Fellow (Helmed Horror, sized up and iron-plated) stands guard at the lift while four spanner-swarms (Flying Swords) loop around to protect it. Reducing it to 0 hit points means it sits down rather than falls.",
-   "missing": [
-    "Helmed Horror"
-   ],
+   "missing": [],
    "live": {
     "cr": [
      {
@@ -3717,10 +3711,7 @@
     }
    ],
    "note": "A Chief Constable (Pentadrone) and two junior constables (Quadrones) are brass-and-whistle clockwork lawmen who issue tickets, then escalate to wrench-fisted enforcement of the 'no loitering near machinery' ordinance.",
-   "missing": [
-    "Pentadrone",
-    "2 × Quadrone"
-   ],
+   "missing": [],
    "live": {
     "cr": [
      {
@@ -3858,11 +3849,7 @@
     }
    ],
    "note": "A choking, wind-whipped wisteria that has grown through the manor's ruined roof leads a court of thorn-clad guards, all of them furious on behalf of the bag.",
-   "missing": [
-    "Assassin Vine",
-    "3 × Vine Blight",
-    "6 × Needle Blight"
-   ],
+   "missing": [],
    "live": {
     "cr": [
      {
@@ -4122,9 +4109,7 @@
     }
    ],
    "note": "The Ghost is the long-dead head stoker, still working his shift in a coal-dusted apron, and the Smoke Mephits are soot-sprites that billow out of the cold boilers as he calls his crew.",
-   "missing": [
-    "5 × Smoke Mephit"
-   ],
+   "missing": [],
    "live": {
     "cr": [
      {
@@ -4477,5 +4462,39 @@
    "created": 1796441814127
   }
  ],
- "monsterImg": {}
+ "monsterImg": {},
+ "readAloud": {
+  "npc:txo5h92v": {
+   "text": "The first thing you notice is the hair: a stiff crest of it, standing straight up from the scalp like a rooster's comb, utterly unbothered by the draft rolling through the root-hall. Beneath it, a stern, square face is attached to a body that cannot decide whether to loom or retreat. This gnome is tall for their kind, yet slouches so permanently that the effect is of a question mark wearing a priest's stole over scuffed working clothes. The stole is embroidered with tiny golden branches and sits slightly crooked.\n\nA quick click-click-click starts up as you near, brass fingers drumming the edge of a clipboard like a nervous cricket. The gnome catches you looking, straightens by perhaps an inch, and smiles like someone who rehearsed it in a mirror. \"Good day! Thank you for, ah, coming. You are the guild members, yes? I should say I have real strengths in punctuality and, um, paperwork. Where do I see myself in five minutes? Hopefully, ah, speaking with you.\" The clicking speeds up. A quill, its tip still wet, is held out toward whoever looks most in charge, trailing a faint smell of sealing wax.",
+   "at": 1796509460982
+  },
+  "npc:t3sflrvw": {
+   "text": "The first thing you notice is the cloak: hundreds of overlapping leaves, green at the shoulders and gold toward the hem, rustling softly though there is no wind in the root-hollow. Beneath it sits a middle-aged figure whose body has the faint translucence of set honey, light passing through the arms and settling in a soft glow near the chest. They are perched on an upturned bucket beside a trickle of root-water, one leg stretched out stiffly in front of them, as if it has long since stopped being worth mentioning.\n\nTheir eyes are red-rimmed and their cheeks are damp, and they dab at them quickly with a leaf from the cloak's edge. \"Oh, hello, hello,\" they say, in a gentle, lilting voice that rises and falls like a lullaby. \"Don't mind me. Something in the air down here. Sap-dust, you know.\" They smile warmly, and you see the gaps where three teeth should be. The air smells of wet bark and crushed mint. The stranger pats the damp ground beside them, inviting you to sit.",
+   "at": 1796509495095
+  },
+  "npc:5o8vlrvb": {
+   "text": "Between two sagging bookstalls in the root-market, a small, wiry dragonborn in a plum-colored velvet jacket is balancing on a stepladder, shelving books that seem to have grown there. Some have bark for covers. One has a faint, steady glow along its spine, and another rustles when he slides it into place. His scales are a soft, weathered green, and a delicate frill folds back from his jaw like a fan of wet paper. Deep laugh lines crease the corners of his eyes, as though he has spent a long life amused by other people's questions.\n\nThe air smells of vellum, beeswax and damp earth. Somewhere above, a lantern-moth bumps lazily against a hanging sign. He notices you, tucks a book under one arm and climbs down with surprising grace. His voice is deep and warm, and there is a lilt of delight in it. \"Adventurer Guild-Members, is that the pride of the young guild I see before me? Might you be looking for something to read, or perhaps something that wants to be read by you?\" He tilts his head, and the frill gives a small, curious flutter.",
+   "at": 1796509564816
+  },
+  "npc:fn9osgin": {
+   "text": "Behind a counter of black iron that seems to have grown out of a root rather than been forged, a compact dwarf sits very upright on a stool, tailcoat buttoned to the chin, his bare feet hooked neatly over the rung. His face looks carved from a knot of old wood, deep-grained and unmoving, and his hair hangs in greasy, lank strands that he smooths flat with one ink-stained hand. Papers are stacked in squared-off towers around him. A brass stamp waits at his elbow, and the room smells of hot metal, lamp oil, and damp bark.\n\nHis eyes find you and climb slowly upward, one head after another, and his mouth tightens as if you've each been caught standing on something of his. He lifts his chin, taps the stamp once against the counter, and says, \"Next in line, I suppose. Name your business and make it brief,\" and then he laughs, a dry, bright little hiccup of a laugh, as though the sentence had been a joke. His pen hovers over a blank form, waiting for you to answer.",
+   "at": 1796509572973
+  },
+  "npc:8gznj2wp": {
+   "text": "Before you see him, you hear him: a bright, restless jingling, as though a dozen tiny bells were sewn into the lining of his coat. Then the crowd shifts and there he is, a tiefling in a waistcoat the color of old brass, his curling horns threaded with fine copper wire. His skin is a deep plum, and a jeweler's loupe hangs from his neck on a chain that glints under the gaslamps. He stands beside a narrow cart of velvet trays, where rings, brooches and tiny clockwork beetles catch the light and seem to shiver whenever he moves.\n\nHe is polishing a pocket watch, though his eyes are hardly on it. Every few breaths he glances back over his shoulder, past the steam-pipe railings and the hissing lamp posts, and every glance sets the bells chiming again. The air smells of hot metal, coal smoke and lemon oil. When he notices you, his shoulders drop and he beckons you closer with two ringed fingers. 'Thhho, you're thhhtaring at the beetlesss,' he says, with a lisp he plainly stopped apologizing for years ago. 'Come clothser, then. Quickly, if you pleathe.'",
+   "at": 1796509625827
+  },
+  "npc:s714cx2d": {
+   "text": "A sturdy tiefling stands on a tavern bench with a map unrolled across two tables, weighting its corners with a mug, a boot, and a fistful of coins. Her horns curve up through a tight bun stabbed with so many pencils it looks like a small, graphite porcupine. Her hands are broad and ink-stained, a workman's hands, and they smooth the parchment with surprising tenderness. At her feet, a beetle the size of a loaf of bread clicks along the floorboards at the end of a red leash, its shell glinting green like a polished beetle-nut.\n\nHer bright eyes dart over every face in the room, quick and missing nothing, then slide away from a broad man by the hearth and stay carefully elsewhere. When she spots your guild badges, she beams and bounds over. \"Oooh, hewwo, bwave wittle adventuwers! Are you wost? Do you need a nice map?\" She says it with total sincerity, while the beetle chews thoughtfully on your bootlace.",
+   "at": 1796509705069
+  },
+  "npc:o3dqh6q7": {
+   "text": "The hat arrives before the goliath does: an enormous, wide-brimmed thing, sagging slightly at the edges, with one tiny feather poking from the band like a stubborn eyebrow. Beneath it stands a towering figure with gray-toned skin and silver hair cut in a severe, perfectly straight bob. Glitter dusts their cheekbones and the tips of their hair, catching the light of the root-lanterns, and you get the feeling it has been there for years and will be for years more. They could be thirty or three hundred. You honestly can't tell.\n\nThey lean against a root as thick as a cart, thumbing open a brass pocket watch, squinting at it, snapping it shut, then opening it again. As you step closer you see the face has no hands at all. The goliath notices you, grins broadly, and waves a half-eaten meat pie in greeting. \"Ah, goot, you're here,\" they say, crumbs tumbling down their vest, every word muffled and cheerful. The smell of warm pastry and pepper drifts your way. They tuck the watch away and look at you expectantly, as if you are exactly, and only just, on time.",
+   "at": 1796509720830
+  },
+  "npc:2psfp5e8": {
+   "text": "The smell reaches you first: cloves, so thick and warm it tickles the back of your throat before you've even rounded the stall. Then you see him. A giff, broad as a barrel and tall as a doorway, with a hippo's heavy gray head and a soft, drooping jowl. He wears a leather apron stained in a dozen colors. Behind him, shelves of corked bottles glow faintly in the root-light, some amber, some a green that seems to move on its own.\n\nHe is holding a battered brown felt hat in both huge hands, tilted toward him like a confidant. \"Hm-hm. Ahem. No, no, I think they look sturdy,\" he murmurs to it, then pauses to clear his throat with a rumble like a cart on cobblestones. \"Ahem. Yes. Quite.\" Then his small bright eyes lift and find you, and his whole face creases into a grin. \"Ah! Ahem! Customers. Or, better yet, guild folk. Come in, come in, mind the bottles. The hat says you look interesting.\"",
+   "at": 1796509739587
+  }
+ }
 }
