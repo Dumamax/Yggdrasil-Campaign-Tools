@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:43:23.790Z",
+ "savedAt": "2026-12-05T23:43:44.786Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1049,13 +1049,19 @@
       "prep": true
      }
     ],
-    "spellsAt": 1796514202756,
+    "spellsAt": 1796514223754,
     "res": [
      {
       "id": "r:8gllmjve",
       "max": "2",
       "name": "Fury of the Small",
       "rest": "long"
+     },
+     {
+      "id": "r:c6x9varg",
+      "max": "1",
+      "name": "Channel Divinity",
+      "rest": "short"
      }
     ]
    }
@@ -2739,7 +2745,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796514203790,
+   "at": 1796514224786,
    "since": 1796511257756,
    "tabs": {
     "home": 6,
