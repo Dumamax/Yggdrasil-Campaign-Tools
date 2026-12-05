@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T21:04:53.339Z",
+ "savedAt": "2026-12-05T21:05:23.348Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1299,7 +1299,16 @@
     "attacks": "Thunder Pulse | +5 | 1d8+3 thunder\nFire Bolt | +5 | 1d10 fire\nLight Crossbow | +4 | 1d8+2 piercing",
     "features": "Arcane Armor: spellcasting focus, ignores Str requirement, can't be removed against his will; Disadv on Stealth\nArmor Model: Guardian (swap to Infiltrator/Dreadnaught after a Short or Long Rest)\nThunder Pulse hit: target has Disadv on attacks vs anyone but him until his next turn\nDefensive Field: Bonus Action, gain 3 temp HP\nReplicate Magic Item: 4 plans, 2 items at once, last until Long Rest\nTinker's Magic: make a mundane item, 3/Long Rest\nGnomish Cunning: Adv on Int, Wis and Cha saves",
     "portrait": "ghimg:5f697b7933c0a36d7d97eb73.jpg",
-    "body": "ghimg:9618a28b7fb9920f98037bf0.webp"
+    "body": "ghimg:9618a28b7fb9920f98037bf0.webp",
+    "spells": [
+     {
+      "id": "s24:fire-bolt"
+     },
+     {
+      "id": "s24:light"
+     }
+    ],
+    "spellsAt": 1796504721846
    }
   },
   {
@@ -2492,7 +2501,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796504693339,
+   "at": 1796504723348,
    "since": 1794728609411,
    "tabs": {
     "home": 19,
