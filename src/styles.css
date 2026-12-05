@@ -768,3 +768,8 @@ body.mobile .q-encs,body.mobile .q-idea{flex-direction:column}
 body:has(.qs){overflow:hidden}
 .qs-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .qs-box.cb-sheetm{padding:14px}
+
+.cb-hprow{display:flex;align-items:center;gap:14px}
+.cb-step{width:52px;height:52px;flex:none;border-radius:50%;background:var(--panel2);border:2px solid var(--line);font:700 30px/1 "Crimson Pro",serif;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.cb-step.cb-dmg{border-color:var(--red);color:#f0b0a3}.cb-step.cb-heal{border-color:var(--leaf);color:#bfe0ad}
+.cb-step:active{transform:scale(.94)}

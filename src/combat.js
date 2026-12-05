@@ -84,7 +84,7 @@ const Combat=(()=>{
   const pips=(n,k,cls)=>[0,1,2].map(i=>`<button class="cb-pip ${cls}${i<n?" on":""}" data-c="ds" data-v="${k}:${i}" aria-label="${cls==="ok"?"Success":"Failure"} ${i+1}"></button>`).join("");
   function hpBlock(m,s){const mx=+P(m).hp||0,low=s.hp<=mx/2;
     return `<section class="cb-box cb-hp"><div class="cb-row"><h3>Hit points</h3>${s.tmp?`<span class="cb-tmp">+${s.tmp} temporary</span>`:""}</div>
-      <div class="cb-big${s.hp===0?" down":low?" low":""}"><b>${s.hp}</b><span>/ ${mx||"?"}</span></div>
+      <div class="cb-hprow"><button class="cb-step cb-dmg" data-c="hp1" data-v="-1" aria-label="Lose 1 HP">−</button><div class="cb-big${s.hp===0?" down":low?" low":""}"><b>${s.hp}</b><span>/ ${mx||"?"}</span></div><button class="cb-step cb-heal" data-c="hp1" data-v="1" aria-label="Gain 1 HP">+</button></div>
       <div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i>${s.tmp?`<em style="width:${pct(s.tmp,mx)}%"></em>`:""}</div>
       <div class="cb-pad"><input type="number" inputmode="numeric" min="0" data-c="amt" placeholder="Amount" aria-label="Amount">
         <button class="btn cb-dmg" data-c="dmg">Damage</button><button class="btn cb-heal" data-c="heal">Heal</button><button class="btn" data-c="tmp" title="Temporary hit points don't stack: you keep the higher amount">Temp</button></div>
@@ -137,7 +137,7 @@ const Combat=(()=>{
       if(t.dataset.c==="addcond"&&t.value){const s=st(mm);save(mm,{cond:[...s.cond,t.value]})}};
     host.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,v=b.dataset.v,mm=byId(h.id);if(!mm)return;const s=st(mm);
       const amt=()=>{const i=host.querySelector('[data-c="amt"]'),n=Math.floor(+i.value);if(!(n>0)){toast("Type an amount first");i.focus();return 0}i.value="";return n};
-      if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}
+      if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}
       else if(a==="mp")save(mm,{mp:Math.max(0,Math.min(manaMax(mm),s.mp+ +v))})
       else if(a==="ds"){const [k,i]=v.split(":").map(Number),d=[...s.ds];d[k]=d[k]>i?i:i+1;save(mm,{ds:d})}
       else if(a==="endconc")save(mm,{conc:null,chk:null});else if(a==="kept")save(mm,{chk:null});else if(a==="lost"){toast(`Concentration on ${s.conc} ends`);save(mm,{conc:null,chk:null})}
