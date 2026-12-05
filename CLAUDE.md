@@ -62,6 +62,8 @@ A single-file HTML app ("Guild Hall"), hosted on GitHub Pages from this public r
 - **Private book stat blocks** (Dec 2026): Book monsters stay a page reference in `C`; their full stat block lives in Firebase `private/yggdrasil/monsters/<id>` (database rules: read/write only the DM emails; `Live.priv(path,cb)` attaches after a DM signs in, `Live.privPut`). `Bestiary.get()` overlays it (`priv:true`, 🔒 footer); `raw()` is the C entry (used by Edit/bookForm, which whitelists reference keys). "📋 Add full stat block (private)" / the Book form's paste box → `privConvert` (Claude converts the pasted text, copy/paste fallback). Copy and Reskin are hidden for private monsters so book text never reaches the public repo. Never put book text in `C`.
 - PC full card (`PCs.bigHTML`) lists every spell via `Combat.listHTML(m)` (grouped by level; prepared / not prepared / ★ always / free-use tags; tap → `Combat.spellView`); `[data-splist]` blocks re-render on `Combat.refresh()`.
 
+- Initiative groups monsters by kind: `Bestiary.groupsOf(en)` → one roll and one tracker row per monster type ("Wolf ×5", `row.g = "<encId>:<mid>"`), every creature of that kind gets the same `init`; re-rolling replaces rows by `g`. The tracker's picker offers the same groups.
+
 ## Character import
 Roster → Import character accepts the JSON in the project doc `claude/Guild Hall Import Format.md` (keep `Roster.mapMember` in sync with it), or a sheet's text/PDF sent through Claude.
 

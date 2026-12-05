@@ -152,7 +152,7 @@ const Home=(()=>{
   /* who can join initiative: party members, pinned monsters, and live creatures in pinned encounters */
   function candidates(){const L=[];PCs.list().forEach(m=>L.push({k:"pc:"+m.id,n:m.name,b:PCs.init(m),g:"Party"}));
     items().forEach(i=>{if(i.type==="mon"){const m=Bestiary.get(i.ref);if(m)L.push({k:"mon:"+m.id,n:m.name,b:Bestiary.initOf(m),g:"Monsters"})}
-      if(i.type==="enc"){const en=C.encounters.find(x=>x.id===i.ref);(en?.live?.cr||[]).filter(c=>c.hp>0).forEach(c=>{const m=Bestiary.get(c.mid);L.push({k:"cr:"+en.id+":"+c.k,n:c.label,b:m?Bestiary.initOf(m):0,g:"Monsters"})})}});return L}
+      if(i.type==="enc"){const en=C.encounters.find(x=>x.id===i.ref);if(en)Bestiary.groupsOf(en).forEach(x=>L.push({k:"grp:"+x.g,n:x.n,b:x.b,g:"Monsters",grp:x.g}))}});return L}
   function whoSel(st){const have=new Set(st.rows.map(r=>r.n)),L=candidates().filter(c=>!have.has(c.n)),grp=g=>L.filter(c=>c.g===g);
     return `<select name="who" data-w="iwho" style="flex:1;min-width:130px"><option value="">Add to the order…</option>${["Party","Monsters"].map(g=>grp(g).length?`<optgroup label="${g}">${grp(g).map(c=>`<option value="${esc(c.k)}">${esc(c.n)} (${c.b>=0?"+":""}${c.b})</option>`).join("")}</optgroup>`:"").join("")}<option value="custom">Someone else (type a name)</option></select>`}
   function isort(st,cur){const v=r=>r.i==null?-1e9:r.i;st.rows.sort((a,b)=>v(b)-v(a));const t=st.rows.findIndex(r=>r.n===cur);st.turn=t>=0?t:0}
@@ -227,6 +227,7 @@ const Home=(()=>{
     const who=String(f.get("who")||""),c=candidates().find(x=>x.k===who),name=c?c.n:n;if(!name){toast("Pick someone, or choose “Someone else” and type a name");return}
     const typed=String(f.get("i")??"").trim(),roll=typed===""?1+rnd(20):null,val=roll!=null?roll+(c?c.b:0):+typed;
     const st=it.state,cur=st.rows[st.turn]?.n;st.rows.push({n:name,i:val});isort(st,cur);
+    if(c&&c.grp){st.rows[st.rows.length-1].g=c.grp;const [eid,mid]=c.grp.split(":"),en=C.encounters.find(x=>x.id===eid);(en?.live?.cr||[]).forEach(x=>{if(x.mid===mid&&x.hp>0)x.init=val})}
     if(who.startsWith("cr:")){const [,eid,...k]=who.split(":"),en=C.encounters.find(x=>x.id===eid),cr=en?.live?.cr.find(x=>x.k===k.join(":"));if(cr)cr.init=val}
     commit();render();if(roll!=null)toast(`${name} rolled ${roll}${c&&c.b?` ${c.b>0?"+":"−"} ${Math.abs(c.b)}`:""} = ${val}`);$(`.tile[data-id="${it.id}"] select[name=who]`)?.focus()});
   document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset?.w==="amt"){e.preventDefault();e.target.closest(".cr-row")?.querySelector('[data-w="dmg"]')?.click()}if(e.key==="Enter"&&e.target.dataset?.w==="expr"){e.preventDefault();e.target.closest(".tile")?.querySelector('[data-v="expr"]')?.click()}});

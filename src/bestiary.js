@@ -307,9 +307,13 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
       apply:r=>{const sk={};(r.skins||[]).forEach(s=>{const g=G.find(x=>x.mid===s.mid);if(!g||!s.name)return;const ren={};Object.entries(s.rename||{}).forEach(([k,v])=>{if(g.entries.includes(k)&&v)ren[k]=String(v)});
           sk[g.mid]={name:String(s.name),look:String(s.look||""),rename:ren}});
         if(!Object.keys(sk).length)return toast("No reskin in that reply");en.skins=Object.assign(en.skins||{},sk);if(r.encounterName)en.name=String(r.encounterName);syncLive(en);commit();renderEnc();if(UI.tab==="home")Home.render()}})}
-  function rollInto(en,st){if(!en.live||!(en.live.cr||[]).length)syncLive(en);const L=en.live.cr.filter(x=>x.hp>0);L.forEach(x=>{const m=get(x.mid);x.init=1+rnd(20)+(m?initOf(m):0)});
-    const cur=st.rows[st.turn]?.n,names=new Set(L.map(x=>x.label));st.rows=st.rows.filter(r=>!names.has(r.n)).concat(L.map(x=>({n:x.label,i:x.init})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
-    const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return L.length}
+  /* monsters of the same kind act together: one roll and one tracker row per kind ("Wolf ×5"); row.g = "<encId>:<mid>" */
+  function groupsOf(en){const G={};(en.live?.cr||[]).filter(x=>x.hp>0).forEach(c=>(G[c.mid]=G[c.mid]||[]).push(c));
+    return Object.entries(G).map(([mid,L])=>{const m=get(mid),base=skinOf(en,mid)?.name||m?.name||"Monster";return {g:en.id+":"+mid,mid,L,n:L.length>1?`${base} ×${L.length}`:L[0].label,b:m?initOf(m):0}})}
+  function rollInto(en,st){if(!en.live||!(en.live.cr||[]).length)syncLive(en);const G=groupsOf(en),labels=new Set(en.live.cr.map(x=>x.label)),gs=new Set(G.map(x=>x.g));
+    G.forEach(x=>{x.i=1+rnd(20)+x.b;x.L.forEach(c=>c.init=x.i)});
+    const cur=st.rows[st.turn]?.n;st.rows=st.rows.filter(r=>!labels.has(r.n)&&!gs.has(r.g)&&!(r.g&&r.g.startsWith(en.id+":"))).concat(G.map(x=>({n:x.n,i:x.i,g:x.g})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
+    const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return G.reduce((a,x)=>a+x.L.length,0)}
   function encAct(en,a,e){const ci=+e.target.closest("[data-ci]")?.dataset.ci,c=en.live?.cr[ci];
     if(a==="dmg"||a==="heal"){const box=e.target.closest(".cr-row").querySelector("[data-w=amt]"),v=Math.abs(+box.value||0)||1;
       c.hp=a==="dmg"?Math.max(0,c.hp-v):Math.min(c.max,c.hp+v);commit();return true}
@@ -340,4 +344,4 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();

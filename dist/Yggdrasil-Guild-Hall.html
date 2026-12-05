@@ -1318,7 +1318,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 14:17";
+const BUILD="Dec 05 14:28";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8454,9 +8454,13 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
       apply:r=>{const sk={};(r.skins||[]).forEach(s=>{const g=G.find(x=>x.mid===s.mid);if(!g||!s.name)return;const ren={};Object.entries(s.rename||{}).forEach(([k,v])=>{if(g.entries.includes(k)&&v)ren[k]=String(v)});
           sk[g.mid]={name:String(s.name),look:String(s.look||""),rename:ren}});
         if(!Object.keys(sk).length)return toast("No reskin in that reply");en.skins=Object.assign(en.skins||{},sk);if(r.encounterName)en.name=String(r.encounterName);syncLive(en);commit();renderEnc();if(UI.tab==="home")Home.render()}})}
-  function rollInto(en,st){if(!en.live||!(en.live.cr||[]).length)syncLive(en);const L=en.live.cr.filter(x=>x.hp>0);L.forEach(x=>{const m=get(x.mid);x.init=1+rnd(20)+(m?initOf(m):0)});
-    const cur=st.rows[st.turn]?.n,names=new Set(L.map(x=>x.label));st.rows=st.rows.filter(r=>!names.has(r.n)).concat(L.map(x=>({n:x.label,i:x.init})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
-    const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return L.length}
+  /* monsters of the same kind act together: one roll and one tracker row per kind ("Wolf ×5"); row.g = "<encId>:<mid>" */
+  function groupsOf(en){const G={};(en.live?.cr||[]).filter(x=>x.hp>0).forEach(c=>(G[c.mid]=G[c.mid]||[]).push(c));
+    return Object.entries(G).map(([mid,L])=>{const m=get(mid),base=skinOf(en,mid)?.name||m?.name||"Monster";return {g:en.id+":"+mid,mid,L,n:L.length>1?`${base} ×${L.length}`:L[0].label,b:m?initOf(m):0}})}
+  function rollInto(en,st){if(!en.live||!(en.live.cr||[]).length)syncLive(en);const G=groupsOf(en),labels=new Set(en.live.cr.map(x=>x.label)),gs=new Set(G.map(x=>x.g));
+    G.forEach(x=>{x.i=1+rnd(20)+x.b;x.L.forEach(c=>c.init=x.i)});
+    const cur=st.rows[st.turn]?.n;st.rows=st.rows.filter(r=>!labels.has(r.n)&&!gs.has(r.g)&&!(r.g&&r.g.startsWith(en.id+":"))).concat(G.map(x=>({n:x.n,i:x.i,g:x.g})));st.rows.sort((a,b)=>(b.i??-1e9)-(a.i??-1e9));
+    const ti=st.rows.findIndex(r=>r.n===cur);st.turn=st.started&&ti>=0?ti:0;return G.reduce((a,x)=>a+x.L.length,0)}
   function encAct(en,a,e){const ci=+e.target.closest("[data-ci]")?.dataset.ci,c=en.live?.cr[ci];
     if(a==="dmg"||a==="heal"){const box=e.target.closest(".cr-row").querySelector("[data-w=amt]"),v=Math.abs(+box.value||0)||1;
       c.hp=a==="dmg"?Math.max(0,c.hp-v):Math.min(c.max,c.hp+v);commit();return true}
@@ -8487,7 +8491,7 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
 
 /* ===== COMBAT: the player combat sheet (HP, mana, concentration, conditions, spells) + the DM's live Party status =====
    Mana = the DMG "Spell Points" variant: cost by spell level, max by caster level, spells of 6th level+ once each per long rest.
@@ -9017,7 +9021,7 @@ const Home=(()=>{
   /* who can join initiative: party members, pinned monsters, and live creatures in pinned encounters */
   function candidates(){const L=[];PCs.list().forEach(m=>L.push({k:"pc:"+m.id,n:m.name,b:PCs.init(m),g:"Party"}));
     items().forEach(i=>{if(i.type==="mon"){const m=Bestiary.get(i.ref);if(m)L.push({k:"mon:"+m.id,n:m.name,b:Bestiary.initOf(m),g:"Monsters"})}
-      if(i.type==="enc"){const en=C.encounters.find(x=>x.id===i.ref);(en?.live?.cr||[]).filter(c=>c.hp>0).forEach(c=>{const m=Bestiary.get(c.mid);L.push({k:"cr:"+en.id+":"+c.k,n:c.label,b:m?Bestiary.initOf(m):0,g:"Monsters"})})}});return L}
+      if(i.type==="enc"){const en=C.encounters.find(x=>x.id===i.ref);if(en)Bestiary.groupsOf(en).forEach(x=>L.push({k:"grp:"+x.g,n:x.n,b:x.b,g:"Monsters",grp:x.g}))}});return L}
   function whoSel(st){const have=new Set(st.rows.map(r=>r.n)),L=candidates().filter(c=>!have.has(c.n)),grp=g=>L.filter(c=>c.g===g);
     return `<select name="who" data-w="iwho" style="flex:1;min-width:130px"><option value="">Add to the order…</option>${["Party","Monsters"].map(g=>grp(g).length?`<optgroup label="${g}">${grp(g).map(c=>`<option value="${esc(c.k)}">${esc(c.n)} (${c.b>=0?"+":""}${c.b})</option>`).join("")}</optgroup>`:"").join("")}<option value="custom">Someone else (type a name)</option></select>`}
   function isort(st,cur){const v=r=>r.i==null?-1e9:r.i;st.rows.sort((a,b)=>v(b)-v(a));const t=st.rows.findIndex(r=>r.n===cur);st.turn=t>=0?t:0}
@@ -9092,6 +9096,7 @@ const Home=(()=>{
     const who=String(f.get("who")||""),c=candidates().find(x=>x.k===who),name=c?c.n:n;if(!name){toast("Pick someone, or choose “Someone else” and type a name");return}
     const typed=String(f.get("i")??"").trim(),roll=typed===""?1+rnd(20):null,val=roll!=null?roll+(c?c.b:0):+typed;
     const st=it.state,cur=st.rows[st.turn]?.n;st.rows.push({n:name,i:val});isort(st,cur);
+    if(c&&c.grp){st.rows[st.rows.length-1].g=c.grp;const [eid,mid]=c.grp.split(":"),en=C.encounters.find(x=>x.id===eid);(en?.live?.cr||[]).forEach(x=>{if(x.mid===mid&&x.hp>0)x.init=val})}
     if(who.startsWith("cr:")){const [,eid,...k]=who.split(":"),en=C.encounters.find(x=>x.id===eid),cr=en?.live?.cr.find(x=>x.k===k.join(":"));if(cr)cr.init=val}
     commit();render();if(roll!=null)toast(`${name} rolled ${roll}${c&&c.b?` ${c.b>0?"+":"−"} ${Math.abs(c.b)}`:""} = ${val}`);$(`.tile[data-id="${it.id}"] select[name=who]`)?.focus()});
   document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset?.w==="amt"){e.preventDefault();e.target.closest(".cr-row")?.querySelector('[data-w="dmg"]')?.click()}if(e.key==="Enter"&&e.target.dataset?.w==="expr"){e.preventDefault();e.target.closest(".tile")?.querySelector('[data-v="expr"]')?.click()}});
