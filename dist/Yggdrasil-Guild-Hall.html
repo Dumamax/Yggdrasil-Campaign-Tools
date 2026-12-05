@@ -1193,7 +1193,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 03 16:01";
+const BUILD="Dec 04 20:27";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -5978,7 +5978,15 @@ const Jobs=(()=>{
     return {cat,arch,name:patronName(),quirk:pickFresh(T.patronQuirks,"pquirk")}}
   function rollIncentive(r,size,p){const ladder=["common","uncommon","rare","very rare","legendary"];
     let rar=ladder.indexOf(pick(T.rarityByTier[tierOf(r)]));if(size==="Small")rar--;if(size==="Major")rar++;rar=Math.max(0,Math.min(4,rar));
-    const kind=pick(T.patrons[p.cat].archetypes[p.arch]);const item=pickFresh((T.items[kind]||T.items.favor)[ladder[rar]],"item:"+kind+":"+ladder[rar]);return {kind,rarity:ladder[rar],item}}
+    const own=T.patrons[p.cat].archetypes[p.arch]||[],tk=own.filter(k=>!BONUS_KINDS.includes(k)&&T.items[k]);
+    const kind=tk.length?pick(tk):pick(TANGIBLE_FALLBACK.filter(k=>T.items[k]));const item=pickFresh(T.items[kind][ladder[rar]],"item:"+kind+":"+ladder[rar]);return {kind,rarity:ladder[rar],item}}
+  /* every job pays something the party can hold (gold + a tangible incentive); sometimes the patron adds an intangible bonus (favor, information) */
+  const BONUS_KINDS=["favor","info"],TANGIBLE_FALLBACK=["potion","scroll","wondrous"],BONUS_CHANCE={Small:.25,Standard:.35,Major:.5};
+  function rollBonus(r,size,p,force){if(!force&&Math.random()>=(S.bonusChance?.[size]??BONUS_CHANCE[size]??.35))return null;const ladder=["common","uncommon","rare","very rare","legendary"];
+    let rar=ladder.indexOf(pick(T.rarityByTier[tierOf(r)]));if(size==="Small")rar--;if(size==="Major")rar++;rar=Math.max(0,Math.min(4,rar));
+    const own=(T.patrons[p.cat].archetypes[p.arch]||[]).filter(k=>BONUS_KINDS.includes(k)),kind=pick(own.length?own:BONUS_KINDS);
+    const L=(T.items[kind]||{})[ladder[rar]];return L&&L.length?{kind,rarity:ladder[rar],item:pickFresh(L,"item:"+kind+":"+ladder[rar])}:null}
+  const bonusTxt=h=>h.bonus?` + ${h.bonus.item}`:"";
   function rollGold(r,size,p){const base=T.goldBaseByLevel[recLevel(r)]||100;
     const g=base*(T.sizes.goldMult[size]||1)*(T.patrons[p.cat].wealth||1)*(0.75+Math.random()*0.5);return g<20?Math.round(g):Math.round(g/5)*5}
   const guildFee=h=>Math.round(h.gold*S.feePct/100);
@@ -5992,15 +6000,16 @@ const Jobs=(()=>{
     let gold=rollGold(r,size,p);const bounty=(type==="Hunt"||type==="Extermination")&&C.guild.uniques.some(u=>u.name==="Wanted Board");
     if(bounty)gold=Math.round(gold*1.2/5)*5;
     const job={id:uid(),bounty,rank:r,type,size,location:loc,world,patron:p,
-      objective:fillTpl(pickFresh(T.objectives[type],"obj:"+type),world.genre?genreData(world.genre):T.locales[loc]),incentive:rollIncentive(r,size,p),gold,
+      objective:fillTpl(pickFresh(T.objectives[type],"obj:"+type),world.genre?genreData(world.genre):T.locales[loc]),incentive:rollIncentive(r,size,p),bonus:rollBonus(r,size,p),gold,
       complication:Math.random()*100<S.jobComp?pickFresh(T.complications,"jcomp"):null,
       contribution:Math.round((r+1)*(T.sizes.contribution[size]||1)),kept:false,final:false,worldBlock:null,expanded:null,title:null,giverAt:null,site:null};job.giverAt=Places.giver(job);job.site=Places.site(job);return job;
   }
   function rerollField(h,f){
+    if(f==="bonus"){h.bonus=h.bonus?null:rollBonus(h.rank,h.size,h.patron,true);return}
     if(f==="world"){h.world=rollWorld(h.rank,h.location);h.worldBlock=null;h.objective=fillTpl(pickFresh(T.objectives[h.type],"obj:"+h.type),ctxOf(h));h.site=Places.site(h)}
     if(f==="site")h.site=Places.site(h);
     if(f==="giver")h.giverAt=Places.giver(h);
-    if(f==="patron"){h.patron=rollPatron();h.giverAt=Places.giver(h);h.incentive=rollIncentive(h.rank,h.size,h.patron);h.gold=rollGold(h.rank,h.size,h.patron);if(h.bounty)h.gold=Math.round(h.gold*1.2/5)*5}
+    if(f==="patron"){h.patron=rollPatron();h.giverAt=Places.giver(h);h.incentive=rollIncentive(h.rank,h.size,h.patron);h.bonus=rollBonus(h.rank,h.size,h.patron);h.gold=rollGold(h.rank,h.size,h.patron);if(h.bounty)h.gold=Math.round(h.gold*1.2/5)*5}
     if(f==="objective")h.objective=fillTpl(pickFresh(T.objectives[h.type],"obj:"+h.type),ctxOf(h));
     if(f==="incentive")h.incentive=rollIncentive(h.rank,h.size,h.patron);
     if(f==="complication")h.complication=pickFresh(T.complications,"jcomp");
@@ -6028,7 +6037,7 @@ Setting: one universal World Tree (Yggdrasil) grows through the planes; branches
 
 JOB HOOK:
 ${hookSummary(h)}
-Reward: ${fmt(h.gold)} gp plus ${h.incentive.item} (${h.incentive.rarity}). The patron also pays the guild a ${fmt(guildFee(h))} gp fee.
+Reward: ${fmt(h.gold)} gp plus ${h.incentive.item} (${h.incentive.rarity})${h.bonus?`, and as a bonus ${h.bonus.item} (an intangible, reusable-if-used-well perk; make it something creative players can lean on)`:""}. The patron also pays the guild a ${fmt(guildFee(h))} gp fee.
 ${h.complication?`DM-only complication to weave in: ${h.complication}`:"No complication."}
 Party: ${S.partySize} characters of level ${S.partyLevel}. XP budget per encounter (2024 DMG): Low ${b.low}, Moderate ${b.mod}, High ${b.high}. Fight plan: ${b.plan}.
 
@@ -6044,13 +6053,13 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
   function fallback(h){return {ai:false,title:`${h.type}: ${h.patron.arch}`,summary:`${h.patron.name} needs the party to ${h.objective}.`,
     beats:[`Meet ${h.patron.name} (${h.patron.quirk}).`,`Travel to ${h.location.toLowerCase()} and ${h.objective}.`,`Return for payment${h.complication?", once the complication surfaces":""}.`],
     encounters:[],complication:h.complication,rewardNote:"Paid on return.",notice:basicNotice(h)}}
-  const basicNotice=h=>({heading:"HELP WANTED",title:`${h.type} Needed`,body:`Seeking capable adventurers to ${h.objective}. Inquire with ${h.patron.name}.`,reward:`${fmt(h.gold)} gold & ${h.incentive.item}`,deadline:"Until filled",signature:h.patron.name});
+  const basicNotice=h=>({heading:"HELP WANTED",title:`${h.type} Needed`,body:`Seeking capable adventurers to ${h.objective}. Inquire with ${h.patron.name}.`,reward:`${fmt(h.gold)} gold & ${h.incentive.item}${h.bonus?`, plus ${h.bonus.item.charAt(0).toLowerCase()+h.bonus.item.slice(1)}`:""}`,deadline:"Until filled",signature:h.patron.name});
   function expand(h,btn){const b=budget(h);aiRun({prompt:prompt(h,b),fallback:fallback(h),btn,apply:x=>{h.expanded=x;commit();render()}})}
 
   /* suggest edits: plain-language request -> Claude rewrites the job (and its prep card) */
   function jobEditPrompt(h,req){const b=budget(h),sz=T.sizes;
     const cur={title:hookTitle(h),type:h.type,size:h.size,objective:h.objective,patron:{name:h.patron.name,arch:h.patron.arch,cat:h.patron.cat,quirk:h.patron.quirk},
-      worldLine:h.world.line,gold:h.gold,incentive:{item:h.incentive.item,rarity:h.incentive.rarity,kind:h.incentive.kind},complication:h.complication||null};
+      worldLine:h.world.line,gold:h.gold,incentive:{item:h.incentive.item,rarity:h.incentive.rarity,kind:h.incentive.kind},bonus:h.bonus?h.bonus.item:"",complication:h.complication||null};
     return `You are helping a DM revise a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign set around the World Tree (Yggdrasil). Tone: whimsical and strange with a hopeful heart.
 
 CURRENT JOB (JSON):
@@ -6059,7 +6068,7 @@ Context: ${hookSummary(h)}
 Guild rank of the job: ${rankName(h.rank)} (fixed). Party: ${S.partySize} characters of level ${S.partyLevel}. XP budget per encounter (2024 DMG): Low ${b.low}, Moderate ${b.mod}, High ${b.high}.
 Job types: ${Object.keys(T.jobTypes).join(", ")}.
 Sizes: ${sz.names.map(n=>`${n} = ${sz.blurb[n]}, gold ×${sz.goldMult[n]}, fight plan: ${T.fightPlan[n]}`).join("; ")}.
-Rarities: common, uncommon, rare, very rare, legendary. Incentive kinds: ${Object.keys(T.items).join(", ")}.
+Rarities: common, uncommon, rare, very rare, legendary. Incentive kinds (always something the party can hold): ${Object.keys(T.items).filter(k=>!BONUS_KINDS.includes(k)).join(", ")}. "bonus" is an optional extra intangible (a favor, access, an introduction or true information; open-ended and reusable is fine), or "" for none.
 ${h.expanded&&h.expanded.ai!==false?`CURRENT PREP CARD (JSON):\n${JSON.stringify({title:h.expanded.title,summary:h.expanded.summary,beats:h.expanded.beats,encounters:h.expanded.encounters,complication:h.expanded.complication,rewardNote:h.expanded.rewardNote,notice:h.expanded.notice})}\n`:""}
 THE DM'S REQUESTED CHANGES:
 ${req}
@@ -6076,6 +6085,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     if(+j.gold>=0&&j.gold!==""&&j.gold!=null)h.gold=Math.round(+j.gold);
     if(j.incentive)["item","rarity","kind"].forEach(k=>{if(j.incentive[k])h.incentive[k]=String(j.incentive[k])});
     if("complication" in j)h.complication=j.complication||null;
+    if("bonus" in j)h.bonus=j.bonus?{kind:h.bonus?.kind||"favor",rarity:h.bonus?.rarity||h.incentive.rarity,item:String(j.bonus)}:null;
     if(h.size!==old)h.contribution=Math.round((h.rank+1)*(T.sizes.contribution[h.size]||1));
     if(r.prep&&typeof r.prep==="object")h.expanded=Object.assign({ai:true},r.prep,{title:j.title||r.prep.title});
     else if(h.expanded&&j.title)h.expanded.title=String(j.title);
@@ -6103,7 +6113,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     d.innerHTML=`<h3 class="tog" data-act="toggle" title="Show details"><span class="chev" data-act="toggle">▸</span>${esc(hookTitle(h))}</h3>
     <div class="badges"><span class="badge t${tierOf(h.rank)}">${rankName(h.rank)}</span><span class="badge">${h.size}</span>${h.world.genre?`<span class="badge"><i>${esc(h.world.genre)}</i></span>`:`<span class="badge">${esc(h.location)}</span>`}${h.bounty?'<span class="badge gold">Bounty</span>':""}${h.final?'<span class="badge leaf">Final</span>':""}${h.expanded?'<span class="badge leaf">Prepped</span>':""}${h.done?`<span class="badge ${h.done==="success"?"leaf":"red"}">${h.done==="success"?"✓ Completed":"✗ Failed"}</span>`:""}</div>
     <div class="row">${esc(cap(h.objective))}</div>
-    <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}</div>
+    <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}${h.bonus?` <span class="muted">+ bonus</span>`:""}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
       <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
@@ -6120,7 +6130,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     ${Worlds.jobRow(h,compact)}
     <div class="row"><b>Patron:</b> ${esc(h.patron.name)}, ${esc(h.patron.arch)} <span class="muted">(${esc(h.patron.cat)})</span>, ${esc(h.patron.quirk)}${compact?"":'<span class="reroll" data-f="patron" title="Reroll patron">↻</span>'}${compact?"":patronLinks(h)}${h.giverAt?`<br><span class="muted">Find them at ${esc(Places.label(h.giverAt))}: ${esc(Places.blurb(h.giverAt))}.</span>${compact?"":'<span class="reroll" data-f="giver" title="Reroll where to find them">↻</span>'}`:""}</div>
     <div class="row"><b>Job:</b> ${esc(cap(h.objective))}${compact?"":'<span class="reroll" data-f="objective" title="Reroll job">↻</span>'}</div>
-    <div class="row"><b>Reward:</b> ${fmt(h.gold)} gp + ${esc(h.incentive.item)} <span class="muted">(${h.incentive.rarity})</span>${compact?"":'<span class="reroll" data-f="incentive" title="Reroll incentive">↻</span>'}<br><span class="muted">Guild fee: ${fmt(guildFee(h))} gp to the treasury</span></div>
+    <div class="row"><b>Reward:</b> ${fmt(h.gold)} gp + ${esc(h.incentive.item)} <span class="muted">(${h.incentive.rarity})</span>${compact?"":'<span class="reroll" data-f="incentive" title="Reroll incentive">↻</span>'}${h.bonus?`<br><b>Bonus:</b> ${esc(h.bonus.item)} <span class="muted">(${h.bonus.kind==="info"?"information":"favor"})</span>`:""}${compact?"":`<span class="reroll" data-f="bonus" title="${h.bonus?"Remove bonus":"Add a bonus favor or information"}">${h.bonus?"✕":"＋ bonus"}</span>`}<br><span class="muted">Guild fee: ${fmt(guildFee(h))} gp to the treasury</span></div>
     ${h.complication?`<div class="dm"><b>DM:</b> ${esc(h.complication)}${compact?"":'<span class="reroll" data-f="complication">↻</span>'}</div>`:""}
     ${x?expandedHTML(h,x,b):""}
     ${compact?"":`<div class="actions">
@@ -6165,7 +6175,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
      <div class="muted" style="font-size:14.5px">Budget for ${S.partySize} × lvl ${S.partyLevel}: Low ${fmt(b.low)} · Moderate ${fmt(b.mod)} · High ${fmt(b.high)} XP. ${esc(b.plan)}.</div>
      ${(x.encounters||[]).length?`<ul>${x.encounters.map(e=>`<li><b>${esc(e.name)}</b> (${esc(e.difficulty)}, ${fmt(+e.xp||0)} XP): ${esc(e.monsters)}<br><i class="muted">${esc(e.reskin||"")}</i></li>`).join("")}</ul>`:'<p class="muted">Pick monsters within the budget.</p>'}
      ${x.complication?`<div class="dm"><b>Complication:</b> ${esc(x.complication)}</div>`:""}
-     <h4>Reward</h4><p>${fmt(h.gold)} gp + ${esc(h.incentive.item)} (${h.incentive.rarity}). ${esc(x.rewardNote||"")}</p></div>`;
+     <h4>Reward</h4><p>${fmt(h.gold)} gp + ${esc(h.incentive.item)} (${h.incentive.rarity})${h.bonus?`. Bonus: ${esc(h.bonus.item)}`:""}. ${esc(x.rewardNote||"")}</p></div>`;
   }
   const noticeData=h=>h.expanded?.notice||basicNotice(h);
   function noticeWhere(h){const where=h.site?Places.label(h.site):Worlds.label(h)||(h.world?.genre?"Another world (gate assigned by the Guild)":h.location);
@@ -6183,7 +6193,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
 Where: ${h.location}${h.world.genre?` (${h.world.genre})`:""}: ${h.world.line}
 Patron: ${h.patron.name}, ${h.patron.arch} (${h.patron.cat}), ${h.patron.quirk}
 Job: ${cap(h.objective)}
-Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity}); guild fee ${fmt(guildFee(h))} gp`;
+Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus?`; bonus: ${h.bonus.item}`:""}; guild fee ${fmt(guildFee(h))} gp`;
     if(h.complication)s+=`\nDM complication: ${h.complication}`;
     if(x){s+=`\n\n${x.summary||""}\nBeats:\n${(x.beats||[]).map((t,i)=>`${i+1}. ${t}`).join("\n")}\nBudget: Low ${b.low} / Moderate ${b.mod} / High ${b.high} XP. ${b.plan}`;
       (x.encounters||[]).forEach(e=>s+=`\n- ${e.name} (${e.difficulty}, ${e.xp} XP): ${e.monsters}. ${e.reskin||""}`)}
