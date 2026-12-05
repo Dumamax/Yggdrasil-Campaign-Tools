@@ -132,8 +132,10 @@ Return ONLY JSON:
       <h2>${esc(m.name)}</h2>${sub(m)?`<div class="pc-sub">${sub(m)}</div>`:""}${dm?badges(m)+profileHTML(m,true,true):publicHTML(m)}</div></div>`}
   function publicHTML(m){return `${m.look||m.voice||m.manner?`<div class="row">${esc(cap(m.look||""))}${m.look?". ":""}${m.voice?`<i>${esc(cap(m.voice))}</i>`:""}${m.manner?`; ${esc(m.manner)}`:""}.</div>`:""}
       ${m.public?`<div class="row"><b>Known for:</b> ${esc(m.public)}</div>`:""}${m.seat?`<div class="row"><b>Council:</b> ${esc(m.seat)} Seat</div>`:""}`}
+  /* the roster editor lives in the NPCs/Members tab: go there first when Edit is pressed from a pop-up elsewhere (quests, Home, links) */
+  function editAnywhere(m){if(!document.querySelector(`.card[data-npc="${m.id}"],.card[data-member="${m.id}"]`)){UI.tab=isMember(m)?"members":m.seat?"council":"npcs";filt="all";q="";saveUI();App.render()}Roster.edit(m)}
   function openBig(m){const dm=isDM(),md=modal(bigHTML(m,dm),"pc-modal");
-    md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();Roster.edit(m)}else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
+    md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();editAnywhere(m)}else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
   /* Player View: NPCs the DM marked "Player viewable" */
   function playerSection(){const L=C.roster.filter(m=>m.shown&&m.kind!=="Active PC"&&m.kind!=="Retired PC");const d=document.createElement("section");d.className="pc-section";
     if(!L.length)return d;
