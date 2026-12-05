@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:43:44.786Z",
+ "savedAt": "2026-12-05T23:48:25.523Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1672,7 +1672,7 @@
       }
      }
     ],
-    "spellsAt": 1796513915320,
+    "spellsAt": 1796514504022,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -2745,14 +2745,14 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796514224786,
+   "at": 1796514505523,
    "since": 1796511257756,
    "tabs": {
     "home": 6,
-    "jobs": 3,
-    "shop": 5,
+    "jobs": 4,
+    "shop": 6,
     "npcs": 1,
-    "members": 4
+    "members": 5
    },
    "events": {
     "home:resize": 4,
