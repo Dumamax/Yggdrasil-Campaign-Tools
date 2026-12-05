@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:09:19.541Z",
+ "savedAt": "2026-12-05T22:15:11.995Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -571,7 +571,27 @@
    "kept": true,
    "final": true,
    "worldBlock": null,
-   "expanded": null,
+   "expanded": {
+    "ai": true,
+    "title": "Mind the Mushrooms: The Wizard's Damp Tower",
+    "summary": "Amaru Merriweather of the Council needs a long-abandoned wizard's tower in Brightmere cleared of myconid squatters before the Council's survey of the river road. The fungal tenants are more peculiar than villainous, so a clever party may bargain, but the job still ends with the tower emptied. The tower stands across a bridge, and a loaf of bread for the river spirit is simply the toll.",
+    "beats": [
+     "At the Last Lantern Post in the Rootgate, Amaru clicks their prosthetic through the briefing and hands over a sack of bridge-loaves, since the spirits at Brightmere's bridges won't let anyone pass without one.",
+     "Past the last bridge, a river spirit sniffs each loaf, grumbles about the crust, and lets the party through. The tower beyond has mushrooms sprouting from the stairs and spore-light pulsing in the windows.",
+     "Inside the tower, the myconid colony makes its stand around a ruined wizard's library, where the Sovereign's spores can be fought, bargained with, or tricked into leaving."
+    ],
+    "encounters": [],
+    "complication": null,
+    "rewardNote": "When the party returns to the Last Lantern Post with proof the tower is clear, Amaru counts out 60 gp, hands over the Wand of Pyrotechnics, and slides across a brass key tagged to a spare room kept in the party's name, which works as a safe, neutral-ground place to rest, stash gear, or hold quiet meetings whenever they're in town.",
+    "notice": {
+     "heading": "BY ORDER OF THE COUNCIL",
+     "title": "Squatters Wanted Gone (Politely, If Possible)",
+     "body": "A wizard's tower in Brightmere has acquired tenants who never signed a lease and do not appear to own shoes. The Council seeks capable Iron-rank adventurers to see them out, and the particulars will be given on acceptance. Apply in person at the Last Lantern Post, and do bring bread for the bridges, because the spirits are in no mood.",
+     "reward": "60 gp, a minor pyrotechnic wand, and a spare room in town for your trouble.",
+     "deadline": "",
+     "signature": "Amaru Merriweather, Council Liaison (click, click)"
+    }
+   },
    "giverAt": {
     "a": "rootgate",
     "p": "the Last Lantern Post"
@@ -2632,14 +2652,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796508559541,
+   "at": 1796508911995,
    "since": 1794728609411,
    "tabs": {
     "home": 27,
     "npcs": 23,
     "council": 9,
-    "bestiary": 25,
-    "jobs": 32,
+    "bestiary": 26,
+    "jobs": 33,
     "shop": 8,
     "members": 23,
     "standing": 4,
@@ -2660,7 +2680,7 @@
     "home:resize": 29,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 55,
+    "monster:open": 59,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -2668,7 +2688,7 @@
     "menu:load": 2,
     "menu:sync": 2,
     "init:start": 2,
-    "monster:paste": 7
+    "monster:paste": 10
    },
    "search": []
   },
@@ -2702,6 +2722,174 @@
   }
  },
  "monsters": [
+  {
+   "id": "4n83lt14",
+   "src": "Homebrew",
+   "name": "Gas Spore",
+   "size": "Large",
+   "type": "plant",
+   "align": "unaligned",
+   "hd": "1d10 - 4",
+   "speed": "0 ft., fly 10 ft. (hover)",
+   "immune": "poison",
+   "cimm": "blinded, deafened, frightened, paralyzed, poisoned, prone",
+   "senses": "Blindsight 30 ft. (blind beyond this radius); Passive Perception 5",
+   "notes": "The gas spore drifts slowly toward creatures and relies on its Death Burst, which is best triggered when enemies kill it in melee range or cluster around it. Story hook: a sealed cellar full of drifting spores has been mistaken for a beholder lair, and a recent victim's body is about to sprout a new generation.",
+   "ac": 5,
+   "hp": 1,
+   "cr": "1/2",
+   "xp": 100,
+   "pb": 2,
+   "init": -5,
+   "ab": [
+    5,
+    1,
+    3,
+    1,
+    1,
+    1
+   ],
+   "traits": [
+    [
+     "Death Burst",
+     "The gas spore explodes when it drops to 0 hit points. Each creature within 20 feet of it must succeed on a DC 15 Constitution saving throw or take 10 (3d6) poison damage and become infected with a disease on a failed save. Creatures immune to the poisoned condition are immune to this disease. Spores invade an infected creature's system, killing the creature in a number of hours equal to 1d12 + the creature's Constitution score, unless the disease is removed. In half that time, the creature becomes poisoned for the rest of the duration. After the creature dies, it sprouts 2d4 Tiny gas spores that grow to full size in 7 days."
+    ],
+    [
+     "Eerie Resemblance",
+     "The gas spore resembles a beholder. A creature that can see the gas spore can discern its true nature with a successful DC 15 Intelligence (Nature) check."
+    ]
+   ],
+   "actions": [
+    [
+     "Touch",
+     "Melee Weapon Attack: +0 to hit, reach 5 ft., one creature. Hit: 1 poison damage, and the creature must succeed on a DC 10 Constitution saving throw or become infected with the disease described in the Death Burst trait."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
+  {
+   "id": "im2s0lmr",
+   "src": "Homebrew",
+   "name": "Myconid Adult",
+   "size": "Medium",
+   "type": "plant",
+   "align": "lawful neutral",
+   "acn": "natural armor",
+   "hd": "4d8 + 4",
+   "speed": "20 ft.",
+   "senses": "Darkvision 120 ft.; Passive Perception 11",
+   "langs": "—",
+   "notes": "It uses Pacifying Spores on a nearby foe to stun it, then strikes with its Fist for bludgeoning and poison damage; any damage it takes alerts other myconids within 240 feet. Story hook: the party's telepathic link from Rapport Spores lets them speak with the myconids, who may need help before sunlight or intruders threaten their colony.",
+   "ac": 12,
+   "hp": 22,
+   "cr": "1/2",
+   "xp": 100,
+   "pb": 2,
+   "init": 0,
+   "ab": [
+    10,
+    10,
+    12,
+    10,
+    13,
+    7
+   ],
+   "traits": [
+    [
+     "Distress Spores",
+     "When the myconid takes damage, all other myconids within 240 feet of it can sense its pain."
+    ],
+    [
+     "Sun Sickness",
+     "While in sunlight, the myconid has disadvantage on ability checks, attack rolls, and saving throws. The myconid dies if it spends more than 1 hour in direct sunlight."
+    ]
+   ],
+   "actions": [
+    [
+     "Fist",
+     "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 5 (2d4) bludgeoning damage plus 5 (2d4) poison damage."
+    ],
+    [
+     "Pacifying Spores (3/Day)",
+     "The myconid ejects spores at one creature it can see within 5 feet of it. The target must succeed on a DC 11 Constitution saving throw or be stunned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+    ],
+    [
+     "Rapport Spores",
+     "A 20-foot radius of spores extends from the myconid. These spores can go around corners and affect only creatures with an Intelligence of 2 or higher that aren't undead, constructs, or elementals. Affected creatures can communicate telepathically with one another while they are within 30 feet of each other. The effect lasts for 1 hour."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
+  {
+   "id": "9bocxps7",
+   "src": "Homebrew",
+   "name": "Myconid Sovereign",
+   "size": "Large",
+   "type": "plant",
+   "align": "lawful neutral",
+   "acn": "natural armor",
+   "hd": "8d10 + 16",
+   "speed": "30 ft.",
+   "senses": "Darkvision 120 ft.; Passive Perception 12",
+   "notes": "It opens with Hallucination or Pacifying Spores to disable the strongest foe, then pounds with its fist while raising spore servants from fallen bodies; its Distress Spores alert nearby myconids to join the fight. Hook: the sovereign has sensed a surface-dweller's corpse trail leading into its caverns and will use Rapport Spores to bargain with, or trap, anyone who can lead it away from the sunlight.",
+   "ac": 13,
+   "hp": 60,
+   "cr": "2",
+   "xp": 450,
+   "pb": 2,
+   "init": 0,
+   "ab": [
+    12,
+    10,
+    14,
+    13,
+    15,
+    10
+   ],
+   "traits": [
+    [
+     "Distress Spores",
+     "When the myconid takes damage, all other myconids within 240 feet of it can sense its pain."
+    ],
+    [
+     "Sun Sickness",
+     "While in sunlight, the myconid has disadvantage on ability checks, attack rolls, and saving throws. The myconid dies if it spends more than 1 hour in direct sunlight."
+    ]
+   ],
+   "actions": [
+    [
+     "Multiattack",
+     "The myconid uses either its Hallucination Spores or its Pacifying Spores, then makes a fist attack."
+    ],
+    [
+     "Fist",
+     "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 8 (3d4 + 1) bludgeoning damage plus 7 (3d4) poison damage."
+    ],
+    [
+     "Animating Spores (3/Day)",
+     "The myconid targets one corpse of a humanoid or a Large or smaller beast within 5 feet of it and releases spores at the corpse. In 24 hours, the corpse rises as a spore servant. The corpse stays animated for 1d4 + 1 weeks or until destroyed, and it can't be animated again in this way."
+    ],
+    [
+     "Hallucination Spores",
+     "The myconid ejects spores at one creature it can see within 5 feet of it. The target must succeed on a DC 12 Constitution saving throw or be poisoned for 1 minute. The poisoned target is incapacitated while it hallucinates. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+    ],
+    [
+     "Pacifying Spores",
+     "The myconid ejects spores at one creature it can see within 5 feet of it. The target must succeed on a DC 12 Constitution saving throw or be stunned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the condition on itself on a success."
+    ],
+    [
+     "Rapport Spores",
+     "A 30-foot radius of spores extends from the myconid. These spores can go around corners and affect only creatures with an Intelligence of 2 or higher that aren't undead, constructs, or elementals. Affected creatures can communicate telepathically with one another while they are within 30 feet of each other. The effect lasts for 1 hour."
+    ]
+   ],
+   "bonus": [],
+   "reactions": [],
+   "legendary": []
+  },
   {
    "id": "m6kixafa",
    "src": "Homebrew",
@@ -3274,6 +3462,120 @@
   }
  ],
  "encounters": [
+  {
+   "id": "tk73lkw8",
+   "name": "The Sovereign's Salon",
+   "jobId": "p0ivlk60",
+   "groups": [
+    {
+     "mid": "s24:violet-fungus",
+     "n": 2
+    },
+    {
+     "mid": "9bocxps7",
+     "n": 1
+    },
+    {
+     "mid": "im2s0lmr",
+     "n": 3
+    },
+    {
+     "mid": "4n83lt14",
+     "n": 2
+    }
+   ],
+   "note": "The Sovereign holds court in the wizard's old library, wearing a stack of moldering spellbooks as a crown, while the violet fungi pass as overgrown potted plants that no one watered and everyone regrets.",
+   "missing": [
+    "Myconid Sovereign",
+    "3 × Myconid Adult",
+    "2 × Gas Spore"
+   ],
+   "live": {
+    "cr": [
+     {
+      "k": "s24:violet-fungus#1",
+      "mid": "s24:violet-fungus",
+      "label": "Violet Fungus 1",
+      "hp": 18,
+      "max": 18,
+      "ac": 5,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "s24:violet-fungus#2",
+      "mid": "s24:violet-fungus",
+      "label": "Violet Fungus 2",
+      "hp": 18,
+      "max": 18,
+      "ac": 5,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "9bocxps7#1",
+      "mid": "9bocxps7",
+      "label": "Myconid Sovereign",
+      "hp": 60,
+      "max": 60,
+      "ac": 13,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "im2s0lmr#1",
+      "mid": "im2s0lmr",
+      "label": "Myconid Adult 1",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "im2s0lmr#2",
+      "mid": "im2s0lmr",
+      "label": "Myconid Adult 2",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "im2s0lmr#3",
+      "mid": "im2s0lmr",
+      "label": "Myconid Adult 3",
+      "hp": 22,
+      "max": 22,
+      "ac": 12,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "4n83lt14#1",
+      "mid": "4n83lt14",
+      "label": "Gas Spore 1",
+      "hp": 1,
+      "max": 1,
+      "ac": 5,
+      "init": null,
+      "cond": []
+     },
+     {
+      "k": "4n83lt14#2",
+      "mid": "4n83lt14",
+      "label": "Gas Spore 2",
+      "hp": 1,
+      "max": 1,
+      "ac": 5,
+      "init": null,
+      "cond": []
+     }
+    ],
+    "round": 1
+   }
+  },
   {
    "id": "f82zjgk1",
    "name": "Wardens of the Sealed Door",
