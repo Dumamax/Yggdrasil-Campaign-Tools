@@ -31,7 +31,7 @@ const App=(()=>{
   function playerRoster(){const L=Roster.sorted().filter(m=>m.status!=="Left");if(!L.length)return "";
     return `<div class="pr pr-sheet"><h1>Members</h1><div class="prsub">${rankName(S.tierRank)}</div><table>${L.map(m=>`<tr><td class="nm">${esc(m.name)}</td><td>${esc(m.kind==="Active PC"?"Adventurer":m.kind==="Retired PC"?"Retired adventurer":m.kind==="Hired NPC"?(m.role||"Staff"):m.kind)}${m.level?` · level ${m.level}`:""}</td><td>${esc(m.ancestry||"")}</td></tr>`).join("")}</table></div>`}
   function renderPlayer(){const el=$("#tab-p");
-    const P={"p-board":()=>Jobs.noticesPrintHTML()||none("No notices are posted right now. Check back soon."),
+    const P={"p-board":()=>(Jobs.noticesPrintHTML()||none("No notices are posted right now. Check back soon."))+Jobs.acceptedHTML(),
       "p-party":()=>"",
       "p-guild":()=>`<div class="seg pv-sub">${[["hall","Our Guild"],["ledger","Builder's Ledger"]].map(([k,l])=>`<button class="btn${(UI.pGuild||"hall")===k?" on":""}" data-pguild="${k}">${l}</button>`).join("")}</div>`+((UI.pGuild||"hall")==="ledger"?Upgrades.ledgerHTML(false,true):Standing.printHTML({ladder:true})+playerRoster()+(Upgrades.cardsHTML()?`<h2 class="pv-h">The Hall</h2>${Upgrades.cardsHTML()}`:"")),
       "p-council":()=>`<div class="seg pv-sub">${[["people","Notable Figures"],["council","The Council"]].map(([k,l])=>`<button class="btn${(UI.pNpc||"people")===k?" on":""}" data-pnpc="${k}">${l}</button>`).join("")}</div>`+((UI.pNpc||"people")==="council"?NPCs.councilHTML()||none("The Council hasn't published its roll yet."):""),

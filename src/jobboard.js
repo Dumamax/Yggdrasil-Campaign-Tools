@@ -34,6 +34,12 @@ const Jobs=(()=>{
     const own=(T.patrons[p.cat].archetypes[p.arch]||[]).filter(k=>BONUS_KINDS.includes(k)),kind=pick(own.length?own:BONUS_KINDS);
     const L=(T.items[kind]||{})[ladder[rar]];return L&&L.length?{kind,rarity:ladder[rar],item:pickFresh(L,"item:"+kind+":"+ladder[rar])}:null}
   const bonusTxt=h=>h.bonus?` + ${h.bonus.item}`:"";
+  /* open notices: anyone may take the job, the notice shows the job site; closed ("by arrangement"): apply with the patron, details on acceptance,
+     and once the party accepts, the notice comes off the board (h.accepted). Odds of open by type; any job can be flipped. */
+  const OPEN_ODDS={Hunt:.85,Extermination:.85,Investigation:.3,"World Crisis":.3,Rescue:.15};
+  const rollOpen=type=>Math.random()<(S.openOdds?.[type]??OPEN_ODDS[type]??.05);
+  const isOpenJob=h=>h.open??(h.type==="Hunt"||h.type==="Extermination");
+  const onBoard=h=>h.final&&!h.done&&!(h.accepted&&!isOpenJob(h));
   function rollGold(r,size,p){const base=T.goldBaseByLevel[recLevel(r)]||100;
     const g=base*(T.sizes.goldMult[size]||1)*(T.patrons[p.cat].wealth||1)*(0.75+Math.random()*0.5);return g<20?Math.round(g):Math.round(g/5)*5}
   const guildFee=h=>Math.round(h.gold*S.feePct/100);
@@ -49,7 +55,7 @@ const Jobs=(()=>{
     const job={id:uid(),bounty,rank:r,type,size,location:loc,world,patron:p,
       objective:fillTpl(pickFresh(T.objectives[type],"obj:"+type),world.genre?genreData(world.genre):T.locales[loc]),incentive:rollIncentive(r,size,p),bonus:rollBonus(r,size,p),gold,
       complication:Math.random()*100<S.jobComp?pickFresh(T.complications,"jcomp"):null,
-      contribution:Math.round((r+1)*(T.sizes.contribution[size]||1)),kept:false,final:false,worldBlock:null,expanded:null,title:null,giverAt:null,site:null};job.giverAt=Places.giver(job);job.site=Places.site(job);return job;
+      contribution:Math.round((r+1)*(T.sizes.contribution[size]||1)),kept:false,final:false,worldBlock:null,expanded:null,title:null,giverAt:null,site:null,open:rollOpen(type),accepted:false};job.giverAt=Places.giver(job);job.site=Places.site(job);return job;
   }
   function rerollField(h,f){
     if(f==="bonus"){h.bonus=h.bonus?null:rollBonus(h.rank,h.size,h.patron,true);return}
@@ -95,7 +101,7 @@ Return ONLY JSON with this shape:
  "encounters": [2 or 3 example builds: {"name": string, "difficulty": "Low"|"Moderate"|"High", "monsters": "e.g. 2 × Gnoll (CR 1/2), 1 × Hyena", "xp": total XP number, "reskin": one sentence reskinning to the world's genre}],
  "complication": ${h.complication?"one-sentence way the complication shows up":"null"},
  "rewardNote": one sentence on how/when the reward is delivered,
- "notice": {"heading": e.g. "BY ORDER OF" or "HELP WANTED" or "BOUNTY", "title": short in-world title, "body": 2-4 sentences written in-world by the patron (their voice and quirk), no DM secrets, "reward": short in-world reward line, "deadline": short in-world deadline or "Until filled", "signature": how the patron signs}}
+ "notice" (${isOpenJob(h)?"an OPEN notice: anyone may take the job, so it may say where the trouble is":"a BY-ARRANGEMENT notice: the party must apply with the patron, so don't reveal the exact job site; hint that details come on acceptance"}): {"heading": e.g. "BY ORDER OF" or "HELP WANTED" or "BOUNTY", "title": short in-world title, "body": 2-4 sentences written in-world by the patron (their voice and quirk), no DM secrets, "reward": short in-world reward line, "deadline": short in-world deadline or "Until filled", "signature": how the patron signs}}
 Make the world feel coherent: treat its quirk as a grounded, everyday fact of life there and let it touch the job where natural. Use real official monster names, keep each build's XP within the budget for its difficulty.`}
   function fallback(h){return {ai:false,title:`${h.type}: ${h.patron.arch}`,summary:`${h.patron.name} needs the party to ${h.objective}.`,
     beats:[`Meet ${h.patron.name} (${h.patron.quirk}).`,`Travel to ${h.location.toLowerCase()} and ${h.objective}.`,`Return for payment${h.complication?", once the complication surfaces":""}.`],
@@ -106,7 +112,7 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
   /* suggest edits: plain-language request -> Claude rewrites the job (and its prep card) */
   function jobEditPrompt(h,req){const b=budget(h),sz=T.sizes;
     const cur={title:hookTitle(h),type:h.type,size:h.size,objective:h.objective,patron:{name:h.patron.name,arch:h.patron.arch,cat:h.patron.cat,quirk:h.patron.quirk},
-      worldLine:h.world.line,gold:h.gold,incentive:{item:h.incentive.item,rarity:h.incentive.rarity,kind:h.incentive.kind},bonus:h.bonus?h.bonus.item:"",complication:h.complication||null};
+      worldLine:h.world.line,open:isOpenJob(h),gold:h.gold,incentive:{item:h.incentive.item,rarity:h.incentive.rarity,kind:h.incentive.kind},bonus:h.bonus?h.bonus.item:"",complication:h.complication||null};
     return `You are helping a DM revise a D&D 5e (2024 rules preferred, 2014 monsters allowed) job for a guild campaign set around the World Tree (Yggdrasil). Tone: whimsical and strange with a hopeful heart.
 
 CURRENT JOB (JSON):
@@ -115,7 +121,7 @@ Context: ${hookSummary(h)}
 Guild rank of the job: ${rankName(h.rank)} (fixed). Party: ${S.partySize} characters of level ${S.partyLevel}. XP budget per encounter (2024 DMG): Low ${b.low}, Moderate ${b.mod}, High ${b.high}.
 Job types: ${Object.keys(T.jobTypes).join(", ")}.
 Sizes: ${sz.names.map(n=>`${n} = ${sz.blurb[n]}, gold ×${sz.goldMult[n]}, fight plan: ${T.fightPlan[n]}`).join("; ")}.
-Rarities: common, uncommon, rare, very rare, legendary. Incentive kinds (always something the party can hold): ${Object.keys(T.items).filter(k=>!BONUS_KINDS.includes(k)).join(", ")}. "bonus" is an optional extra intangible (a favor, access, an introduction or true information; open-ended and reusable is fine), or "" for none.
+"open": true = an open notice anyone may take (shows the job site); false = by arrangement with the patron (one party at a time, details on acceptance). Rarities: common, uncommon, rare, very rare, legendary. Incentive kinds (always something the party can hold): ${Object.keys(T.items).filter(k=>!BONUS_KINDS.includes(k)).join(", ")}. "bonus" is an optional extra intangible (a favor, access, an introduction or true information; open-ended and reusable is fine), or "" for none.
 ${h.expanded&&h.expanded.ai!==false?`CURRENT PREP CARD (JSON):\n${JSON.stringify({title:h.expanded.title,summary:h.expanded.summary,beats:h.expanded.beats,encounters:h.expanded.encounters,complication:h.expanded.complication,rewardNote:h.expanded.rewardNote,notice:h.expanded.notice})}\n`:""}
 THE DM'S REQUESTED CHANGES:
 ${req}
@@ -132,6 +138,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     if(+j.gold>=0&&j.gold!==""&&j.gold!=null)h.gold=Math.round(+j.gold);
     if(j.incentive)["item","rarity","kind"].forEach(k=>{if(j.incentive[k])h.incentive[k]=String(j.incentive[k])});
     if("complication" in j)h.complication=j.complication||null;
+    if(typeof j.open==="boolean")h.open=j.open;
     if("bonus" in j)h.bonus=j.bonus?{kind:h.bonus?.kind||"favor",rarity:h.bonus?.rarity||h.incentive.rarity,item:String(j.bonus)}:null;
     if(h.size!==old)h.contribution=Math.round((h.rank+1)*(T.sizes.contribution[h.size]||1));
     if(r.prep&&typeof r.prep==="object")h.expanded=Object.assign({ai:true},r.prep,{title:j.title||r.prep.title});
@@ -158,18 +165,18 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
   function closedCard(h){
     const d=document.createElement("div");d.className="card closed"+(h.final?" final":h.kept?" kept":"");d.dataset.job=h.id;
     d.innerHTML=`<h3 class="tog" data-act="toggle" title="Show details"><span class="chev" data-act="toggle">▸</span>${esc(hookTitle(h))}</h3>
-    <div class="badges"><span class="badge t${tierOf(h.rank)}">${rankName(h.rank)}</span><span class="badge">${h.size}</span>${h.world.genre?`<span class="badge"><i>${esc(h.world.genre)}</i></span>`:`<span class="badge">${esc(h.location)}</span>`}${h.bounty?'<span class="badge gold">Bounty</span>':""}${h.final?'<span class="badge leaf">Final</span>':""}${h.expanded?'<span class="badge leaf">Prepped</span>':""}${h.done?`<span class="badge ${h.done==="success"?"leaf":"red"}">${h.done==="success"?"✓ Completed":"✗ Failed"}</span>`:""}</div>
+    <div class="badges"><span class="badge t${tierOf(h.rank)}">${rankName(h.rank)}</span><span class="badge">${h.size}</span>${h.world.genre?`<span class="badge"><i>${esc(h.world.genre)}</i></span>`:`<span class="badge">${esc(h.location)}</span>`}${h.bounty?'<span class="badge gold">Bounty</span>':""}<span class="badge open-tog" data-act="opentog" title="Open: anyone may take it and the notice shows the job site. By arrangement: apply with the patron; comes off the board once accepted. Click to switch.">${isOpenJob(h)?"Open notice":"By arrangement"}</span>${h.accepted&&!isOpenJob(h)?'<span class="badge gold">Accepted</span>':""}${h.final?'<span class="badge leaf">Final</span>':""}${h.expanded?'<span class="badge leaf">Prepped</span>':""}${h.done?`<span class="badge ${h.done==="success"?"leaf":"red"}">${h.done==="success"?"✓ Completed":"✗ Failed"}</span>`:""}</div>
     <div class="row">${esc(cap(h.objective))}</div>
     <div class="row muted">${esc(h.patron.name)} · <span style="color:var(--gold)">${fmt(h.gold)} gp</span> + ${esc(h.incentive.item)}${h.bonus?` <span class="muted">+ bonus</span>`:""}</div>
     <div class="actions"><button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button><button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="expand">${h.expanded?"Re-expand":"Expand"} with prep card</button><button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`;
     d.addEventListener("click",ev=>onCardClick(h,ev));return d}
   function dmCard(h,compact){
     if(!compact&&!isOpen(h))return closedCard(h);
     const d=document.createElement("div");d.className="card"+(h.final?" final":h.kept?" kept":"");d.dataset.job=h.id;
     const b=budget(h),t=tierOf(h.rank),x=h.expanded,wb=h.worldBlock;
     d.innerHTML=`<h3${compact?"":' class="tog" data-act="toggle" title="Collapse"'}>${compact?"":'<span class="chev" data-act="toggle">▾</span>'}${esc(hookTitle(h))}</h3>
-    <div class="badges"><span class="badge t${t}">${rankName(h.rank)}</span><span class="badge">${h.size} · ${esc(T.sizes.blurb[h.size]||"")}</span><span class="badge">Rec. lvl ${recLevel(h.rank)}</span><span class="badge">+${Standing.jobPts(h)} ${esc(Standing.short())}</span>${h.done?`<span class="badge ${h.done==="success"?"leaf":"red"}">${h.done==="success"?"✓ Completed":"✗ Failed"}</span>`:""}${h.bounty?'<span class="badge gold">Bounty +20%</span>':""}${h.final?'<span class="badge leaf">Final</span>':""}</div>
+    <div class="badges"><span class="badge t${t}">${rankName(h.rank)}</span><span class="badge">${h.size} · ${esc(T.sizes.blurb[h.size]||"")}</span><span class="badge">Rec. lvl ${recLevel(h.rank)}</span><span class="badge">+${Standing.jobPts(h)} ${esc(Standing.short())}</span>${h.done?`<span class="badge ${h.done==="success"?"leaf":"red"}">${h.done==="success"?"✓ Completed":"✗ Failed"}</span>`:""}${h.bounty?'<span class="badge gold">Bounty +20%</span>':""}<span class="badge open-tog" data-act="opentog" title="Open: anyone may take it and the notice shows the job site. By arrangement: apply with the patron; comes off the board once accepted. Click to switch.">${isOpenJob(h)?"Open notice":"By arrangement"}</span>${h.accepted&&!isOpenJob(h)?'<span class="badge gold">Accepted</span>':""}${h.final?'<span class="badge leaf">Final</span>':""}</div>
     <div class="row"><b>Where:</b> ${esc(h.location)}${h.world.genre?` · <i>${esc(h.world.genre)}</i>`:""}${compact?"":'<span class="reroll" data-f="world" title="Reroll world">↻</span>'}<br>${esc(h.world.line)}
       ${h.world.genre&&!compact?`<span class="reroll" data-act="wb">${wb?"hide details":"＋ world details"}</span>`:""}</div>
     ${wb?`<div class="worldblock">${esc(wb.magic)}. Local power: ${esc(wb.faction)}. Threat: ${esc(wb.threat)}.</div>`:""}
@@ -184,7 +191,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       <button class="btn small primary" data-act="expand">${x?"Re-expand":"Expand"}</button>
       <button class="btn small" data-act="keep">${h.kept?"★ Kept":"☆ Keep"}</button>
       <button class="btn small" data-act="final">${h.final?"✓ Final":"Mark final"}</button>
-      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
+      <span class="act-end">${moreMenu(`${h.done?`<button class="btn small ghost" data-act="reopen">↺ Reopen job (removes its points)</button>`:`${h.final&&!isOpenJob(h)?`<button class="btn small ghost" data-act="accept">${h.accepted?"↺ Back on the board":"✓ Accepted by the party (takes the notice down)"}</button>`:""}<button class="btn small ghost" data-act="complete">✓ Completed (+${Standing.jobPts(h)} ${esc(Standing.short())})</button><button class="btn small ghost" data-act="failed">✗ Failed</button>`}<button class="btn small ghost" data-act="paid">Paid → treasury (+${fmt(guildFee(h))} gp)</button><button class="btn small ghost" data-act="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-act="reroll">↻ Reroll job</button><button class="btn small ghost" data-act="copy">Copy as text</button><button class="btn small ghost danger" data-act="del">✕ Delete</button>`)}</span></div>`}`;
     if(!compact&&x&&x.prompt)d.querySelector(".actions").appendChild(aiButtons(x,r=>{h.expanded=r;commit();render()}));
     d.addEventListener("click",ev=>onCardClick(h,ev));d.addEventListener("change",ev=>onCardChange(h,ev));
     return d;
@@ -197,6 +204,8 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       else if(a==="wb")h.worldBlock=h.worldBlock?null:rollWorldBlock();
       else if(a==="expand"){if(!isOpen(h)){setOpen(h,true);render();expand(h,$(`[data-job="${h.id}"] [data-act="expand"]`));return}expand(h,ev.target);return}
       else if(a==="keep")h.kept=!h.kept;
+      else if(a==="opentog"){h.open=!isOpenJob(h);toast(h.open?"Open notice: anyone may take it; the notice shows the job site":"By arrangement: apply with the patron; details on acceptance")}
+      else if(a==="accept")h.accepted=!h.accepted;
       else if(a==="final"){h.final=!h.final;if(h.final){h.kept=true;const w=Worlds.forJob(h);NPCs.fromPatron(h,true);if(w)setTimeout(()=>toast(`World: ${w.name}, through ${w.gate}`),0)}}
       else if(a==="savenpc")NPCs.fromPatron(h);
       else if(a==="pguild"){const m=NPCs.fromPatron(h,true);if(NPCs.isMember(m)){toast(`${m.name} is already in the guild`);return}NPCs.addToGuild(m);return}
@@ -226,17 +235,19 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
   }
   const noticeData=h=>h.expanded?.notice||basicNotice(h);
   function noticeWhere(h){const where=h.site?Places.label(h.site):Worlds.label(h)||(h.world?.genre?"Another world (gate assigned by the Guild)":h.location);
-    return `<div class="nwhere">${h.giverAt?`<div>Ask for ${esc(h.patron.name)} at ${esc(Places.label(h.giverAt))}.</div>`:""}<div>Where: ${esc(where)}</div></div>`}
+    const giver=h.giverAt?`${esc(h.patron.name)}, ${esc(Places.label(h.giverAt))}`:esc(h.patron.name);
+    if(isOpenJob(h)||h.accepted)return `<div class="nwhere"><div><b>Job site:</b> ${esc(where)}</div><div><b>${h.accepted&&!isOpenJob(h)?"Contact:":"Questions?"}</b> ${h.accepted&&!isOpenJob(h)?giver:`Find ${giver}.`}</div></div>`;
+    return `<div class="nwhere"><div><b>Apply in person:</b> ${giver}</div><div>Details given on acceptance.</div></div>`}
   function noticeHTML(h,rot){const n=noticeData(h);
     return `<div class="notice" style="--rot:${rot||0}deg"><div class="nhead">${esc(n.heading)}</div><div class="ntitle">${esc(n.title)}</div><div class="nbody">${esc(n.body)}</div><hr class="nrule">
       ${noticeWhere(h)}<div class="nreward">Reward: ${esc(n.reward)}</div><div class="nfoot"><span>${esc(n.deadline)}</span><span>Rank: ${rankName(h.rank)} or above</span></div>
-      <div class="sig">~ ${esc(n.signature)}</div><div class="stamp">${TIERS[tierOf(h.rank)].toUpperCase()}<br>TIER</div></div>`}
+      <div class="sig">~ ${esc(n.signature)}</div><div class="stamp">${h.accepted&&!isOpenJob(h)?"TAKEN":`${TIERS[tierOf(h.rank)].toUpperCase()}<br>TIER`}</div></div>`}
   function noticeCard(h,i){const n=noticeData(h),w=document.createElement("div");w.className="notice-wrap";
     w.innerHTML=noticeHTML(h,((i*37)%7-3)*0.6)+`<div class="actions">${h.expanded?"":'<span class="muted" style="font-size:14px">Basic notice. Expand in DM view for a written one.</span>'}<button class="btn small" data-act="copyn">Copy notice text</button></div>`;
     w.querySelector('[data-act="copyn"]').onclick=()=>copyText(`${n.heading}\n${n.title}\n\n${n.body}\n\nReward: ${n.reward}\n${n.deadline} · Rank: ${rankName(h.rank)} or above\n~ ${n.signature}`);
     return w}
   function cardText(h){const x=h.expanded,b=budget(h);
-    let s=`${hookTitle(h)} [${rankName(h.rank)} · ${h.size} · rec. lvl ${recLevel(h.rank)} · +${Standing.jobPts(h)} ${Standing.short()}]
+    let s=`${hookTitle(h)} [${rankName(h.rank)} · ${h.size} · rec. lvl ${recLevel(h.rank)} · +${Standing.jobPts(h)} ${Standing.short()} · ${isOpenJob(h)?"open notice":"by arrangement"}${h.accepted&&!isOpenJob(h)?", accepted":""}]
 Where: ${h.location}${h.world.genre?` (${h.world.genre})`:""}: ${h.world.line}
 Patron: ${h.patron.name}, ${h.patron.arch} (${h.patron.cat}), ${h.patron.quirk}
 Job: ${cap(h.objective)}
@@ -245,7 +256,9 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
     if(x){s+=`\n\n${x.summary||""}\nBeats:\n${(x.beats||[]).map((t,i)=>`${i+1}. ${t}`).join("\n")}\nBudget: Low ${b.low} / Moderate ${b.mod} / High ${b.high} XP. ${b.plan}`;
       (x.encounters||[]).forEach(e=>s+=`\n- ${e.name} (${e.difficulty}, ${e.xp} XP): ${e.monsters}. ${e.reskin||""}`)}
     return s}
-  function noticesPrintHTML(){const f=C.jobs.filter(h=>h.final&&!h.done);if(!f.length)return "";
+  function acceptedHTML(){const f=C.jobs.filter(h=>h.final&&!h.done&&h.accepted&&!isOpenJob(h));if(!f.length)return "";
+    return `<h2 class="pv-h">Our guild's quests</h2><div class="pr-notices">${f.map(h=>`<div class="pr-notice accepted">${noticeHTML(h,0)}</div>`).join("")}</div>`}
+  function noticesPrintHTML(){const f=C.jobs.filter(onBoard);if(!f.length)return "";
     return `<div class="pr-notices">${f.map(h=>`<div class="pr-notice">${noticeHTML(h,0)}</div>`).join("")}</div>`}
   const PRINT_CSS=NOTICE_CSS+`.pr-notices{display:grid;grid-template-columns:1fr;gap:24px;max-width:640px;margin:0 auto}.pr-notice{break-inside:avoid;page-break-inside:avoid;padding-top:12px}.notice{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
 
@@ -264,5 +277,5 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
     $("#vDM").onclick=()=>{UI.jobView="dm";saveUI();initControls();render()};
     $("#vNotice").onclick=()=>{UI.jobView="notice";saveUI();initControls();render()};
   }
-  return {reloadTables,render,initControls,bind,dmCard,hookTitle,setOpen,budget,noticesPrintHTML,PRINT_CSS,genName,rollGenre,tables:()=>T};
+  return {reloadTables,render,initControls,bind,dmCard,hookTitle,setOpen,budget,noticesPrintHTML,acceptedHTML,isOpenJob,PRINT_CSS,genName,rollGenre,tables:()=>T};
 })();

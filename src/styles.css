@@ -680,3 +680,6 @@ body.mobile .enc-head{flex-wrap:wrap}
 body.mobile .progbar span{padding:0 12px;font-size:12px}
 .init-in.need{border-color:var(--gold);background:#3a2e18}
 .init-top{flex-wrap:wrap}.init-top b{white-space:nowrap}
+
+.badge.open-tog{cursor:pointer;border-style:dashed}.badge.open-tog:hover{color:var(--gold)}
+.nwhere b{font-style:normal}
