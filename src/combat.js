@@ -157,11 +157,11 @@ const Combat=(()=>{
       ${book.length&&!edit?`<details class="cb-book"><summary>Spellbook: ${book.length} more not prepared today</summary>${book.map(([e,i])=>{const sp=spellOf(e);return `<div class="cb-sp"><button class="cb-spn" data-c="spell" data-v="${i}">${esc(sp?.name||e.name||"?")} <span class="muted">${sp?(sp.lvl?ORD[sp.lvl]+" level":"cantrip"):""}</span></button></div>`}).join("")}</details>`:""}
       ${found(m).length&&!edit?`<p class="cb-hint">Spells mentioned on the sheet: ${found(m).map(x=>`<button class="btn small" data-c="addfound" data-v="${x.id}">＋ ${esc(x.name)}</button>`).join(" ")} <button class="btn small ghost" data-c="addfound" data-v="*">Add all</button></p>`:""}</section>`}
   /* full spell list for the character card (PCs.bigHTML): everything on the list, grouped by level, tap to read */
-  function listHTML(m){if(!m)return "";const L=spells(m),T=casterType(m);if(!L.length&&!P(m).spell?.ab)return "";if(!SP&&L.length)load().catch(()=>{});
+  function listHTML(m,rm){if(!m)return "";const L=spells(m),T=casterType(m);if(!L.length&&!P(m).spell?.ab)return "";if(!SP&&L.length)load().catch(()=>{});
     const g={};L.forEach((e,i)=>{const sp=spellOf(e),l=sp?sp.lvl:-1;(g[l]=g[l]||[]).push([e,i,sp])});
     const tag=(e,sp)=>[e.always?"★ always prepared":"",T!=="known"&&sp&&sp.lvl>0&&!freeE(e)?(e.prep!==false?"prepared":T==="book"?"in spellbook":"not prepared"):"",e.use?useLabel(m,e.use):""].filter(Boolean).join(" · ");
-    return `<section class="pc-spells" data-splist="${m.id}"><h3>${T==="book"?"Spellbook":T==="prep"?"Spells":"Spells known"}${T!=="known"&&prepMax(m)?` <span class="muted">(${prepCount(m)}/${prepMax(m)} prepared)</span>`:""}</h3>
-      ${L.length?Object.keys(g).sort((a,b)=>a-b).map(l=>`<h4>${l==-1?"Loading…":l==0?"Cantrips":ORD[l]+" level"}</h4><div class="pc-splist">${g[l].map(([e,i,sp])=>`<button class="pc-sp${T!=="known"&&sp&&sp.lvl>0&&e.prep===false&&!freeE(e)?" off":""}" data-spinfo="${i}">${esc(sp?.name||e.name||"…")}${sp?.conc?' <i class="cb-tag">C</i>':""}${sp?.rit?' <i class="cb-tag">R</i>':""}${tag(e,sp||{})?`<small>${esc(tag(e,sp||{}))}</small>`:""}</button>`).join("")}</div>`).join("")
+    return `<section class="pc-spells" data-splist="${m.id}"${rm?' data-sprmlist="1"':""}><h3>${T==="book"?"Spellbook":T==="prep"?"Spells":"Spells known"}${T!=="known"&&prepMax(m)?` <span class="muted">(${prepCount(m)}/${prepMax(m)} prepared)</span>`:""}</h3>
+      ${L.length?Object.keys(g).sort((a,b)=>a-b).map(l=>`<h4>${l==-1?"Loading…":l==0?"Cantrips":ORD[l]+" level"}</h4><div class="pc-splist">${g[l].map(([e,i,sp])=>`<button class="pc-sp${T!=="known"&&sp&&sp.lvl>0&&e.prep===false&&!freeE(e)?" off":""}" data-spinfo="${i}">${esc(sp?.name||e.name||"…")}${sp?.conc?' <i class="cb-tag">C</i>':""}${sp?.rit?' <i class="cb-tag">R</i>':""}${tag(e,sp||{})?`<small>${esc(tag(e,sp||{}))}</small>`:""}</button>${rm?`<button class="pc-sprm" data-sprm="${i}" title="Remove ${esc(sp?.name||e.name||"")}" aria-label="Remove">✕</button>`:""}`).join("")}</div>`).join("")
         :'<p class="muted">No spells on the list yet: add them on the ⚔ Combat sheet.</p>'}</section>`}
   /* daily preparation: tick today's spells (from the spellbook, or the whole class list), ★ marks always-prepared ones */
   async function prepModal(m){try{await load()}catch(e){return toast(e.message)}const T=casterType(m),C0=clsOf(m),Cls=C0[0].toUpperCase()+C0.slice(1),ml=maxLv(m)||1,ed=edPref(m);let q="";
@@ -216,7 +216,7 @@ const Combat=(()=>{
       else if(a==="rest")longRest(mm);else if(a==="srest")shortRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
     return h}
   function unmountGone(){hosts.forEach(h=>{if(!h.el.isConnected)hosts.delete(h)})}
-  function refresh(){document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
+  function refresh(){document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m,!!el.dataset.sprmlist)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
 
   /* pickers / modals */
   function condInfo(c){const d=CO[c];if(!d&&!SP)load().then(()=>condInfo(c)).catch(e=>toast(e.message));
