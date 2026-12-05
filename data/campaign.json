@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:52:19.019Z",
+ "savedAt": "2026-12-05T23:07:22.290Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1572,7 +1572,7 @@
    "ancestry": "goliath",
    "genre": "Tree-born",
    "occupation": "Adventurer",
-   "title": "Thieves' guild",
+   "title": "Thieves' guild fixer",
    "connection": "Patron",
    "archetype": "Sneak",
    "level": 4,
@@ -1603,7 +1603,7 @@
    "ancestry": "tiefling",
    "genre": "High fantasy",
    "occupation": "Adventurer",
-   "title": "Cartographers' guild",
+   "title": "Cartographers' guild surveyor",
    "connection": "Patron",
    "archetype": "Controller",
    "level": 9,
@@ -1760,7 +1760,7 @@
    "ancestry": "gnome",
    "genre": "High fantasy",
    "occupation": "Official",
-   "title": "Tier-mandated order",
+   "title": "Council officer (delivers tier mandates)",
    "connection": "Patron",
    "archetype": "Sneak",
    "level": 2,
@@ -2517,16 +2517,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796511139019,
+   "at": 1796512042290,
    "since": 1794728609411,
    "tabs": {
-    "home": 29,
+    "home": 30,
     "npcs": 25,
     "council": 10,
-    "bestiary": 33,
+    "bestiary": 34,
     "jobs": 39,
     "shop": 8,
-    "members": 24,
+    "members": 25,
     "standing": 4,
     "market": 3,
     "maps": 9,
