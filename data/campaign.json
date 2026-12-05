@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:11:16.866Z",
+ "savedAt": "2026-12-05T23:12:01.668Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1357,28 +1357,8 @@
     "features": "Mage Armor usually up: AC 15 (12 without)\nArcane Ward (1/long rest to create): 9 HP, absorbs damage first; Abjuration spell with a slot refills 2x slot level, or Bonus Action spend a slot to refill\nShield: reaction +5 AC, free 1/long rest\nArcane Recovery: regain 2 levels of slots on a short rest, 1/long rest\nAlert: can swap initiative with a willing ally\nHeroic Inspiration after every long rest",
     "portrait": "ghimg:5468ae37bd24b05c3a4158f0.jpg",
     "body": "ghimg:2ac8f55477e3705673b35c72.webp",
-    "spells": [
-     {
-      "id": "s24:fire-bolt"
-     },
-     {
-      "id": "s24:mage-armor",
-      "prep": true,
-      "always": 0
-     },
-     {
-      "id": "s24:ray-of-frost"
-     },
-     {
-      "id": "s24:shield",
-      "use": {
-       "n": 1,
-       "rest": "long",
-       "mana": true
-      }
-     }
-    ],
-    "spellsAt": 1796505230794
+    "spells": [],
+    "spellsAt": 1796512320164
    }
   },
   {
@@ -2541,7 +2521,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796512276866,
+   "at": 1796512321668,
    "since": 1794728609411,
    "tabs": {
     "home": 30,
