@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T03:35:08.184Z",
+ "savedAt": "2026-12-05T03:45:25.550Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -81,7 +81,7 @@
     "arch": "Exiled heir",
     "name": "Anselm Nasser",
     "quirk": "has clearly been crying and insists they haven't",
-    "npcId": "514mu20y"
+    "npcId": "t3sflrvw"
    },
    "objective": "track the giant crocodile to its den near a sunken library and put an end to it",
    "incentive": {
@@ -93,7 +93,7 @@
    "complication": null,
    "contribution": 1,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -134,7 +134,7 @@
     "arch": "Thieves' guild",
     "name": "Grubb",
     "quirk": "keeps checking a pocket watch that has no hands",
-    "npcId": "nk4azhtn"
+    "npcId": "o3dqh6q7"
    },
    "objective": "discover what's buried under a warehouse by the root docks",
    "incentive": {
@@ -146,7 +146,7 @@
    "complication": null,
    "contribution": 1,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -179,7 +179,7 @@
     "arch": "Cartographers' guild",
     "name": "Gorm Crane",
     "quirk": "owes money to someone in the room",
-    "npcId": "4jn4jlkq"
+    "npcId": "s714cx2d"
    },
    "objective": "bring back a cartload of frost-thistle before the season ends",
    "incentive": {
@@ -191,7 +191,7 @@
    "complication": "A storm, festival, or eclipse changes everything on the day.",
    "contribution": 3,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -199,7 +199,8 @@
     "p": "the Apprentice Hostel"
    },
    "site": null,
-   "bonus": null
+   "bonus": null,
+   "worldId": "gc9hy2w6"
   },
   {
    "id": "t4v72fnl",
@@ -217,7 +218,7 @@
     "arch": "Iron seat clerk",
     "name": "Dashiell Mistral",
     "quirk": "is suspicious of anyone taller than them",
-    "npcId": "cprhj5rh"
+    "npcId": "fn9osgin"
    },
    "objective": "collect a debt of a bag of very angry seeds from a burned-out manor",
    "incentive": {
@@ -229,7 +230,7 @@
    "complication": "The patron is lying about what the job really is.",
    "contribution": 3,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -262,7 +263,7 @@
     "arch": "Bookseller",
     "name": "Brother Amsel",
     "quirk": "only speaks in questions",
-    "npcId": "nsoa4kf0"
+    "npcId": "5o8vlrvb"
    },
    "objective": "guard a shipment of a crate of unstable alchemy bound for the bazaar's night market",
    "incentive": {
@@ -274,7 +275,7 @@
    "complication": null,
    "contribution": 1,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -302,7 +303,7 @@
     "arch": "Jeweler",
     "name": "Desmond Lightfoot",
     "quirk": "keeps checking over their shoulder",
-    "npcId": "wg0adrbg"
+    "npcId": "8gznj2wp"
    },
    "objective": "track down the rogue iron golem in the dome colony (session one), then capture it alive (session two)",
    "incentive": {
@@ -314,7 +315,7 @@
    "complication": "Language barrier: the CCV handles coins, not conversations.",
    "contribution": 3,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -334,7 +335,8 @@
     "kind": "favor",
     "rarity": "uncommon",
     "item": "A standing discount with the patron"
-   }
+   },
+   "worldId": "k4ia6eeq"
   },
   {
    "id": "blv57yvn",
@@ -352,7 +354,7 @@
     "arch": "Alchemist",
     "name": "Old Hobb",
     "quirk": "talks to their hat",
-    "npcId": "ljkz6t2z"
+    "npcId": "2psfp5e8"
    },
    "objective": "find an Iron Quarter landlord, last seen near a sealed heartwood chamber",
    "incentive": {
@@ -364,7 +366,7 @@
    "complication": null,
    "contribution": 1,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -401,7 +403,7 @@
     "arch": "Tier-mandated order",
     "name": "Amaru Merriweather",
     "quirk": "has a prosthetic that clicks when they're nervous",
-    "npcId": "7h6aig3z"
+    "npcId": "txo5h92v"
    },
    "objective": "clear myconid squatters out of a wizard's abandoned tower",
    "incentive": {
@@ -413,7 +415,7 @@
    "complication": null,
    "contribution": 1,
    "kept": true,
-   "final": false,
+   "final": true,
    "worldBlock": null,
    "expanded": null,
    "giverAt": {
@@ -425,7 +427,8 @@
     "kind": "favor",
     "rarity": "common",
     "item": "A spare room whenever you're in town"
-   }
+   },
+   "worldId": "hb89fhb4"
   }
  ],
  "shops": [],
@@ -1272,6 +1275,249 @@
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp"
    }
+  },
+  {
+   "id": "t3sflrvw",
+   "kind": "NPC",
+   "status": "",
+   "name": "Anselm Nasser",
+   "ancestry": "plasmoid",
+   "genre": "Tree-born",
+   "occupation": "Noble",
+   "title": "Exiled heir",
+   "connection": "Patron",
+   "archetype": "Pact Caster",
+   "level": 6,
+   "label": "",
+   "look": "middle-aged and comfortable, with a limp they don't talk about and a smile missing three teeth; wearing a cloak of overlapping leaves",
+   "voice": "has a gentle, lilting accent",
+   "manner": "has clearly been crying and insists they haven't",
+   "want": "wants the party to track the giant crocodile to its den near a sunken library and put an end to it",
+   "secret": "is the last speaker of a dead world's language",
+   "attitude": "Friendly",
+   "notes": "Patron: Hunt.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "o3dqh6q7",
+   "kind": "NPC",
+   "status": "",
+   "name": "Grubb",
+   "ancestry": "goliath",
+   "genre": "Tree-born",
+   "occupation": "Adventurer",
+   "title": "Thieves' guild",
+   "connection": "Patron",
+   "archetype": "Sneak",
+   "level": 4,
+   "label": "",
+   "look": "ageless in a way that's hard to pin down, with silver hair cut in a severe bob and a sprinkle of glitter that never comes off; wearing a very large hat with a very small feather",
+   "voice": "talks with their mouth full, always",
+   "manner": "keeps checking a pocket watch that has no hands",
+   "want": "wants the party to discover what's buried under a warehouse by the root docks",
+   "secret": "forged their own charter papers",
+   "attitude": "Friendly",
+   "notes": "Patron: Investigation.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "s714cx2d",
+   "kind": "NPC",
+   "status": "",
+   "name": "Gorm Crane",
+   "ancestry": "tiefling",
+   "genre": "High fantasy",
+   "occupation": "Adventurer",
+   "title": "Cartographers' guild",
+   "connection": "Patron",
+   "archetype": "Controller",
+   "level": 9,
+   "label": "",
+   "look": "sturdy, with workman's hands, with a tight bun stabbed through with pencils and bright, darting eyes that miss nothing; has a pet beetle on a leash",
+   "voice": "uses baby talk on adults, unironically",
+   "manner": "owes money to someone in the room",
+   "want": "wants the party to bring back a cartload of frost-thistle before the season ends",
+   "secret": "is terrified of mice, despite everything",
+   "attitude": "Neutral",
+   "notes": "Patron: Fetch.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false,
+   "worldId": "gc9hy2w6"
+  },
+  {
+   "id": "fn9osgin",
+   "kind": "NPC",
+   "status": "",
+   "name": "Dashiell Mistral",
+   "ancestry": "dwarf",
+   "genre": "Tree-born",
+   "occupation": "Official",
+   "title": "Iron seat clerk",
+   "connection": "Patron",
+   "archetype": "Sneak",
+   "level": 6,
+   "label": "",
+   "look": "tidy and compact, with greasy, lank hair and a face that looks carved from wood; in a tailcoat over bare feet",
+   "voice": "laughs at the end of every sentence",
+   "manner": "is suspicious of anyone taller than them",
+   "want": "wants the party to collect a debt of a bag of very angry seeds from a burned-out manor",
+   "secret": "owes a life-debt to Mordecai and won't say why",
+   "attitude": "Neutral",
+   "notes": "Patron: Fetch.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "5o8vlrvb",
+   "kind": "NPC",
+   "status": "",
+   "name": "Brother Amsel",
+   "ancestry": "dragonborn",
+   "genre": "Tree-born",
+   "occupation": "Merchant",
+   "title": "Bookseller",
+   "connection": "Patron",
+   "archetype": "Skirmisher",
+   "level": 1,
+   "label": "",
+   "look": "small and wiry, with a frill that flushes colour when they lie and deep laugh lines; in a velvet jacket the colour of plums",
+   "voice": "uses everyone's full name and title",
+   "manner": "only speaks in questions",
+   "want": "wants the party to guard a shipment of a crate of unstable alchemy bound for the bazaar's night market",
+   "secret": "sold their shadow years ago and wears a fake one",
+   "attitude": "Neutral",
+   "notes": "Patron: Escort.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "8gznj2wp",
+   "kind": "NPC",
+   "status": "",
+   "name": "Desmond Lightfoot",
+   "ancestry": "tiefling",
+   "genre": "Steampunk / gaslamp",
+   "occupation": "Merchant",
+   "title": "Jeweler",
+   "connection": "Patron",
+   "archetype": "Guardian",
+   "level": 6,
+   "label": "",
+   "look": "jingles constantly from hidden bells",
+   "voice": "has a lisp they've stopped caring about",
+   "manner": "keeps checking over their shoulder",
+   "want": "wants the party to track down the rogue iron golem in the dome colony (session one), then capture it alive (session two)",
+   "secret": "knows a shortcut through the Roots that saves days and costs something else",
+   "attitude": "Neutral",
+   "notes": "Patron: Hunt.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false,
+   "worldId": "k4ia6eeq"
+  },
+  {
+   "id": "2psfp5e8",
+   "kind": "NPC",
+   "status": "",
+   "name": "Old Hobb",
+   "ancestry": "giff",
+   "genre": "Tree-born",
+   "occupation": "Merchant",
+   "title": "Alchemist",
+   "connection": "Patron",
+   "archetype": "Noncombatant",
+   "level": 2,
+   "label": "",
+   "look": "smells strongly of cloves",
+   "voice": "constantly clears their throat",
+   "manner": "talks to their hat",
+   "want": "wants the party to find an Iron Quarter landlord, last seen near a sealed heartwood chamber",
+   "secret": "once accidentally caused a small apocalypse",
+   "attitude": "Friendly",
+   "notes": "Patron: Rescue.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false
+  },
+  {
+   "id": "txo5h92v",
+   "kind": "NPC",
+   "status": "",
+   "name": "Amaru Merriweather",
+   "ancestry": "gnome",
+   "genre": "High fantasy",
+   "occupation": "Official",
+   "title": "Tier-mandated order",
+   "connection": "Patron",
+   "archetype": "Sneak",
+   "level": 2,
+   "label": "",
+   "look": "tall, with a permanent slouch, with a crest of stiff hair like a rooster's comb and a stern, square face; in a priest's stole over working clothes",
+   "voice": "speaks like a nervous job interview",
+   "manner": "has a prosthetic that clicks when they're nervous",
+   "want": "wants the party to clear myconid squatters out of a wizard's abandoned tower",
+   "secret": "hears the Tree whispering at night",
+   "attitude": "Neutral",
+   "notes": "Patron: Extermination.",
+   "skills": [],
+   "role": "",
+   "player": "",
+   "assign": "",
+   "guild": "",
+   "public": "",
+   "seat": "",
+   "rival": false,
+   "pinned": false,
+   "worldId": "hb89fhb4"
   }
  ],
  "expanded": {},
@@ -1309,7 +1555,14 @@
    "Desmond",
    "Fenwick",
    "Amaru",
-   "Mireille"
+   "Mireille",
+   "Idris",
+   "Florian",
+   "Aoife",
+   "Bartholomew",
+   "Anjali",
+   "Xavi",
+   "Juno"
   ],
   "last": [
    "Mendoza",
@@ -1332,7 +1585,14 @@
    "Lightfoot",
    "Oakenshield",
    "Merriweather",
-   "Crowley"
+   "Crowley",
+   "Quickwater",
+   "Wildermuth",
+   "Zeal",
+   "Kingsley",
+   "Hartwell",
+   "Winterbourne",
+   "Eastwind"
   ],
   "nanc:Dark fantasy / grimdark": [
    "human"
@@ -1357,7 +1617,15 @@
    "adds 'and so forth' to everything",
    "speaks very slowly and deliberately",
    "has a thick off-world accent",
-   "sighs before every answer"
+   "sighs before every answer",
+   "has a gentle, lilting accent",
+   "talks with their mouth full, always",
+   "uses baby talk on adults, unironically",
+   "laughs at the end of every sentence",
+   "uses everyone's full name and title",
+   "has a lisp they've stopped caring about",
+   "constantly clears their throat",
+   "speaks like a nervous job interview"
   ],
   "nmanner": [
    "suspicious of every customer",
@@ -1370,7 +1638,15 @@
    "nosy but well-meaning",
    "starstruck by adventurers",
    "fiercely independent",
-   "allergic to rules"
+   "allergic to rules",
+   "flirtatious with everyone, harmlessly",
+   "sleepy and slow to answer",
+   "fiercely loyal once won over",
+   "absent-minded and kind",
+   "a gossip who trades news as eagerly as goods",
+   "overly formal with everyone",
+   "deeply superstitious",
+   "fussy and fastidious"
   ],
   "nwant:Bystander": [
    "wants a lost pet back",
@@ -1387,7 +1663,15 @@
    "is slowly turning into a plant and doesn't mind",
    "sells the guild's gossip to a rival",
    "has a twin who is wanted in three worlds",
-   "has a map tattoo they can't see, on their back"
+   "has a map tattoo they can't see, on their back",
+   "is the last speaker of a dead world's language",
+   "forged their own charter papers",
+   "is terrified of mice, despite everything",
+   "owes a life-debt to Mordecai and won't say why",
+   "sold their shadow years ago and wears a fake one",
+   "knows a shortcut through the Roots that saves days and costs something else",
+   "once accidentally caused a small apocalypse",
+   "hears the Tree whispering at night"
   ],
   "nanc:Tree-born": [
    "changeling",
@@ -1396,7 +1680,12 @@
    "half-elf",
    "tiefling",
    "tortle",
-   "warforged"
+   "warforged",
+   "plasmoid",
+   "goliath",
+   "dwarf",
+   "dragonborn",
+   "giff"
   ],
   "nwant:Hireable": [
    "wants to learn from real adventurers"
@@ -1416,7 +1705,10 @@
    "a pinwheel tucked into their collar",
    "leaves faint frost on everything they touch",
    "smells like fresh bread at all times",
-   "sneezes glitter"
+   "sneezes glitter",
+   "has a pet beetle on a leash",
+   "jingles constantly from hidden bells",
+   "smells strongly of cloves"
   ],
   "spers": [
    "fiercely independent",
@@ -1438,14 +1730,21 @@
    "heavy-lidded amber eyes",
    "heterochromatic eyes, one green and one gold",
    "huge, earnest eyes",
-   "thin, pursed lips"
+   "thin, pursed lips",
+   "a smile missing three teeth",
+   "bright, darting eyes that miss nothing",
+   "a face that looks carved from wood",
+   "deep laugh lines",
+   "a stern, square face"
   ],
   "lk:mark": [
    "a prosthetic wooden leg carved with vines",
    "a crooked finger that points the wrong way",
    "rope burns on both palms",
    "hands covered in tiny cuts",
-   "three fingers on one hand"
+   "three fingers on one hand",
+   "a limp they don't talk about",
+   "a sprinkle of glitter that never comes off"
   ],
   "lk:build": [
    "powerfully built, gentle-eyed",
@@ -1456,7 +1755,13 @@
    "short and solidly built",
    "small, with an oversized presence",
    "young, barely past apprentice age",
-   "lanky, all knees and elbows"
+   "lanky, all knees and elbows",
+   "middle-aged and comfortable",
+   "ageless in a way that's hard to pin down",
+   "sturdy, with workman's hands",
+   "tidy and compact",
+   "small and wiry",
+   "tall, with a permanent slouch"
   ],
   "shopname": [
    "{owner} & Kin, {kind}",
@@ -1670,23 +1975,31 @@
    "memory rot"
   ],
   "ntitle:Noble": [
-   "merchant-prince"
+   "merchant-prince",
+   "bored aristocrat from a dying world"
   ],
   "lk:hair": [
    "hair shaved into a pattern of runes",
    "a bowl cut someone else clearly gave them",
    "a shock of unruly red hair",
-   "jet-black hair cut ruler-straight"
+   "jet-black hair cut ruler-straight",
+   "silver hair cut in a severe bob",
+   "a tight bun stabbed through with pencils",
+   "greasy, lank hair",
+   "a crest of stiff hair like a rooster's comb"
   ],
   "nwant:Patron": [
-   "needs something back that was stolen from them",
-   "needs a debt collected from someone very large",
-   "wants a pest problem solved without killing the pest",
-   "wants proof that a rumor about their home world is false",
-   "wants a haunted heirloom politely un-haunted",
    "wants a missing worker found before their family worries",
    "wants a rival embarrassed, not hurt",
-   "wants the guild on retainer if this goes well"
+   "wants the guild on retainer if this goes well",
+   "needs a wedding guest list protected",
+   "needs a job done quietly and quickly",
+   "wants evidence gathered for a Council hearing",
+   "needs a message carried through the Roots",
+   "needs a shipment escorted through a dangerous branch",
+   "needs something back that was stolen from them",
+   "wants a pest problem solved without killing the pest",
+   "wants proof that a rumor about their home world is false"
   ],
   "item:info:common": [
    "A useful rumor",
@@ -1695,21 +2008,32 @@
   ],
   "ntitle:Adventurer": [
    "monster hunter",
-   "guild adventurer"
+   "guild adventurer",
+   "retired adventurer",
+   "delver"
   ],
   "lk:attire": [
    "dressed like a minor noble, slightly frayed",
    "wearing goggles pushed up on their forehead",
    "wearing armour that's mostly decorative",
-   "in clothes stitched from flour sacks"
+   "in clothes stitched from flour sacks",
+   "wearing a cloak of overlapping leaves",
+   "wearing a very large hat with a very small feather",
+   "in a tailcoat over bare feet",
+   "in a velvet jacket the colour of plums",
+   "in a priest's stole over working clothes"
   ],
   "nanc:High fantasy": [
    "human",
-   "dragonborn"
+   "dragonborn",
+   "tiefling",
+   "gnome"
   ],
   "ntitle:Official": [
    "notary",
-   "watch sergeant"
+   "watch sergeant",
+   "district warden",
+   "Council clerk"
   ],
   "fill:person": [
    "a Council courier",
@@ -1765,17 +2089,23 @@
   "ntitle:Merchant": [
    "spice trader",
    "CCV money-changer",
-   "caravan master"
+   "caravan master",
+   "cloth seller",
+   "curio dealer",
+   "map seller"
   ],
   "lk:scales": [
    "scales polished to a mirror shine",
-   "scales painted with tribal swirls"
+   "scales painted with tribal swirls",
+   "a frill that flushes colour when they lie"
   ],
   "nanc:Steampunk / gaslamp": [
-   "half-elf"
+   "half-elf",
+   "tiefling"
   ],
   "nname:Steampunk / gaslamp": [
-   "Beatrix Lockhaven"
+   "Beatrix Lockhaven",
+   "Lucius Fennimore"
   ],
   "item:potion:common": [
    "Potion of Climbing"
@@ -1827,14 +2157,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796441708184,
+   "at": 1796442325550,
    "since": 1794728609411,
    "tabs": {
-    "home": 8,
+    "home": 9,
     "npcs": 17,
     "council": 9,
     "bestiary": 8,
-    "jobs": 10,
+    "jobs": 11,
     "shop": 8,
     "members": 13,
     "standing": 4,
@@ -2015,5 +2345,42 @@
    "img": "ghimg:c0e8b2baa469b4d7a94c0df5.webp#5"
   }
  ],
- "worlds": []
+ "worlds": [
+  {
+   "id": "gc9hy2w6",
+   "name": "Silverrun, the Elder Realms",
+   "gate": "Gate F-97",
+   "genre": "High fantasy",
+   "line": "A dwarven hold carved into a living mountain, where the king's heralds sing every proclamation, badly",
+   "block": null,
+   "status": "Healthy",
+   "notes": "",
+   "npcs": [],
+   "created": 1796441809439
+  },
+  {
+   "id": "k4ia6eeq",
+   "name": "Kettlewhistle",
+   "gate": "Gate N-94",
+   "genre": "Steampunk / gaslamp",
+   "line": "A mining colony under a dome, where clockwork constables ticket anyone loitering near machinery",
+   "block": null,
+   "status": "Healthy",
+   "notes": "",
+   "npcs": [],
+   "created": 1796441812844
+  },
+  {
+   "id": "hb89fhb4",
+   "name": "Silverrun, the Seven Crowns",
+   "gate": "Gate N-23",
+   "genre": "High fantasy",
+   "line": "A river kingdom, where river spirits demand a loaf of bread at every bridge",
+   "block": null,
+   "status": "Healthy",
+   "notes": "",
+   "npcs": [],
+   "created": 1796441814127
+  }
+ ]
 }
