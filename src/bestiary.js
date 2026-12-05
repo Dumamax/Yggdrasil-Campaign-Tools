@@ -32,6 +32,9 @@ const Bestiary=(()=>{
   const skinOf=(en,mid)=>en&&en.skins&&en.skins[mid]||null;
   function skinned(m,sk){if(!m||!sk||!sk.name)return m;const r=clone(m),re=new RegExp(`\\b${m.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`,"gi");
     SECT.forEach(([k])=>{if(m[k])r[k]=m[k].map(([n,d])=>[(sk.rename||{})[n]||n,String(d||"").replace(re,sk.name)])});r.name=sk.name;r.reskinOf=m.name;r.look=sk.look||"";return r}
+  /* condition names in stat block text become links to their rules (Combat.condInfo) */
+  const COND_RE=/\b(blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious)\b/gi;
+  const condLinks=t=>esc(t).replace(COND_RE,w=>`<a href="#" class="cond-l" data-cond="${w[0].toUpperCase()+w.slice(1).toLowerCase()}">${w}</a>`);
   function statHTML(m,o={}){if(!m)return '<p class="muted">Monster not found.</p>';
     const line=(k,v)=>v?`<div class="sb-line"><b>${k}</b> ${esc(v)}</div>`:"";
     if(m.src==="Book")return `<div class="sb-block sb-book"><h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.book,m.page?"p. "+m.page:""].filter(Boolean).join(", "))}</div><hr>
@@ -39,13 +42,13 @@ const Bestiary=(()=>{
       ${m.notes?`<hr><div class="sb-notes">${esc(m.notes).replace(/\n/g,"<br>")}</div>`:""}<div class="sb-src">Full stat block: see the book. Only table numbers are saved here.</div></div>`;
     const sv={};String(m.saves||"").split(/,\s*/).forEach(s=>{const x=s.match(/^(\w{3})\w*\s*([+−-]\s*\d+)/);if(x)sv[x[1].toUpperCase()]=x[2].replace(/\s/g,"").replace("−","-")});
     const ab=(m.ab||[10,10,10,10,10,10]).map((s,i)=>{const md=mod(s),k=ABN[i],save=sv[k]!=null?+sv[k]:md;return `<td class="sb-k">${k}</td><td>${s}</td><td>${sg(md)}</td><td${sv[k]!=null?' class="sb-p"':""}>${sg(save)}</td>`});
-    const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${esc(d)}</p>`).join("")}`:"";
+    const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${condLinks(d)}</p>`).join("")}`:"";
     const im=C.monsterImg&&C.monsterImg[m.id];
     return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div>${m.reskinOf?`<div class="sb-skin">${m.look?esc(m.look)+" ":""}<span class="sb-dim">(reskinned ${esc(m.reskinOf)}: same stats)</span></div>`:""}<hr>
       <div class="sb-line"><b>AC</b> ${esc(m.ac)}${m.acn?` <span class="sb-dim">(${esc(m.acn)})</span>`:""} <b class="sb-gap">Initiative</b> ${sg(initOf(m))} (${10+initOf(m)})</div>
       <div class="sb-line"><b>HP</b> ${esc(m.hp)}${m.hd?` (${esc(m.hd)})`:""}</div>${line("Speed",m.speed)}
       <table class="sb-ab"><tr><th></th><th></th><th>Mod</th><th>Save</th><th></th><th></th><th>Mod</th><th>Save</th></tr><tr>${ab[0]}${ab[3]}</tr><tr>${ab[1]}${ab[4]}</tr><tr>${ab[2]}${ab[5]}</tr></table>
-      ${line("Skills",m.skills)}${line("Vulnerabilities",m.vuln)}${line("Resistances",m.resist)}${line("Immunities",[m.immune,m.cimm].filter(Boolean).join("; "))}${line("Gear",m.gear)}${line("Senses",m.senses)}${line("Languages",m.langs)}
+      ${line("Skills",m.skills)}${line("Vulnerabilities",m.vuln)}${line("Resistances",m.resist)}${m.immune||m.cimm?`<div class="sb-line"><b>Immunities</b> ${condLinks([m.immune,m.cimm].filter(Boolean).join("; "))}</div>`:""}${line("Gear",m.gear)}${line("Senses",m.senses)}${line("Languages",m.langs)}
       <div class="sb-line"><b>CR</b> ${esc(m.cr)} <span class="sb-dim">(XP ${fmt(xpOf(m))}; PB ${sg(+m.pb||2)})</span></div><hr>
       ${SECT.map(([k,t])=>sect(k,t)).join("")}${m.notes?`<div class="sb-notes">${esc(m.notes)}</div>`:""}
       <div class="sb-src">${esc(m.src||"Homebrew")}${isSRD(m.id)?" · free rules, CC BY 4.0":""}</div></div>`}

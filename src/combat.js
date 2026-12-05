@@ -58,6 +58,7 @@ const Combat=(()=>{
     for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&v.list&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);m.pc.spellsAt=v.at;ch=true}}
     if(ch){commit();Sync.soon()}}
   function start(){if(subbed)return;subbed=true;
+    document.addEventListener("click",e=>{const a=e.target.closest("a.cond-l");if(!a)return;e.preventDefault();e.stopPropagation();condInfo(a.dataset.cond)},true);
     Live.sub("pc",v=>{live=v||{};refresh()});
     Live.sub("pcspells",v=>{liveSp=v||{};adopt();refresh()})}
 
@@ -221,5 +222,5 @@ const Combat=(()=>{
         <div class="cb-pq"><input type="number" inputmode="numeric" min="0" placeholder="#" aria-label="Amount"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  return {condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
 })();
