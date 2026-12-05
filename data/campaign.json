@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T22:49:36.131Z",
+ "savedAt": "2026-12-05T22:51:52.818Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2517,7 +2517,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796510976131,
+   "at": 1796511112818,
    "since": 1794728609411,
    "tabs": {
     "home": 28,
@@ -2530,7 +2530,7 @@
     "standing": 4,
     "market": 3,
     "maps": 8,
-    "worlds": 4
+    "worlds": 5
    },
    "events": {
     "widget:gen-name": 1,
@@ -4360,6 +4360,18 @@
   "npc:2psfp5e8": {
    "text": "The smell reaches you first: cloves, so thick and warm it tickles the back of your throat before you've even rounded the stall. Then you see him. A giff, broad as a barrel and tall as a doorway, with a hippo's heavy gray head and a soft, drooping jowl. He wears a leather apron stained in a dozen colors. Behind him, shelves of corked bottles glow faintly in the root-light, some amber, some a green that seems to move on its own.\n\nHe is holding a battered brown felt hat in both huge hands, tilted toward him like a confidant. \"Hm-hm. Ahem. No, no, I think they look sturdy,\" he murmurs to it, then pauses to clear his throat with a rumble like a cart on cobblestones. \"Ahem. Yes. Quite.\" Then his small bright eyes lift and find you, and his whole face creases into a grin. \"Ah! Ahem! Customers. Or, better yet, guild folk. Come in, come in, mind the bottles. The hat says you look interesting.\"",
    "at": 1796509739587
+  },
+  "world:hb89fhb4": {
+   "text": "The gate lets go of you, and you stumble onto a hillside of warm gold grass, beneath a sky so wide and blue it feels freshly painted. Below you, a river winds through the valley in silver loops, so bright it hurts to look at. Over it arches a little stone bridge, and white swans drift beneath it in neat, unhurried rows. Far off, towers with pennant-topped roofs lean toward one another like gossips, and the whole land seems to be holding a pleasant secret.\n\nThe air smells of cut hay, river mud and, faintly, baking bread. Bees drone in the clover around your boots. A cart track runs down toward the bridge, its ruts full of last night's rain, and the wind carries the clop of a distant mule and a snatch of someone whistling. At the near end of the bridge, a heap of crusts and half-eaten loaves sits piled on a flat stone. As you watch, the water beneath the arch rises in a smooth, curious swell, as though something down there has noticed you and is waiting.",
+   "at": 1796510992178
+  },
+  "world:k4ia6eeq": {
+   "text": "You step out of the gate into a wall of warm, coppery air, and above you a vast dome of riveted glass and brass ribs arches against a sky the color of weak tea. Gaslights burn along every rib like captive stars, and thin ribbons of steam drift upward and curl against the panes, beading and dripping back down as a slow, gentle drizzle. Somewhere deep below, a great engine thumps, steady as a sleeping giant's heartbeat.\n\nYou stand on a cobbled terrace of soot-dark stone, ringed by crooked rooftops, chimney pots and swaying lanterns. The air smells of hot oil, coal smoke and, faintly, baking bread. Pipes snake along every wall, ticking and sighing as they warm. A cart of ore rattles past on iron rails, pushed by no one you can see. Then, from the corner, comes a bright, rhythmic clinking. A squat figure of brass and gears rolls into view, a tall helmet on its head and a ticket book clutched in one jointed hand. Its glass eyes whir, swivel, and settle squarely on you.",
+   "at": 1796511055225
+  },
+  "world:gc9hy2w6": {
+   "text": "You step out of the gate onto a ledge of pale stone, and the whole mountain seems to be breathing. Before you, a slope of living rock rises into a sky of washed gold and blue, its flanks threaded with veins of silver that glint like running water. Doorways, balconies, and chimneys have been carved right into the stone, and crooked stairways wander up the mountainside as if they have all the time in the world. Thin banners of smoke drift from the chimneys, and the cold air smells of hot iron, pine resin, and fresh bread.\n\nA low, steady hum rolls through your boots, the sound of distant hammers keeping time. Then, from somewhere high above, a voice rings out in song. It is loud, proud, and wonderfully off-key, wobbling after notes it never quite catches. Below the ledge, a stout figure in a brass-buttoned coat stops halfway up the stairs, winces, and gives you a long, hopeful look, as though you might be the ones to explain what all the singing is about.",
+   "at": 1796511108006
   }
  },
  "artPrompts": {
