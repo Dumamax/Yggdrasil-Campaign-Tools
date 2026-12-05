@@ -790,3 +790,6 @@ body:has(.qs:not([hidden])){overflow:hidden}
 .is-sub{font-size:14px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.is-sub .is-pc{color:#bfe0ad}.is-sub .is-foe{color:#f0b0a3}.is-sub .is-me{color:var(--gold)}
 a.cond-l{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}a.cond-l:hover{color:#8a2a14}
 a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
+.cb-use{color:var(--gold)}
+.cb-how{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.cb-how summary{cursor:pointer}
+.cb-howrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}

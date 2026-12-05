@@ -800,6 +800,9 @@ body:has(.qs:not([hidden])){overflow:hidden}
 .is-sub{font-size:14px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.is-sub .is-pc{color:#bfe0ad}.is-sub .is-foe{color:#f0b0a3}.is-sub .is-me{color:var(--gold)}
 a.cond-l{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}a.cond-l:hover{color:#8a2a14}
 a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
+.cb-use{color:var(--gold)}
+.cb-how{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.cb-how summary{cursor:pointer}
+.cb-howrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1307,7 +1310,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 13:52";
+const BUILD="Dec 05 14:01";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8485,7 +8488,7 @@ const Combat=(()=>{
   /* ---------- state ---------- */
   const conBonus=m=>{const s=P(m).stats?.con,mod=Math.floor(((s==null||s===""?10:+s)-10)/2);return mod+((P(m).saves||[]).includes("con")?2+Math.floor(((+m.level||1)-1)/4):0)};
   function st(m){const a=live[m.id],b=local[m.id],s=(a&&(!b||a.at>=b.at))?a:b||{};const mx=+P(m).hp||0;
-    return {hp:s.hp??mx,tmp:s.tmp||0,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),chk:s.chk||null,at:s.at||0}}
+    return {hp:s.hp??mx,tmp:s.tmp||0,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},chk:s.chk||null,at:s.at||0}}
   function save(m,patch){const s=Object.assign(st(m),patch,{at:Date.now()});local[m.id]=s;lsSet("ygh.combat",local);
     Live.put(`pc/${m.id}`,s).then(()=>{denied=false}).catch(()=>{denied=true;refresh()});refresh()}
   function spells(m){const c={list:P(m).spells||[],at:P(m).spellsAt||0},a=liveSp[m.id],b=localSp[m.id];
@@ -8512,14 +8515,34 @@ const Combat=(()=>{
     save(m,p)}
   function heal(m,n){if(!(n>0))return;const s=st(m),mx=+P(m).hp||s.hp+n;const p={hp:Math.min(mx,s.hp+n)};if(s.hp===0){p.ds=[0,0];p.cond=s.cond.filter(c=>c!=="Unconscious")}save(m,p)}
   function temp(m,n){if(n>=0)save(m,{tmp:Math.max(st(m).tmp,n)})}
-  function cast(m,sp,lvl){const s=st(m),c=cost(lvl),p={};
+  /* how a spell is cast: entry.use = undefined (mana) | {atwill:1} | {n: number|"pb", rest:"long"|"short", mana:bool (can also be cast with mana)} */
+  const pbOf=m=>2+Math.floor(((+m.level||1)-1)/4);
+  const useMax=(m,u)=>u&&u.n!=null?(u.n==="pb"?pbOf(m):+u.n||1):0;
+  const useLeft=(m,e,s)=>e.use&&e.use.n!=null?Math.max(0,useMax(m,e.use)-(+s.used[e.id]||0)):0;
+  const useLabel=(m,u)=>!u?"":u.atwill?"at will":`${u.n==="pb"?`${pbOf(m)} (prof. bonus)`:u.n}/${u.rest==="short"?"short or long rest":"long rest"}${u.mana?" + mana":""}`;
+  /* read "Jump 1/Long Rest", "free 1/long rest", "PB times", "at will" next to the spell's name on the sheet */
+  function useFromSheet(m,name){const lines=String([P(m).features,m.notes].join("\n")).split("\n"),k=name.toLowerCase();
+    for(const l of lines){const i=l.toLowerCase().indexOf(k);if(i<0)continue;let seg=l.slice(i);
+      if(SP&&SP.some(s=>s.name.toLowerCase()!==k&&s.name.length>3&&l.toLowerCase().includes(s.name.toLowerCase()))){const c=seg.search(/[,;]/);if(c>0)seg=seg.slice(0,c)}
+      if(/at[- ]will/i.test(seg))return {atwill:1};
+      const r=seg.match(/(\d+)\s*(?:\/|×|x|times?\s*(?:per|a|each)?)\s*(long|short)/i);if(r)return {n:+r[1],rest:r[2].toLowerCase(),mana:manaMax(m)>0};
+      if(/proficiency bonus|\bPB\b/i.test(seg)&&/(long|short)/i.test(seg))return {n:"pb",rest:/short/i.test(seg)?"short":"long",mana:manaMax(m)>0};
+      if(/\b(once|1)\b.*(per|a|each)?\s*(long|day)/i.test(seg))return {n:1,rest:"long",mana:manaMax(m)>0}}
+    return null}
+  function cast(m,sp,lvl,e){const s=st(m),c=cost(lvl),p={};
+    if(e){if(e.use&&e.use.n!=null){const left=useLeft(m,e,s);if(!left)return toast(`No uses of ${sp.name} left until a ${e.use.rest==="short"?"short or long":"long"} rest`);
+        p.used=Object.assign({},s.used,{[e.id]:(+s.used[e.id]||0)+1})}
+      if(sp.conc){if(s.conc&&s.conc!==sp.name)toast(`Concentration on ${s.conc} ends`);p.conc=sp.name;p.chk=null}
+      save(m,p);toast(`${sp.name}: ${e.use?.atwill?"at will":`free cast (${useLeft(m,e,s)-1} left)`}`);return}
     if(lvl>0){if(s.mp<c)return toast(`Not enough mana: ${c} needed, ${s.mp} left`);
       if(lvl>=6&&s.big.includes(lvl))return toast(`You've already cast a level ${lvl} spell since your last long rest`);
       p.mp=s.mp-c;if(lvl>=6)p.big=[...s.big,lvl]}
     if(sp.conc){if(s.conc&&s.conc!==sp.name)toast(`Concentration on ${s.conc} ends`);p.conc=sp.name;p.chk=null}
     save(m,p);toast(`${sp.name}${lvl>0?` (level ${lvl}): −${c} mana`:""}`)}
   async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions and death saves?`,["Long rest","Cancel"]))return;
-    save(m,{hp:+P(m).hp||0,tmp:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[]});toast("Rested")}
+    save(m,{hp:+P(m).hp||0,tmp:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{}});toast("Rested")}
+  function shortRest(m){const s=st(m),L=spells(m),u={};Object.entries(s.used).forEach(([k,v])=>{const e=L.find(x=>x.id===k);if(!e||!e.use||e.use.rest!=="short")u[k]=v});
+    save(m,{used:u});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
 
   /* ---------- views ---------- */
   const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
@@ -8548,9 +8571,10 @@ const Combat=(()=>{
       <select data-c="addcond" aria-label="Add a condition"><option value="">＋ Add…</option>${CONDS.filter(c=>!s.cond.includes(c)).map(c=>`<option>${c}</option>`).join("")}</select></div>
       ${s.cond.length?`<div class="cb-chips">${s.cond.map(c=>`<span class="cb-chip"><button class="cb-chipn" data-c="condinfo" data-v="${esc(c)}">${esc(c)}</button><button class="cb-x" data-c="rmcond" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join("")}</div>`:'<div class="muted">None. Tap a condition to read what it does.</div>'}</section>`}
   function spellRow(m,e,i,s){const sp=spellOf(e);if(!sp)return `<div class="cb-sp"><span class="muted">Loading…</span></div>`;
-    const c=cost(sp.lvl),cant=sp.lvl===0,short=sp.lvl>0&&s.mp<c;
-    return `<div class="cb-sp"><button class="cb-spn" data-c="spell" data-v="${i}">${esc(sp.name)}${sp.conc?' <i class="cb-tag" title="Concentration">C</i>':""}${sp.rit?' <i class="cb-tag" title="Ritual">R</i>':""}<span class="muted">${esc(sp.time||"")}${sp.range?` · ${esc(sp.range)}`:""}</span></button>
-      <button class="btn small${short?" ghost":" primary"}" data-c="cast" data-v="${i}">${cant?"Cast":`Cast · ${c}`}</button></div>`}
+    const c=cost(sp.lvl),cant=sp.lvl===0,u=e.use,left=useLeft(m,e,s),manaOk=!u||u.mana,short=sp.lvl>0&&s.mp<c;
+    const btn=u&&u.atwill?["Cast",false]:u&&u.n!=null?(left?[`Cast · ${left}/${useMax(m,u)}`,false]:manaOk&&sp.lvl>0&&manaMax(m)?[`Cast · ${c}`,short]:["Used",true]):[cant?"Cast":`Cast · ${c}`,short];
+    return `<div class="cb-sp"><button class="cb-spn" data-c="spell" data-v="${i}">${esc(sp.name)}${sp.conc?' <i class="cb-tag" title="Concentration">C</i>':""}${sp.rit?' <i class="cb-tag" title="Ritual">R</i>':""}<span class="muted">${esc(String(sp.time||"").split(",")[0])}${sp.range?` · ${esc(sp.range)}`:""}${u?` · <span class="cb-use">${esc(useLabel(m,u))}</span>`:""}</span></button>
+      <button class="btn small${btn[1]?" ghost":" primary"}" data-c="cast" data-v="${i}">${btn[0]}</button></div>`}
   function spellsBlock(m,s,edit){const L=spells(m),mx=manaMax(m);
     if(!SP)load().catch(()=>{});
     const g={};L.forEach((e,i)=>{const sp=spellOf(e),l=sp?sp.lvl:0;(g[l]=g[l]||[]).push([e,i])});
@@ -8568,7 +8592,7 @@ const Combat=(()=>{
         ${o.switch?'<button class="btn small ghost cb-switch" data-c="switch">Switch</button>':""}${o.close?'<button class="btn ghost cb-switch" data-close aria-label="Close">✕</button>':""}</div>
       <div class="cb-grid">${hpBlock(m,s)}${manaBlock(m,s)}${concBlock(m,s)}${condBlock(m,s)}</div>
       ${spellsBlock(m,s,o.edit)}${attacksBlock(m)}
-      <div class="cb-foot"><button class="btn" data-c="rest">🌙 Long rest</button><span class="muted">${Live.up()&&!denied?"● Shared live with the DM":denied?"Saved on this device only: the live table isn't accepting player updates yet":"Saved on this device (live table offline)"}</span></div></div>`}
+      <div class="cb-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()&&!denied?"● Shared live with the DM":denied?"Saved on this device only: the live table isn't accepting player updates yet":"Saved on this device (live table offline)"}</span></div></div>`}
   const sg=n=>(n>=0?"+":"")+n;
 
   /* mount: renders the sheet into host and keeps it updated */
@@ -8587,8 +8611,8 @@ const Combat=(()=>{
       else if(a==="spell")spellView(mm,+v);else if(a==="cast")castPick(mm,+v)
       else if(a==="addsp")addSpell(mm);else if(a==="editsp"){h.o.edit=!h.o.edit;h.draw()}
       else if(a==="rmsp"){const L=spells(mm).slice();L.splice(+v,1);setSpells(mm,L)}
-      else if(a==="addfound"){const F=found(mm),pick=v==="*"?F:F.filter(x=>x.id===v);setSpells(mm,[...spells(mm),...pick.map(x=>({id:x.id}))])}
-      else if(a==="rest")longRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
+      else if(a==="addfound"){const F=found(mm),pick=v==="*"?F:F.filter(x=>x.id===v);setSpells(mm,[...spells(mm),...pick.map(x=>{const u=x.lvl>0&&useFromSheet(mm,x.name);return u?{id:x.id,use:u}:{id:x.id}})])}
+      else if(a==="rest")longRest(mm);else if(a==="srest")shortRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
     return h}
   function unmountGone(){hosts.forEach(h=>{if(!h.el.isConnected)hosts.delete(h)})}
   function refresh(){unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
@@ -8600,13 +8624,28 @@ const Combat=(()=>{
     return `<h2>${esc(sp.name)}</h2><div class="muted">${esc(tags.join(" · "))}${sp.src?` · ${esc(sp.src==="2024"||sp.src==="2014"?sp.src+" rules":sp.src)}`:" · custom"}</div>
       <div class="cb-spstats">${[["Casting time",sp.time],["Range",sp.range],["Components",[sp.comp,sp.mat&&`(${sp.mat})`].filter(Boolean).join(" ")],["Duration",sp.dur]].filter(x=>x[1]).map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>
       <div class="cb-rules">${md(sp.desc||"")}${sp.hi?`<p><b>${sp.src==="2014"?"At Higher Levels.":"Using a Higher-Level Spell Slot."}</b> ${md(sp.hi)}</p>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}
-  function spellView(m,i){const sp=spellOf(spells(m)[i]);if(!sp)return;
-    const w=modal(`${spellCard(sp)}<div class="actions"><button class="btn primary" data-k="cast">${sp.lvl?`Cast · ${cost(sp.lvl)} mana`:"Cast"}</button><button class="btn" data-close>Close</button></div>`,"cb-modal");
-    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close();else if(e.target.closest('[data-k="cast"]')){w.close();castPick(m,i)}})}
-  function castPick(m,i){const sp=spellOf(spells(m)[i]);if(!sp)return;const ml=maxLv(m);
-    if(sp.lvl===0||sp.lvl>=ml||!manaMax(m))return cast(m,sp,sp.lvl);
-    const s=st(m),w=modal(`<h2>Cast ${esc(sp.name)}</h2><p class="muted">Pick the spell level. You have ${s.mp} mana.</p><div class="cb-lvpick">${Array.from({length:ml-sp.lvl+1},(_,k)=>sp.lvl+k).map(l=>`<button class="btn${s.mp<cost(l)?" ghost":" primary"}" data-l="${l}">Level ${l}<br><small>${cost(l)} mana</small></button>`).join("")}</div>${sp.hi?`<p class="cb-hint">${md(sp.hi)}</p>`:""}<div class="actions"><button class="btn" data-close>Cancel</button></div>`,"cb-modal");
-    w.el.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){w.close();cast(m,sp,+b.dataset.l)}else if(e.target.closest("[data-close]"))w.close()})}
+  function spellView(m,i){const e0=spells(m)[i],sp=spellOf(e0);if(!sp)return;const u=e0.use||{},mode=u.atwill?"atwill":u.n!=null?"uses":"mana";
+    const w=modal(`${spellCard(sp)}
+      <details class="cb-how"${e0.use?" open":""}><summary><b>How ${esc(m.name)} casts it:</b> ${esc(e0.use?useLabel(m,e0.use):sp.lvl?"with mana":"at will (cantrip)")}</summary>
+        <p class="muted">For spells from a feat, species or class feature (Magic Initiate, Fey Touched, an Aarakocra's Gust of Wind…) that are cast for free a few times per rest.</p>
+        <div class="cb-howrow"><select data-h="mode"><option value="mana"${mode==="mana"?" selected":""}>${sp.lvl?"Mana (normal)":"At will (cantrip)"}</option><option value="uses"${mode==="uses"?" selected":""}>Free, limited uses</option><option value="atwill"${mode==="atwill"?" selected":""}>Free, at will</option></select>
+          <span data-h="usebox"${mode==="uses"?"":" hidden"}><select data-h="n">${[1,2,3,4,5,6].map(n=>`<option${u.n===n?" selected":""}>${n}</option>`).join("")}<option value="pb"${u.n==="pb"?" selected":""}>Proficiency bonus (${pbOf(m)})</option></select> per
+            <select data-h="rest"><option value="long">long rest</option><option value="short"${u.rest==="short"?" selected":""}>short or long rest</option></select>
+            ${manaMax(m)&&sp.lvl?`<label class="inline"><input type="checkbox" data-h="mana"${u.mana?" checked":""}> can also use mana</label>`:""}</span>
+          <button class="btn small primary" data-k="how">Save</button></div></details>
+      <div class="actions"><button class="btn primary" data-k="cast">Cast</button><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    const q=k=>w.el.querySelector(`[data-h="${k}"]`);q("mode").onchange=()=>{q("usebox").hidden=q("mode").value!=="uses"};
+    w.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))w.close();else if(ev.target.closest('[data-k="cast"]')){w.close();castPick(m,i)}
+      else if(ev.target.closest('[data-k="how"]')){const L=spells(m).slice(),e=Object.assign({},L[i]),md0=q("mode").value;
+        if(md0==="mana")delete e.use;else if(md0==="atwill")e.use={atwill:1};else e.use={n:q("n").value==="pb"?"pb":+q("n").value,rest:q("rest").value,mana:!!q("mana")?.checked};
+        L[i]=e;setSpells(m,L);w.close();toast(`${sp.name}: ${e.use?useLabel(m,e.use):"cast with mana"}`)}})}
+  function castPick(m,i){const e=spells(m)[i],sp=spellOf(e);if(!sp)return;const ml=maxLv(m),s=st(m),u=e.use;
+    if(u&&u.atwill)return cast(m,sp,sp.lvl,e);
+    const free=u&&u.n!=null&&useLeft(m,e,s)>0,manaOk=(!u||u.mana)&&sp.lvl>0&&manaMax(m);
+    if(u&&u.n!=null&&!manaOk)return cast(m,sp,sp.lvl,e);
+    if(!free&&(sp.lvl===0||sp.lvl>=ml||!manaMax(m)))return cast(m,sp,sp.lvl);
+    const w=modal(`<h2>Cast ${esc(sp.name)}</h2><p class="muted">${free?`Use a free cast (${useLeft(m,e,s)} left), or pick a level to pay with mana.`:"Pick the spell level."} You have ${s.mp} mana.</p><div class="cb-lvpick">${free?`<button class="btn primary" data-free>Free cast<br><small>${useLeft(m,e,s)} left</small></button>`:""}${Array.from({length:ml-sp.lvl+1},(_,k)=>sp.lvl+k).map(l=>`<button class="btn${s.mp<cost(l)?" ghost":" primary"}" data-l="${l}">Level ${l}<br><small>${cost(l)} mana</small></button>`).join("")}</div>${sp.hi?`<p class="cb-hint">${md(sp.hi)}</p>`:""}<div class="actions"><button class="btn" data-close>Cancel</button></div>`,"cb-modal");
+    w.el.addEventListener("click",ev=>{const b=ev.target.closest("[data-l]");if(b){w.close();cast(m,sp,+b.dataset.l)}else if(ev.target.closest("[data-free]")){w.close();cast(m,sp,sp.lvl,e)}else if(ev.target.closest("[data-close]"))w.close()})}
   /* spell names found in the sheet's features / notes / import that aren't on the list yet */
   function found(m){if(!SP)return [];const have=new Set(spells(m).map(e=>(spellOf(e)?.name||e.name||"").toLowerCase()));const txt=" "+[P(m).features,String(P(m).attacks||"").split("\n").map(l=>l.split("|")[0]).join(", "),m.notes,(P(m).importSpells||[]).join(", ")].join(" ")+" ";
     const pref=edPref(m),out=[],seen=new Set();
@@ -8632,7 +8671,7 @@ const Combat=(()=>{
     w.el.addEventListener("change",e=>{if(e.target.dataset.k==="mine"){mine=e.target.checked;draw()}});
     w.el.addEventListener("click",e=>{const t=e.target.closest("[data-close],[data-ed],[data-add],[data-info],[data-k]");if(!t)return;
       if(t.dataset.close!=null)w.close();else if(t.dataset.ed){ed=t.dataset.ed;w.el.querySelectorAll("[data-ed]").forEach(b=>b.classList.toggle("on",b===t));draw()}
-      else if(t.dataset.add){setSpells(m,[...spells(m),{id:t.dataset.add}]);draw();toast(`${SPI[t.dataset.add].name} added`)}
+      else if(t.dataset.add){const s0=SPI[t.dataset.add],u=s0.lvl>0&&useFromSheet(m,s0.name);setSpells(m,[...spells(m),u?{id:t.dataset.add,use:u}:{id:t.dataset.add}]);draw();toast(`${SPI[t.dataset.add].name} added`)}
       else if(t.dataset.info){const v=modal(spellCard(SPI[t.dataset.info])+'<div class="actions"><button class="btn" data-close>Back</button></div>',"cb-modal");v.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))v.close()})}
       else if(t.dataset.k==="custom"){const f=k=>w.el.querySelector(`[data-f="${k}"]`),name=f("name").value.trim();if(!name)return toast("Give it a name");
         const sp={id:"c:"+uid(),name,lvl:Math.max(0,Math.min(9,+f("lvl").value||0)),time:f("time").value.trim(),range:f("range").value.trim(),dur:f("dur").value.trim(),conc:f("conc").checked?1:0,rit:f("rit").checked?1:0,desc:f("desc").value.trim()};
@@ -8651,7 +8690,7 @@ const Combat=(()=>{
   const widgets=new Set();
   function partyEl(){const d=document.createElement("div");d.className="cb-party";widgets.add(d);drawWidget(d);
     d.addEventListener("click",e=>{const b=e.target.closest("[data-pw]");if(!b)return;const m=byId(b.closest("[data-pcrow]").dataset.pcrow);if(!m)return;
-      if(b.dataset.pw==="open")return openSheet(m);const i=b.closest("[data-pcrow]").querySelector("input"),n=Math.floor(+i.value);if(!(n>0)){toast("Type an amount first");i.focus();return}
+      if(b.dataset.pw==="open")return openSheet(m);const i=b.closest("[data-pcrow]").querySelector("input"),n=Math.floor(+i.value)||1;
       i.value="";(b.dataset.pw==="dmg"?damage:heal)(m,n)});
     return d}
   function drawWidget(d){const L=PCs.list();if(d.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return; // don't wipe a number mid-typing
@@ -8660,7 +8699,7 @@ const Combat=(()=>{
         <div class="cb-pstat"><div class="cb-pline"><span class="cb-pl">HP</span><div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i></div><b>${s.hp}/${mx||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}</div>
           ${mm?`<div class="cb-pline"><span class="cb-pl">MP</span><div class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></div><b>${s.mp}/${mm}</b></div>`:""}
           <div class="cb-ptags">${s.conc?`<span class="badge gold">◉ ${esc(s.conc)}</span>`:""}${s.chk?`<span class="badge red">Con save DC ${s.chk.dc}</span>`:""}${s.cond.map(c=>`<span class="badge red">${esc(c)}</span>`).join("")}${s.hp===0?`<span class="badge">Death saves ✔${s.ds[0]} ✖${s.ds[1]}</span>`:""}</div></div>
-        <div class="cb-pq"><input type="number" inputmode="numeric" min="0" placeholder="#" aria-label="Amount"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
+        <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
   return {condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
