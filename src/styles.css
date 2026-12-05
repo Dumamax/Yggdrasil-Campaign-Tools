@@ -690,12 +690,9 @@ nav button.newdot::after{content:"";position:absolute;top:3px;right:3px;width:10
 @keyframes newdot{50%{transform:scale(1.35);opacity:.6}}
 
 /* live initiative strip (players, while the DM runs a fight) */
-.init-strip{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:6px 14px;background:var(--panel2,#2a241d);border-bottom:1px solid var(--gold);box-shadow:0 2px 8px #0006}
+.init-strip{position:sticky;top:0;z-index:20;display:block;cursor:pointer;padding:8px 14px;background:var(--panel2,#2a241d);border-bottom:1px solid var(--gold);box-shadow:0 2px 8px #0006}
 .init-strip[hidden]{display:none}
 .is-round{font:700 14px "Cinzel",serif;color:var(--gold);white-space:nowrap}
-.is-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
-.is-chip{flex:0 0 auto;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--mute);white-space:nowrap}
-.is-chip.on{background:var(--gold);color:#221a0e;border-color:var(--gold);font-weight:700}
 /* ===== Combat sheet (combat.js) ===== */
 .cb{display:grid;gap:12px;max-width:900px;margin:0 auto;padding:4px}
 .qs-box.cb-sheetm{width:min(940px,96vw);max-height:92vh;overflow:auto;padding:14px}
@@ -774,3 +771,20 @@ body:has(.qs:not([hidden])){overflow:hidden}
 .cb-step.cb-dmg{border-color:var(--red);color:#f0b0a3}.cb-step.cb-heal{border-color:var(--leaf);color:#bfe0ad}
 .cb-step:active{transform:scale(.94)}
 .sb-skin{font-style:italic;margin:4px 0 0;font-size:.95em}
+
+/* player initiative bar (live.js strip) */
+.is-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden;font-size:16px}
+.is-lab{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.is-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-weight:600}
+.is-n.is-pc,.is-list .is-pc{color:#bfe0ad}.is-n.is-pc{border-color:var(--leaf)}
+.is-n.is-foe,.is-list .is-foe{color:#f0b0a3}.is-n.is-foe{border-color:var(--red)}
+.is-n.is-me,.is-list .is-me{color:var(--gold)}.is-n.is-me{border-color:var(--gold)}
+.is-n.is-now{font-size:18px;border-width:2px;flex:0 1 auto}.is-n.is-next{font-size:14px;opacity:.85;max-width:35%}.is-n.is-now.is-pc{background:rgba(127,168,106,.2)}.is-n.is-now.is-foe{background:rgba(196,98,79,.22)}.is-n.is-now.is-me{background:var(--gold);color:#221a0e}
+.is-more{margin-left:auto;white-space:nowrap;color:var(--mute);font-size:14px}
+.init-strip.mine{background:linear-gradient(90deg,rgba(214,168,74,.35),var(--panel2));border-bottom-width:2px}.init-strip.mine .is-more{color:var(--gold);font-weight:700}
+.is-list{list-style:none;margin:8px 0 2px;padding:0;max-height:50vh;overflow:auto;display:grid;gap:3px}
+.is-list li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.18);border-left:4px solid var(--line);font-size:16px}
+.is-list li.is-pc{border-left-color:var(--leaf)}.is-list li.is-foe{border-left-color:var(--red)}.is-list li.is-me{border-left-color:var(--gold)}
+.is-list li.on{background:rgba(214,168,74,.18);font-weight:700}.is-list em{margin-left:auto;font-size:12px;color:var(--mute);text-transform:uppercase}
+.is-i{width:20px;text-align:right;color:var(--mute);font-size:13px}
+.is-sub{font-size:14px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.is-sub .is-pc{color:#bfe0ad}.is-sub .is-foe{color:#f0b0a3}.is-sub .is-me{color:var(--gold)}

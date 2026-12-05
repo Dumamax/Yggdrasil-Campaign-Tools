@@ -58,10 +58,20 @@ const Live=(()=>{
   /* initiative strip: the DM's first Home initiative tracker, mirrored to players while a fight is running (names and order only) */
   function initSync(st){if(!ready())return;const v=st&&st.started&&st.rows.length?{round:st.round,turn:st.turn,rows:st.rows.map(r=>String(r.n||"?"))}:null;
     const k=JSON.stringify(v);if(k===lastIni)return;lastIni=k;F.D.set(R("init"),v&&Object.assign(v,{at:Date.now()})).catch(()=>{lastIni=""})}
-  function strip(){let el=$("#initStrip");if(!el){el=document.createElement("div");el.id="initStrip";el.className="init-strip";$("#tab-p")?.before(el)}
+  /* players' turn-order bar: compact "now / next" line, tap to open the full order. Party = names matching an active PC
+     (green), everyone else = foes (red); the player's own character is marked, and their turn gets a banner + buzz. */
+  let stripOpen=lsGet("ygh.initOpen",false),lastTurnKey="";
+  function strip(){let el=$("#initStrip");if(!el){el=document.createElement("div");el.id="initStrip";el.className="init-strip";$("#tab-p")?.before(el);
+      el.addEventListener("click",()=>{stripOpen=!stripOpen;lsSet("ygh.initOpen",stripOpen);strip()})}
     const v=ini,on=v&&v.rows&&!isDM()&&Date.now()-(v.at||0)<12*3600e3;el.hidden=!on;if(!on)return;
-    el.innerHTML=`<b class="is-round">Round ${v.round}</b><div class="is-row">${v.rows.map((n,i)=>`<span class="is-chip${i===v.turn?" on":""}">${esc(n)}</span>`).join("")}</div>`;
-    el.querySelector(".is-chip.on")?.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+    const party=new Set(C.roster.filter(m=>/^(Active|Inactive|Retired) PC$/.test(m.kind||"")).map(m=>String(m.name).trim())),me=(PCs.list().find(m=>m.id===lsGet("ygh.myPc",""))||{}).name,R=v.rows,n=R.length,t=Math.min(v.turn||0,n-1);
+    const kind=x=>(x=String(x).trim())===String(me||"").trim()?"me":party.has(x)?"pc":"foe",nx=n>1?(t+1)%n:-1,mine=me&&kind(R[t])==="me",until=me?R.map((x,i)=>kind(x)==="me"?(i-t+n)%n:1e9).reduce((a,b)=>Math.min(a,b),1e9):1e9;
+    const chip=(x,cls)=>`<span class="is-n is-${kind(x)}${cls||""}">${kind(x)==="me"?"★ ":""}${esc(x)}</span>`;
+    el.classList.toggle("mine",!!mine);el.classList.toggle("open",stripOpen);
+    el.innerHTML=`<div class="is-line"><b class="is-round">Round ${v.round}</b>${chip(R[t]," is-now")}<span class="is-more">${stripOpen?"▴":"▾"}</span></div>
+      <div class="is-sub">${nx>=0?`Next: <b class="is-${kind(R[nx])}">${esc(R[nx])}</b>`:""}${mine?' · <b class="is-me">Your turn!</b>':until>0&&until<1e9?` · You're up ${until===1?"next":`in ${until} turns`}`:""}</div>
+      ${stripOpen?`<ol class="is-list">${R.map((x,i)=>`<li class="is-${kind(x)}${i===t?" on":""}"><span class="is-i">${i+1}</span>${kind(x)==="me"?"★ ":""}${esc(x)}${i===t?' <em>now</em>':i===nx?' <em>next</em>':""}</li>`).join("")}</ol>`:""}`;
+    const key=v.round+":"+t;if(mine&&key!==lastTurnKey){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}lastTurnKey=key}
 
   /* DM side */
   function setVis(t,id,v){if(!ready())return false;
