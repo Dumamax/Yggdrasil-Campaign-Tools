@@ -1196,7 +1196,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 04 20:50";
+const BUILD="Dec 04 20:59";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -6057,12 +6057,12 @@ Return ONLY JSON with this shape:
  "encounters": [2 or 3 example builds: {"name": string, "difficulty": "Low"|"Moderate"|"High", "monsters": "e.g. 2 × Gnoll (CR 1/2), 1 × Hyena", "xp": total XP number, "reskin": one sentence reskinning to the world's genre}],
  "complication": ${h.complication?"one-sentence way the complication shows up":"null"},
  "rewardNote": one sentence on how/when the reward is delivered,
- "notice" (${isOpenJob(h)?"an OPEN notice: anyone may take the job, so it may say where the trouble is":"a BY-ARRANGEMENT notice: the party must apply with the patron, so don't reveal the exact job site; hint that details come on acceptance"}): {"heading": e.g. "BY ORDER OF" or "HELP WANTED" or "BOUNTY", "title": short in-world title, "body": 2-4 sentences written in-world by the patron (their voice and quirk), no DM secrets, "reward": short in-world reward line, "deadline": short in-world deadline or "Until filled", "signature": how the patron signs}}
+ "notice" (${isOpenJob(h)?"an OPEN notice: anyone may take the job, so it may say where the trouble is":"a BY-ARRANGEMENT notice: the party must apply with the patron, so don't reveal the exact job site; hint that details come on acceptance"}): {"heading": e.g. "BY ORDER OF" or "HELP WANTED" or "BOUNTY", "title": short in-world title, "body": 2-4 sentences written in-world by the patron (their voice and quirk), no DM secrets, "reward": short in-world reward line, "deadline": short in-world deadline only if the job is truly time-sensitive, else "", "signature": how the patron signs}}
 Make the world feel coherent: treat its quirk as a grounded, everyday fact of life there and let it touch the job where natural. Use real official monster names, keep each build's XP within the budget for its difficulty.`}
   function fallback(h){return {ai:false,title:`${h.type}: ${h.patron.arch}`,summary:`${h.patron.name} needs the party to ${h.objective}.`,
     beats:[`Meet ${h.patron.name} (${h.patron.quirk}).`,`Travel to ${h.location.toLowerCase()} and ${h.objective}.`,`Return for payment${h.complication?", once the complication surfaces":""}.`],
     encounters:[],complication:h.complication,rewardNote:"Paid on return.",notice:basicNotice(h)}}
-  const basicNotice=h=>({heading:"HELP WANTED",title:`${h.type} Needed`,body:`Seeking capable adventurers to ${h.objective}. Inquire with ${h.patron.name}.`,reward:`${fmt(h.gold)} gold & ${h.incentive.item}${h.bonus?`, plus ${h.bonus.item.charAt(0).toLowerCase()+h.bonus.item.slice(1)}`:""}`,deadline:"Until filled",signature:h.patron.name});
+  const basicNotice=h=>({heading:"HELP WANTED",title:`${h.type} Needed`,body:`Seeking capable adventurers to ${h.objective}. Inquire with ${h.patron.name}.`,reward:`${fmt(h.gold)} gold & ${h.incentive.item}${h.bonus?`, plus ${h.bonus.item.charAt(0).toLowerCase()+h.bonus.item.slice(1)}`:""}`,deadline:"",signature:h.patron.name});
   function expand(h,btn){const b=budget(h);aiRun({prompt:prompt(h,b),fallback:fallback(h),btn,apply:x=>{h.expanded=x;commit();render()}})}
 
   /* suggest edits: plain-language request -> Claude rewrites the job (and its prep card) */
@@ -6196,11 +6196,11 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
     return `<div class="nwhere"><div><b>Apply in person:</b> ${giver}</div><div>Details given on acceptance.</div></div>`}
   function noticeHTML(h,rot){const n=noticeData(h);
     return `<div class="notice" style="--rot:${rot||0}deg"><div class="nhead">${esc(n.heading)}</div><div class="ntitle">${esc(n.title)}</div><div class="nbody">${esc(n.body)}</div><hr class="nrule">
-      ${noticeWhere(h)}<div class="nreward">Reward: ${esc(n.reward)}</div><div class="nfoot"><span>${esc(n.deadline)}</span><span>Rank: ${rankName(h.rank)} or above</span></div>
+      ${noticeWhere(h)}<div class="nreward">Reward: ${esc(n.reward)}</div><div class="nfoot"><span>${/^until filled\.?$/i.test(n.deadline||"")?"":esc(n.deadline||"")}</span><span>Rank: ${rankName(h.rank)} or above</span></div>
       <div class="sig">~ ${esc(n.signature)}</div><div class="stamp">${h.accepted&&!isOpenJob(h)?"TAKEN":`${TIERS[tierOf(h.rank)].toUpperCase()}<br>TIER`}</div></div>`}
   function noticeCard(h,i){const n=noticeData(h),w=document.createElement("div");w.className="notice-wrap";
     w.innerHTML=noticeHTML(h,((i*37)%7-3)*0.6)+`<div class="actions">${h.expanded?"":'<span class="muted" style="font-size:14px">Basic notice. Expand in DM view for a written one.</span>'}<button class="btn small" data-act="copyn">Copy notice text</button></div>`;
-    w.querySelector('[data-act="copyn"]').onclick=()=>copyText(`${n.heading}\n${n.title}\n\n${n.body}\n\nReward: ${n.reward}\n${n.deadline} · Rank: ${rankName(h.rank)} or above\n~ ${n.signature}`);
+    w.querySelector('[data-act="copyn"]').onclick=()=>copyText(`${n.heading}\n${n.title}\n\n${n.body}\n\nReward: ${n.reward}\n${/^until filled\.?$/i.test(n.deadline||"")||!n.deadline?"":n.deadline+" · "}Rank: ${rankName(h.rank)} or above\n~ ${n.signature}`);
     return w}
   function cardText(h){const x=h.expanded,b=budget(h);
     let s=`${hookTitle(h)} [${rankName(h.rank)} · ${h.size} · rec. lvl ${recLevel(h.rank)} · +${Standing.jobPts(h)} ${Standing.short()} · ${isOpenJob(h)?"open notice":"by arrangement"}${h.accepted&&!isOpenJob(h)?", accepted":""}]
