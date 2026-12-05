@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:19:36.931Z",
+ "savedAt": "2026-12-05T23:19:43.877Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1193,8 +1193,41 @@
     "features": "Tempestuous Magic: bonus action before/after casting a 1st-level+ spell, fly 10 ft without provoking opportunity attacks\nSorcery Points 3/long rest; Metamagic: Careful Spell (1), Quickened Spell (2)\nFeather Fall 1/long rest, no material component\nUnending Breath: can hold breath indefinitely\nShip's Passage: free passage on ships/skyships for the party in exchange for helping the crew",
     "portrait": "ghimg:c090644d84ac10875ab9ba16.jpg",
     "body": "ghimg:dd8550b4d6f42c384daaabca.webp",
-    "spells": [],
-    "spellsAt": 1796512775428
+    "spells": [
+     {
+      "id": "s24:fire-bolt"
+     },
+     {
+      "id": "s24:mage-hand"
+     },
+     {
+      "id": "s24:prestidigitation"
+     },
+     {
+      "id": "s24:shocking-grasp"
+     },
+     {
+      "id": "s24:magic-missile"
+     },
+     {
+      "id": "s24:shield"
+     },
+     {
+      "id": "s24:thunderwave"
+     },
+     {
+      "id": "s24:misty-step"
+     },
+     {
+      "id": "s24:feather-fall",
+      "use": {
+       "n": 1,
+       "rest": "long",
+       "mana": true
+      }
+     }
+    ],
+    "spellsAt": 1796512778359
    }
   },
   {
@@ -2610,7 +2643,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796512776931,
+   "at": 1796512783877,
    "since": 1794728609411,
    "tabs": {
     "home": 32,
