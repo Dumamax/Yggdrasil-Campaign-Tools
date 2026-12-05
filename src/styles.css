@@ -647,7 +647,7 @@ body:not(.mobile) .fb-m{display:none!important}
 body.mobile .bx-hide{display:none}body.mobile .sb-grid{grid-template-columns:1fr}body.mobile #encList{grid-template-columns:minmax(0,1fr)}
 .dice-count{gap:4px}.dice-count .btn{min-width:30px;padding:2px 6px}.dice-count .muted{font-size:13px;margin-right:4px}
 /* ---- Home free board ---- */
-.home-board{position:relative;min-height:300px}
+.home-board{position:relative;min-height:300px;z-index:0;isolation:isolate} /* tiles stack among themselves, always under the header */
 .home-board>.tile{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .home-board .tile-head{cursor:grab;touch-action:none;user-select:none}.home-board .tile.moving{box-shadow:0 14px 34px rgba(0,0,0,.6);outline:1px solid var(--gold)}
 .home-board .tile.moving .tile-head{cursor:grabbing}

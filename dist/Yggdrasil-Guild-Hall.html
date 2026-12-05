@@ -657,7 +657,7 @@ body:not(.mobile) .fb-m{display:none!important}
 body.mobile .bx-hide{display:none}body.mobile .sb-grid{grid-template-columns:1fr}body.mobile #encList{grid-template-columns:minmax(0,1fr)}
 .dice-count{gap:4px}.dice-count .btn{min-width:30px;padding:2px 6px}.dice-count .muted{font-size:13px;margin-right:4px}
 /* ---- Home free board ---- */
-.home-board{position:relative;min-height:300px}
+.home-board{position:relative;min-height:300px;z-index:0;isolation:isolate} /* tiles stack among themselves, always under the header */
 .home-board>.tile{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .home-board .tile-head{cursor:grab;touch-action:none;user-select:none}.home-board .tile.moving{box-shadow:0 14px 34px rgba(0,0,0,.6);outline:1px solid var(--gold)}
 .home-board .tile.moving .tile-head{cursor:grabbing}
@@ -1330,7 +1330,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 16:07";
+const BUILD="Dec 05 16:08";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
