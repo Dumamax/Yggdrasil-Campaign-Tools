@@ -36,7 +36,8 @@ const Bestiary=(()=>{
     const sv={};String(m.saves||"").split(/,\s*/).forEach(s=>{const x=s.match(/^(\w{3})\w*\s*([+−-]\s*\d+)/);if(x)sv[x[1].toUpperCase()]=x[2].replace(/\s/g,"").replace("−","-")});
     const ab=(m.ab||[10,10,10,10,10,10]).map((s,i)=>{const md=mod(s),k=ABN[i],save=sv[k]!=null?+sv[k]:md;return `<td class="sb-k">${k}</td><td>${s}</td><td>${sg(md)}</td><td${sv[k]!=null?' class="sb-p"':""}>${sg(save)}</td>`});
     const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${esc(d)}</p>`).join("")}`:"";
-    return `<div class="sb-block${o.compact?" compact":""}"><h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div><hr>
+    const im=C.monsterImg&&C.monsterImg[m.id];
+    return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div><hr>
       <div class="sb-line"><b>AC</b> ${esc(m.ac)}${m.acn?` <span class="sb-dim">(${esc(m.acn)})</span>`:""} <b class="sb-gap">Initiative</b> ${sg(initOf(m))} (${10+initOf(m)})</div>
       <div class="sb-line"><b>HP</b> ${esc(m.hp)}${m.hd?` (${esc(m.hd)})`:""}</div>${line("Speed",m.speed)}
       <table class="sb-ab"><tr><th></th><th></th><th>Mod</th><th>Save</th><th></th><th></th><th>Mod</th><th>Save</th></tr><tr>${ab[0]}${ab[3]}</tr><tr>${ab[1]}${ab[4]}</tr><tr>${ab[2]}${ab[5]}</tr></table>
@@ -81,16 +82,19 @@ const Bestiary=(()=>{
       <button class="btn small primary" data-x="pin">${Home.isPinned("mon",id)?"📌 Unpin from Home":"📌 Pin to Home"}</button>
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
       ${own?`<button class="btn small" data-x="edit">Edit</button>`:`<button class="btn small" data-x="copy">Make an editable copy</button>`}
-      ${m.src!=="Book"?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button>
+      ${m.src!=="Book"?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
       ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
+    md.el.onchange=async e=>{if(e.target.dataset.xImg==null||!e.target.files[0])return;
+      try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
     md.el.onclick=e=>{const x=e.target.closest("[data-x]")?.dataset.x;if(e.target.closest("[data-close]"))return md.close();if(!x||x==="enc")return;
       if(x==="art")return ArtPrompt.openMonster(m);
+      if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
       if(x==="edit"){md.close();return m.src==="Book"?bookForm(m):editor(m)}
       if(x==="copy"){md.close();return editor(Object.assign(clone(m),{id:null,src:"Homebrew (from "+m.src+")"}))}
       if(x==="reskin"){md.close();return reskin(m)}
-      if(x==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}C.monsters=mine().filter(z=>z.id!==id);commit();md.close();rerender();toast("Deleted · Ctrl+Z to undo")}};
+      if(x==="del"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Delete? Click again";return}C.monsters=mine().filter(z=>z.id!==id);delete C.monsterImg[id];commit();md.close();rerender();toast("Deleted · Ctrl+Z to undo")}};
     md.el.onchange=e=>{if(e.target.dataset.x!=="enc"||!e.target.value)return;let en=e.target.value==="new"?null:encs().find(z=>z.id===e.target.value);
       if(!en){en={id:uid(),name:`Encounter ${encs().length+1}`,jobId:"",groups:[]};encs().unshift(en)}
       const g=en.groups.find(z=>z.mid===id);if(g)g.n++;else en.groups.push({mid:id,n:1});syncLive(en);commit();toast(`Added to ${en.name}`);e.target.value="";rerender()}}
@@ -241,8 +245,10 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
 .sb-ab td{text-align:center;padding:1px 4px;background:#ece0c2}.sb-ab td.sb-k{font-weight:700;color:#7a1f12;background:#e2d2ab}.sb-ab td.sb-p{font-weight:700}
 .sb-block h4{font:700 15px "Cinzel",serif;color:#7a1f12;border-bottom:1px solid #8a2a1a;margin:10px 0 4px}
 .sb-block p{margin:3px 0}.sb-notes{margin-top:8px;font-style:italic;color:#4a3a28}.sb-src{margin-top:8px;font-size:12px;color:#7a6650;text-align:right}
+.sb-img{float:right;max-width:38%;max-height:260px;object-fit:contain;margin:0 0 6px 10px;border-radius:6px;cursor:zoom-in}.sb-block.compact .sb-img{max-width:30%;max-height:140px}
 .sb-block.compact{font-size:14px;padding:10px}.sb-block.compact .sb-name{font-size:18px}
 .sb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sb-lic{font-size:10px;color:#7a6650;margin-top:10px}
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
+  document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
   return {initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();

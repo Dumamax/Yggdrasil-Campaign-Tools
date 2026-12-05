@@ -58,7 +58,7 @@ function normalize(c){c=renameTrunk(c);const n=newCampaign();const o=Object.assi
   /* v8: pinned Home page, DM feedback notes, per-device usage counts */
   o.home=Object.assign({items:[]},o.home||{});o.feedback=o.feedback||[];o.usage=o.usage||{};
   /* v9: bestiary (own monsters) + encounters */
-  o.monsters=o.monsters||[];o.encounters=o.encounters||[];return o}
+  o.monsters=o.monsters||[];o.monsterImg=o.monsterImg||{};o.encounters=o.encounters||[];return o}
 let C=normalize(lsGet("ygh.campaign",null));
 let S=C.settings;
 let UI=Object.assign({tab:"jobs",tableMode:false,jobView:"dm",shopView:"dm",shopCat:"All",model:"claude-sonnet-5-5",print:{notices:true,ledger:true,full:false,offers:true,cards:true,roster:false,shops:true,npcs:false,council:false}},lsGet("ygh.ui",{}));
