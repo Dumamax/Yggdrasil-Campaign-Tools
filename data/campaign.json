@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:29:43.560Z",
+ "savedAt": "2026-12-05T23:37:57.233Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1327,7 +1327,21 @@
       "id": "s24:grease"
      }
     ],
-    "spellsAt": 1796513381978
+    "spellsAt": 1796513877279,
+    "res": [
+     {
+      "id": "r:5tmb44lm",
+      "max": "3",
+      "name": "Tinker's Magic",
+      "rest": "long"
+     },
+     {
+      "id": "r:dujnn0a7",
+      "max": "4",
+      "name": "Replicate Magic Item",
+      "rest": "long"
+     }
+    ]
    }
   },
   {
@@ -2595,9 +2609,9 @@
     },
     "w": 484,
     "auto": false,
-    "x": 0,
-    "y": 418,
-    "z": 23,
+    "x": 1,
+    "y": 414,
+    "z": 28,
     "h": null,
     "locked": true
    },
@@ -2702,18 +2716,18 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796513383560,
+   "at": 1796513877234,
    "since": 1796511257756,
    "tabs": {
-    "home": 4,
-    "jobs": 2,
-    "shop": 2,
+    "home": 6,
+    "jobs": 3,
+    "shop": 5,
     "npcs": 1,
-    "members": 2
+    "members": 4
    },
    "events": {
     "home:resize": 4,
-    "home:move": 4,
+    "home:move": 6,
     "widget:quests": 1,
     "menu:settings": 1
    },
