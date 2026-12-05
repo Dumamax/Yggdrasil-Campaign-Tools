@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T20:31:28.248Z",
+ "savedAt": "2026-12-05T20:36:06.833Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1489,7 +1489,13 @@
     "attacks": "Greataxe | +5 | 1d12+3 slashing (Cleave)\nHandaxe | +5 | 1d6+3 slashing, thrown 20/60 (Vex)\nTalons | +5 | 1d6+3 slashing",
     "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nFlight 30 ft (no medium/heavy armor)\nWind Caller: Gust of Wind 1/long rest, DC 10, not while raging",
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
-    "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp"
+    "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp",
+    "spells": [
+     {
+      "id": "s24:gust-of-wind"
+     }
+    ],
+    "spellsAt": 1796502966320
    }
   },
   {
@@ -2397,16 +2403,62 @@
     "type": "init",
     "size": "s",
     "state": {
-     "rows": [],
-     "turn": 0,
+     "rows": [
+      {
+       "n": "Vrekka Copperquill",
+       "i": 22
+      },
+      {
+       "n": "Crocodile 1",
+       "i": 20
+      },
+      {
+       "n": "Crocodile 4",
+       "i": 20
+      },
+      {
+       "n": "Plesiosaurus",
+       "i": 18
+      },
+      {
+       "n": "Tigress",
+       "i": 18
+      },
+      {
+       "n": "Crocodile 2",
+       "i": 15
+      },
+      {
+       "n": "Birdy",
+       "i": 15
+      },
+      {
+       "n": "Silas Evermere",
+       "i": 8
+      },
+      {
+       "n": "Dirgen Ironmaul",
+       "i": 7
+      },
+      {
+       "n": "Dante Oscura ",
+       "i": 6
+      },
+      {
+       "n": "Crocodile 3",
+       "i": 3
+      }
+     ],
+     "turn": 1,
      "round": 1,
      "started": false
     },
-    "w": 300,
+    "w": 326,
     "auto": false,
     "x": 0,
     "y": 418,
-    "z": 19
+    "z": 21,
+    "h": null
    },
    {
     "id": "kza5dkcv",
@@ -2449,16 +2501,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796502688248,
+   "at": 1796502966833,
    "since": 1794728609411,
    "tabs": {
-    "home": 13,
-    "npcs": 22,
+    "home": 15,
+    "npcs": 23,
     "council": 9,
-    "bestiary": 15,
-    "jobs": 20,
+    "bestiary": 16,
+    "jobs": 21,
     "shop": 8,
-    "members": 16,
+    "members": 17,
     "standing": 4,
     "market": 2,
     "maps": 8,
@@ -2474,10 +2526,10 @@
     "widget:init": 2,
     "widget:party": 2,
     "home:move": 34,
-    "home:resize": 25,
+    "home:resize": 26,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 6,
+    "monster:open": 10,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -2635,7 +2687,7 @@
       "hp": 68,
       "max": 68,
       "ac": 13,
-      "init": null,
+      "init": 18,
       "cond": []
      },
      {
@@ -2645,7 +2697,7 @@
       "hp": 13,
       "max": 13,
       "ac": 12,
-      "init": null,
+      "init": 20,
       "cond": []
      },
      {
@@ -2655,8 +2707,10 @@
       "hp": 13,
       "max": 13,
       "ac": 12,
-      "init": null,
-      "cond": []
+      "init": 15,
+      "cond": [
+       "Prone"
+      ]
      },
      {
       "k": "s24:crocodile#3",
@@ -2665,7 +2719,7 @@
       "hp": 13,
       "max": 13,
       "ac": 12,
-      "init": null,
+      "init": 3,
       "cond": []
      },
      {
@@ -2675,7 +2729,7 @@
       "hp": 13,
       "max": 13,
       "ac": 12,
-      "init": null,
+      "init": 20,
       "cond": []
      }
     ],
