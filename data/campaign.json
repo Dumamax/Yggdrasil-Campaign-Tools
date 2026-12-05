@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:28:52.029Z",
+ "savedAt": "2026-12-05T23:29:03.726Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1042,13 +1042,10 @@
       "id": "s24:healing-word"
      },
      {
-      "id": "s24:lesser-restoration"
-     },
-     {
       "id": "s24:spiritual-weapon"
      }
     ],
-    "spellsAt": 1796513331021
+    "spellsAt": 1796513342762
    }
   },
   {
@@ -2701,7 +2698,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796513332029,
+   "at": 1796513343726,
    "since": 1796511257756,
    "tabs": {
     "home": 4,
