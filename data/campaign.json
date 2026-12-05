@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T21:04:39.925Z",
+ "savedAt": "2026-12-05T21:04:53.339Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1201,7 +1201,27 @@
     "attacks": "Fire Bolt | +5 | 1d10 fire (120 ft)\nShocking Grasp | +5 | 1d8 lightning, no reactions\nLight Crossbow | +4 | 1d8+2 piercing (80/320 ft)\nDagger | +4 | 1d4+2 piercing",
     "features": "Tempestuous Magic: bonus action before/after casting a 1st-level+ spell, fly 10 ft without provoking opportunity attacks\nSorcery Points 3/long rest; Metamagic: Careful Spell (1), Quickened Spell (2)\nFeather Fall 1/long rest, no material component\nUnending Breath: can hold breath indefinitely\nShip's Passage: free passage on ships/skyships for the party in exchange for helping the crew",
     "portrait": "ghimg:c090644d84ac10875ab9ba16.jpg",
-    "body": "ghimg:dd8550b4d6f42c384daaabca.webp"
+    "body": "ghimg:dd8550b4d6f42c384daaabca.webp",
+    "spells": [
+     {
+      "id": "s24:feather-fall",
+      "use": {
+       "n": 1,
+       "rest": "long",
+       "mana": true
+      }
+     },
+     {
+      "id": "s24:fire-bolt"
+     },
+     {
+      "id": "s24:light"
+     },
+     {
+      "id": "s24:shocking-grasp"
+     }
+    ],
+    "spellsAt": 1796504691828
    }
   },
   {
@@ -2472,7 +2492,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796504679925,
+   "at": 1796504693339,
    "since": 1794728609411,
    "tabs": {
     "home": 19,
