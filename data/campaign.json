@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:16:09.121Z",
+ "savedAt": "2026-12-05T23:17:34.017Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1019,15 +1019,8 @@
     "features": "Fury of the Small (2/long rest): +2 damage when she damages a larger creature\nNimble Escape: Disengage or Hide as a bonus action\nFey Ancestry: Adv on saves vs. Charmed\nChannel Divinity (1/short or long rest): Turn Undead or Knowledge of the Ages (skill/tool proficiency for 10 min)\nSpell slots: 4 × 1st, 2 × 2nd",
     "portrait": "ghimg:defacbcf690742cf8a64f3c6.jpg",
     "body": "ghimg:062d199b9d5cdcad36f27984.webp",
-    "spells": [
-     {
-      "id": "s24:sacred-flame"
-     },
-     {
-      "id": "s24:spiritual-weapon"
-     }
-    ],
-    "spellsAt": 1796504735465
+    "spells": [],
+    "spellsAt": 1796512652516
    }
   },
   {
@@ -2595,7 +2588,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796512569121,
+   "at": 1796512654017,
    "since": 1794728609411,
    "tabs": {
     "home": 31,
@@ -2604,7 +2597,7 @@
     "bestiary": 35,
     "jobs": 39,
     "shop": 8,
-    "members": 26,
+    "members": 27,
     "standing": 4,
     "market": 3,
     "maps": 9,
