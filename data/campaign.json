@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T22:27:14.110Z",
+ "savedAt": "2026-12-06T22:28:07.120Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1251,14 +1251,24 @@
      {
       "id": "s24:feather-fall",
       "use": {
+       "mana": true,
        "n": 1,
-       "rest": "long",
-       "mana": true
+       "rest": "long"
       }
      }
     ],
-    "spellsAt": 1796512778359,
-    "editAt": 1796595154163
+    "spellsAt": 1796595154164,
+    "editAt": 1796595154163,
+    "res": [],
+    "inv": [],
+    "coins": {
+     "cp": 0,
+     "gp": 0,
+     "pp": 0,
+     "sp": 0
+    },
+    "notes": "",
+    "resHide": []
    }
   },
   {
@@ -1363,13 +1373,13 @@
       "id": "s24:detect-magic"
      },
      {
-      "id": "s24:identify"
+      "id": "s24:grease"
      },
      {
-      "id": "s24:grease"
+      "id": "s24:identify"
      }
     ],
-    "spellsAt": 1796513877279,
+    "spellsAt": 1796595325011,
     "res": [
      {
       "id": "r:5tmb44lm",
@@ -1383,7 +1393,16 @@
       "name": "Replicate Magic Item",
       "rest": "long"
      }
-    ]
+    ],
+    "inv": [],
+    "coins": {
+     "cp": 0,
+     "gp": 0,
+     "pp": 0,
+     "sp": 0
+    },
+    "notes": "",
+    "resHide": []
    }
   },
   {
@@ -1712,8 +1731,17 @@
     "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nWind Caller: Gust of Wind 1/long rest, DC 10, not while raging",
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp",
-    "spells": [],
-    "spellsAt": 1796594590366,
+    "spells": [
+     {
+      "id": "s24:gust-of-wind",
+      "use": {
+       "mana": false,
+       "n": 1,
+       "rest": "long"
+      }
+     }
+    ],
+    "spellsAt": 1796596086158,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -1721,12 +1749,6 @@
       "name": "Rage",
       "rest": "long",
       "sr": 1
-     },
-     {
-      "id": "r:t60jtqf6",
-      "max": "1",
-      "name": "Wind Caller",
-      "rest": "long"
      }
     ],
     "inv": [],
@@ -1739,7 +1761,10 @@
     "senses": "",
     "spell": {},
     "editAt": 1796594590366,
-    "notes": ""
+    "notes": "",
+    "resHide": [
+     "wind caller"
+    ]
    }
   },
   {
@@ -2755,7 +2780,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796596034110,
+   "at": 1796596087120,
    "since": 1794728609411,
    "tabs": {
     "home": 40,
