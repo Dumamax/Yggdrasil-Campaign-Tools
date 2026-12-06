@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-05T23:58:48.579Z",
+ "savedAt": "2026-12-06T00:02:10.184Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2745,15 +2745,15 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796515128580,
+   "at": 1796515330184,
    "since": 1796511257756,
    "tabs": {
-    "home": 8,
-    "jobs": 6,
+    "home": 9,
+    "jobs": 7,
     "shop": 6,
     "npcs": 1,
     "members": 5,
-    "maps": 2
+    "maps": 4
    },
    "events": {
     "home:resize": 4,
@@ -4438,7 +4438,7 @@
   },
   {
    "id": "er4hc32b",
-   "hidden": true,
+   "hidden": false,
    "name": "The Heartwood Atrium",
    "img": "ghimg:0867d3d6f7d6ca9d347c1d62.webp#5"
   },
@@ -4550,6 +4550,10 @@
   "world:gc9hy2w6": {
    "text": "You step out of the gate onto a ledge of pale stone, and the whole mountain seems to be breathing. Before you, a slope of living rock rises into a sky of washed gold and blue, its flanks threaded with veins of silver that glint like running water. Doorways, balconies, and chimneys have been carved right into the stone, and crooked stairways wander up the mountainside as if they have all the time in the world. Thin banners of smoke drift from the chimneys, and the cold air smells of hot iron, pine resin, and fresh bread.\n\nA low, steady hum rolls through your boots, the sound of distant hammers keeping time. Then, from somewhere high above, a voice rings out in song. It is loud, proud, and wonderfully off-key, wobbling after notes it never quite catches. Below the ledge, a stout figure in a brass-buttoned coat stops halfway up the stairs, winces, and gives you a long, hopeful look, as though you might be the ones to explain what all the singing is about.",
    "at": 1796511108006
+  },
+  "place:docks|5": {
+   "text": "The last rope ladder ends, and you climb out onto a round wooden platform that seems to float in the open sky. Far below, the bazaar has shrunk to a spill of colored awnings, and the airship moorings of the Bough Docks sway along the great branch behind you. Ahead, the World Tree's bark rises like a cliff of braided gold and green. Clouds drift by at eye level, and one of them has a small, startled gull riding on it.\n\nWind tugs at your cloaks and hums through the railing, which is hung with a hundred knotted ribbons, each snapping in its own direction. The air smells of rain, hot tar, and sweet resin. Somewhere a bell rings, thin and clear, and a brass spyglass on a swivel creaks as it turns by itself in the gusts. Beyond the rail, strange sails glint far out among the other branches, and a lantern-lit barge slides past, its crew waving up at you. Pinned to the railing beside the spyglass is a scrap of paper, fluttering hard, as if the wind is trying to hand it to you.",
+   "at": 1796515217382
   }
  },
  "artPrompts": {
