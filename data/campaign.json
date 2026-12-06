@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T20:27:32.153Z",
+ "savedAt": "2026-12-06T20:29:41.974Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1610,7 +1610,29 @@
       "prep": true
      }
     ],
-    "spellsAt": 1796512567608
+    "spellsAt": 1796588980471,
+    "res": [
+     {
+      "id": "r:71lky1fr",
+      "name": "Arcane Ward",
+      "max": "1",
+      "rest": "long"
+     },
+     {
+      "id": "r:vrwu65m7",
+      "name": "Arcane Recovery",
+      "max": "1",
+      "rest": "long"
+     }
+    ],
+    "inv": [],
+    "coins": {
+     "cp": 0,
+     "sp": 0,
+     "ep": 0,
+     "gp": 0,
+     "pp": 0
+    }
    }
   },
   {
@@ -2815,7 +2837,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796588852154,
+   "at": 1796588981974,
    "since": 1794728609411,
    "tabs": {
     "home": 34,
