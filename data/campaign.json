@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T03:01:56.568Z",
+ "savedAt": "2026-12-06T03:14:21.827Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -697,10 +697,12 @@
   }
  ],
  "guild": {
-  "treasury": 180,
+  "treasury": 45,
   "owned": {
    "common-room": 1,
-   "rumors": 1
+   "rumors": 1,
+   "library": 1,
+   "vault": 1
   },
   "addons": {},
   "offers": [
@@ -714,7 +716,8 @@
     "cat": "Facilities",
     "cost": 55,
     "days": 4,
-    "perk": "Speak a member's name and they hear you, anywhere in the city."
+    "perk": "Speak a member's name and they hear you, anywhere in the city.",
+    "sold": true
    },
    {
     "id": "uz0h3pwv",
@@ -763,7 +766,18 @@
     "reason": "a branch-merchant who owes Mordecai a favor"
    }
   ],
-  "uniques": [],
+  "uniques": [
+   {
+    "id": "pm9jc0ki",
+    "name": "Hall of Echoes",
+    "cat": "Facilities",
+    "perk": "Speak a member's name and they hear you, anywhere in the city.",
+    "genre": "High fantasy",
+    "cost": 55,
+    "days": 4,
+    "x": null
+   }
+  ],
   "cp": {
    "pts": 3,
    "log": [
@@ -1046,7 +1060,7 @@
    "ancestry": "Goblin Cleric (Knowledge Domain)",
    "player": "",
    "role": "Archivist",
-   "assign": "",
+   "assign": "library",
    "notes": "Elderly goblin scholar in lavender spectacles; the guild's founding archivist who writes everything down. \"Citation, dear?\"",
    "skills": [
     {
@@ -2906,7 +2920,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796526116568,
+   "at": 1796526861827,
    "since": 1796511257756,
    "tabs": {
     "home": 12,
