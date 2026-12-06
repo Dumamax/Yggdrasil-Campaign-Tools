@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T22:35:01.697Z",
+ "savedAt": "2026-12-06T22:39:41.935Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2781,9 +2781,9 @@
        "g": "tk73lkw8:4n83lt14"
       }
      ],
-     "turn": 5,
+     "turn": 0,
      "round": 1,
-     "started": false
+     "started": true
     },
     "w": 361,
     "auto": false,
@@ -2837,10 +2837,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796596501697,
+   "at": 1796596781935,
    "since": 1794728609411,
    "tabs": {
-    "home": 41,
+    "home": 42,
     "npcs": 29,
     "council": 10,
     "bestiary": 38,
@@ -2872,7 +2872,7 @@
     "menu:settings": 2,
     "menu:load": 2,
     "menu:sync": 2,
-    "init:start": 2,
+    "init:start": 4,
     "monster:paste": 10,
     "menu:preview": 6,
     "menu:print": 2
