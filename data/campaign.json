@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T22:28:07.120Z",
+ "savedAt": "2026-12-06T22:35:01.697Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2735,8 +2735,53 @@
     "type": "init",
     "size": "s",
     "state": {
-     "rows": [],
-     "turn": 0,
+     "rows": [
+      {
+       "n": "Dirgen Ironmaul",
+       "i": 17
+      },
+      {
+       "n": "Tigress",
+       "i": 16
+      },
+      {
+       "n": "Vrekka Copperquill",
+       "i": 15
+      },
+      {
+       "n": "Silas Evermere",
+       "i": 8
+      },
+      {
+       "n": "Dante Oscura ",
+       "i": 7
+      },
+      {
+       "n": "Violet Fungus ×2",
+       "i": 6,
+       "g": "tk73lkw8:s24:violet-fungus"
+      },
+      {
+       "n": "Birdy",
+       "i": 5
+      },
+      {
+       "n": "Myconid Adult ×3",
+       "i": 4,
+       "g": "tk73lkw8:im2s0lmr"
+      },
+      {
+       "n": "Myconid Sovereign",
+       "i": 3,
+       "g": "tk73lkw8:9bocxps7"
+      },
+      {
+       "n": "Gas Spore ×2",
+       "i": -2,
+       "g": "tk73lkw8:4n83lt14"
+      }
+     ],
+     "turn": 5,
      "round": 1,
      "started": false
     },
@@ -2752,14 +2797,14 @@
     "id": "kza5dkcv",
     "type": "party",
     "size": "l",
-    "w": 1116,
+    "w": 678,
     "auto": false,
     "x": 0,
     "y": 0,
     "z": 2,
-    "h": 803,
+    "h": null,
     "locked": true,
-    "cols": 3
+    "cols": 2
    },
    {
     "id": "vh5kjh74",
@@ -2772,6 +2817,18 @@
     "z": 0,
     "h": null,
     "locked": true
+   },
+   {
+    "id": "jfkpcvvz",
+    "type": "enc",
+    "size": "m",
+    "ref": "tk73lkw8",
+    "w": 441,
+    "auto": false,
+    "x": 684,
+    "y": 0,
+    "z": 8,
+    "h": 1023
    }
   ],
   "combatAdded": 1
@@ -2780,13 +2837,13 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796596087120,
+   "at": 1796596501697,
    "since": 1794728609411,
    "tabs": {
-    "home": 40,
-    "npcs": 27,
+    "home": 41,
+    "npcs": 29,
     "council": 10,
-    "bestiary": 36,
+    "bestiary": 38,
     "jobs": 40,
     "shop": 8,
     "members": 30,
@@ -2804,8 +2861,8 @@
     "widget:timer": 1,
     "widget:init": 2,
     "widget:party": 2,
-    "home:move": 35,
-    "home:resize": 36,
+    "home:move": 38,
+    "home:resize": 38,
     "widget:quests": 2,
     "widget:npcsplay": 1,
     "monster:open": 59,
@@ -3649,7 +3706,7 @@
       "hp": 18,
       "max": 18,
       "ac": 5,
-      "init": null,
+      "init": 6,
       "cond": []
      },
      {
@@ -3659,7 +3716,7 @@
       "hp": 18,
       "max": 18,
       "ac": 5,
-      "init": null,
+      "init": 6,
       "cond": []
      },
      {
@@ -3669,7 +3726,7 @@
       "hp": 60,
       "max": 60,
       "ac": 13,
-      "init": null,
+      "init": 3,
       "cond": []
      },
      {
@@ -3679,7 +3736,7 @@
       "hp": 22,
       "max": 22,
       "ac": 12,
-      "init": null,
+      "init": 4,
       "cond": []
      },
      {
@@ -3689,7 +3746,7 @@
       "hp": 22,
       "max": 22,
       "ac": 12,
-      "init": null,
+      "init": 4,
       "cond": []
      },
      {
@@ -3699,7 +3756,7 @@
       "hp": 22,
       "max": 22,
       "ac": 12,
-      "init": null,
+      "init": 4,
       "cond": []
      },
      {
@@ -3709,7 +3766,7 @@
       "hp": 1,
       "max": 1,
       "ac": 5,
-      "init": null,
+      "init": -2,
       "cond": []
      },
      {
@@ -3719,7 +3776,7 @@
       "hp": 1,
       "max": 1,
       "ac": 5,
-      "init": null,
+      "init": -2,
       "cond": []
      }
     ],
