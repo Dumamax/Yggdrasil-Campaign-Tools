@@ -23,9 +23,9 @@ async function hashPw(pw){const s="ygh-dm:"+pw;
 const unlocked=()=>!!S.dmHash&&lsGet("ygh.dm",null)===S.dmHash;
 const isDM=()=>unlocked()&&!UI.preview;
 /* Player View from DM Mode is just a preview: this browser stays unlocked, so DM Mode comes back without the password */
-function previewPlayer(){UI.preview=true;UI.tab="p-board";saveUI();App.render();toast("Player View (DM Mode is one tap away)")}
+function previewPlayer(){UI.preview=true;UI.tab="p-char";saveUI();App.render();toast("Player View (DM Mode is one tap away)")}
 function backToDM(){UI.preview=false;UI.tab="jobs";saveUI();App.render()}
-function lockDM(){lsSet("ygh.dm",null);UI.preview=false;UI.tab="p-board";saveUI();App.render();toast("Locked: this browser will ask for the password again")}
+function lockDM(){lsSet("ygh.dm",null);UI.preview=false;UI.tab="p-char";saveUI();App.render();toast("Locked: this browser will ask for the password again")}
 
 /* small modal helper: returns {el,close} */
 function modal(html,cls=""){const w=document.createElement("div");w.className="qs";w.innerHTML=`<div class="qs-box modal ${cls}">${html}</div>`;document.body.appendChild(w);
