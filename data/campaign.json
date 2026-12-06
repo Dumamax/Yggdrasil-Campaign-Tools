@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T01:49:27.813Z",
+ "savedAt": "2026-12-06T01:49:44.087Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1134,12 +1134,9 @@
      {
       "id": "s24:lesser-restoration",
       "prep": true
-     },
-     {
-      "id": "s24:spiritual-weapon"
      }
     ],
-    "spellsAt": 1796521766768,
+    "spellsAt": 1796521783126,
     "res": [
      {
       "id": "r:8gllmjve",
@@ -2784,7 +2781,7 @@
        "g": "mco7ppby:o7rv1xqc"
       }
      ],
-     "turn": 6,
+     "turn": 7,
      "round": 2,
      "started": true
     },
@@ -2910,7 +2907,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796521767813,
+   "at": 1796521784087,
    "since": 1796511257756,
    "tabs": {
     "home": 10,
