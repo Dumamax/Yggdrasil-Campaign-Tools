@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T00:08:04.325Z",
+ "savedAt": "2026-12-06T00:40:49.103Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -607,7 +607,93 @@
    "accepted": false
   }
  ],
- "shops": [],
+ "shops": [
+  {
+   "id": "4nygxxnx",
+   "type": "Tavern & Inn",
+   "custom": "",
+   "place": "The City (base bazaar)",
+   "wealth": "Modest",
+   "tier": 0,
+   "kept": false,
+   "ai": false,
+   "tagline": "",
+   "readAloud": "",
+   "prompt": null,
+   "note": null,
+   "staff": [
+    {
+     "name": "Tavish Okonkwo",
+     "role": "Innkeeper",
+     "ancestry": "human",
+     "look": "athletic, with a dancer's posture, with mousy brown hair that won't stay tied and a pockmarked face; wearing a scarf long enough to trip on",
+     "personality": "gruff but scrupulously fair",
+     "voice": "has a nasal, reedy voice",
+     "want": "needs someone to collect an overdue debt"
+    }
+   ],
+   "name": "The Kettle Under the Whispering Bough",
+   "look": {
+    "exterior": "A narrow storefront built into a root that broke through the street",
+    "interior": "Mismatched tables from a dozen worlds, all wobbling",
+    "sensory": "Bells from the Tree's entrance ring every hour",
+    "detail": "A lost-and-found bin that seems to contain things not yet lost"
+   },
+   "stock": [
+    {
+     "name": "Bowl of stew",
+     "price": 0.1,
+     "desc": "Contents vary. Don't ask.",
+     "rarity": null
+    },
+    {
+     "name": "Bath, hot",
+     "price": 0.1,
+     "desc": "Water heated by a bored fire spirit.",
+     "rarity": null
+    },
+    {
+     "name": "Bottle of wine (common)",
+     "price": 0.19,
+     "desc": "Red, rough, honest.",
+     "rarity": null
+    },
+    {
+     "name": "Meal (modest)",
+     "price": 0.33,
+     "desc": "Bread, cheese, meat, and a pickle.",
+     "rarity": null
+    },
+    {
+     "name": "Room (modest, 1 night)",
+     "price": 0.5,
+     "desc": "Clean sheets, a lock that works.",
+     "rarity": null
+    },
+    {
+     "name": "House special drink",
+     "price": 0.56,
+     "desc": "Changes color as you drink it.",
+     "rarity": null
+    },
+    {
+     "name": "Room (comfortable, 1 night)",
+     "price": 0.85,
+     "desc": "Feather bed, a window, a hearth.",
+     "rarity": null
+    },
+    {
+     "name": "Private dining room",
+     "price": 2.2,
+     "desc": "For secret meetings and loud parties.",
+     "rarity": null
+    }
+   ],
+   "quirk": "prices drop if you tell the owner a joke they haven't heard",
+   "rumor": "The owner owes money to a Gold-tier guild and is getting desperate.",
+   "haggle": "Haggles only in riddles: DC 13 Intelligence to win 15% off."
+  }
+ ],
  "guild": {
   "treasury": null,
   "owned": {
@@ -1990,7 +2076,8 @@
    "Juno",
    "Arlo",
    "Ilse",
-   "Lorcan"
+   "Lorcan",
+   "Tavish"
   ],
   "last": [
    "Mendoza",
@@ -2023,7 +2110,8 @@
    "Eastwind",
    "Singh",
    "Foxglove",
-   "Larkin"
+   "Larkin",
+   "Okonkwo"
   ],
   "nanc:Dark fantasy / grimdark": [
    "human"
@@ -2130,7 +2218,8 @@
    "hadozee",
    "tortle",
    "aarakocra",
-   "halfling"
+   "halfling",
+   "human"
   ],
   "slook": [
    "spectacles on a chain, pushed up into wild hair",
@@ -2151,7 +2240,8 @@
    "generous with time, stingy with coin",
    "quietly observant, speaks rarely",
    "bored and sarcastic",
-   "cautious, double-checks everything"
+   "cautious, double-checks everything",
+   "gruff but scrupulously fair"
   ],
   "svoice": [
    "laughs at the end of every sentence",
@@ -2159,7 +2249,8 @@
    "uses baby talk on adults, unironically",
    "speaks like a town crier",
    "answers questions with exactly one word",
-   "uses sailing terms for everything"
+   "uses sailing terms for everything",
+   "has a nasal, reedy voice"
   ],
   "swant": [
    "is hunting for a specific rare coin",
@@ -2167,7 +2258,8 @@
    "wants a rare plant for a sick friend",
    "wants their stolen name back (it's complicated)",
    "wants someone to tell them the truth about their past",
-   "hopes to be featured on a Platinum guild's endorsement list"
+   "hopes to be featured on a Platinum guild's endorsement list",
+   "needs someone to collect an overdue debt"
   ],
   "lk:face": [
    "a nose like a hawk's beak",
@@ -2191,7 +2283,8 @@
    "a sprinkle of glitter that never comes off",
    "faint glowing runes on their wrists",
    "a pierced eyebrow",
-   "a mechanical hand that clicks"
+   "a mechanical hand that clicks",
+   "a pockmarked face"
   ],
   "lk:build": [
    "powerfully built, gentle-eyed",
@@ -2211,40 +2304,43 @@
    "tall, with a permanent slouch",
    "slight, easy to overlook",
    "thick-necked and square-jawed",
-   "heavily freckled and sunburned"
+   "heavily freckled and sunburned",
+   "athletic, with a dancer's posture"
   ],
   "shopname": [
-   "The {noun} & {noun2}",
    "{kind} of the {adj} {noun}",
    "{adj} {noun} {kind}",
-   "{owner}'s {kind}"
+   "{owner}'s {kind}",
+   "The {noun} Under the {place}"
   ],
   "shopadj": [
    "Honest",
    "Velvet",
    "Lopsided",
    "Quiet",
-   "Mossy"
+   "Mossy",
+   "Rootbound"
   ],
   "sext:The City (base bazaar)": [
-   "a stall on stilts above the bazaar crowd, reached by rope ladder",
    "a striped awning wedged between two bigger stalls",
-   "a cart that stopped moving years ago and grew a porch"
+   "a cart that stopped moving years ago and grew a porch",
+   "a narrow storefront built into a root that broke through the street"
   ],
   "sint:Alchemist & Apothecary": [
    "bubbling flasks on every surface, connected by glass tubing",
    "jars of floating things watch from the shelves"
   ],
   "ssen:The City (base bazaar)": [
-   "sap-sweet air from the Tree mixes with lamp oil",
-   "a busker plays the same three songs just outside the door"
+   "a busker plays the same three songs just outside the door",
+   "bells from the Tree's entrance ring every hour"
   ],
   "sdet": [
    "a portrait of the founder whose eyes follow gold, not people",
    "a 'You break it, you've adopted it' sign",
    "a guest book signed by adventurers, some famous, some deceased",
    "the scales on the counter weigh honesty as well as goods",
-   "a jar by the register holds coins from a dozen worlds"
+   "a jar by the register holds coins from a dozen worlds",
+   "a lost-and-found bin that seems to contain things not yet lost"
   ],
   "smag:common": [
    "Rope of Mending"
@@ -2265,14 +2361,15 @@
    "the stock changes completely every new moon",
    "all receipts are written as tiny poems",
    "everything is sold with a story, whether you want it or not",
-   "one shelf is 'not for sale,' and the owner gets nervous if asked why"
+   "one shelf is 'not for sale,' and the owner gets nervous if asked why",
+   "prices drop if you tell the owner a joke they haven't heard"
   ],
   "srumor": [
-   "The owner would pay well for a rare ingredient from a dangerous world.",
    "Something in the back room was bought from a world that no longer exists.",
    "Goods keep vanishing from the stockroom overnight, and the tracks are small.",
    "The owner is secretly the heir to a minor branch-world throne.",
-   "A rival shop across the bazaar has been sabotaging deliveries."
+   "A rival shop across the bazaar has been sabotaging deliveries.",
+   "The owner owes money to a Gold-tier guild and is getting desperate."
   ],
   "lk:fur": [
    "scruffy brown fur, groomed only on the face"
@@ -2452,7 +2549,8 @@
    "a tight bun stabbed through with pencils",
    "greasy, lank hair",
    "a crest of stiff hair like a rooster's comb",
-   "hair dyed a startling blue"
+   "hair dyed a startling blue",
+   "mousy brown hair that won't stay tied"
   ],
   "nwant:Patron": [
    "wants a missing worker found before their family worries",
@@ -2489,7 +2587,8 @@
    "in a velvet jacket the colour of plums",
    "in a priest's stole over working clothes",
    "in an apron of leather scorched black",
-   "in a bright yellow raincoat"
+   "in a bright yellow raincoat",
+   "wearing a scarf long enough to trip on"
   ],
   "nanc:High fantasy": [
    "human",
@@ -2623,6 +2722,19 @@
    "Plate armor",
    "Scale mail",
    "Breastplate"
+  ],
+  "sint:Tavern & Inn": [
+   "mismatched tables from a dozen worlds, all wobbling"
+  ],
+  "stock:Tavern & Inn": [
+   "Bowl of stew",
+   "Bottle of wine (common)",
+   "House special drink",
+   "Meal (modest)",
+   "Room (comfortable, 1 night)",
+   "Bath, hot",
+   "Private dining room",
+   "Room (modest, 1 night)"
   ]
  },
  "home": {
@@ -2746,15 +2858,17 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796515684325,
+   "at": 1796517649103,
    "since": 1796511257756,
    "tabs": {
-    "home": 9,
-    "jobs": 8,
+    "home": 10,
+    "jobs": 11,
     "shop": 6,
-    "npcs": 2,
+    "npcs": 3,
     "members": 5,
-    "maps": 4
+    "maps": 7,
+    "market": 1,
+    "bestiary": 1
    },
    "events": {
     "home:resize": 4,
@@ -4553,8 +4667,8 @@
    "at": 1796511108006
   },
   "place:docks|5": {
-   "text": "The last rope ladder ends, and you climb out onto a round wooden platform that seems to float in the open sky. Far below, the bazaar has shrunk to a spill of colored awnings, and the airship moorings of the Bough Docks sway along the great branch behind you. Ahead, the World Tree's bark rises like a cliff of braided gold and green. Clouds drift by at eye level, and one of them has a small, startled gull riding on it.\n\nWind tugs at your cloaks and hums through the railing, which is hung with a hundred knotted ribbons, each snapping in its own direction. The air smells of rain, hot tar, and sweet resin. Somewhere a bell rings, thin and clear, and a brass spyglass on a swivel creaks as it turns by itself in the gusts. Beyond the rail, strange sails glint far out among the other branches, and a lantern-lit barge slides past, its crew waving up at you. Pinned to the railing beside the spyglass is a scrap of paper, fluttering hard, as if the wind is trying to hand it to you.",
-   "at": 1796515217382
+   "text": "The last rope ladder ends, and you climb out onto a round wooden platform that seems to float in open sky. Far below, the bazaar is a spill of colored awnings, and the airship moorings of the Bough Docks sway along the great branch behind you. Ahead, the World Tree's bark rises like a cliff of braided gold and green. A cloud drifts past at eye level, carrying a small, startled gull.\n\nWind hums through the railing, which is hung with knotted ribbons, each snapping in its own direction. The air smells of rain, hot tar, and sweet resin. Somewhere a thin bell rings, and a brass spyglass on a swivel creaks as it turns by itself in the gusts. Out among the other branches, a lantern-lit barge slides by, its crew waving up at you. Pinned beside the spyglass, a scrap of paper flutters hard, as if the wind is trying to hand it to you.",
+   "at": 1796516283657
   },
   "place:heartwood|1": {
    "text": "The ceiling is alive. Great ribs of pale wood arch overhead and knit together in a slow, braided dome, and here and there a branch has pushed out a cluster of green leaves that sway in a wind you cannot feel. Five tall seats stand in a wide crescent on the floor below, each one grown from the root-floor itself. No two match. One is smooth as river stone, one bristles with thorns, one is wrapped in silver moss, one is carved with tiny spiraling windows, and the last looks like frozen smoke. The edges of the room don't sit quite still. A far wall seems to be both a few steps away and a long walk off, and your shadows lean in directions that don't agree with the light.\n\nThe air smells of cut cedar, warm rain, and something like hot metal. Under your boots the floor gives a low, patient creak, as though the whole hall is breathing. Somewhere above you, a leaf drifts down and lands with a soft tick at the foot of the middle seat. Then every one of the five seats turns, just slightly, toward you.",
