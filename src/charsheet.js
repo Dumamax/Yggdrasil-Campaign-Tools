@@ -1,0 +1,166 @@
+/* ===== SHEET: the player's Character tab (p-char) =====
+   One screen that changes with the table: EXPLORING (stats, skills, features, gear, spells, notes) and COMBAT (damage pad, saves,
+   everything you can do grouped by Action / Bonus action / Reaction, the party). It switches to Combat when the DM starts round 1
+   on the Home initiative tracker (Live.initOn) and back when they end it; busy players get a banner instead (Attn). The player's
+   pill flips it by hand. Always on top: the strip (name, mode, AC, HP/mana bars, concentration, conditions); the portrait only
+   shows on wide screens. Per-device choices in ygh.sheet: group "action"|"kind" (combat layout), nav "page"|"tabs" (exploring),
+   tab (open tab in tabs mode). Rendering + all HP/spell/resource actions go through Combat.K (combat.js); this file adds the
+   layouts, the who-are-you picker, player editing (edits ride in pcspells/<id>.edit; DM devices keep + log them: Combat.overlay)
+   and private notes (pcspells/<id>.notes; the DM reads/edits them on the PC's full card). */
+const Sheet=(()=>{
+  const K=()=>Combat.K,PC=()=>PCs.calc;
+  const pref=Object.assign({group:"action",nav:"page",tab:"skills"},lsGet("ygh.sheet",{}));
+  const savePref=()=>lsSet("ygh.sheet",pref);
+  const SECS=[["skills","Skills"],["features","Features"],["gear","Gear"],["spells","Spells"],["notes","Notes"]];
+  const ACTIONS24="Attack · Dash · Disengage · Dodge · Help · Hide · Influence · Magic · Ready · Search · Study · Utilize";
+  let shown=null,lastAuto=null,noteT=null;
+  const wide=()=>!document.body.classList.contains("mobile");
+  const sg=n=>(n>=0?"+":"")+n;
+  const me=()=>{const id=lsGet("ygh.myPc","");return id?PCs.list().find(m=>m.id===id)||null:null};
+
+  /* ---------- mode ---------- */
+  const auto=()=>Live.initOn()?"combat":"explore";
+  function mode(){if(shown==null){shown=auto();lastAuto=shown}return shown}
+  function onInit(){const a=auto();if(lastAuto==null){lastAuto=a;return}if(a===lastAuto)return;lastAuto=a;if(shown===a)return;
+    if(isDM()||UI.tab!=="p-char"||!document.querySelector(".ch")){shown=a;return}
+    Attn.offer({key:"mode",text:a==="combat"?"⚔ <b>Combat started</b>: switch to the combat view?":"<b>Combat is over</b>: back to exploring?",go:()=>{shown=a;if(UI.tab!=="p-char"){UI.tab="p-char";saveUI();App.render()}else K().refresh();window.scrollTo(0,0)}})}
+
+  /* ---------- sticky offsets: header bar, the initiative strip, then our strip and chip row ---------- */
+  function tops(){const r=document.documentElement.style,tb=document.querySelector(".topbar"),is=$("#initStrip");
+    const th=tb&&getComputedStyle(tb).position==="sticky"?tb.offsetHeight:0,ih=is&&!is.hidden?is.offsetHeight:0;
+    r.setProperty("--topH",th+"px");r.setProperty("--isH",ih+"px");const s=document.querySelector(".ch-strip");if(s)r.setProperty("--chStripH",s.offsetHeight+"px")}
+  let spyOff=0;
+  function chipSpy(){if(Date.now()<spyOff)return;const row=document.querySelector(".ch-chips");if(!row)return;const lim=(row.getBoundingClientRect().bottom||0)+12;let cur=SECS[0][0];
+    SECS.forEach(([k])=>{const s=document.getElementById("ch-"+k);if(s&&s.getBoundingClientRect().top<=lim)cur=k});
+    row.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===cur))}
+
+  /* ---------- who are you? ---------- */
+  function whoHTML(){const L=PCs.list();
+    return `<div class="cb-who"><h2>Who are you playing?</h2><p class="muted">Pick your character. This device remembers it; switch any time from ⚙ on your character screen.</p>
+      <div class="cb-whos">${L.map(x=>`<button class="cb-whob" data-who="${x.id}">${x.pc?.portrait?`<img src="${esc(x.pc.portrait)}" alt="">`:""}<b>${esc(x.name)}</b><span class="muted">${esc(x.ancestry||"")}</span></button>`).join("")||'<p class="muted">The party hasn\'t been entered yet.</p>'}</div>
+      <div class="actions"><button class="btn ghost" data-whodm>I'm the DM</button><button class="btn ghost" data-whoskip>Just looking around</button></div></div>`}
+  function pick(id){lsSet("ygh.myPc",id);shown=null;UI.tab="p-char";saveUI();App.render();window.scrollTo(0,0)}
+  function bindWho(el,close){el.addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(b){close&&close();return pick(b.dataset.who)}
+    if(e.target.closest("[data-whodm]")){close&&close();return dmGate()}if(e.target.closest("[data-whoskip]")){lsSet("ygh.whoSkip",1);close&&close()}})}
+  function who(){const w=modal(whoHTML(),"cb-modal ch-whom");bindWho(w.el,w.close)}
+  function tab(el){const m=me();
+    if(!m){el.innerHTML=whoHTML();bindWho(el);return}
+    const host=document.createElement("div");el.append(host);K().mount(host,m,{char:true,inv:true})}
+
+  /* ---------- pieces ---------- */
+  function strip(m,s,md){const p=K().P(m),hp=K().maxOf(m,s),mm=K().manaMax(m),pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
+    return `<div class="ch-strip">${wide()?PC().pic(m,"ch-pic"):""}<div class="ch-sm">
+      <div class="ch-r1"><b class="ch-name">${esc(m.name)}</b><button class="ch-mode ${md}" data-c="mode" title="Switch view">${md==="combat"?"⚔ Combat":"Exploring"}</button><span class="ch-ac"><b>${p.ac||"—"}</b> AC</span><button class="ch-gear" data-c="cset" aria-label="Settings">⚙</button></div>
+      <button class="ch-bars" data-c="vitals" title="HP and mana">
+        <span class="cb-pline"><span class="cb-pl">HP</span><span class="cb-bar hp"><i style="width:${pct(s.hp,hp)}%"></i></span><b>${s.hp}/${hp||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}${s.mxa?`<span class="cb-mxa">max ${sg(s.mxa)}</span>`:""}</span>
+        ${mm?`<span class="cb-pline"><span class="cb-pl">MP</span><span class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></span><b>${s.mp}/${mm}</b></span>`:""}</button>
+      <div class="ch-tags">${s.conc?`<span class="ch-conc">◉ ${esc(s.conc)} <button data-c="endconc" aria-label="End concentration">✕</button></span>`:""}${s.cond.map(c=>`<span class="cb-chip${K().CONDS.includes(c)?"":" own"}"><button class="cb-chipn" data-c="condinfo" data-v="${esc(c)}">${esc(c)}</button><button class="cb-x" data-c="rmcond" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join("")}
+        <select class="ch-addc" data-c="addcond" aria-label="Add a condition"><option value="">＋ Condition</option>${K().CONDS.filter(c=>!s.cond.includes(c)).map(c=>`<option>${c}</option>`).join("")}<option value="__other">Other (type your own)…</option></select></div></div></div>`}
+  function savesHTML(m){const C0=PC();return `<div class="ch-saves">${C0.AB.map(a=>`<div class="ch-save${(C0_saves(m)).includes(a)?" prof":""}"><span>${C0.ABN[a]}</span><b>${sg(C0.save(m,a))}</b></div>`).join("")}</div>`}
+  const C0_saves=m=>K().P(m).saves||[];
+  function checkHTML(m,s){if(!s.chk)return "";const cb=PC().save(m,"con");
+    return `<div class="cb-check ch-box"><b>Concentration check!</b> Constitution saving throw, DC ${s.chk.dc} <span class="muted">(your bonus ${sg(cb)})</span><div class="actions"><button class="btn small primary" data-c="kept">Kept it</button><button class="btn small danger" data-c="lost">Lost it</button></div></div>`}
+  function deathHTML(s){if(s.hp!==0)return "";const pips=K().pips;
+    return `<div class="ch-box cb-ds"><span>Death saves</span><span class="muted">Successes</span>${pips(s.ds[0],0,"ok")}<span class="muted">Failures</span>${pips(s.ds[1],1,"bad")}</div>`}
+  function padHTML(){return `<div class="cb-pad ch-pad"><input type="number" inputmode="numeric" min="0" data-c="amt" placeholder="Amt" aria-label="Amount"><button class="btn cb-dmg" data-c="dmg">Damage</button><button class="btn cb-heal" data-c="heal">Heal</button><button class="btn" data-c="tmp" title="Temporary hit points">Temp</button><button class="btn" data-c="maxadj" title="Change maximum HP for a while">Max ±</button></div>`}
+  /* everything the character can do: attacks (Action), ready spells by casting time, features that mention a bonus action/reaction */
+  const kindOf=t=>{t=String(t||"").toLowerCase();return /bonus/.test(t)?"bonus":/reaction/.test(t)?"reaction":/action/.test(t)?"action":"long"};
+  function doables(m,s){const k=K(),att=PC().attacks(m),attN=new Set(att.map(a=>a.n.toLowerCase())),G={action:[],bonus:[],reaction:[],long:[]};
+    att.forEach(a=>G.action.push(`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`));
+    k.spells(m).forEach((e,i)=>{if(!k.ready(m,e))return;const sp=k.spellOf(e);if(!sp){G.action.push(k.spellRow(m,e,i,s));return}
+      if(sp.lvl===0&&attN.has(sp.name.toLowerCase()))return; /* the attack line already covers this cantrip */
+      G[kindOf(sp.time)].push(k.spellRow(m,e,i,s))});
+    String(k.P(m).features||"").split("\n").map(x=>x.trim()).filter(Boolean).forEach(l=>{const g=/\bbonus action\b/i.test(l)?"bonus":/\breaction\b/i.test(l)?"reaction":null;if(!g)return;
+      const i=l.search(/[:(]/),n=i>0?l.slice(0,i).trim():l;G[g].push(`<div class="ch-act ch-feat"><b>${esc(n)}</b><span class="muted">${esc(i>0?l.slice(i).replace(/^[:\s]+/,""):"")}</span></div>`)});
+    return G}
+  function byAction(m,s){const G=doables(m,s),box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}</h3>${body}${extra}</section>`;
+    return box("Action",G.action.join("")||'<p class="muted">Nothing listed yet.</p>',`<p class="ch-std">${ACTIONS24}</p>`)
+      +box("Bonus action",G.bonus.join("")||'<p class="muted">Nothing that takes a bonus action.</p>')
+      +box("Reaction",G.reaction.join("")+`<div class="ch-act ch-feat"><b>Opportunity attack</b><span class="muted">a melee attack when a creature you can see leaves your reach</span></div>`)
+      +(K().resList(m).length?K().resBlock(m,s,false):"")
+      +(G.long.length?`<details class="cb-box ch-grp"><summary><h3>Longer casts</h3> <span class="muted">${G.long.length} (a minute or more)</span></summary>${G.long.join("")}</details>`:"")}
+  function byKind(m,s){const att=PC().attacks(m);
+    return (att.length?`<section class="cb-box ch-grp"><h3>Attacks</h3>${att.map(a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`).join("")}</section>`:"")
+      +K().spellsBlock(m,s,false)+K().resBlock(m,s,false)+featuresHTML(m)}
+  function partyHTML(m){const L=PCs.list().filter(x=>x.id!==m.id);if(!L.length)return "";
+    return `<section class="cb-box ch-party"><h3>Party</h3>${L.map(x=>`<div class="ch-prow"><b>${esc(x.name)}</b><div>${K().liveHTML(x)}</div></div>`).join("")}</section>`}
+  function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";return `<section class="cb-box"><h3>Features &amp; abilities</h3><ul class="pc-feat">${F.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></section>`}
+  function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
+    return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>
+      <div class="ch-abs">${c.AB.map(a=>`<div class="ch-ab"><span>${c.ABN[a]}</span><b>${sg(c.mod(m,a))}</b><small>${c.score(m,a)}</small></div>`).join("")}</div>
+      ${savesHTML(m).replace('class="ch-saves"','class="ch-saves ch-saves-x" aria-label="Saving throws"')}
+      <section class="cb-box"><h3>Skills <span class="muted">· proficiency ${sg(c.pb(m))}</span></h3><div class="ch-skills">${c.SKILLS.map(([n,a])=>{const pr=c.prof(m,n);return `<div class="${pr?"on":""}"><i>${pr===2?"◆":pr?"●":""}</i><span>${n} <small>${c.ABN[a]}</small></span><b>${sg(c.skill(m,n))}</b></div>`}).join("")}</div></section>
+      <section class="cb-box ch-other">${[["Speed",(c.walk(m)+" ft")+(mv?", "+mv:"")],["Initiative",sg(c.init(m))],sp&&["Spells",`save DC ${sp.dc} · attack ${sg(sp.atk)}`],["Senses",p.senses],["Resistances",p.resist],["Languages",p.langs],["Tools & other",tl.join(", ")]].filter(x=>x&&x[1]).map(([k,v])=>`<div><b>${k}:</b> ${esc(v)}</div>`).join("")}</section>`}
+  function secHTML(m,s,k,o){const ed=`<button class="btn small ghost ch-ed" data-c="cedit" title="Fix something on your sheet">✎ Edit</button>`;
+    const head=(t,x="")=>`<div class="ch-sech"><h2>${t}</h2>${x}</div>`;
+    if(k==="skills")return head("Abilities &amp; skills",ed)+statsHTML(m);
+    if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+(K().resList(m).length?K().resBlock(m,s,false):"")+featuresHTML(m)
+      +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`).join("")}</section>`:"")}
+    if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
+    if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);
+    if(k==="notes")return head("Notes",'<span class="muted">only you and the DM can see these</span>')+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>`;
+    return ""}
+  function explore(m,s,o){const tabs=pref.nav==="tabs";
+    if(tabs){const t=SECS.some(x=>x[0]===pref.tab)?pref.tab:"skills";
+      return `<div class="ch-tabs" role="tablist">${SECS.map(([k,n])=>`<button role="tab" class="${k===t?"on":""}" data-c="ctab" data-v="${k}">${n}</button>`).join("")}</div><div class="ch-body"><section class="ch-sec">${secHTML(m,s,t,o)}</section></div>`}
+    return `${wide()?"":`<div class="ch-chips">${SECS.map(([k,n],i)=>`<button class="${i?"":"on"}" data-c="jump" data-v="${k}">${n}</button>`).join("")}</div>`}
+      <div class="ch-body ch-page">${SECS.map(([k])=>`<section class="ch-sec" id="ch-${k}">${secHTML(m,s,k,o)}</section>`).join("")}</div>`}
+  function combat(m,s){
+    return `<div class="ch-body ch-fight"><div class="ch-col">${checkHTML(m,s)}${padHTML()}${deathHTML(s)}<div class="ch-lbl">Saving throws</div>${savesHTML(m)}
+      ${pref.group==="kind"?byKind(m,s):byAction(m,s)}</div><div class="ch-col">${partyHTML(m)}</div></div>`}
+  function html(m,o,s){if(o.vitals)return `<div class="cb" data-cb="${m.id}"><div class="cb-head"><div><h2>${esc(m.name)}</h2></div><button class="btn ghost cb-switch" data-close aria-label="Close">✕</button></div><div class="cb-grid">${K().hpBlock(m,s)}${K().manaBlock(m,s)}</div></div>`;
+    const md=mode();
+    return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md)}${md==="combat"?combat(m,s):explore(m,s,o)}
+      <div class="cb-foot ch-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
+  function after(host){tops();chipSpy()}
+
+  /* ---------- actions ---------- */
+  function act(m,a,v,b,h){
+    if(a==="mode"){shown=mode()==="combat"?"explore":"combat";K().refresh();window.scrollTo(0,0);return true}
+    if(a==="vitals"){const w=modal("","pc-modal cb-sheetm");const host=w.el.querySelector(".qs-box");K().mount(host,m,{char:true,vitals:true});host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});return true}
+    if(a==="jump"){const sec=document.getElementById("ch-"+v),row=document.querySelector(".ch-chips");spyOff=Date.now()+1200;row?.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===v));if(sec){const off=(row?row.getBoundingClientRect().bottom:0)+6;window.scrollTo({top:window.scrollY+sec.getBoundingClientRect().top-off,behavior:"smooth"})}return true}
+    if(a==="ctab"){pref.tab=v;savePref();K().refresh();return true}
+    if(a==="cset"){settings(m);return true}
+    if(a==="cedit"){editor(m);return true}
+    return false}
+  function input(m,t){if(t.dataset.c!=="notes")return;clearTimeout(noteT);const v=t.value;noteT=setTimeout(()=>K().setSheet(m,{notes:v}),800)}
+  function change(){return false}
+  function settings(m){const opt=(k,v,l,d)=>`<label class="ch-opt"><input type="radio" name="${k}" value="${v}"${pref[k]===v?" checked":""}><span><b>${l}</b><small class="muted">${d}</small></span></label>`;
+    const w=modal(`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit my character</button><button class="btn" data-k="switch">Switch character</button></div>
+      <h3>Combat layout</h3>${opt("group","action","By action","Action, Bonus action, Reaction")}${opt("group","kind","By kind","Attacks, Spells, Abilities")}
+      <h3>Exploring layout</h3>${opt("nav","page","One page","Everything in one scroll, with jump buttons")}${opt("nav","tabs","Tabs","One section at a time")}
+      <div class="actions"><button class="btn primary" data-close>Done</button></div>`,"cb-modal ch-setm");
+    w.el.addEventListener("change",e=>{const t=e.target;if(t.name){pref[t.name]=t.value;savePref();K().refresh()}});
+    w.el.addEventListener("click",e=>{const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="switch")who()})}
+
+  /* ---------- player editing (fix anything on the sheet; the DM sees a log of these changes) ---------- */
+  function editor(m){const c=PC(),p=K().P(m),sk=new Map((m.skills||[]).map(x=>[String(x.s).toLowerCase(),x]));
+    const lvl=g=>/^(exp|expert|master)$/i.test(g||"")?2:/^novice$/i.test(g||"")?0:1;
+    const others=(m.skills||[]).filter(x=>!c.SK[String(x.s).toLowerCase()]);
+    const w=modal(`<h2>Edit ${esc(m.name)}</h2><p class="muted">Fix anything that's wrong or changed (a level up, a new feature). HP, mana and conditions are tracked on the sheet itself.</p>
+      <div class="grid ch-edgrid"><label>Level <input type="number" min="1" max="20" data-e="level" value="${esc(m.level??"")}"></label>${c.AB.map(a=>`<label>${c.ABN[a]} <input type="number" min="1" max="30" data-st="${a}" value="${esc(p.stats?.[a]??"")}"></label>`).join("")}
+        <label>AC <input type="number" data-p="ac" value="${esc(p.ac??"")}"></label><label>Max HP <input type="number" data-p="hp" value="${esc(p.hp??"")}"></label><label>Initiative <input type="number" data-p="init" value="${esc(p.init??"")}" placeholder="Dex"></label>
+        <label class="wide">Speed <input data-p="speed" value="${esc(p.speed??"")}" placeholder="30 ft"></label>
+        <label>Spellcasting <select data-sp><option value="">none</option>${c.AB.slice(3).map(a=>`<option value="${a}"${p.spell?.ab===a?" selected":""}>${c.ABN[a]}</option>`).join("")}</select></label></div>
+      <div class="actions"><span class="muted">Saving throws</span>${c.AB.map(a=>`<label class="inline"><input type="checkbox" data-sv="${a}"${(p.saves||[]).includes(a)?" checked":""}> ${c.ABN[a]}</label>`).join("")}</div>
+      <h3>Skills</h3><div class="ch-skedit">${c.SKILLS.map(([n])=>{const x=sk.get(n.toLowerCase()),v=x?lvl(x.g):0;return `<label>${n}<select data-sk="${esc(n)}"><option value="0">—</option><option value="1"${v===1?" selected":""}>Proficient</option><option value="2"${v===2?" selected":""}>Expertise</option></select></label>`}).join("")}</div>
+      <div class="grid"><label class="wide">Tools &amp; other proficiencies <input data-tools value="${esc(others.map(x=>x.s).join(", "))}" placeholder="Thieves' tools, Lute"></label>
+        <label>Senses <input data-p="senses" value="${esc(p.senses||"")}"></label><label>Resistances <input data-p="resist" value="${esc(p.resist||"")}"></label><label>Languages <input data-p="langs" value="${esc(p.langs||"")}"></label></div>
+      <label>Attacks <span class="muted">(one per line: Name | to hit | damage)</span><textarea data-p="attacks" rows="4">${esc(p.attacks||"")}</textarea></label>
+      <label>Features &amp; abilities <span class="muted">(one per line)</span><textarea data-p="features" rows="6">${esc(p.features||"")}</textarea></label>
+      <div class="actions pc-edit-bar"><button class="btn primary" data-save>Save changes</button><button class="btn" data-close>Cancel</button></div>`,"cb-modal ch-edm");
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))return w.close();if(!e.target.closest("[data-save]"))return;const q=s=>[...w.el.querySelectorAll(s)];
+      const num=v=>v===""?null:+v,pc={stats:{},saves:q("[data-sv]").filter(x=>x.checked).map(x=>x.dataset.sv)};
+      q("[data-st]").forEach(x=>pc.stats[x.dataset.st]=num(x.value));
+      q("[data-p]").forEach(x=>{const k=x.dataset.p;pc[k]=/^(ac|hp|init)$/.test(k)?num(x.value):x.value.trim()});
+      const ab=w.el.querySelector("[data-sp]").value;pc.spell=Object.assign({},p.spell||{},{ab});if(!ab)pc.spell={};
+      const skills=[];q("[data-sk]").forEach(x=>{const v=+x.value;if(!v)return;const old=sk.get(x.dataset.sk.toLowerCase());skills.push({s:x.dataset.sk,g:v===2?"Expert":old&&lvl(old.g)===1?old.g:"Proficient"})});
+      w.el.querySelector("[data-tools]").value.split(",").map(x=>x.trim()).filter(Boolean).forEach(n=>{const old=others.find(o=>o.s.toLowerCase()===n.toLowerCase());skills.push(old||{s:n,g:"Proficient"})});
+      const lv=num(w.el.querySelector('[data-e="level"]').value),ed={at:Date.now(),level:lv,pc,skills};
+      if(isDM()){K().applyEdit(m,ed);commit();Sync.soon()}else{K().applyEdit(m,ed);K().setSheet(m,{edit:ed})}
+      w.close();App.render();toast("Character updated")})}
+
+  function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
+    let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
+      if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);who()}},1500)}
+  return {html,after,act,input,change,tab,who,start,onInit,tops,mode:()=>mode()}})();

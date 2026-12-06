@@ -10,7 +10,7 @@ const Live=(()=>{
     databaseURL:"https://yggdrasil-companion-app-default-rtdb.firebaseio.com",projectId:"yggdrasil-companion-app",
     storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
   const DMS=["dumamax@gmail.com","prettybirdcb6@gmail.com"]; // keep in sync with the database rules
-  const TAB={npc:"p-council",map:"p-map",job:"p-board",shop:"p-market",pc:"p-party"},NEW=new Set();
+  const TAB={npc:"p-council",map:"p-map",job:"p-board",shop:"p-map",pc:"p-party"},NEW=new Set();
   let ini=null,lastIni="",F=null,db=null,auth=null,user=null,up=false,failed=false,vis={},seen=+lsGet("ygh.presentSeen",0)||0,pendT=null;
   const signedIn=()=>!!user&&user.emailVerified&&DMS.includes((user.email||"").toLowerCase());
   const ready=()=>!!db&&signedIn();
@@ -38,7 +38,7 @@ const Live=(()=>{
       D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
-      D.onValue(R("init"),s=>{ini=s.val();strip()});
+      D.onValue(R("init"),s=>{ini=s.val();strip();try{Sheet.onInit()}catch(e){console.warn(e)}});
       subs.forEach(([p,cb])=>D.onValue(R(p),s=>cb(s.val())));
       /* phones put the connection to sleep with the screen and can take minutes to notice: reconnect (and re-read everything) on wake */
       let hid=0;const kick=()=>{try{D.goOffline(db);D.goOnline(db)}catch(e){}};
@@ -59,15 +59,17 @@ const Live=(()=>{
     if(isDM()||Date.now()-p.at>120e3)return; // only fresh requests; never replay an old one on page load
     apply();const o=find(p.t,p.id);
     if(!o||(p.t==="job"||p.t==="shop")&&!isOn(p.t,o)){clearTimeout(pendT);if(tries<40)pendT=setTimeout(()=>onPresent(p,tries+1),3e3);return} // not in this copy yet: wait for the GitHub copy
+    /* a busy player (touched the screen in the last few seconds, typing, or reading a pop-up) gets a banner instead of being yanked away */
+    Attn.offer({key:"present",text:`The DM is showing you <b>${esc(nameOf(p.t,o))}</b>`,go:()=>{
     document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
-    if(!back)back={tab:UI.tab,pNpc:UI.pNpc,y:window.scrollY}; // where the player was before the DM interrupted (kept across several shows in a row)
-    UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";saveUI();App.render();window.scrollTo(0,0);
+    if(!back)back={tab:UI.tab,pNpc:UI.pNpc,pWorld:UI.pWorld,y:window.scrollY}; // where the player was before the DM interrupted (kept across several shows in a row)
+    UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";if(p.t==="shop")UI.pWorld="shops";if(p.t==="map")UI.pWorld="maps";saveUI();App.render();window.scrollTo(0,0);
     if(p.t==="npc")NPCs.openBig(o);else if(p.t==="pc")PCs.openBig(o);else if(p.t==="map")App.openMap(o.img,o.name||"Map");else App.flash(`#tab-p [data-${p.t}="${p.id}"]`);
-    toast(`The DM is showing you ${nameOf(p.t,o)}`);backChip(/^(npc|pc|map)$/.test(p.t))}
+    toast(`The DM is showing you ${nameOf(p.t,o)}`);backChip(/^(npc|pc|map)$/.test(p.t))}})}
   /* "↩ Back to Combat": closing the shown pop-up returns automatically; for notices/shops a button stays until used (or 2 min) */
-  let back=null,backT=null,backObs=null;const TABN={"p-board":"Quests","p-combat":"Combat","p-party":"Party","p-guild":"Guild","p-council":"NPCs","p-market":"Shops","p-map":"World"};
+  let back=null,backT=null,backObs=null;const TABN={"p-char":"your character","p-board":"Quests","p-party":"Party","p-guild":"Guild","p-council":"NPCs","p-map":"World"};
   function goBack(){const b=back;back=null;clearTimeout(backT);backObs?.disconnect();$("#backChip")?.remove();if(!b)return;
-    UI.tab=b.tab;UI.pNpc=b.pNpc;saveUI();App.render();requestAnimationFrame(()=>window.scrollTo(0,b.y||0))}
+    UI.tab=b.tab;UI.pNpc=b.pNpc;if(b.pWorld)UI.pWorld=b.pWorld;saveUI();App.render();requestAnimationFrame(()=>window.scrollTo(0,b.y||0))}
   function backChip(modal){if(!back||back.tab===UI.tab&&!modal){if(back&&back.tab===UI.tab&&!modal)back=null;return}
     let c=$("#backChip");if(!c){c=document.createElement("button");c.id="backChip";c.className="back-chip";document.body.appendChild(c);c.onclick=goBack}
     c.textContent=`↩ Back to ${TABN[back.tab]||"where you were"}`;clearTimeout(backT);backT=setTimeout(()=>{back=null;$("#backChip")?.remove()},120e3);
@@ -82,7 +84,7 @@ const Live=(()=>{
   let stripOpen=lsGet("ygh.initOpen",false),lastTurnKey="";
   function strip(){let el=$("#initStrip");if(!el){el=document.createElement("div");el.id="initStrip";el.className="init-strip";$("#tab-p")?.before(el);
       el.addEventListener("click",()=>{stripOpen=!stripOpen;lsSet("ygh.initOpen",stripOpen);strip()})}
-    const v=ini,on=v&&v.rows&&!isDM()&&Date.now()-(v.at||0)<12*3600e3;el.hidden=!on;if(!on)return;
+    const v=ini,on=v&&v.rows&&!isDM()&&Date.now()-(v.at||0)<12*3600e3;el.hidden=!on;try{Sheet.tops()}catch(e){}if(!on)return;
     const party=new Set(C.roster.filter(m=>/^(Active|Inactive|Retired) PC$/.test(m.kind||"")).map(m=>String(m.name).trim())),me=(PCs.list().find(m=>m.id===lsGet("ygh.myPc",""))||{}).name,R=v.rows,n=R.length,t=Math.min(v.turn||0,n-1);
     const kind=x=>(x=String(x).trim())===String(me||"").trim()?"me":party.has(x)?"pc":"foe",nx=n>1?(t+1)%n:-1,mine=me&&kind(R[t])==="me",until=me?R.map((x,i)=>kind(x)==="me"?(i-t+n)%n:1e9).reduce((a,b)=>Math.min(a,b),1e9):1e9;
     const chip=(x,cls)=>`<span class="is-n is-${kind(x)}${cls||""}">${kind(x)==="me"?"★ ":""}${esc(x)}</span>`;
@@ -111,4 +113,29 @@ const Live=(()=>{
   function refresh(){const h=$("#liveSettings");if(h&&UI.tab==="settings")h.innerHTML=settingsHTML()}
   const label=()=>db&&up?" · ● Live":"";
 
-  return {start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip()}}}})(); // _sim: feed fake events when testing
+  const initOn=()=>!!(ini&&ini.rows&&Date.now()-(ini.at||0)<12*3600e3);
+  return {initOn,start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip();try{Sheet.onInit()}catch(e){}}}}})(); // _sim: feed fake events when testing
+
+/* ===== ATTN: don't yank a busy player's screen =====
+   Busy = touched/scrolled/typed in the last 5 s, a text box focused, or a pop-up open. Idle players get the change right away;
+   busy ones get a banner (View / Later). It opens by itself once they're idle with no pop-up open; Later keeps it in a
+   "Shown by the DM" list (📬 chip) for the rest of the session. */
+const Attn=(()=>{let last=0,cur=null,poll=null;const missed=[];
+  ["pointerdown","keydown","wheel","touchmove","scroll"].forEach(t=>addEventListener(t,()=>{last=Date.now()},{passive:true,capture:true}));
+  const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=="checkbox"};
+  const popup=()=>!!document.querySelector(".qs:not(#qs)");
+  const busy=()=>Date.now()-last<5000||typing()||popup();
+  function bar(){let b=$("#attnBar");if(!cur){b?.remove();clearInterval(poll);poll=null;return}
+    if(!b){b=document.createElement("div");b.id="attnBar";b.className="attn-bar";document.body.appendChild(b);
+      b.onclick=e=>{const k=e.target.closest("[data-a]")?.dataset.a;if(!k)return;const o=cur;cur=null;bar();if(k==="view")o.go();else{missed.unshift(o);chip()}}}
+    b.innerHTML=`<span>${cur.text}</span><button class="btn small primary" data-a="view">View</button><button class="btn small ghost" data-a="later">Later</button>`;
+    if(!poll)poll=setInterval(()=>{if(cur&&Date.now()-last>=5000&&!typing()&&!popup()){const o=cur;cur=null;bar();o.go()}},700)}
+  function chip(){let c=$("#missedChip");if(!missed.length){c?.remove();return}
+    if(!c){c=document.createElement("button");c.id="missedChip";c.className="missed-chip";document.body.appendChild(c);
+      c.onclick=()=>{const w=modal(`<h2>Shown by the DM</h2><div class="missed-list">${missed.map((o,i)=>`<button class="btn" data-i="${i}">${o.text}</button>`).join("")}</div><div class="actions"><button class="btn ghost" data-clear>Clear</button><button class="btn" data-close>Close</button></div>`,"cb-modal");
+        w.el.addEventListener("click",e=>{const b=e.target.closest("[data-i],[data-clear],[data-close]");if(!b)return;w.close();if(b.dataset.i!=null){const o=missed.splice(+b.dataset.i,1)[0];chip();o.go()}else if(b.hasAttribute("data-clear")){missed.length=0;chip()}})}}
+    c.textContent=`📬 ${missed.length} shown`}
+  /* o = {key, text (HTML), go()}; a newer offer with the same key replaces the waiting one */
+  function offer(o){if(!busy()){if(cur&&cur.key===o.key){cur=null;bar()}return o.go()}
+    if(cur&&cur.key!==o.key)missed.unshift(cur);cur=o;bar();chip()}
+  return {offer,busy}})();

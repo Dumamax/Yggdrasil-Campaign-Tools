@@ -43,7 +43,7 @@ const PCs=(()=>{
     const ABIL=`<section><h3>Abilities</h3><table class="pc-tab"><tr><th></th><th>Score</th><th>Mod</th><th>Save</th></tr>${AB.map(a=>`<tr><td>${ABN[a]}</td><td>${score(m,a)}</td><td><b>${sg(mod(m,a))}</b></td><td class="${(p.saves||[]).includes(a)?"sv":""}">${sg(save(m,a))}</td></tr>`).join("")}</table>
           <h3>Passives</h3><div class="pc-pass">Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div></section>`,OTH=`<section><h3>Other</h3>${[["Movement",moves(m)&&p.speed],["Senses",p.senses],["Resistances",p.resist],["Languages",p.langs],["Tools",tl.join(", ")],["In the guild",[m.status,m.assign&&("operating "+Roster.assignName(m))].filter(Boolean).join(" · ")]].filter(x=>x[1]).map(([k,v])=>`<div class="row"><b>${k}:</b> ${esc(v)}</div>`).join("")||'<p class="muted">Nothing else recorded.</p>'}</section>`;
     /* with a full-body image, the narrow sections (abilities, other) sit under the picture to use that column */
-    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools"><button class="btn small" data-combat>⚔ Combat sheet</button>${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button><button class="btn small" data-goto title="Open Guild → Members at this character">↗ Go to page</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
+    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools">${isDM()?'<button class="btn small" data-combat>⚔ Combat sheet</button>':m.id===lsGet("ygh.myPc","")?'<button class="btn small" data-mine>★ My sheet</button>':""}${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button><button class="btn small" data-goto title="Open Guild → Members at this character">↗ Go to page</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
       <div class="pc-big-head">${pic(m,"pc-bigpic")}<div><h2>${esc(m.name)}</h2><div class="pc-sub">Level ${m.level||"?"} ${esc(m.ancestry||"")}${m.player?` · played by ${esc(m.player)}`:""}</div>
         <div class="pc-chips big"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>Max HP</span><span><b>${sg(init(m))}</b>Initiative</span><span><b>${esc(walk(m))} ft</b>Speed</span><span><b>${sg(pb(m))}</b>Prof.</span>${sp?`<span><b>${sp.dc}</b>Spell DC</span><span><b>${sg(sp.atk)}</b>Spell atk</span>`:""}</div></div></div>
       <div class="pc-grid">
@@ -52,6 +52,7 @@ const PCs=(()=>{
         ${at.length?`<section><h3>Attacks</h3><table class="pc-tab">${at.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(x.h)}</td><td>${esc(x.d)}</td></tr>`).join("")}</table></section>`:""}
         ${ft.length?`<section><h3>Features &amp; abilities</h3><ul class="pc-feat">${ft.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></section>`:""}
         ${Combat.listHTML(m)}
+        ${isDM()?dmPrivate(m):""}
         ${p.body?OTH.replace("<section>",'<section class="mob-only">'):OTH}
       </div></div></div>`}
   function tableSection(){const d=document.createElement("section");d.className="pc-section";const L=list();
@@ -59,7 +60,12 @@ const PCs=(()=>{
     d.onclick=e=>{const b=e.target.closest("[data-pc]");if(!b)return;const m=C.roster.find(x=>x.id===b.dataset.pc);if(m)openBig(m)};
     return d}
   /* full card, with in-place editing of play stats (and level) during play */
+  /* DM only: the player's private notes (the DM can read and fix them) and a log of the player's own sheet edits */
+  function dmPrivate(m){const L=(C.charLog||[]).filter(x=>x.id===m.id);
+    return `<section class="pc-dmonly"><h3>Player's notes <span class="muted">(private: only this player and you)</span></h3><textarea data-dmnotes rows="4" placeholder="Nothing yet">${esc(Combat.notesOf(m))}</textarea>
+      <details${L.length?"":" hidden"}><summary>Changes the player made to their sheet (${L.length})</summary><ul class="pc-log">${L.slice(0,60).map(x=>`<li><span class="muted">${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span> ${x.what.map(esc).join("; ")}</li>`).join("")}</ul></details></section>`}
   function openBig(m){const md=modal(bigHTML(m),"pc-modal"),box=md.el.querySelector(".qs-box");let d=null;
+    let nT=null;box.addEventListener("input",e=>{if(e.target.dataset.dmnotes==null)return;clearTimeout(nT);const v=e.target.value;nT=setTimeout(()=>Combat.setSheet(m,{notes:v}),700)});
     const form=()=>editorHTML(d).replace('<details class="pc-edit"','<details class="pc-edit" open');
     const view=()=>{d=null;box.innerHTML=bigHTML(m);box.scrollTop=0};
     const edit=()=>{d=clone(m);d.pc=d.pc||{};
@@ -74,6 +80,7 @@ const PCs=(()=>{
       else if(e.target.closest("[data-edit]")&&isDM())edit();
       else if(e.target.closest("[data-goto]")&&isDM())App.goTo("pc",m.id);
       else if(e.target.closest("[data-combat]")){md.close();Combat.openSheet(m)}
+      else if(e.target.closest("[data-mine]")){md.close();UI.tab="p-char";saveUI();App.render()}
       else if(e.target.closest("[data-spinfo]")&&!d&&!e.target.closest(".pc-edit"))Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
       else if(e.target.closest("[data-cancel]"))view();
       else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,res:m.pc?.res,inv:m.pc?.inv,coins:m.pc?.coins,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
@@ -161,5 +168,6 @@ const PCs=(()=>{
     if(x.portrait)o.portrait=String(x.portrait);if(x.bodyImage||x.body)o.body=String(x.bodyImage||x.body);
     return Object.keys(o).length?o:null}
 
-  return {init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
+  const calc={AB,ABN,SKILLS,SK,score,mod,pb,prof,skill,save,passive,init,spell,walk,moves,tools,attacks,lines,pic,has};
+  return {calc,init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
 })();

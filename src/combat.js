@@ -52,24 +52,41 @@ const Combat=(()=>{
     Live.put(`pc/${m.id}`,s).then(()=>{denied=false}).catch(()=>{denied=true;refresh()});refresh()}
   /* the sheet = spell list + resource trackers; the newest of the campaign copy, the live table and this device wins */
   /* ver:2 copies hold every key, so a missing one means empty (Firebase drops empty lists); older copies only count for the keys they have */
-  const newest=(m,k)=>{const c={ver:2,list:P(m).spells||[],res:P(m).res||[],inv:P(m).inv||[],coins:P(m).coins||{},at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&(x[k]||x.ver>=2)).sort((x,y)=>(y.at||0)-(x.at||0))[0]};
+  const newest=(m,k)=>{const c={ver:2,list:P(m).spells||[],res:P(m).res||[],inv:P(m).inv||[],coins:P(m).coins||{},notes:P(m).notes||"",at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&(x[k]||x.ver>=2)).sort((x,y)=>(y.at||0)-(x.at||0))[0]};
   function spells(m){return arr(newest(m,"list")?.list)}
   function resList(m){return arr(newest(m,"res")?.res)}
   function invList(m){return arr(newest(m,"inv")?.inv)}
   function coinsOf(m){const c=newest(m,"coins")?.coins||{};return Object.fromEntries(COINS.map(k=>[k,Math.max(0,Math.floor(+c[k]||0))]))}
-  function setSheet(m,patch){const at=Date.now(),v={ver:2,list:patch.list||spells(m),res:patch.res||resList(m),inv:patch.inv||invList(m),coins:patch.coins||coinsOf(m),at};
-    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.inv=v.inv;m.pc.coins=v.coins;m.pc.spellsAt=at;commit();Sync.soon()}
+  const notesOf=m=>String(newest(m,"notes")?.notes||"");
+  /* a player's own sheet edits ride along as edit = {at, level, pc:{…}, skills:[…]}: the newest one wins (by edit.at) */
+  const editOf=m=>[liveSp[m.id],localSp[m.id]].map(x=>x&&x.edit).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
+  function setSheet(m,patch){const at=Date.now(),v={ver:2,list:patch.list||spells(m),res:patch.res||resList(m),inv:patch.inv||invList(m),coins:patch.coins||coinsOf(m),notes:patch.notes!=null?patch.notes:notesOf(m),at};
+    const e=patch.edit||editOf(m);if(e)v.edit=e;
+    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.inv=v.inv;m.pc.coins=v.coins;m.pc.notes=v.notes;m.pc.spellsAt=at;commit();Sync.soon()}
     localSp[m.id]=v;lsSet("ygh.combatSpells",localSp);
     Live.put(`pcspells/${m.id}`,v).catch(()=>{if(!isDM()){denied=true;toast("Saved on this phone only: the live table didn't accept it")}});refresh()}
   const setSpells=(m,list)=>setSheet(m,{list}),setRes=(m,res)=>setSheet(m,{res});
   /* DM devices make spell lists edited at the table permanent */
   function adopt(){if(!isDM())return;let ch=false;
-    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&(v.list||v.ver>=2)&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res||v.ver>=2)m.pc.res=arr(v.res);if(v.ver>=2){m.pc.inv=arr(v.inv);m.pc.coins=v.coins||{}}m.pc.spellsAt=v.at;ch=true}}
+    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&(v.list||v.ver>=2)&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res||v.ver>=2)m.pc.res=arr(v.res);if(v.ver>=2){m.pc.inv=arr(v.inv);m.pc.coins=v.coins||{};m.pc.notes=v.notes||""}m.pc.spellsAt=v.at;ch=true}}
     if(ch){commit();Sync.soon()}}
+  /* players' own sheet edits: laid over the campaign copy on every device; DM devices keep them and log what changed */
+  const EDF={level:"Level",ac:"AC",hp:"Max HP",speed:"Speed",init:"Initiative",saves:"Saving throws",senses:"Senses",resist:"Resistances",langs:"Languages",attacks:"Attacks",features:"Features",spell:"Spellcasting ability",skills:"Skills & proficiencies",stats:"Ability scores"};
+  const short=v=>{const t=typeof v==="string"?v:JSON.stringify(v??"");return t.length>60?t.slice(0,57)+"…":t};
+  function applyEdit(m,e){m.pc=m.pc||{};const diffs=[],eq=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+    if(e.level!=null&&!eq(m.level,e.level)){diffs.push(`${EDF.level}: ${m.level??"?"} → ${e.level}`);m.level=e.level}
+    Object.entries(e.pc||{}).forEach(([k,v])=>{if(!EDF[k]||eq(m.pc[k],v))return;
+      if(k==="stats")Object.keys(v||{}).forEach(a=>{if(!eq(m.pc.stats?.[a],v[a]))diffs.push(`${a.toUpperCase()}: ${m.pc.stats?.[a]??"?"} → ${v[a]}`)});else diffs.push(`${EDF[k]}: ${short(m.pc[k])} → ${short(v)}`);
+      m.pc[k]=v});
+    if(e.skills&&!eq(m.skills,e.skills)){diffs.push(`${EDF.skills}: ${short((m.skills||[]).map(x=>x.s).join(", "))} → ${short(e.skills.map(x=>x.s).join(", "))}`);m.skills=e.skills}
+    m.pc.editAt=e.at;return diffs}
+  function overlay(){let ch=false;C.roster.forEach(m=>{if(!/^(Active|Inactive|Retired) PC$/.test(m.kind||""))return;const e=editOf(m);if(!e||!(e.at>(m.pc?.editAt||0)))return;
+      const d=applyEdit(m,e);if(isDM()){if(d.length){C.charLog=C.charLog||[];C.charLog.unshift({at:e.at,id:m.id,name:m.name,what:d});C.charLog.length=Math.min(C.charLog.length,300)}ch=true}else if(d.length)ch=true});
+    if(ch&&isDM()){commit();Sync.soon()}return ch}
   function start(){if(subbed)return;subbed=true;
     document.addEventListener("click",e=>{const a=e.target.closest("a.cond-l");if(!a)return;e.preventDefault();e.stopPropagation();condInfo(a.dataset.cond)},true);
     Live.sub("pc",v=>{live=v||{};refresh()});
-    Live.sub("pcspells",v=>{liveSp=v||{};adopt();refresh()})}
+    Live.sub("pcspells",v=>{liveSp=v||{};adopt();if(overlay()&&!isDM()&&UI.tab!=="p-char")App.render();refresh()})}
 
   /* ---------- actions ---------- */
   function damage(m,n){if(!(n>0))return;let s=st(m),tmp=s.tmp,hp=s.hp;const soak=Math.min(tmp,n);tmp-=soak;const rest=n-soak;
@@ -241,7 +258,7 @@ const Combat=(()=>{
       const sp=SPI[t.dataset.info]||spellOf(spells(m).find(x=>x.id===t.dataset.info));if(sp){const v=modal(spellCard(sp)+'<div class="actions"><button class="btn" data-close>Back</button></div>',"cb-modal");v.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))v.close()})}})}
   function attacksBlock(m){const L=String(P(m).attacks||"").split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length)return "";
     return `<section class="cb-box"><h3>Attacks</h3><table class="cb-att">${L.map(l=>{const [n,h,d]=l.split("|").map(x=>x.trim());return `<tr><td><b>${esc(n)}</b></td><td>${esc(h||"")}</td><td>${esc(d||"")}</td></tr>`}).join("")}</table></section>`}
-  function sheetHTML(m,o={}){const s=st(m),p=P(m),sp=p.spell?.ab?p.spell:null,ab=sp&&+(p.stats?.[sp.ab]??10),pb=2+Math.floor(((+m.level||1)-1)/4),mod=ab!=null?Math.floor((ab-10)/2):0;
+  function sheetHTML(m,o={}){if(o.char)return Sheet.html(m,o,st(m));const s=st(m),p=P(m),sp=p.spell?.ab?p.spell:null,ab=sp&&+(p.stats?.[sp.ab]??10),pb=2+Math.floor(((+m.level||1)-1)/4),mod=ab!=null?Math.floor((ab-10)/2):0;
     const img=p.portrait?`<img class="cb-pic" src="${esc(p.portrait)}" alt="">`:"";
     return `<div class="cb" data-cb="${m.id}">
       <div class="cb-head">${img}<div><h2>${esc(m.name)}</h2><div class="muted">Level ${m.level||"?"} ${esc(m.ancestry||"")}</div>
@@ -293,18 +310,20 @@ const Combat=(()=>{
 
   /* mount: renders the sheet into host and keeps it updated */
   /* redraws keep whatever box is being typed in (another player's update must never wipe it) and the scroll position */
-  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,typing=f&&host.contains(f)&&f.tagName==="INPUT"&&f.dataset.c&&f.type!=="checkbox";
-      const sel=typing?`input[data-c="${f.dataset.c}"]${f.dataset.v!=null?`[data-v="${f.dataset.v}"]`:""}`:null,val=typing?f.value:null;let ss=null;try{ss=typing&&f.selectionStart}catch(e){}
-      const sc=host.scrollTop,wy=window.scrollY;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(window.scrollY!==wy)window.scrollTo(0,wy);
+  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,typing=f&&host.contains(f)&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.dataset.c&&f.type!=="checkbox";
+      const sel=typing?`${f.tagName.toLowerCase()}[data-c="${f.dataset.c}"]${f.dataset.v!=null?`[data-v="${f.dataset.v}"]`:""}`:null,val=typing?f.value:null;let ss=null;try{ss=typing&&f.selectionStart}catch(e){}
+      const sc=host.scrollTop,wy=window.scrollY;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(h.o.char)Sheet.after(host,h);if(window.scrollY!==wy)window.scrollTo(0,wy);
       if(sel){const i=host.querySelector(sel);if(i){i.value=val;i.focus({preventScroll:true});try{if(ss!=null)i.setSelectionRange(ss,ss)}catch(e){}}}}};
     hosts.add(h);h.draw();
     host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-inv]"))h.o.inv=e.target.open},true);
     host.onkeydown=e=>{if(e.key!=="Enter")return;const c=e.target.dataset?.c;if(c==="inew"||c==="inewq"){e.preventDefault();host.querySelector('[data-c="iadd"]')?.click()}else if(c==="iname"||c==="iqty"||c==="coin")e.target.blur()};
+    host.oninput=e=>{const mm=byId(h.id);if(mm&&h.o.char)Sheet.input(mm,e.target,h)};
     host.onchange=e=>{const t=e.target,mm=byId(h.id);if(!mm)return;
+      if(h.o.char&&Sheet.change(mm,t,h))return;
       if(invChange(mm,t))return;
       if(t.dataset.c==="addcond"&&t.value==="__other"){t.value="";addOther(mm);return}
       if(t.dataset.c==="addcond"&&t.value){const s=st(mm);save(mm,{cond:[...s.cond,t.value]})}};
-    host.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,v=b.dataset.v,mm=byId(h.id);if(!mm)return;const s=st(mm);
+    host.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,v=b.dataset.v,mm=byId(h.id);if(!mm)return;if(h.o.char&&Sheet.act(mm,a,v,b,h))return;const s=st(mm);
       const amt=()=>{const i=host.querySelector('[data-c="amt"]'),n=Math.floor(+i.value);if(!(n>0)){toast("Type an amount first");i.focus();return 0}i.value="";return n};
       if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}else if(a==="maxadj")maxAdj(mm)
       else if(/^(iadd|iq|irm)$/.test(a))invAct(mm,a,v,host)
@@ -420,5 +439,7 @@ const Combat=(()=>{
         <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  /* internals for the player character screen (charsheet.js) */
+  const K={hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
+  return {K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
 })();
