@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T01:39:06.140Z",
+ "savedAt": "2026-12-06T01:49:27.813Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1134,9 +1134,12 @@
      {
       "id": "s24:lesser-restoration",
       "prep": true
+     },
+     {
+      "id": "s24:spiritual-weapon"
      }
     ],
-    "spellsAt": 1796521145144,
+    "spellsAt": 1796521766768,
     "res": [
      {
       "id": "r:8gllmjve",
@@ -2767,11 +2770,6 @@
        "i": 4
       },
       {
-       "n": "Needle Blight ×2",
-       "i": 4,
-       "g": "mco7ppby:fzxsecdf"
-      },
-      {
        "n": "Assassin Vine",
        "i": 1,
        "g": "mco7ppby:2alxi01m"
@@ -2786,7 +2784,7 @@
        "g": "mco7ppby:o7rv1xqc"
       }
      ],
-     "turn": 4,
+     "turn": 6,
      "round": 2,
      "started": true
     },
@@ -2827,12 +2825,13 @@
     "type": "enc",
     "size": "m",
     "ref": "mco7ppby",
-    "w": 500,
+    "w": 488,
     "auto": false,
     "x": 0,
-    "y": 894,
-    "z": 43,
-    "locked": true
+    "y": 861,
+    "z": 45,
+    "locked": true,
+    "h": 900
    }
   ],
   "combatAdded": 1
@@ -2911,7 +2910,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796521146140,
+   "at": 1796521767813,
    "since": 1796511257756,
    "tabs": {
     "home": 10,
@@ -2924,11 +2923,11 @@
     "bestiary": 1
    },
    "events": {
-    "home:resize": 6,
-    "home:move": 19,
+    "home:resize": 7,
+    "home:move": 20,
     "widget:quests": 1,
     "menu:settings": 1,
-    "monster:open": 22,
+    "monster:open": 27,
     "init:start": 1
    },
    "search": []
@@ -4121,7 +4120,7 @@
       "k": "fzxsecdf#2",
       "mid": "fzxsecdf",
       "label": "Needle Blight 2",
-      "hp": 1,
+      "hp": 0,
       "max": 11,
       "ac": 12,
       "init": 4,
