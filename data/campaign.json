@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T20:27:26.220Z",
+ "savedAt": "2026-12-06T20:27:32.153Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1776,7 +1776,7 @@
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp",
     "spells": [],
-    "spellsAt": 1796588844720,
+    "spellsAt": 1796588846636,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -1784,6 +1784,12 @@
       "name": "Rage",
       "rest": "long",
       "sr": 1
+     },
+     {
+      "id": "r:t60jtqf6",
+      "name": "Wind Caller",
+      "max": "1",
+      "rest": "long"
      }
     ],
     "inv": [],
@@ -2809,7 +2815,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796588846220,
+   "at": 1796588852154,
    "since": 1794728609411,
    "tabs": {
     "home": 34,
