@@ -831,6 +831,25 @@ a.base-l{color:inherit;text-decoration:underline;cursor:pointer}
 .back-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;background:var(--gold);color:#221a0e;border:0;border-radius:999px;padding:10px 18px;font:700 16px "Crimson Pro",serif;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
 body.mobile .back-chip{bottom:calc(84px + env(safe-area-inset-bottom))}
 
+/* ---- Dec 2026 table feedback ---- */
+.home-board.locked .tile-head{cursor:default;touch-action:auto;user-select:auto}.home-board.locked .tile-rs{display:none}
+@media (pointer:coarse){.tile-rs{width:34px;height:34px;right:0;bottom:0}}
+body.mobile .home-bar [data-h="arrange"],body.mobile .home-bar [data-h="hlock"]{display:none}
+.home-bar .btn.on{border-color:var(--gold);color:var(--gold)}
+.tile-cols{font-size:13px;padding:2px 4px;max-width:92px}
+.cb-mxa{color:var(--gold);font-weight:700;margin-left:8px;font-size:14px}
+.cb-chip.own{border-color:var(--gold)}.cb-chip.own button{color:#e8d49a}.cb-chip.own .cb-x{border-left-color:var(--gold)}
+.ask-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cb-inv>summary{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none}.cb-inv>summary::-webkit-details-marker{display:none}
+.cb-inv>summary h3{margin:0}.cb-inv>summary h3::before{content:"▸ ";color:var(--gold)}.cb-inv[open]>summary h3::before{content:"▾ "}
+.cb-coins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+.cb-coin{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}.cb-coin input{width:100%;font-size:17px;padding:5px 6px;box-sizing:border-box}
+.cb-c-gp span{color:var(--gold)}.cb-c-pp span{color:#d8dde6}.cb-c-sp span{color:#c9ccd1}.cb-c-cp span{color:#d39a6a}
+.cb-items{display:grid;gap:6px}.cb-item{display:flex;align-items:center;gap:6px}.cb-item .cb-iq{width:58px;text-align:center}.cb-item .cb-iname{flex:1;min-width:0}
+.cb-additem{display:flex;gap:6px;margin-top:10px}.cb-additem input:first-child{flex:1;min-width:0}.cb-additem input[type=number]{width:58px}
+.pc-live{margin:6px 0 4px;display:grid;gap:4px}.pc-live .cb-ptags{display:flex;flex-wrap:wrap;gap:4px}
+body.mobile .cb-coins{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1337,7 +1356,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 05 16:42";
+const BUILD="Dec 06 13:18";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1363,10 +1382,21 @@ function lockDM(){lsSet("ygh.dm",null);UI.preview=false;UI.tab="p-board";saveUI(
 
 /* small modal helper: returns {el,close} */
 function modal(html,cls=""){const w=document.createElement("div");w.className="qs";w.innerHTML=`<div class="qs-box modal ${cls}">${html}</div>`;document.body.appendChild(w);
-  const close=()=>w.remove();w.addEventListener("click",e=>{if(e.target===w)close()});w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  /* clicking the backdrop closes, but only when the press also started there: selecting text and letting go outside the box must not */
+  let down=null;w.addEventListener("pointerdown",e=>{down=e.target},true);
+  const close=()=>w.remove();w.addEventListener("click",e=>{if(e.target===w&&down===w)close();down=null});w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   setTimeout(()=>{w.querySelector("input,button")?.focus({preventScroll:true});const b=w.querySelector(".qs-box");if(b)b.scrollTop=0},30);return {el:w,close}}
 function ask(title,msg,buttons){return new Promise(res=>{const m=modal(`<h2>${esc(title)}</h2><p>${msg}</p><div class="actions">${buttons.map((b,i)=>`<button class="btn${i===0?" primary":""}" data-i="${i}">${esc(b)}</button>`).join("")}</div>`);
   m.el.addEventListener("click",e=>{const i=e.target.dataset.i;if(i==null)return;m.close();res(+i)})})}
+
+/* one line of text, with optional quick picks; resolves to the text or null */
+function askText(title,msg,picks=[],ph=""){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;m.close();res(v)};
+  const m=modal(`<h2>${esc(title)}</h2>${msg?`<p class="muted">${msg}</p>`:""}${picks.length?`<div class="chips ask-picks">${picks.map(p=>`<button class="btn small" data-pick="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:""}
+    <input data-ask placeholder="${esc(ph)}" style="width:100%;margin-top:8px"><div class="actions"><button class="btn primary" data-ok>Add</button><button class="btn ghost" data-no>Cancel</button></div>`);
+  const i=m.el.querySelector("[data-ask]");setTimeout(()=>i.focus(),40);
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=i.value.trim();if(v)fin(v)}});
+  m.el.addEventListener("click",e=>{const p=e.target.closest("[data-pick]");if(p)return fin(p.dataset.pick);if(e.target.closest("[data-ok]")){const v=i.value.trim();if(!v)return i.focus();fin(v)}else if(e.target.closest("[data-no]"))fin(null)});
+  new MutationObserver((r,o)=>{if(!m.el.isConnected){o.disconnect();if(!done){done=true;res(null)}}}).observe(document.body,{childList:true})})}
 
 function dmGate(){
   const first=!S.dmHash;
@@ -1613,6 +1643,10 @@ const Live=(()=>{
       D.onValue(R("present"),s=>onPresent(s.val()));
       D.onValue(R("init"),s=>{ini=s.val();strip()});
       subs.forEach(([p,cb])=>D.onValue(R(p),s=>cb(s.val())));
+      /* phones put the connection to sleep with the screen and can take minutes to notice: reconnect (and re-read everything) on wake */
+      let hid=0;const kick=()=>{try{D.goOffline(db);D.goOnline(db)}catch(e){}};
+      document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>10e3)kick();hid=0});
+      addEventListener("online",kick);
     }catch(e){failed=true;F=null;console.warn("Live table unavailable",e)}}
 
   /* players: lay live reveals newer than the loaded save over it (runs before every Player View render) */
@@ -6901,7 +6935,7 @@ const Roster=(()=>{
   const assignName=m=>m.assign?(Upgrades.catItem(m.assign)?.name||m.assign):"";
   const sorted=()=>C.roster.filter(m=>KINDS.includes(m.kind)).sort((a,b)=>KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind)||String(a.name).localeCompare(b.name));
   function save(m){const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;
-    const ex=i>=0&&C.roster[i];if(ex&&ex.pc&&m.pc&&(ex.pc.spellsAt||0)>=(m.pc.spellsAt||0)){m.pc.spells=ex.pc.spells;m.pc.spellsAt=ex.pc.spellsAt} /* spells are edited live, not through the draft */if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
+    const ex=i>=0&&C.roster[i];if(ex&&ex.pc&&m.pc&&(ex.pc.spellsAt||0)>=(m.pc.spellsAt||0)){m.pc.spells=ex.pc.spells;m.pc.res=ex.pc.res;m.pc.inv=ex.pc.inv;m.pc.coins=ex.pc.coins;m.pc.spellsAt=ex.pc.spellsAt} /* spells are edited live, not through the draft */if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
   function render(){park();render0();place()}
   /* the editor opens in place, right after the card being edited; parked at the top while lists re-render */
   function park(){const h=$("#editorHost"),home=$("#editorHome");if(h&&home&&h.parentElement!==home){home.appendChild(h);h.classList.remove("inline-ed")}}
@@ -7086,7 +7120,8 @@ const PCs=(()=>{
   function cardHTML(m){const p=P(m);
     return `<button class="pc-card" data-pc="${m.id}">${pic(m,"pc-pic")}
       <div class="pc-body"><div class="pc-name">${esc(m.name)}</div><div class="pc-sub">Lv ${m.level||"?"} ${esc(m.ancestry||"")}${m.player?` · ${esc(m.player)}`:""}</div>
-      ${has(m)?`<div class="pc-chips"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>HP</span><span><b>${sg(init(m))}</b>Init</span><span><b>${esc(walk(m))}</b>Speed</span></div>
+      ${has(m)?`<div class="pc-live" data-pclive="${m.id}">${Combat.liveHTML(m)}</div>`:""}
+      ${has(m)?`<div class="pc-chips"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>Max HP</span><span><b>${sg(init(m))}</b>Init</span><span><b>${esc(walk(m))}</b>Speed</span></div>
       <div class="pc-abs">${AB.map(a=>`<span class="${(p.saves||[]).includes(a)?"sv":""}"><i>${ABN[a]}</i>${sg(mod(m,a))}</span>`).join("")}</div>
       <div class="pc-pass">Passive Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div>
       ${p.senses||p.resist||moves(m)?`<div class="pc-note">${esc([moves(m)&&moves(m)[0].toUpperCase()+moves(m).slice(1),p.senses,p.resist&&("Resist: "+p.resist)].filter(Boolean).join(" · "))}</div>`:""}`
@@ -7095,7 +7130,7 @@ const PCs=(()=>{
     const ABIL=`<section><h3>Abilities</h3><table class="pc-tab"><tr><th></th><th>Score</th><th>Mod</th><th>Save</th></tr>${AB.map(a=>`<tr><td>${ABN[a]}</td><td>${score(m,a)}</td><td><b>${sg(mod(m,a))}</b></td><td class="${(p.saves||[]).includes(a)?"sv":""}">${sg(save(m,a))}</td></tr>`).join("")}</table>
           <h3>Passives</h3><div class="pc-pass">Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div></section>`,OTH=`<section><h3>Other</h3>${[["Movement",moves(m)&&p.speed],["Senses",p.senses],["Resistances",p.resist],["Languages",p.langs],["Tools",tl.join(", ")],["In the guild",[m.status,m.assign&&("operating "+Roster.assignName(m))].filter(Boolean).join(" · ")]].filter(x=>x[1]).map(([k,v])=>`<div class="row"><b>${k}:</b> ${esc(v)}</div>`).join("")||'<p class="muted">Nothing else recorded.</p>'}</section>`;
     /* with a full-body image, the narrow sections (abilities, other) sit under the picture to use that column */
-    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools"><button class="btn small" data-combat>⚔ Combat sheet</button>${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
+    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools"><button class="btn small" data-combat>⚔ Combat sheet</button>${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button><button class="btn small" data-goto title="Open Guild → Members at this character">↗ Go to page</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
       <div class="pc-big-head">${pic(m,"pc-bigpic")}<div><h2>${esc(m.name)}</h2><div class="pc-sub">Level ${m.level||"?"} ${esc(m.ancestry||"")}${m.player?` · played by ${esc(m.player)}`:""}</div>
         <div class="pc-chips big"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>Max HP</span><span><b>${sg(init(m))}</b>Initiative</span><span><b>${esc(walk(m))} ft</b>Speed</span><span><b>${sg(pb(m))}</b>Prof.</span>${sp?`<span><b>${sp.dc}</b>Spell DC</span><span><b>${sg(sp.atk)}</b>Spell atk</span>`:""}</div></div></div>
       <div class="pc-grid">
@@ -7124,10 +7159,11 @@ const PCs=(()=>{
     box.addEventListener("click",e=>{
       if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close()}
       else if(e.target.closest("[data-edit]")&&isDM())edit();
+      else if(e.target.closest("[data-goto]")&&isDM())App.goTo("pc",m.id);
       else if(e.target.closest("[data-combat]")){md.close();Combat.openSheet(m)}
       else if(e.target.closest("[data-spinfo]")&&!d&&!e.target.closest(".pc-edit"))Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
       else if(e.target.closest("[data-cancel]"))view();
-      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
+      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,res:m.pc?.res,inv:m.pc?.inv,coins:m.pc?.coins,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
   function confirmLeave(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Discard?";b.classList.add("danger");return false}
 
   /* ---------- Roster editor ---------- */
@@ -7185,7 +7221,7 @@ const PCs=(()=>{
         r={x:L?ax-w:ax,y:T?ay-h:ay,w,h}}
       draw()});
     box.addEventListener("pointerup",()=>{drag=null});
-    el.addEventListener("click",e=>{if(e.target===el)fin(null);else if(e.target.closest("[data-x]"))fin(null);else if(e.target.closest("[data-full]"))fin(file);
+    let dn=null;el.addEventListener("pointerdown",e=>{dn=e.target},true);el.addEventListener("click",e=>{if(e.target===el){if(dn===el)fin(null)}else if(e.target.closest("[data-x]"))fin(null);else if(e.target.closest("[data-full]"))fin(file);
       else if(e.target.closest("[data-ok]")){const k=img.naturalWidth/W,sw=r.w*k,sh=r.h*k,z=Math.min(1,3000/Math.max(sw,sh)),c=document.createElement("canvas");
         c.width=Math.max(1,Math.round(sw*z));c.height=Math.max(1,Math.round(sh*z));c.getContext("2d").drawImage(img,r.x*k,r.y*k,sw,sh,0,0,c.width,c.height);
         c.toBlob(b=>fin(b||file),"image/png")}});
@@ -7746,14 +7782,16 @@ Return ONLY JSON:
     <span class="badge">${esc(m.archetype||"Noncombatant")}${m.level?` · Lvl ${esc(m.level)}`:""}</span>${m.label?`<span class="badge"><i>${esc(m.label)}</i></span>`:""}<span class="badge ${attCls(m.attitude)}">${esc(m.attitude||"Neutral")}</span>${m.rival?'<span class="badge t-hostile">Rival</span>':""}${m.pinned?'<span class="badge gold">📌 On Home</span>':""}${m.shown?'<span class="badge">👁 Players can see</span>':""}</div>`}
   /* full view (click a card): one image + profile. Players get only the public side. */
   function sub(m){return [m.title&&cap(m.title),m.guild,m.ancestry].filter(Boolean).map(esc).join(" · ")}
-  function bigHTML(m,dm){return `<div class="pc-big npc-big${m.img?" has-body":""}">${m.img?`<img class="pc-bodyimg" src="${esc(m.img)}" alt="" data-zoom title="Zoom">`:""}<div><div class="pc-tools">${dm?'<button class="btn small" data-ra>📜 Describe</button><button class="btn small" data-edit>✎ Edit</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  function bigHTML(m,dm){return `<div class="pc-big npc-big${m.img?" has-body":""}">${m.img?`<img class="pc-bodyimg" src="${esc(m.img)}" alt="" data-zoom title="Zoom">`:""}<div><div class="pc-tools">${dm?'<button class="btn small" data-ra>📜 Describe</button><button class="btn small" data-edit>✎ Edit</button><button class="btn small" data-goto title="Open the NPCs tab at this person">↗ Go to page</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
       <h2>${esc(m.name)}</h2>${sub(m)?`<div class="pc-sub">${sub(m)}</div>`:""}${dm?badges(m)+profileHTML(m,true,true):publicHTML(m)}</div></div>`}
-  function publicHTML(m){return `${m.look||m.voice||m.manner?`<div class="row">${esc(cap(m.look||""))}${m.look?". ":""}${m.voice?`<i>${esc(cap(m.voice))}</i>`:""}${m.manner?`; ${esc(m.manner)}`:""}.</div>`:""}
-      ${m.public?`<div class="row"><b>Known for:</b> ${esc(m.public)}</div>`:""}${m.seat?`<div class="row"><b>Council:</b> ${esc(m.seat)} Seat</div>`:""}`}
+  /* players see looks, work, guild and reputation only: never voice, mannerisms, wants or attitude, so the DM is free to play the NPC their own way */
+  function publicHTML(m){const work=[m.occupation&&cap(m.occupation),m.title&&!sub(m).includes(esc(cap(m.title)))&&cap(m.title)].filter(Boolean).join(", ");
+    return `${m.look?`<div class="row">${esc(cap(String(m.look).replace(/\.\s*$/,"")))}.</div>`:""}
+      ${work?`<div class="row"><b>Work:</b> ${esc(work)}</div>`:""}${m.public?`<div class="row"><b>Known for:</b> ${esc(m.public)}</div>`:""}${m.seat?`<div class="row"><b>Council:</b> ${esc(m.seat)} Seat</div>`:""}`}
   /* the roster editor lives in the NPCs/Members tab: go there first when Edit is pressed from a pop-up elsewhere (quests, Home, links) */
   function editAnywhere(m){if(!document.querySelector(`.card[data-npc="${m.id}"],.card[data-member="${m.id}"]`)){UI.tab=isMember(m)?"members":m.seat?"council":"npcs";filt="all";q="";saveUI();App.render()}Roster.edit(m)}
   function openBig(m){const dm=isDM(),md=modal(bigHTML(m,dm),"pc-modal");
-    md.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.npc(m));if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();editAnywhere(m)}else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
+    md.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.npc(m));if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-edit]")){md.close();editAnywhere(m)}else if(e.target.closest("[data-goto]"))App.goTo("npc",m.id);else if(e.target.closest("[data-zoom]"))App.openMap(m.img,m.name)})}
   /* Player View: NPCs the DM marked "Player viewable" */
   function playerSection(){const L=C.roster.filter(m=>m.shown&&!/^(Active|Inactive|Retired) PC$/.test(m.kind));const d=document.createElement("section");d.className="pc-section";
     if(!L.length)return d;
@@ -8312,12 +8350,13 @@ const Bestiary=(()=>{
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
       ${own?`<button class="btn small" data-x="edit">Edit${en?" (changes it everywhere)":""}</button>`:""}${raw(id)?.src==="Book"?`<button class="btn small${m.priv?"":" primary"}" data-x="privadd">${m.priv?"📋 Replace private stat block":"📋 Add full stat block (private)"}</button>${m.priv?'<button class="btn small ghost" data-x="privdel">Remove private stat block</button>':""}`:""}${(!own||en)&&!m.priv?`<button class="btn small" data-x="copy">${en?`Edit a copy for ${esc(en.name)}`:"Make an editable copy"}</button>`:""}
       ${m.src!=="Book"&&!m.priv?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="ra" title="Read-aloud description for the players">📜 Describe</button><button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
-      ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
+      ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}${UI.tab!=="bestiary"?'<button class="btn small" data-x="goto" title="Open NPCs → Bestiary">↗ Go to Bestiary</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
     const onImg=async e=>{if(!e.target.files[0])return;
       try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
     md.el.onclick=e=>{const x=e.target.closest("[data-x]")?.dataset.x;if(e.target.closest("[data-close]"))return md.close();if(!x||x==="enc")return;
       if(x==="art")return ArtPrompt.openMonster(m,ReadAloud.mon(id,en)?.key);
       if(x==="ra")return ReadAloud.open(ReadAloud.mon(id,en));
+      if(x==="goto"){App.goTo(en?"enc":"mon",en?en.id:id);if(!en)setTimeout(()=>open(id,sk),60);return}
       if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
@@ -8500,7 +8539,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
         return `<div class="cr-row${dead?" dead":""}" data-ci="${i}"><div class="cr-top"><a href="#" data-mon="${esc(c.mid)}"><b>${esc(c.label)}</b></a><span class="muted">AC ${esc(c.ac)}${c.init!=null?` · Init ${c.init}`:""}</span></div>
           <div class="cr-hp"><div class="hpbar${bl?" bl":""}"><i style="width:${p}%"></i><span>${c.hp} / ${c.max}</span></div>
           <button class="btn small" data-w="dmg" title="Damage: 1, or the amount typed in the box">−</button><input type="number" data-w="amt" placeholder="1" min="0" title="Type an amount, then − to damage or ＋ to heal. Blank = 1"><button class="btn small" data-w="heal" title="Heal: 1, or the amount typed in the box">＋</button></div>
-          <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
+          <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}<option value="__other">Other…</option></select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
       <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button><button class="btn small" data-w="era" title="Read-aloud description of the fight's opening">📜 Describe</button></div>`}
   /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
   document.addEventListener("click",e=>{const a=e.target.closest("a.base-l");if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.base)},true);
@@ -8548,7 +8587,9 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
     if(a==="erollhp"){en.live.cr.forEach(x=>{const m=get(x.mid),r=m&&m.hd&&rollExpr(m.hd);if(r){x.max=r;x.hp=r}});commit();return true}
     if(a==="ereset"){en.live=null;syncLive(en);commit();return true}
     return false}
-  function encCond(en,e){const c=en.live.cr[+e.target.closest("[data-ci]").dataset.ci];if(e.target.value&&!c.cond.includes(e.target.value))c.cond.push(e.target.value);commit()}
+  function encCond(en,e){const c=en.live.cr[+e.target.closest("[data-ci]").dataset.ci];
+    if(e.target.value==="__other"){e.target.value="";askText(`Track something on ${c.label}`,"Anything that matters in this fight, even if it isn't an official condition.",["Hidden","Raging","Dodging","Hasted","Slowed","Marked","Hexed","Flying","Fleeing"].filter(x=>!c.cond.includes(x)),"e.g. Hidden").then(v=>{if(v&&!c.cond.includes(v)){c.cond.push(v);commit();if(UI.tab==="home")Home.render()}});return}
+    if(e.target.value&&!c.cond.includes(e.target.value))c.cond.push(e.target.value);commit()}
   function rollExpr(s){const t=String(s).replace(/\s+/g,"").match(/[+-]?(\d*d\d+|\d+)/g);if(!t)return 0;let n=0;
     t.forEach(x=>{const g=x[0]==="-"?-1:1,b=x.replace(/^[+-]/,"");if(b.includes("d")){const [c,f]=b.split("d").map(Number);for(let i=0;i<(c||1);i++)n+=g*(1+rnd(f))}else n+=g*+b});return Math.max(1,n)}
   /* ---------- print: stat blocks for monsters on Home and in encounters ---------- */
@@ -8577,8 +8618,8 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
    m.pc.mana = max-mana override (blank = worked out from the class in m.ancestry and the level).
    Free rules text: data/srd-spells.json (SRD 5.2 + 5.1 spells, 2024 conditions; built by tools/srd-spells.py), cached in IDB kv "spells:1".
    Table state goes through Firebase (Live.put/sub), never into C:
-     live/<KEY>/pc/<id>       = {hp,tmp,mp,conc,cond[],ds[s,f],big[],chk,at}   anyone can write (players aren't signed in)
-     live/<KEY>/pcspells/<id> = {list,at}                                    spell lists edited at the table; DM devices adopt newer ones into C
+     live/<KEY>/pc/<id>       = {hp,tmp,mxa,mp,conc,cond[],ds[s,f],big[],chk,at}   anyone can write (players aren't signed in); mxa = temporary max-HP change (Aid etc.; long rest clears)
+     live/<KEY>/pcspells/<id> = {ver:2,list,res,inv[{id,n,q}],coins{cp,sp,ep,gp,pp},at}  the sheet edited at the table; DM devices adopt newer ones into C (m.pc.spells/res/inv/coins)
    Every write is also kept in localStorage (ygh.combat), so the sheet still works on one device if the live table is down. */
 const Combat=(()=>{
   const COST=[0,2,3,5,6,7,9,10,11,13];
@@ -8586,6 +8627,7 @@ const Combat=(()=>{
   const MAXLV=[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,9,9];
   const ORD=["Cantrips","1st","2nd","3rd","4th","5th","6th","7th","8th","9th"];
   const SRC=["../data/srd-spells.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-spells.json"];
+  const OTHER=["Hidden","Raging","Dodging","Hasted","Blessed","Inspired","Flying","Hexed","Marked","Slowed","Bardic Inspiration","Heavily obscured"];
   const CONDS=["Blinded","Charmed","Deafened","Exhaustion","Frightened","Grappled","Incapacitated","Invisible","Paralyzed","Petrified","Poisoned","Prone","Restrained","Stunned","Unconscious"];
   let SP=null,SPI={},CO={},LIC="",loading=null,live={},liveSp={},denied=false,subbed=false;
   const hosts=new Set();
@@ -8616,22 +8658,27 @@ const Combat=(()=>{
 
   /* ---------- state ---------- */
   const conBonus=m=>{const s=P(m).stats?.con,mod=Math.floor(((s==null||s===""?10:+s)-10)/2);return mod+((P(m).saves||[]).includes("con")?2+Math.floor(((+m.level||1)-1)/4):0)};
-  function st(m){const a=live[m.id],b=local[m.id],s=(a&&(!b||a.at>=b.at))?a:b||{};const mx=+P(m).hp||0;
-    return {hp:s.hp??mx,tmp:s.tmp||0,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},rused:s.rused&&typeof s.rused==="object"?s.rused:{},chk:s.chk||null,at:s.at||0}}
+  function st(m){const a=live[m.id],b=local[m.id],s=(a&&(!b||Live.up()&&!denied||a.at>=b.at))?a:b||{};const mxa=+s.mxa||0,mx=Math.max(0,(+P(m).hp||0)+mxa);
+    return {hp:s.hp??mx,tmp:s.tmp||0,mxa,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},rused:s.rused&&typeof s.rused==="object"?s.rused:{},chk:s.chk||null,at:s.at||0}}
+  /* maximum HP right now (sheet max + any temporary change) */
+  const maxOf=(m,s)=>Math.max(0,(+P(m).hp||0)+((s||st(m)).mxa||0));
   function save(m,patch){const s=Object.assign(st(m),patch,{at:Date.now()});local[m.id]=s;lsSet("ygh.combat",local);
     Live.put(`pc/${m.id}`,s).then(()=>{denied=false}).catch(()=>{denied=true;refresh()});refresh()}
   /* the sheet = spell list + resource trackers; the newest of the campaign copy, the live table and this device wins */
-  const newest=(m,k)=>{const c={list:P(m).spells||[],res:P(m).res||[],at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&x[k]).sort((x,y)=>y.at-x.at)[0]};
+  /* ver:2 copies hold every key, so a missing one means empty (Firebase drops empty lists); older copies only count for the keys they have */
+  const newest=(m,k)=>{const c={ver:2,list:P(m).spells||[],res:P(m).res||[],inv:P(m).inv||[],coins:P(m).coins||{},at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&(x[k]||x.ver>=2)).sort((x,y)=>(y.at||0)-(x.at||0))[0]};
   function spells(m){return arr(newest(m,"list")?.list)}
   function resList(m){return arr(newest(m,"res")?.res)}
-  function setSheet(m,patch){const at=Date.now(),v={list:patch.list||spells(m),res:patch.res||resList(m),at};
-    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.spellsAt=at;commit();Sync.soon()}
+  function invList(m){return arr(newest(m,"inv")?.inv)}
+  function coinsOf(m){const c=newest(m,"coins")?.coins||{};return Object.fromEntries(COINS.map(k=>[k,Math.max(0,Math.floor(+c[k]||0))]))}
+  function setSheet(m,patch){const at=Date.now(),v={ver:2,list:patch.list||spells(m),res:patch.res||resList(m),inv:patch.inv||invList(m),coins:patch.coins||coinsOf(m),at};
+    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.inv=v.inv;m.pc.coins=v.coins;m.pc.spellsAt=at;commit();Sync.soon()}
     localSp[m.id]=v;lsSet("ygh.combatSpells",localSp);
     Live.put(`pcspells/${m.id}`,v).catch(()=>{if(!isDM()){denied=true;toast("Saved on this phone only: the live table didn't accept it")}});refresh()}
   const setSpells=(m,list)=>setSheet(m,{list}),setRes=(m,res)=>setSheet(m,{res});
   /* DM devices make spell lists edited at the table permanent */
   function adopt(){if(!isDM())return;let ch=false;
-    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&v.list&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res)m.pc.res=arr(v.res);m.pc.spellsAt=v.at;ch=true}}
+    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&(v.list||v.ver>=2)&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res||v.ver>=2)m.pc.res=arr(v.res);if(v.ver>=2){m.pc.inv=arr(v.inv);m.pc.coins=v.coins||{}}m.pc.spellsAt=v.at;ch=true}}
     if(ch){commit();Sync.soon()}}
   function start(){if(subbed)return;subbed=true;
     document.addEventListener("click",e=>{const a=e.target.closest("a.cond-l");if(!a)return;e.preventDefault();e.stopPropagation();condInfo(a.dataset.cond)},true);
@@ -8645,7 +8692,7 @@ const Combat=(()=>{
     if(hp===0&&s.hp>0){p.cond=[...new Set([...s.cond,"Unconscious"])];p.ds=[0,0];if(s.conc){p.conc=null;p.chk=null;toast(`Dropped to 0 HP: concentration on ${s.conc} ends`)}}
     else if(s.conc&&n>0)p.chk={dc:Math.min(30,Math.max(10,Math.floor(n/2))),sp:s.conc};
     save(m,p)}
-  function heal(m,n){if(!(n>0))return;const s=st(m),mx=+P(m).hp||s.hp+n;const p={hp:Math.min(mx,s.hp+n)};if(s.hp===0){p.ds=[0,0];p.cond=s.cond.filter(c=>c!=="Unconscious")}save(m,p)}
+  function heal(m,n){if(!(n>0))return;const s=st(m),mx=maxOf(m,s)||s.hp+n;const p={hp:Math.min(mx,s.hp+n)};if(s.hp===0){p.ds=[0,0];p.cond=s.cond.filter(c=>c!=="Unconscious")}save(m,p)}
   function temp(m,n){if(n>=0)save(m,{tmp:Math.max(st(m).tmp,n)})}
   /* how a spell is cast: entry.use = undefined (mana) | {atwill:1} | {n: number|"pb", rest:"long"|"short", mana:bool (can also be cast with mana)} */
   const pbOf=m=>2+Math.floor(((+m.level||1)-1)/4);
@@ -8671,8 +8718,8 @@ const Combat=(()=>{
       p.mp=s.mp-c;if(lvl>=6)p.big=[...s.big,lvl]}
     if(sp.conc){if(s.conc&&s.conc!==sp.name)toast(`Concentration on ${s.conc} ends`);p.conc=sp.name;p.chk=null}
     save(m,p);toast(`${sp.name}${lvl>0?` (level ${lvl}): −${c} mana`:""}`)}
-  async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions and death saves?`,["Long rest","Cancel"]))return;
-    save(m,{hp:+P(m).hp||0,tmp:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{}});toast("Rested")}
+  async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions, death saves and any change to maximum HP?`,["Long rest","Cancel"]))return;
+    save(m,{hp:+P(m).hp||0,tmp:0,mxa:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{}});toast("Rested")}
   function shortRest(m){const s=st(m),L=spells(m),u={},R=resList(m),ru={};Object.entries(s.used).forEach(([k,v])=>{const e=L.find(x=>x.id===k);if(!e||!e.use||e.use.rest!=="short")u[k]=v});
     Object.entries(s.rused).forEach(([k,v])=>{const r=R.find(x=>x.id===k);if(!r)return;if(r.rest==="short")return;const back=+r.sr||0;if(v-back>0)ru[k]=v-back});
     save(m,{used:u,rused:ru});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
@@ -8680,12 +8727,12 @@ const Combat=(()=>{
   /* ---------- views ---------- */
   const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
   const pips=(n,k,cls)=>[0,1,2].map(i=>`<button class="cb-pip ${cls}${i<n?" on":""}" data-c="ds" data-v="${k}:${i}" aria-label="${cls==="ok"?"Success":"Failure"} ${i+1}"></button>`).join("");
-  function hpBlock(m,s){const mx=+P(m).hp||0,low=s.hp<=mx/2;
-    return `<section class="cb-box cb-hp"><div class="cb-row"><h3>Hit points</h3>${s.tmp?`<span class="cb-tmp">+${s.tmp} temporary</span>`:""}</div>
+  function hpBlock(m,s){const mx=maxOf(m,s),low=s.hp<=mx/2;
+    return `<section class="cb-box cb-hp"><div class="cb-row"><h3>Hit points</h3>${s.tmp?`<span class="cb-tmp">+${s.tmp} temporary</span>`:""}${s.mxa?`<span class="cb-mxa" title="Maximum HP is changed by a spell or effect until a long rest">max ${sg(s.mxa)}</span>`:""}</div>
       <div class="cb-hprow"><button class="cb-step cb-dmg" data-c="hp1" data-v="-1" aria-label="Lose 1 HP">−</button><div class="cb-big${s.hp===0?" down":low?" low":""}"><b>${s.hp}</b><span>/ ${mx||"?"}</span></div><button class="cb-step cb-heal" data-c="hp1" data-v="1" aria-label="Gain 1 HP">+</button></div>
       <div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i>${s.tmp?`<em style="width:${pct(s.tmp,mx)}%"></em>`:""}</div>
       <div class="cb-pad"><input type="number" inputmode="numeric" min="0" data-c="amt" placeholder="Amount" aria-label="Amount">
-        <button class="btn cb-dmg" data-c="dmg">Damage</button><button class="btn cb-heal" data-c="heal">Heal</button><button class="btn" data-c="tmp" title="Temporary hit points don't stack: you keep the higher amount">Temp</button></div>
+        <button class="btn cb-dmg" data-c="dmg">Damage</button><button class="btn cb-heal" data-c="heal">Heal</button><button class="btn" data-c="tmp" title="Temporary hit points don't stack: you keep the higher amount">Temp</button><button class="btn" data-c="maxadj" title="Raise or lower your maximum HP for a while (Aid, Heroes' Feast, Life Drain…)">Max ±</button></div>
       ${s.hp===0?`<div class="cb-ds"><span>Death saves</span><span class="muted">Successes</span>${pips(s.ds[0],0,"ok")}<span class="muted">Failures</span>${pips(s.ds[1],1,"bad")}</div>
         <p class="cb-hint">Roll a d20 at the start of each turn: 10 or higher is a success, a 20 brings you back with 1 HP, a 1 counts as two failures. Three successes and you're stable; three failures and you die. Any healing wakes you up.</p>`:""}</section>`}
   function manaBlock(m,s){const mx=manaMax(m);if(!mx)return "";const ml=maxLv(m);
@@ -8701,8 +8748,8 @@ const Combat=(()=>{
         <div class="actions"><button class="btn small primary" data-c="kept">Kept it</button><button class="btn small danger" data-c="lost">Lost it</button></div></div>`:""}</section>`}
   function condBlock(m,s){
     return `<section class="cb-box cb-cond"><div class="cb-row"><h3>Conditions</h3>
-      <select data-c="addcond" aria-label="Add a condition"><option value="">＋ Add…</option>${CONDS.filter(c=>!s.cond.includes(c)).map(c=>`<option>${c}</option>`).join("")}</select></div>
-      ${s.cond.length?`<div class="cb-chips">${s.cond.map(c=>`<span class="cb-chip"><button class="cb-chipn" data-c="condinfo" data-v="${esc(c)}">${esc(c)}</button><button class="cb-x" data-c="rmcond" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join("")}</div>`:'<div class="muted">None. Tap a condition to read what it does.</div>'}</section>`}
+      <select data-c="addcond" aria-label="Add a condition"><option value="">＋ Add…</option>${CONDS.filter(c=>!s.cond.includes(c)).map(c=>`<option>${c}</option>`).join("")}<option value="__other">Other (type your own)…</option></select></div>
+      ${s.cond.length?`<div class="cb-chips">${s.cond.map(c=>`<span class="cb-chip${CONDS.includes(c)?"":" own"}"><button class="cb-chipn" data-c="condinfo" data-v="${esc(c)}">${esc(c)}</button><button class="cb-x" data-c="rmcond" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join("")}</div>`:'<div class="muted">None. Tap a condition to read what it does; “Other” tracks anything else, like Hidden.</div>'}</section>`}
   function spellRow(m,e,i,s){const sp=spellOf(e);if(!sp)return `<div class="cb-sp"><span class="muted">Loading…</span></div>`;
     const c=cost(sp.lvl),cant=sp.lvl===0,u=e.use,left=useLeft(m,e,s),manaOk=!u||u.mana,short=sp.lvl>0&&s.mp<c;
     const btn=u&&u.atwill?["Cast",false]:u&&u.n!=null?(left?[`Cast · ${left}/${useMax(m,u)}`,false]:manaOk&&sp.lvl>0&&manaMax(m)?[`Cast · ${c}`,short]:["Used",true]):[cant?"Cast":`Cast · ${c}`,short];
@@ -8815,19 +8862,66 @@ const Combat=(()=>{
         <div class="cb-chipsrow"><span><b>${p.ac||"—"}</b> AC</span>${sp?`<span><b>${sp.dc||8+pb+mod}</b> Spell save DC</span><span><b>${sg(sp.atk!=null&&sp.atk!==""?+sp.atk:pb+mod)}</b> Spell attack</span>`:""}</div></div>
         ${o.switch?'<button class="btn small ghost cb-switch" data-c="switch">Switch</button>':""}${o.close?'<button class="btn ghost cb-switch" data-close aria-label="Close">✕</button>':""}</div>
       <div class="cb-grid">${hpBlock(m,s)}${manaBlock(m,s)}${concBlock(m,s)}${condBlock(m,s)}</div>
-      ${resBlock(m,s,o.redit)}${spellsBlock(m,s,o.edit)}${attacksBlock(m)}
+      ${resBlock(m,s,o.redit)}${spellsBlock(m,s,o.edit)}${attacksBlock(m)}${invBlock(m,o)}
       <div class="cb-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()&&!denied?"● Shared live with the DM":denied?"Saved on this device only: the live table isn't accepting player updates yet":"Saved on this device (live table offline)"}</span></div></div>`}
   const sg=n=>(n>=0?"+":"")+n;
+  /* ---------- inventory & coins (travel with the spell list in pcspells/<id>; DM devices keep them in m.pc.inv / m.pc.coins) ---------- */
+  const COINS=["cp","sp","ep","gp","pp"],COINN={cp:"Copper",sp:"Silver",ep:"Electrum",gp:"Gold",pp:"Platinum"},GPV={cp:.01,sp:.1,ep:.5,gp:1,pp:10};
+  function invBlock(m,o){const I=invList(m),c=coinsOf(m),tot=COINS.reduce((a,k)=>a+c[k]*GPV[k],0);
+    return `<details class="cb-box cb-inv" data-inv${o.inv?" open":""}><summary><h3>Inventory &amp; coins</h3><span class="muted">${I.length} item${I.length===1?"":"s"} · ${fmt(Math.round(tot*100)/100)} gp in coins</span></summary>
+      <div class="cb-coins">${COINS.map(k=>`<label class="cb-coin cb-c-${k}"><span>${COINN[k]}</span><input type="number" inputmode="numeric" min="0" data-c="coin" data-v="${k}" value="${c[k]}" aria-label="${COINN[k]} pieces"></label>`).join("")}</div>
+      <div class="cb-items">${I.map((x,i)=>`<div class="cb-item"><button class="btn small" data-c="iq" data-v="${i}:-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0" class="cb-iq" data-c="iqty" data-v="${i}" value="${+x.q||0}" aria-label="How many"><button class="btn small" data-c="iq" data-v="${i}:1" aria-label="One more">+</button>
+        <input class="cb-iname" data-c="iname" data-v="${i}" value="${esc(x.n||"")}" aria-label="Item"><button class="btn small ghost" data-c="irm" data-v="${i}" aria-label="Remove ${esc(x.n||"item")}">✕</button></div>`).join("")||'<p class="muted">Nothing yet. Add what you carry below.</p>'}</div>
+      <div class="cb-additem"><input data-c="inew" placeholder="Add an item (e.g. Rope, 50 ft)" aria-label="New item"><input type="number" inputmode="numeric" min="1" data-c="inewq" value="1" aria-label="How many"><button class="btn small primary" data-c="iadd">＋ Add</button></div></details>`}
+  function setInv(m,inv){setSheet(m,{inv})}
+  function invAct(m,a,v,host){const I=invList(m).map(x=>Object.assign({},x));
+    if(a==="iadd"){const n=host.querySelector('[data-c="inew"]'),q=host.querySelector('[data-c="inewq"]'),name=n.value.trim();if(!name){toast("Type the item first");n.focus();return}
+      const ex=I.find(x=>(x.n||"").toLowerCase()===name.toLowerCase()),k=Math.max(1,Math.floor(+q.value)||1);if(ex)ex.q=(+ex.q||0)+k;else I.push({id:uid(),n:name,q:k});n.value="";q.value=1;setInv(m,I);setTimeout(()=>host.querySelector('[data-c="inew"]')?.focus(),0);return}
+    if(a==="iq"){const [i,d]=v.split(":").map(Number);if(!I[i])return;I[i].q=Math.max(0,(+I[i].q||0)+d);setInv(m,I);return}
+    if(a==="irm"){I.splice(+v,1);setInv(m,I)}}
+  function invChange(m,t){const c=t.dataset.c,v=t.dataset.v;
+    if(c==="coin"){const k=coinsOf(m);k[v]=Math.max(0,Math.floor(+t.value)||0);setSheet(m,{coins:k});return true}
+    if(c==="iqty"||c==="iname"){const I=invList(m).map(x=>Object.assign({},x)),x=I[+v];if(!x)return true;if(c==="iqty")x.q=Math.max(0,Math.floor(+t.value)||0);else{const n=t.value.trim();if(!n){I.splice(+v,1)}else x.n=n}setInv(m,I);return true}
+    return false}
+  /* temporary change to maximum HP (Aid, Heroes' Feast, Life Drain…) */
+  function maxAdj(m){const s=st(m),base=+P(m).hp||0;
+    const w=modal(`<h2>Change maximum HP</h2><p class="muted">For spells and effects that raise or lower your hit point maximum for a while, like Aid, Heroes' Feast or a wraith's Life Drain. A long rest puts it back to normal.</p>
+      <p>Normal maximum <b>${base}</b>${s.mxa?`, changed by <b>${sg(s.mxa)}</b> right now (<b>${maxOf(m,s)}</b>)`:""}.</p>
+      <div class="cb-pad"><input type="number" data-f="n" placeholder="5 or -5" aria-label="Change by"><span class="muted">positive raises it, negative lowers it</span></div>
+      <label class="inline" style="margin-top:8px"><input type="checkbox" data-f="cur" checked> Also change current HP by the same amount <span class="muted">(Aid does this)</span></label>
+      <div class="actions"><button class="btn primary" data-k="ok">Apply</button>${s.mxa?'<button class="btn" data-k="reset">Back to normal</button>':""}<button class="btn ghost" data-close>Cancel</button></div>`,"cb-modal");
+    const f=k=>w.el.querySelector(`[data-f="${k}"]`);f("n").addEventListener("input",()=>{f("cur").checked=+f("n").value>0});
+    f("n").addEventListener("keydown",e=>{if(e.key==="Enter")w.el.querySelector('[data-k="ok"]').click()});
+    w.el.addEventListener("click",e=>{const k=e.target.closest("[data-k],[data-close]");if(!k)return;if(k.hasAttribute("data-close"))return w.close();const s=st(m);
+      if(k.dataset.k==="reset"){save(m,{mxa:0,hp:Math.min(s.hp,base)});w.close();return toast("Maximum HP back to normal")}
+      const n=Math.trunc(+f("n").value);if(!n){toast("Type how much to change it by");return f("n").focus()}
+      const mxa=s.mxa+n,mx=Math.max(1,base+mxa),hp=Math.max(0,Math.min(mx,s.hp+(f("cur").checked?n:0)));save(m,{mxa:mx-base,hp});w.close();toast(`Maximum HP is now ${mx}`)})}
+  /* any condition, even ones that aren't official (Hidden, Raging…) */
+  async function addOther(m){const s=st(m),v=await askText("Track something else",`A state that matters in this fight but isn't an official condition.`,OTHER.filter(x=>!s.cond.includes(x)),"e.g. Hidden");
+    if(v&&!st(m).cond.includes(v))save(m,{cond:[...st(m).cond,v]})}
+  /* compact live line for the party cards everyone can see */
+  function liveHTML(m){const s=st(m),mx=maxOf(m,s),mm=manaMax(m);
+    return `<div class="cb-pline"><span class="cb-pl">HP</span><div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i></div><b>${s.hp}/${mx||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}</div>
+      ${mm?`<div class="cb-pline"><span class="cb-pl">MP</span><div class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></div><b>${s.mp}/${mm}</b></div>`:""}
+      ${s.conc||s.cond.length||s.hp===0?`<div class="cb-ptags">${s.conc?`<span class="badge gold">◉ ${esc(s.conc)}</span>`:""}${s.cond.map(c=>`<span class="badge red">${esc(c)}</span>`).join("")}${s.hp===0?'<span class="badge red">Down</span>':""}</div>`:""}`}
 
   /* mount: renders the sheet into host and keeps it updated */
-  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,keep=f&&host.contains(f)&&f.dataset.c==="amt"?f.value:null;
-      const sc=host.scrollTop;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(keep!=null){const i=host.querySelector('[data-c="amt"]');i.value=keep;i.focus()}}};
+  /* redraws keep whatever box is being typed in (another player's update must never wipe it) and the scroll position */
+  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,typing=f&&host.contains(f)&&f.tagName==="INPUT"&&f.dataset.c&&f.type!=="checkbox";
+      const sel=typing?`input[data-c="${f.dataset.c}"]${f.dataset.v!=null?`[data-v="${f.dataset.v}"]`:""}`:null,val=typing?f.value:null;let ss=null;try{ss=typing&&f.selectionStart}catch(e){}
+      const sc=host.scrollTop,wy=window.scrollY;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(window.scrollY!==wy)window.scrollTo(0,wy);
+      if(sel){const i=host.querySelector(sel);if(i){i.value=val;i.focus({preventScroll:true});try{if(ss!=null)i.setSelectionRange(ss,ss)}catch(e){}}}}};
     hosts.add(h);h.draw();
+    host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-inv]"))h.o.inv=e.target.open},true);
+    host.onkeydown=e=>{if(e.key!=="Enter")return;const c=e.target.dataset?.c;if(c==="inew"||c==="inewq"){e.preventDefault();host.querySelector('[data-c="iadd"]')?.click()}else if(c==="iname"||c==="iqty"||c==="coin")e.target.blur()};
     host.onchange=e=>{const t=e.target,mm=byId(h.id);if(!mm)return;
+      if(invChange(mm,t))return;
+      if(t.dataset.c==="addcond"&&t.value==="__other"){t.value="";addOther(mm);return}
       if(t.dataset.c==="addcond"&&t.value){const s=st(mm);save(mm,{cond:[...s.cond,t.value]})}};
     host.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,v=b.dataset.v,mm=byId(h.id);if(!mm)return;const s=st(mm);
       const amt=()=>{const i=host.querySelector('[data-c="amt"]'),n=Math.floor(+i.value);if(!(n>0)){toast("Type an amount first");i.focus();return 0}i.value="";return n};
-      if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}
+      if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}else if(a==="maxadj")maxAdj(mm)
+      else if(/^(iadd|iq|irm)$/.test(a))invAct(mm,a,v,host)
       else if(a==="mp")save(mm,{mp:Math.max(0,Math.min(manaMax(mm),s.mp+ +v))})
       else if(a==="ds"){const [k,i]=v.split(":").map(Number),d=[...s.ds];d[k]=d[k]>i?i:i+1;save(mm,{ds:d})}
       else if(a==="endconc")save(mm,{conc:null,chk:null});else if(a==="kept")save(mm,{chk:null});else if(a==="lost"){toast(`Concentration on ${s.conc} ends`);save(mm,{conc:null,chk:null})}
@@ -8840,11 +8934,11 @@ const Combat=(()=>{
       else if(a==="rest")longRest(mm);else if(a==="srest")shortRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
     return h}
   function unmountGone(){hosts.forEach(h=>{if(!h.el.isConnected)hosts.delete(h)})}
-  function refresh(){document.querySelectorAll("[data-reslist]").forEach(el=>{const m=byId(el.dataset.reslist);if(m)el.outerHTML=resEditHTML(m)});document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m,!!el.dataset.sprmlist)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
+  function refresh(){document.querySelectorAll("[data-pclive]").forEach(el=>{const m=byId(el.dataset.pclive);if(m)el.innerHTML=liveHTML(m)});document.querySelectorAll("[data-reslist]").forEach(el=>{const m=byId(el.dataset.reslist);if(m)el.outerHTML=resEditHTML(m)});document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m,!!el.dataset.sprmlist)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
 
   /* pickers / modals */
   function condInfo(c){const d=CO[c];if(!d&&!SP)load().then(()=>condInfo(c)).catch(e=>toast(e.message));
-    else modal(`<h2>${esc(c)}</h2><div class="cb-rules">${d?md(d):'<p class="muted">No rules text for this one.</p>'}</div><p class="cb-lic muted">${esc(LIC)}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal").el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))e.currentTarget.remove()})}
+    else modal(`<h2>${esc(c)}</h2><div class="cb-rules">${d?md(d):CONDS.includes(c)?'<p class="muted">No rules text for this one.</p>':'<p class="muted">Not an official condition: it\'s something you\'re tracking yourself. Ask the DM how it works in this fight.</p>'}</div><p class="cb-lic muted">${esc(LIC)}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal").el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))e.currentTarget.remove()})}
   function spellCard(sp){const tags=[sp.lvl?`${ORD[sp.lvl]}-level ${sp.school||""}`:`${sp.school||""} cantrip`,sp.conc&&"Concentration",sp.rit&&"Ritual"].filter(Boolean);
     return `<h2>${esc(sp.name)}</h2><div class="muted">${esc(tags.join(" · "))}${sp.src?` · ${esc(sp.src==="2024"||sp.src==="2014"?sp.src+" rules":sp.src)}`:" · custom"}</div>
       <div class="cb-spstats">${[["Casting time",sp.time],["Range",sp.range],["Components",[sp.comp,sp.mat&&`(${sp.mat})`].filter(Boolean).join(" ")],["Duration",sp.dur]].filter(x=>x[1]).map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>
@@ -8932,7 +9026,7 @@ const Combat=(()=>{
       i.value="";(b.dataset.pw==="dmg"?damage:heal)(m,n)});
     return d}
   function drawWidget(d){const L=PCs.list();if(d.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return; // don't wipe a number mid-typing
-    d.innerHTML=L.length?L.map(m=>{const s=st(m),mx=+P(m).hp||0,mm=manaMax(m);
+    d.innerHTML=L.length?L.map(m=>{const s=st(m),mx=maxOf(m,s),mm=manaMax(m);
       return `<div class="cb-prow${s.hp===0?" down":""}" data-pcrow="${m.id}"><button class="cb-pname" data-pw="open" title="Open the combat sheet">${esc(m.name)}</button>
         <div class="cb-pstat"><div class="cb-pline"><span class="cb-pl">HP</span><div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i></div><b>${s.hp}/${mx||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}</div>
           ${mm?`<div class="cb-pline"><span class="cb-pl">MP</span><div class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></div><b>${s.mp}/${mm}</b></div>`:""}
@@ -8940,7 +9034,7 @@ const Combat=(()=>{
         <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  return {liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
 })();
 
 /* ===== LINKS: names in quests, notices and cards become tappable (NPCs, party members, worlds, places, maps, monsters) =====
@@ -8988,7 +9082,7 @@ const Links=(()=>{
   function flush(){t=null;const R=[...pend];pend.clear();R.filter(r=>!R.some(o=>o!==r&&o.contains(r))).forEach(walk)}
   function open(t,id){const dm=isDM();
     if(t==="npc"){const m=C.roster.find(x=>x.id===id);if(!m)return;return /^(Active|Inactive|Retired) PC$/.test(m.kind||"")?PCs.openBig(m):NPCs.openBig(m)}
-    if(t==="map"){const m=C.maps.find(x=>x.id===id);if(m)App.openMap(m.img,m.name||"Map");return}
+    if(t==="map"){const m=C.maps.find(x=>x.id===id);if(m)App.openMap(m.img,m.name||"Map",m.id);return}
     if(t==="mon"){if(dm)Bestiary.open(id);return}
     if(t==="world"){const w=(C.worlds||[]).find(x=>x.id===id);if(!w)return;const maps=(C.maps||[]).filter(m=>m.worldId===w.id&&(dm||!m.hidden));
       const people=C.roster.filter(m=>(m.worldId===w.id||(w.npcs||[]).includes(m.id))&&(dm||m.shown));
@@ -9104,16 +9198,24 @@ const Home=(()=>{
   /* free board: each item has its own x/y/w (and optional h) in px and a z order; moving or resizing brings it to the top.
      Positions are clamped to the board's width so nothing can be dragged off-screen; the board grows downward to fit. Phone layout stacks them. */
   const phone=()=>document.body.classList.contains("mobile");
-  function render(){const el=$("#homeView");if(!el)return;sync();if(!H().combatAdded&&isDM()){H().combatAdded=1;if(!items().some(i=>i.type==="combat"))add("combat");commit()}Live.initSync(items().find(i=>i.type==="init")?.state);
+  function render(){const el=$("#homeView");if(!el)return;
+    /* keep the page and each tile's own scroll where they were (re-rendering used to jump back to the top) */
+    const wy=window.scrollY,keep={};el.querySelectorAll(".tile").forEach(t=>{const b=t.querySelector(".tile-body");if(b&&b.scrollTop)keep[t.dataset.id]=b.scrollTop});
+    sync();if(!H().combatAdded&&isDM()){H().combatAdded=1;if(!items().some(i=>i.type==="combat"))add("combat");commit()}Live.initSync(items().find(i=>i.type==="init")?.state);
     const L=items();
     el.innerHTML=`<div class="controls home-bar"><button class="btn primary" data-h="add">＋ Add widget</button>
+      <button class="btn" data-h="arrange" title="Fit the widgets into columns so as much as possible fits on the screen">✦ Auto arrange</button>
       <button class="btn" data-h="tidy" title="Line everything up neatly, top to bottom">Tidy up</button>
+      <button class="btn${UI.homeLock?" on":""}" data-h="hlock" title="${UI.homeLock?"Widgets can't be moved or resized (tap to allow it again)":"Stop widgets from being dragged or resized by accident"}">${UI.homeLock?"🧷 Layout locked":"🧷 Lock layout"}</button>
       <button class="btn ghost" data-h="clear" title="Remove everything that isn't locked 🔒">Clear unlocked pins</button>
-      <span class="muted home-tip">Drag a title bar to move, the corner to resize. Pin things with 📌 on any card; lock 🔒 what should stay between sessions.</span></div>
+      <span class="muted home-tip">${UI.homeLock?"Layout locked: scroll freely; nothing moves.":"Drag a title bar to move, the corner to resize."} Pin things with 📌 on any card; lock 🔒 what should stay between sessions.</span></div>
       ${L.length?`<div class="home-board"></div>`:`<div class="home-empty"><h2>Your table, your way</h2><p>Pin the NPCs, quest, map and shops you'll need with 📌 on their cards, then add tools like dice or a notepad with <b>＋ Add widget</b>.</p></div>`}`;
     const g=el.querySelector(".home-board");
     if(g){const order=phone()?[...L].sort((a,b)=>(a.y??1e9)-(b.y??1e9)||(a.x||0)-(b.x||0)):L;
-      order.forEach(it=>{try{g.appendChild(tile(it))}catch(e){console.error(e)}});if(!phone())layout(g)}
+      g.classList.toggle("locked",!!UI.homeLock);
+      order.forEach(it=>{try{g.appendChild(tile(it))}catch(e){console.error(e)}});if(!phone())layout(g);
+      for(const id in keep){const b=g.querySelector(`.tile[data-id="${id}"] .tile-body`);if(b)b.scrollTop=keep[id]}}
+    if(window.scrollY!==wy)window.scrollTo(0,wy);
     el.onclick=onClick;el.oninput=onInput;el.onchange=onChange;
     if(g&&!phone()){g.onpointerdown=startDrag;g.ondblclick=e=>{if(!e.target.closest(".tile-rs"))return;const it=items().find(i=>i.id===e.target.closest(".tile").dataset.id);if(it){it.h=null;commit();render()}}}}
   /* re-lay tiles only when the width changes: a phone keyboard opening shrinks the height, and re-rendering then would kill the box being typed in */
@@ -9143,7 +9245,7 @@ const Home=(()=>{
     grow(g);if(ch)commit()}
   function grow(g){const b=[...g.children].reduce((m,t)=>Math.max(m,t.offsetTop+t.offsetHeight),0);g.style.height=(b+40)+"px"}
   const topZ=()=>items().reduce((m,i)=>Math.max(m,i.z||0),0)+1;
-  function startDrag(e){if(e.button>0)return;const t=e.target.closest(".tile");if(!t)return;const rs=e.target.closest(".tile-rs"),hd=e.target.closest(".tile-head");
+  function startDrag(e){if(e.button>0||UI.homeLock)return;const t=e.target.closest(".tile");if(!t)return;const rs=e.target.closest(".tile-rs"),hd=e.target.closest(".tile-head");
     if(!rs&&(!hd||e.target.closest("button,select,input,a")))return;
     const it=items().find(i=>i.id===t.dataset.id);if(!it)return;const g=t.parentElement,bw=BW(g);e.preventDefault();
     const sx=e.clientX,sy=e.clientY,x0=t.offsetLeft,y0=t.offsetTop,w0=t.offsetWidth,h0=t.offsetHeight;let moved=false;
@@ -9154,7 +9256,7 @@ const Home=(()=>{
       else{t.style.left=Math.max(0,Math.min(bw-w0,x0+dx))+"px";t.style.top=Math.max(0,y0+dy)+"px"}
       if(t.offsetTop+t.offsetHeight+40>g.offsetHeight)g.style.height=(t.offsetTop+t.offsetHeight+40)+"px"};
     const sy0=window.scrollY;
-    scrollT=setInterval(()=>{if(lastY>innerHeight-50)window.scrollBy(0,14);else if(lastY<90&&window.scrollY>0)window.scrollBy(0,-14)},30);
+    if(!rs)scrollT=setInterval(()=>{if(lastY>innerHeight-50)window.scrollBy(0,14);else if(lastY<90&&window.scrollY>0)window.scrollBy(0,-14)},30);
     const up=()=>{clearInterval(scrollT);t.removeEventListener("pointermove",move);t.removeEventListener("pointerup",up);t.removeEventListener("pointercancel",up);t.classList.remove("moving");
       if(moved){items().forEach(i=>i.auto=false);it.x=t.offsetLeft;it.y=t.offsetTop;if(rs){it.w=t.offsetWidth;it.h=AUTOH.has(it.type)?null:t.offsetHeight}Usage.event(rs?"home:resize":"home:move")}
       grow(g);commit()};
@@ -9168,12 +9270,27 @@ const Home=(()=>{
     if(it.type==="mon")return Bestiary.get(it.ref)?.name||"Monster";return ""}
   function tile(it){const d=document.createElement("div");d.className=`panel tile${it.locked?" locked":""}`;d.dataset.id=it.id;if(it.ref)d.dataset.ref=it.ref;
     const kind=it.ref?PIN_TYPES[it.type]:WIDGETS[it.type]?.g.replace(/s$/,"")||"";
-    d.innerHTML=`<div class="tile-head"><span class="tile-kind">${esc(kind)}</span><h3>${esc(title(it))}</h3><span class="tile-ctl">
+    d.innerHTML=`<div class="tile-head"><span class="tile-kind">${esc(kind)}</span><h3>${esc(title(it))}</h3><span class="tile-ctl">${COLS[it.type]&&!phone()?colSel(it):""}
       ${it.ref&&/^(npc|job|shop|map)$/.test(it.type)?`<button class="btn small ghost" data-t="present" title="Show on every player's screen">📺</button>`:""}${it.ref?`<button class="btn small ghost" data-t="open" title="Open where it lives">↗</button>`:""}
       <button class="btn small ghost lockbtn${it.locked?" on":""}" data-t="lock" title="${it.locked?"Locked: stays when you clear pins (click to unlock)":"Lock so Clear unlocked pins keeps it"}">${it.locked?"🔒":"🔓"}</button>
       <button class="btn small ghost" data-t="rm" title="Remove from Home">✕</button></span></div><div class="tile-body"></div><div class="tile-rs" title="Drag to resize; double-click to fit the height"></div>`;
     const b=d.querySelector(".tile-body"),c=body(it);if(typeof c==="string")b.innerHTML=c;else if(c)b.appendChild(c);return d}
 
+  /* Party / Party status: pick a grid (columns × rows) instead of dragging the size */
+  const COLS={party:320,combat:340};
+  function colSel(it){const n=Math.max(1,PCs.list().length),cur=it.cols||0,max=Math.min(n,6);
+    return `<select class="tile-cols" data-t="cols" title="Layout: columns × rows" aria-label="Layout"><option value="0"${cur?"":" selected"}>Auto</option>${Array.from({length:max},(_,i)=>i+1).map(c=>`<option value="${c}"${c===cur?" selected":""}>${c} × ${Math.ceil(n/c)}</option>`).join("")}</select>`}
+  function setCols(it,c){it.cols=c||0;const g=$(".home-board"),bw=g?BW(g):innerWidth;if(c){it.w=Math.min(bw,c*COLS[it.type]+(c-1)*12+26);it.h=null}commit();render()}
+  function applyCols(it,el){if(!it.cols||phone()||!el)return el;const grid=typeof el==="string"?null:el.matches(".cb-party")?el:el.querySelector(".pc-cards");if(grid)grid.style.gridTemplateColumns=`repeat(${it.cols},minmax(0,1fr))`;return el}
+  /* auto arrange: equal columns that fit the screen, wide widgets span two, tallest placed first into the shortest column */
+  function arrange(){const g=$(".home-board");if(!g||phone())return;const bw=BW(g),cols=Math.max(1,Math.floor((bw+GAP)/(300+GAP))),cw=Math.floor((bw-GAP*(cols-1))/cols),cap=Math.max(260,Math.round(innerHeight*.8));
+    const WIDE=new Set(["combat","party","enc","job","shop","gen-npc","gen-shop","npcsplay","quests"]);
+    const L=items().map(it=>{const d=g.querySelector(`.tile[data-id="${it.id}"]`);const span=it.cols?Math.min(cols,Math.max(1,Math.ceil(it.cols*COLS[it.type]/(cw+GAP)))):cols>=3&&(WIDE.has(it.type)||it.size==="l")?2:1;
+      const w=cw*span+GAP*(span-1);let h=200;if(d){d.style.width=w+"px";d.style.height="";h=d.offsetHeight}return {it,span,w,h:Math.min(h,cap),capped:h>cap&&!AUTOH.has(it.type)}});
+    L.sort((a,b)=>b.span-a.span||b.h-a.h);const colH=Array(cols).fill(0);
+    L.forEach(o=>{let best=0,by=1e9;for(let c=0;c+o.span<=cols;c++){const y=Math.max(...colH.slice(c,c+o.span));if(y<by-1){by=y;best=c}}
+      Object.assign(o.it,{x:best*(cw+GAP),y:by,w:o.w,h:o.capped?o.h:null,z:0,auto:false});for(let c=best;c<best+o.span;c++)colH[c]=by+o.h+GAP});
+    commit();render();toast("Arranged · Ctrl+Z to undo")}
   function body(it){
     switch(it.type){
       case "npc":{const m=C.roster.find(x=>x.id===it.ref);if(!m)return "";const mem=NPCs.isMember(m);
@@ -9201,8 +9318,8 @@ const Home=(()=>{
         return `<div class="init-top">${st.started?`<b>Round ${st.round}</b><button class="btn small primary" data-w="inext">Next turn ▶</button><button class="btn small ghost" data-w="iend" title="Stop tracking turns; keeps the list">End</button>`:`<b class="muted">Setting up</b><button class="btn small primary" data-w="istart"${R.length?"":" disabled"}>Start round 1 ▶</button>`}${PCs.list().some(m=>!R.some(r=>r.n===m.name))?'<button class="btn small" data-w="iparty" title="Add every party member; fill in their rolls after">＋ Whole party</button>':""}${C.encounters.some(en=>en.groups.length)?`<select data-w="ienc" title="Roll initiative for every monster in an encounter"><option value="">＋ Encounter…</option>${C.encounters.filter(en=>en.groups.length).map(en=>`<option value="${en.id}">${esc(en.name)} (${en.groups.reduce((a,g)=>a+g.n,0)})</option>`).join("")}</select>`:""}<button class="btn small ghost" data-w="iclear">Clear</button></div>
           <table class="ref init">${R.map((r,i)=>`<tr class="${st.started&&i===st.turn?"on":""}"><td>${esc(r.n)}</td><td><input class="init-in${r.i==null?" need":""}" type="number" data-w="iset" data-v="${i}" value="${r.i??""}" placeholder="?"></td><td><button class="btn small ghost" data-w="irm" data-v="${i}">✕</button></td></tr>`).join("")}</table>
           <form class="dice-row" data-w="iadd">${whoSel(st)}<input name="n" placeholder="Name" hidden style="flex:1;min-width:90px"><input name="i" type="number" placeholder="Roll" title="Leave blank to roll d20 + their initiative bonus" style="width:64px"><button class="btn small">Add</button></form>`}
-      case "party":return PCs.tableSection();
-      case "combat":return Combat.partyEl();
+      case "party":return applyCols(it,PCs.tableSection());
+      case "combat":return applyCols(it,Combat.partyEl());
       case "quests":{const w=document.createElement("div");w.className="tile-stack";const L=C.jobs.filter(h=>h.accepted&&!h.done);
         if(!L.length)w.innerHTML='<p class="muted">No quests in play. On the Quests tab, use ⋯ → "Add to the party\'s quests" and they show up here.</p>';L.forEach(h=>w.appendChild(Jobs.dmCard(h,true)));return w}
       case "npcsplay":return NPCs.tableEl();
@@ -9243,6 +9360,8 @@ const Home=(()=>{
   async function onClick(e){
     const h=e.target.closest("[data-h]")?.dataset.h;
     if(h==="add")return picker();
+    if(h==="arrange")return arrange();
+    if(h==="hlock"){UI.homeLock=!UI.homeLock;saveUI();render();toast(UI.homeLock?"Layout locked: widgets stay put":"Layout unlocked: drag title bars to move");return}
     if(h==="tidy"){const g=$(".home-board");if(g){items().forEach(i=>{i.h=null;i.z=0;i.auto=true});commit();render();toast("Tidied up · Ctrl+Z to undo")}return}
     if(h==="clear"){const b=e.target.closest("[data-h]");const n=items().filter(i=>!i.locked).length;if(!n){toast("Everything here is locked");return}
       if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Remove ${n} unlocked? Click again`;return}
@@ -9258,7 +9377,7 @@ const Home=(()=>{
     const w=e.target.closest("[data-w]");if(!w||w.tagName==="INPUT"||w.tagName==="TEXTAREA"||w.tagName==="FORM")return;const a=w.dataset.w,v=w.dataset.v;
     if(it.type==="enc"){const en=C.encounters.find(x=>x.id===it.ref);if(en&&Bestiary.encAct(en,a,e))render();return}
     if(a==="bigview"){const m=C.roster.find(x=>x.id===it.ref);if(m)(m.pc?PCs:NPCs).openBig(m);return}
-    if(a==="map"){const m=C.maps.find(x=>x.id===it.ref);if(m)App.openMap(m.img,m.name||"Map");return}
+    if(a==="map"){const m=C.maps.find(x=>x.id===it.ref);if(m)App.openMap(m.img,m.name||"Map",m.id);return}
     if(a==="roll"){gen[it.id]=it.type==="gen-npc"?NPCs.generate():it.type==="gen-shop"?Shops.newShop():names();Usage.event("gen:"+it.type);return render()}
     if(a==="copy")return copyText(v);
     if(a==="savenpc"||a==="pinnpc"){const m=gen[it.id];if(!m)return;m.pinned=a==="pinnpc";C.roster.push(m);delete gen[it.id];commit();render();toast(`${m.name} saved to NPCs${m.pinned?" and pinned here":""}`);return}
@@ -9281,6 +9400,7 @@ const Home=(()=>{
   function onInput(e){const it=find(e);if(!it)return;const w=e.target.dataset.w;
     if(w==="notes"||w==="expr"){it.text=e.target.value;if(w==="notes"){clearTimeout(noteT);noteT=setTimeout(commit,700)}}}
   function onChange(e){const it=find(e);if(!it)return;
+    if(e.target.dataset.t==="cols")return setCols(it,+e.target.value);
     if(e.target.dataset.w==="iwho"){const f=e.target.form;f.n.hidden=e.target.value!=="custom";if(!f.n.hidden)f.n.focus();else f.i.focus();return}
     if(e.target.dataset.w==="ienc"&&e.target.value){const en=C.encounters.find(x=>x.id===e.target.value);if(!en)return;
       const go=()=>{const n=Bestiary.rollInto(en,it.state);const pin=!items().some(i=>i.type==="enc"&&i.ref===en.id);if(pin)add("enc",en.id);commit();render();
@@ -9402,11 +9522,11 @@ const App=(()=>{
     if(UI.tab==="p-council"&&(UI.pNpc||"people")==="people"){const s=NPCs.playerSection();el.querySelector(".pv").insertAdjacentHTML("beforeend",s.childElementCount?"":none("No notable figures have been introduced yet."));el.querySelector(".pv").append(s)}
     el.onclick=e=>{const sb=e.target.closest("[data-pnpc]");if(sb){UI.pNpc=sb.dataset.pnpc;saveUI();renderPlayer();return}const gb=e.target.closest("[data-pguild]");if(gb){UI.pGuild=gb.dataset.pguild;saveUI();renderPlayer();return}const i=e.target.closest("[data-map]");if(!i)return;const m=C.maps.find(x=>x.id===i.dataset.map);if(m)openMap(m.img,m.name||"Map")}}
   /* full-screen map viewer: wheel / pinch / buttons to zoom, drag to pan */
-  function openMap(src,name){const md=modal(`<div class="mapv"><div class="mapv-bar"><b>${esc(name)}</b><span><button class="btn small" data-z="-" aria-label="Zoom out">−</button><button class="btn small" data-z="fit">Fit</button><button class="btn small" data-z="+" aria-label="Zoom in">+</button><button class="btn ghost" data-close aria-label="Close">✕</button></span></div><div class="mapv-view"><img src="${src}" alt="${esc(name)}" draggable="false"></div></div>`,"map-modal");
+  function openMap(src,name,gid){const md=modal(`<div class="mapv"><div class="mapv-bar"><b>${esc(name)}</b><span>${gid&&isDM()&&UI.tab!=="maps"?'<button class="btn small" data-go title="Open World → Maps at this map">↗ Go to page</button>':""}<button class="btn small" data-z="-" aria-label="Zoom out">−</button><button class="btn small" data-z="fit">Fit</button><button class="btn small" data-z="+" aria-label="Zoom in">+</button><button class="btn ghost" data-close aria-label="Close">✕</button></span></div><div class="mapv-view"><img src="${src}" alt="${esc(name)}" draggable="false"></div></div>`,"map-modal");
     const v=md.el.querySelector(".mapv-view"),img=v.querySelector("img");let z=1;
     const set=(nz,cx,cy)=>{nz=Math.max(1,Math.min(8,nz));const r=v.getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;
       const px=(v.scrollLeft+cx)/img.offsetWidth,py=(v.scrollTop+cy)/img.offsetHeight;z=nz;img.style.width=`${z*100}%`;v.scrollLeft=px*img.offsetWidth-cx;v.scrollTop=py*img.offsetHeight-cy};
-    md.el.querySelector(".mapv-bar").onclick=e=>{const k=e.target.closest("[data-z]")?.dataset.z;if(k==="+")set(z*1.5);else if(k==="-")set(z/1.5);else if(k==="fit")set(1);else if(e.target.closest("[data-close]"))md.close()};
+    md.el.querySelector(".mapv-bar").onclick=e=>{const k=e.target.closest("[data-z]")?.dataset.z;if(k==="+")set(z*1.5);else if(k==="-")set(z/1.5);else if(k==="fit")set(1);else if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-go]"))goTo("map",gid)};
     v.addEventListener("wheel",e=>{e.preventDefault();const r=v.getBoundingClientRect();set(z*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)},{passive:false});
     img.addEventListener("dblclick",e=>{const r=v.getBoundingClientRect();set(z>1.4?1:2.5,e.clientX-r.left,e.clientY-r.top)});
     let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -9607,6 +9727,13 @@ const App=(()=>{
   /* ---------- go to + quick search ---------- */
   function flash(sel){requestAnimationFrame(()=>{const el=document.querySelector(sel);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}
   function go(tab,sel,prep){UI.tab=tab;if(prep)prep();saveUI();render();flash(sel)}
+  /* "Go to page" from any pop-up (DM): close the pop-ups, open the tab where the thing is kept and highlight it */
+  function goTo(t,id){document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove());
+    if(t==="npc"||t==="pc"){const m=C.roster.find(x=>x.id===id);if(!m)return;const mem=NPCs.isMember(m);return go(mem?"members":m.seat?"council":"npcs",mem?`[data-member="${m.id}"]`:`[data-npc="${m.id}"]`,()=>NPCs.reset())}
+    if(t==="mon")return go("bestiary","main");
+    if(t==="enc")return go("bestiary",`[data-enc="${id}"]`);
+    if(t==="map"){const i=C.maps.findIndex(x=>x.id===id);return go("maps",i>=0?`.map-card[data-i="${i}"]`:"main")}
+    if(t==="world")return go("worlds",`[data-world="${id}"]`)}
   function index(){const R=[];
     C.jobs.forEach(h=>R.push({k:"Job",n:Jobs.hookTitle(h),d:`${h.objective} · ${h.patron.name}${h.final?" · Final":h.kept?" · Kept":""}`,
       go:()=>go("jobs",`[data-job="${h.id}"]`,()=>{UI.jobView="dm";Jobs.setOpen(h,true);Jobs.initControls()})}));
@@ -9633,7 +9760,7 @@ const App=(()=>{
   function qsPick(i){const r=$("#qsRes")._L[i];if(!r)return;const q=$("#qsIn").value.trim();if(q)Usage.search(q,r.k+": "+r.n);qsClose.picked=true;qsClose();r.go()}
   function bindSearch(){
     $("#qsBtn").onclick=qsOpen;
-    $("#qs").onclick=e=>{if(e.target.id==="qs")qsClose();const it=e.target.closest(".qs-item");if(it)qsPick(+it.dataset.i)};
+    let qsDown=null;$("#qs").onpointerdown=e=>{qsDown=e.target};$("#qs").onclick=e=>{if(e.target.id==="qs"&&qsDown===e.target)qsClose();const it=e.target.closest(".qs-item");if(it)qsPick(+it.dataset.i)};
     $("#qsIn").oninput=()=>{qsSel=0;qsDraw()};
     $("#qsIn").onkeydown=e=>{const n=$("#qsRes")._L.length;
       if(e.key==="ArrowDown"){e.preventDefault();qsSel=(qsSel+1)%Math.max(1,n);qsDraw()}else if(e.key==="ArrowUp"){e.preventDefault();qsSel=(qsSel-1+n)%Math.max(1,n);qsDraw()}
@@ -9657,7 +9784,7 @@ const App=(()=>{
       render();
     }
   }
-  return {render,reloadAll,boot,flash,openMap,go,priceHTML};
+  return {render,reloadAll,boot,flash,openMap,go,goTo,priceHTML};
 })();
 App.boot();
 

@@ -43,7 +43,7 @@ const Links=(()=>{
   function flush(){t=null;const R=[...pend];pend.clear();R.filter(r=>!R.some(o=>o!==r&&o.contains(r))).forEach(walk)}
   function open(t,id){const dm=isDM();
     if(t==="npc"){const m=C.roster.find(x=>x.id===id);if(!m)return;return /^(Active|Inactive|Retired) PC$/.test(m.kind||"")?PCs.openBig(m):NPCs.openBig(m)}
-    if(t==="map"){const m=C.maps.find(x=>x.id===id);if(m)App.openMap(m.img,m.name||"Map");return}
+    if(t==="map"){const m=C.maps.find(x=>x.id===id);if(m)App.openMap(m.img,m.name||"Map",m.id);return}
     if(t==="mon"){if(dm)Bestiary.open(id);return}
     if(t==="world"){const w=(C.worlds||[]).find(x=>x.id===id);if(!w)return;const maps=(C.maps||[]).filter(m=>m.worldId===w.id&&(dm||!m.hidden));
       const people=C.roster.filter(m=>(m.worldId===w.id||(w.npcs||[]).includes(m.id))&&(dm||m.shown));

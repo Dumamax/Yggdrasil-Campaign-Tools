@@ -29,10 +29,21 @@ function lockDM(){lsSet("ygh.dm",null);UI.preview=false;UI.tab="p-board";saveUI(
 
 /* small modal helper: returns {el,close} */
 function modal(html,cls=""){const w=document.createElement("div");w.className="qs";w.innerHTML=`<div class="qs-box modal ${cls}">${html}</div>`;document.body.appendChild(w);
-  const close=()=>w.remove();w.addEventListener("click",e=>{if(e.target===w)close()});w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  /* clicking the backdrop closes, but only when the press also started there: selecting text and letting go outside the box must not */
+  let down=null;w.addEventListener("pointerdown",e=>{down=e.target},true);
+  const close=()=>w.remove();w.addEventListener("click",e=>{if(e.target===w&&down===w)close();down=null});w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   setTimeout(()=>{w.querySelector("input,button")?.focus({preventScroll:true});const b=w.querySelector(".qs-box");if(b)b.scrollTop=0},30);return {el:w,close}}
 function ask(title,msg,buttons){return new Promise(res=>{const m=modal(`<h2>${esc(title)}</h2><p>${msg}</p><div class="actions">${buttons.map((b,i)=>`<button class="btn${i===0?" primary":""}" data-i="${i}">${esc(b)}</button>`).join("")}</div>`);
   m.el.addEventListener("click",e=>{const i=e.target.dataset.i;if(i==null)return;m.close();res(+i)})})}
+
+/* one line of text, with optional quick picks; resolves to the text or null */
+function askText(title,msg,picks=[],ph=""){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;m.close();res(v)};
+  const m=modal(`<h2>${esc(title)}</h2>${msg?`<p class="muted">${msg}</p>`:""}${picks.length?`<div class="chips ask-picks">${picks.map(p=>`<button class="btn small" data-pick="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:""}
+    <input data-ask placeholder="${esc(ph)}" style="width:100%;margin-top:8px"><div class="actions"><button class="btn primary" data-ok>Add</button><button class="btn ghost" data-no>Cancel</button></div>`);
+  const i=m.el.querySelector("[data-ask]");setTimeout(()=>i.focus(),40);
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=i.value.trim();if(v)fin(v)}});
+  m.el.addEventListener("click",e=>{const p=e.target.closest("[data-pick]");if(p)return fin(p.dataset.pick);if(e.target.closest("[data-ok]")){const v=i.value.trim();if(!v)return i.focus();fin(v)}else if(e.target.closest("[data-no]"))fin(null)});
+  new MutationObserver((r,o)=>{if(!m.el.isConnected){o.disconnect();if(!done){done=true;res(null)}}}).observe(document.body,{childList:true})})}
 
 function dmGate(){
   const first=!S.dmHash;

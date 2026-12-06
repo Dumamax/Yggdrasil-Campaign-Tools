@@ -44,11 +44,11 @@ const App=(()=>{
     if(UI.tab==="p-council"&&(UI.pNpc||"people")==="people"){const s=NPCs.playerSection();el.querySelector(".pv").insertAdjacentHTML("beforeend",s.childElementCount?"":none("No notable figures have been introduced yet."));el.querySelector(".pv").append(s)}
     el.onclick=e=>{const sb=e.target.closest("[data-pnpc]");if(sb){UI.pNpc=sb.dataset.pnpc;saveUI();renderPlayer();return}const gb=e.target.closest("[data-pguild]");if(gb){UI.pGuild=gb.dataset.pguild;saveUI();renderPlayer();return}const i=e.target.closest("[data-map]");if(!i)return;const m=C.maps.find(x=>x.id===i.dataset.map);if(m)openMap(m.img,m.name||"Map")}}
   /* full-screen map viewer: wheel / pinch / buttons to zoom, drag to pan */
-  function openMap(src,name){const md=modal(`<div class="mapv"><div class="mapv-bar"><b>${esc(name)}</b><span><button class="btn small" data-z="-" aria-label="Zoom out">−</button><button class="btn small" data-z="fit">Fit</button><button class="btn small" data-z="+" aria-label="Zoom in">+</button><button class="btn ghost" data-close aria-label="Close">✕</button></span></div><div class="mapv-view"><img src="${src}" alt="${esc(name)}" draggable="false"></div></div>`,"map-modal");
+  function openMap(src,name,gid){const md=modal(`<div class="mapv"><div class="mapv-bar"><b>${esc(name)}</b><span>${gid&&isDM()&&UI.tab!=="maps"?'<button class="btn small" data-go title="Open World → Maps at this map">↗ Go to page</button>':""}<button class="btn small" data-z="-" aria-label="Zoom out">−</button><button class="btn small" data-z="fit">Fit</button><button class="btn small" data-z="+" aria-label="Zoom in">+</button><button class="btn ghost" data-close aria-label="Close">✕</button></span></div><div class="mapv-view"><img src="${src}" alt="${esc(name)}" draggable="false"></div></div>`,"map-modal");
     const v=md.el.querySelector(".mapv-view"),img=v.querySelector("img");let z=1;
     const set=(nz,cx,cy)=>{nz=Math.max(1,Math.min(8,nz));const r=v.getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;
       const px=(v.scrollLeft+cx)/img.offsetWidth,py=(v.scrollTop+cy)/img.offsetHeight;z=nz;img.style.width=`${z*100}%`;v.scrollLeft=px*img.offsetWidth-cx;v.scrollTop=py*img.offsetHeight-cy};
-    md.el.querySelector(".mapv-bar").onclick=e=>{const k=e.target.closest("[data-z]")?.dataset.z;if(k==="+")set(z*1.5);else if(k==="-")set(z/1.5);else if(k==="fit")set(1);else if(e.target.closest("[data-close]"))md.close()};
+    md.el.querySelector(".mapv-bar").onclick=e=>{const k=e.target.closest("[data-z]")?.dataset.z;if(k==="+")set(z*1.5);else if(k==="-")set(z/1.5);else if(k==="fit")set(1);else if(e.target.closest("[data-close]"))md.close();else if(e.target.closest("[data-go]"))goTo("map",gid)};
     v.addEventListener("wheel",e=>{e.preventDefault();const r=v.getBoundingClientRect();set(z*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)},{passive:false});
     img.addEventListener("dblclick",e=>{const r=v.getBoundingClientRect();set(z>1.4?1:2.5,e.clientX-r.left,e.clientY-r.top)});
     let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -249,6 +249,13 @@ const App=(()=>{
   /* ---------- go to + quick search ---------- */
   function flash(sel){requestAnimationFrame(()=>{const el=document.querySelector(sel);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}
   function go(tab,sel,prep){UI.tab=tab;if(prep)prep();saveUI();render();flash(sel)}
+  /* "Go to page" from any pop-up (DM): close the pop-ups, open the tab where the thing is kept and highlight it */
+  function goTo(t,id){document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove());
+    if(t==="npc"||t==="pc"){const m=C.roster.find(x=>x.id===id);if(!m)return;const mem=NPCs.isMember(m);return go(mem?"members":m.seat?"council":"npcs",mem?`[data-member="${m.id}"]`:`[data-npc="${m.id}"]`,()=>NPCs.reset())}
+    if(t==="mon")return go("bestiary","main");
+    if(t==="enc")return go("bestiary",`[data-enc="${id}"]`);
+    if(t==="map"){const i=C.maps.findIndex(x=>x.id===id);return go("maps",i>=0?`.map-card[data-i="${i}"]`:"main")}
+    if(t==="world")return go("worlds",`[data-world="${id}"]`)}
   function index(){const R=[];
     C.jobs.forEach(h=>R.push({k:"Job",n:Jobs.hookTitle(h),d:`${h.objective} · ${h.patron.name}${h.final?" · Final":h.kept?" · Kept":""}`,
       go:()=>go("jobs",`[data-job="${h.id}"]`,()=>{UI.jobView="dm";Jobs.setOpen(h,true);Jobs.initControls()})}));
@@ -275,7 +282,7 @@ const App=(()=>{
   function qsPick(i){const r=$("#qsRes")._L[i];if(!r)return;const q=$("#qsIn").value.trim();if(q)Usage.search(q,r.k+": "+r.n);qsClose.picked=true;qsClose();r.go()}
   function bindSearch(){
     $("#qsBtn").onclick=qsOpen;
-    $("#qs").onclick=e=>{if(e.target.id==="qs")qsClose();const it=e.target.closest(".qs-item");if(it)qsPick(+it.dataset.i)};
+    let qsDown=null;$("#qs").onpointerdown=e=>{qsDown=e.target};$("#qs").onclick=e=>{if(e.target.id==="qs"&&qsDown===e.target)qsClose();const it=e.target.closest(".qs-item");if(it)qsPick(+it.dataset.i)};
     $("#qsIn").oninput=()=>{qsSel=0;qsDraw()};
     $("#qsIn").onkeydown=e=>{const n=$("#qsRes")._L.length;
       if(e.key==="ArrowDown"){e.preventDefault();qsSel=(qsSel+1)%Math.max(1,n);qsDraw()}else if(e.key==="ArrowUp"){e.preventDefault();qsSel=(qsSel-1+n)%Math.max(1,n);qsDraw()}
@@ -299,6 +306,6 @@ const App=(()=>{
       render();
     }
   }
-  return {render,reloadAll,boot,flash,openMap,go,priceHTML};
+  return {render,reloadAll,boot,flash,openMap,go,goTo,priceHTML};
 })();
 App.boot();

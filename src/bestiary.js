@@ -97,12 +97,13 @@ const Bestiary=(()=>{
       ${encs().length?`<select data-x="enc"><option value="">＋ Add to encounter…</option>${encs().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}<option value="new">New encounter</option></select>`:'<button class="btn small" data-x="newenc">＋ New encounter with this</button>'}
       ${own?`<button class="btn small" data-x="edit">Edit${en?" (changes it everywhere)":""}</button>`:""}${raw(id)?.src==="Book"?`<button class="btn small${m.priv?"":" primary"}" data-x="privadd">${m.priv?"📋 Replace private stat block":"📋 Add full stat block (private)"}</button>${m.priv?'<button class="btn small ghost" data-x="privdel">Remove private stat block</button>':""}`:""}${(!own||en)&&!m.priv?`<button class="btn small" data-x="copy">${en?`Edit a copy for ${esc(en.name)}`:"Make an editable copy"}</button>`:""}
       ${m.src!=="Book"&&!m.priv?'<button class="btn small" data-x="reskin">Reskin with Claude</button>':""}<button class="btn small" data-x="ra" title="Read-aloud description for the players">📜 Describe</button><button class="btn small" data-x="art" title="Make a full-body image prompt for Gemini">🎨 Image prompt</button><label class="btn small">${C.monsterImg[id]?"Replace image":"＋ Image"}<input type="file" accept="image/*" data-x-img hidden></label>${C.monsterImg[id]?'<button class="btn small ghost" data-x="imgx">Remove image</button>':""}
-      ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
+      ${own?'<button class="btn small danger" data-x="del">Delete</button>':""}${UI.tab!=="bestiary"?'<button class="btn small" data-x="goto" title="Open NPCs → Bestiary">↗ Go to Bestiary</button>':""}<button class="btn small ghost" data-close>Close</button></div>`,"bx-modal-w");
     const onImg=async e=>{if(!e.target.files[0])return;
       try{const v=await PCs.cropShrink(e.target.files[0],0,1000,0.8,true);if(!v)return;C.monsterImg[id]=v;commit();md.close();rerender();open(id);toast("Image added")}catch(err){toast("Couldn't read that image")}};
     md.el.onclick=e=>{const x=e.target.closest("[data-x]")?.dataset.x;if(e.target.closest("[data-close]"))return md.close();if(!x||x==="enc")return;
       if(x==="art")return ArtPrompt.openMonster(m,ReadAloud.mon(id,en)?.key);
       if(x==="ra")return ReadAloud.open(ReadAloud.mon(id,en));
+      if(x==="goto"){App.goTo(en?"enc":"mon",en?en.id:id);if(!en)setTimeout(()=>open(id,sk),60);return}
       if(x==="imgx"){delete C.monsterImg[id];commit();md.close();rerender();return open(id)}
       if(x==="pin"){const on=Home.toggle("mon",id);e.target.textContent=on?"📌 Unpin from Home":"📌 Pin to Home";toast(on?"Pinned to Home":"Removed from Home");renderList();return}
       if(x==="newenc"){const en={id:uid(),name:m.name+(/s$/.test(m.name)?"":"s"),jobId:"",groups:[{mid:id,n:1}]};encs().unshift(en);commit();md.close();toast("Encounter started");return rerender()}
@@ -285,7 +286,7 @@ Return ONLY JSON in this shape: ${SHAPE}`,"Homebrew")}}
         return `<div class="cr-row${dead?" dead":""}" data-ci="${i}"><div class="cr-top"><a href="#" data-mon="${esc(c.mid)}"><b>${esc(c.label)}</b></a><span class="muted">AC ${esc(c.ac)}${c.init!=null?` · Init ${c.init}`:""}</span></div>
           <div class="cr-hp"><div class="hpbar${bl?" bl":""}"><i style="width:${p}%"></i><span>${c.hp} / ${c.max}</span></div>
           <button class="btn small" data-w="dmg" title="Damage: 1, or the amount typed in the box">−</button><input type="number" data-w="amt" placeholder="1" min="0" title="Type an amount, then − to damage or ＋ to heal. Blank = 1"><button class="btn small" data-w="heal" title="Heal: 1, or the amount typed in the box">＋</button></div>
-          <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
+          <div class="cr-cond">${bl?'<span class="badge red">Bloodied</span>':""}${c.cond.map(x=>`<span class="badge" data-w="uncond" data-v="${esc(x)}" title="Remove">${esc(x)} ✕</span>`).join("")}<select data-w="cond"><option value="">＋ condition</option>${CONDS.filter(x=>x!=="Bloodied"&&!c.cond.includes(x)).map(x=>`<option>${x}</option>`).join("")}<option value="__other">Other…</option></select></div></div>`}).join("")||'<p class="muted">No monsters yet. Add some in NPCs → Bestiary.</p>'}</div>
       <div class="actions"><button class="btn small primary" data-w="einit">Roll initiative → tracker</button><button class="btn small" data-w="erollhp">Roll HP</button><button class="btn small ghost" data-w="ereset">Reset fight</button><button class="btn small" data-w="era" title="Read-aloud description of the fight's opening">📜 Describe</button></div>`}
   /* roll d20 + initiative for every living creature in the encounter and put them in a tracker's order (replacing their old rows) */
   document.addEventListener("click",e=>{const a=e.target.closest("a.base-l");if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.base)},true);
@@ -333,7 +334,9 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
     if(a==="erollhp"){en.live.cr.forEach(x=>{const m=get(x.mid),r=m&&m.hd&&rollExpr(m.hd);if(r){x.max=r;x.hp=r}});commit();return true}
     if(a==="ereset"){en.live=null;syncLive(en);commit();return true}
     return false}
-  function encCond(en,e){const c=en.live.cr[+e.target.closest("[data-ci]").dataset.ci];if(e.target.value&&!c.cond.includes(e.target.value))c.cond.push(e.target.value);commit()}
+  function encCond(en,e){const c=en.live.cr[+e.target.closest("[data-ci]").dataset.ci];
+    if(e.target.value==="__other"){e.target.value="";askText(`Track something on ${c.label}`,"Anything that matters in this fight, even if it isn't an official condition.",["Hidden","Raging","Dodging","Hasted","Slowed","Marked","Hexed","Flying","Fleeing"].filter(x=>!c.cond.includes(x)),"e.g. Hidden").then(v=>{if(v&&!c.cond.includes(v)){c.cond.push(v);commit();if(UI.tab==="home")Home.render()}});return}
+    if(e.target.value&&!c.cond.includes(e.target.value))c.cond.push(e.target.value);commit()}
   function rollExpr(s){const t=String(s).replace(/\s+/g,"").match(/[+-]?(\d*d\d+|\d+)/g);if(!t)return 0;let n=0;
     t.forEach(x=>{const g=x[0]==="-"?-1:1,b=x.replace(/^[+-]/,"");if(b.includes("d")){const [c,f]=b.split("d").map(Number);for(let i=0;i<(c||1);i++)n+=g*(1+rnd(f))}else n+=g*+b});return Math.max(1,n)}
   /* ---------- print: stat blocks for monsters on Home and in encounters ---------- */

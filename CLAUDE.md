@@ -80,3 +80,13 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 - Keep the dark wood & gold look (Cinzel / Crimson Pro; print uses IM Fell parchment).
 - Upgrade prices are in "jobs" = one Standard job's guild fee (25%) at mid-tier; `gp` overrides.
 - Bump `SCHEMA` and migrate in `normalize()` if the campaign shape changes.
+
+## Table feedback round 1 (Dec 6 2026)
+- Combat sheet: `mxa` in live `pc/<id>` = temporary max-HP change (Max ± button, `maxAdj`; Aid-style "also change current HP"); always use `maxOf(m,s)` for the max; long rest clears it. Conditions accept "Other…" (custom text via `askText(title,msg,picks,ph)` in access.js; also on Home encounter creatures); custom ones show gold chips.
+- Inventory & coins: `pcspells/<id>` is now `{ver:2,list,res,inv:[{id,n,q}],coins:{cp,sp,ep,gp,pp},at}` (DM devices adopt into `m.pc.inv`/`m.pc.coins`); ver:2 copies treat a missing key as empty (Firebase drops empty lists). Roster/full-card editor saves keep the newer res/inv/coins. Collapsible "Inventory & coins" on the Combat sheet.
+- Live sync: `st()` prefers the Firebase copy while connected (device clocks differ, so timestamps can't decide between devices); Live reconnects (`goOffline/goOnline`) when a phone wakes or comes back online. Party cards (`PCs.cardHTML`) carry `[data-pclive]` live HP/MP/conditions, redrawn by `Combat.refresh()`. Sheet redraws keep whichever input is focused.
+- Pop-ups (`modal`, search, crop) close on a backdrop click only when the press also started on the backdrop (text selection that ends outside no longer closes them).
+- "↗ Go to page" (DM): `App.goTo(type,id)` from NPC/PC full views, monster view, map viewer (`openMap(src,name,id)`).
+- Player NPC view (`NPCs.publicHTML`): looks, work, guild/title, Known for, Council seat only; never voice/manner/want/attitude/connection.
+- Home: `UI.homeLock` (🧷 Lock layout, per device) disables drag/resize; ✦ Auto arrange (`arrange()`) packs tiles into equal columns (wide types span 2, tall ones capped at 80% of the screen); render keeps page and tile scroll; no auto-scroll while resizing; bigger resize handle on touch screens. Party / Party status tiles have a columns × rows picker (`it.cols`).
+

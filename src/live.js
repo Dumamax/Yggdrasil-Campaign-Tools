@@ -40,6 +40,10 @@ const Live=(()=>{
       D.onValue(R("present"),s=>onPresent(s.val()));
       D.onValue(R("init"),s=>{ini=s.val();strip()});
       subs.forEach(([p,cb])=>D.onValue(R(p),s=>cb(s.val())));
+      /* phones put the connection to sleep with the screen and can take minutes to notice: reconnect (and re-read everything) on wake */
+      let hid=0;const kick=()=>{try{D.goOffline(db);D.goOnline(db)}catch(e){}};
+      document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>10e3)kick();hid=0});
+      addEventListener("online",kick);
     }catch(e){failed=true;F=null;console.warn("Live table unavailable",e)}}
 
   /* players: lay live reveals newer than the loaded save over it (runs before every Player View render) */

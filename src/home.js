@@ -38,16 +38,24 @@ const Home=(()=>{
   /* free board: each item has its own x/y/w (and optional h) in px and a z order; moving or resizing brings it to the top.
      Positions are clamped to the board's width so nothing can be dragged off-screen; the board grows downward to fit. Phone layout stacks them. */
   const phone=()=>document.body.classList.contains("mobile");
-  function render(){const el=$("#homeView");if(!el)return;sync();if(!H().combatAdded&&isDM()){H().combatAdded=1;if(!items().some(i=>i.type==="combat"))add("combat");commit()}Live.initSync(items().find(i=>i.type==="init")?.state);
+  function render(){const el=$("#homeView");if(!el)return;
+    /* keep the page and each tile's own scroll where they were (re-rendering used to jump back to the top) */
+    const wy=window.scrollY,keep={};el.querySelectorAll(".tile").forEach(t=>{const b=t.querySelector(".tile-body");if(b&&b.scrollTop)keep[t.dataset.id]=b.scrollTop});
+    sync();if(!H().combatAdded&&isDM()){H().combatAdded=1;if(!items().some(i=>i.type==="combat"))add("combat");commit()}Live.initSync(items().find(i=>i.type==="init")?.state);
     const L=items();
     el.innerHTML=`<div class="controls home-bar"><button class="btn primary" data-h="add">＋ Add widget</button>
+      <button class="btn" data-h="arrange" title="Fit the widgets into columns so as much as possible fits on the screen">✦ Auto arrange</button>
       <button class="btn" data-h="tidy" title="Line everything up neatly, top to bottom">Tidy up</button>
+      <button class="btn${UI.homeLock?" on":""}" data-h="hlock" title="${UI.homeLock?"Widgets can't be moved or resized (tap to allow it again)":"Stop widgets from being dragged or resized by accident"}">${UI.homeLock?"🧷 Layout locked":"🧷 Lock layout"}</button>
       <button class="btn ghost" data-h="clear" title="Remove everything that isn't locked 🔒">Clear unlocked pins</button>
-      <span class="muted home-tip">Drag a title bar to move, the corner to resize. Pin things with 📌 on any card; lock 🔒 what should stay between sessions.</span></div>
+      <span class="muted home-tip">${UI.homeLock?"Layout locked: scroll freely; nothing moves.":"Drag a title bar to move, the corner to resize."} Pin things with 📌 on any card; lock 🔒 what should stay between sessions.</span></div>
       ${L.length?`<div class="home-board"></div>`:`<div class="home-empty"><h2>Your table, your way</h2><p>Pin the NPCs, quest, map and shops you'll need with 📌 on their cards, then add tools like dice or a notepad with <b>＋ Add widget</b>.</p></div>`}`;
     const g=el.querySelector(".home-board");
     if(g){const order=phone()?[...L].sort((a,b)=>(a.y??1e9)-(b.y??1e9)||(a.x||0)-(b.x||0)):L;
-      order.forEach(it=>{try{g.appendChild(tile(it))}catch(e){console.error(e)}});if(!phone())layout(g)}
+      g.classList.toggle("locked",!!UI.homeLock);
+      order.forEach(it=>{try{g.appendChild(tile(it))}catch(e){console.error(e)}});if(!phone())layout(g);
+      for(const id in keep){const b=g.querySelector(`.tile[data-id="${id}"] .tile-body`);if(b)b.scrollTop=keep[id]}}
+    if(window.scrollY!==wy)window.scrollTo(0,wy);
     el.onclick=onClick;el.oninput=onInput;el.onchange=onChange;
     if(g&&!phone()){g.onpointerdown=startDrag;g.ondblclick=e=>{if(!e.target.closest(".tile-rs"))return;const it=items().find(i=>i.id===e.target.closest(".tile").dataset.id);if(it){it.h=null;commit();render()}}}}
   /* re-lay tiles only when the width changes: a phone keyboard opening shrinks the height, and re-rendering then would kill the box being typed in */
@@ -77,7 +85,7 @@ const Home=(()=>{
     grow(g);if(ch)commit()}
   function grow(g){const b=[...g.children].reduce((m,t)=>Math.max(m,t.offsetTop+t.offsetHeight),0);g.style.height=(b+40)+"px"}
   const topZ=()=>items().reduce((m,i)=>Math.max(m,i.z||0),0)+1;
-  function startDrag(e){if(e.button>0)return;const t=e.target.closest(".tile");if(!t)return;const rs=e.target.closest(".tile-rs"),hd=e.target.closest(".tile-head");
+  function startDrag(e){if(e.button>0||UI.homeLock)return;const t=e.target.closest(".tile");if(!t)return;const rs=e.target.closest(".tile-rs"),hd=e.target.closest(".tile-head");
     if(!rs&&(!hd||e.target.closest("button,select,input,a")))return;
     const it=items().find(i=>i.id===t.dataset.id);if(!it)return;const g=t.parentElement,bw=BW(g);e.preventDefault();
     const sx=e.clientX,sy=e.clientY,x0=t.offsetLeft,y0=t.offsetTop,w0=t.offsetWidth,h0=t.offsetHeight;let moved=false;
@@ -88,7 +96,7 @@ const Home=(()=>{
       else{t.style.left=Math.max(0,Math.min(bw-w0,x0+dx))+"px";t.style.top=Math.max(0,y0+dy)+"px"}
       if(t.offsetTop+t.offsetHeight+40>g.offsetHeight)g.style.height=(t.offsetTop+t.offsetHeight+40)+"px"};
     const sy0=window.scrollY;
-    scrollT=setInterval(()=>{if(lastY>innerHeight-50)window.scrollBy(0,14);else if(lastY<90&&window.scrollY>0)window.scrollBy(0,-14)},30);
+    if(!rs)scrollT=setInterval(()=>{if(lastY>innerHeight-50)window.scrollBy(0,14);else if(lastY<90&&window.scrollY>0)window.scrollBy(0,-14)},30);
     const up=()=>{clearInterval(scrollT);t.removeEventListener("pointermove",move);t.removeEventListener("pointerup",up);t.removeEventListener("pointercancel",up);t.classList.remove("moving");
       if(moved){items().forEach(i=>i.auto=false);it.x=t.offsetLeft;it.y=t.offsetTop;if(rs){it.w=t.offsetWidth;it.h=AUTOH.has(it.type)?null:t.offsetHeight}Usage.event(rs?"home:resize":"home:move")}
       grow(g);commit()};
@@ -102,12 +110,27 @@ const Home=(()=>{
     if(it.type==="mon")return Bestiary.get(it.ref)?.name||"Monster";return ""}
   function tile(it){const d=document.createElement("div");d.className=`panel tile${it.locked?" locked":""}`;d.dataset.id=it.id;if(it.ref)d.dataset.ref=it.ref;
     const kind=it.ref?PIN_TYPES[it.type]:WIDGETS[it.type]?.g.replace(/s$/,"")||"";
-    d.innerHTML=`<div class="tile-head"><span class="tile-kind">${esc(kind)}</span><h3>${esc(title(it))}</h3><span class="tile-ctl">
+    d.innerHTML=`<div class="tile-head"><span class="tile-kind">${esc(kind)}</span><h3>${esc(title(it))}</h3><span class="tile-ctl">${COLS[it.type]&&!phone()?colSel(it):""}
       ${it.ref&&/^(npc|job|shop|map)$/.test(it.type)?`<button class="btn small ghost" data-t="present" title="Show on every player's screen">📺</button>`:""}${it.ref?`<button class="btn small ghost" data-t="open" title="Open where it lives">↗</button>`:""}
       <button class="btn small ghost lockbtn${it.locked?" on":""}" data-t="lock" title="${it.locked?"Locked: stays when you clear pins (click to unlock)":"Lock so Clear unlocked pins keeps it"}">${it.locked?"🔒":"🔓"}</button>
       <button class="btn small ghost" data-t="rm" title="Remove from Home">✕</button></span></div><div class="tile-body"></div><div class="tile-rs" title="Drag to resize; double-click to fit the height"></div>`;
     const b=d.querySelector(".tile-body"),c=body(it);if(typeof c==="string")b.innerHTML=c;else if(c)b.appendChild(c);return d}
 
+  /* Party / Party status: pick a grid (columns × rows) instead of dragging the size */
+  const COLS={party:320,combat:340};
+  function colSel(it){const n=Math.max(1,PCs.list().length),cur=it.cols||0,max=Math.min(n,6);
+    return `<select class="tile-cols" data-t="cols" title="Layout: columns × rows" aria-label="Layout"><option value="0"${cur?"":" selected"}>Auto</option>${Array.from({length:max},(_,i)=>i+1).map(c=>`<option value="${c}"${c===cur?" selected":""}>${c} × ${Math.ceil(n/c)}</option>`).join("")}</select>`}
+  function setCols(it,c){it.cols=c||0;const g=$(".home-board"),bw=g?BW(g):innerWidth;if(c){it.w=Math.min(bw,c*COLS[it.type]+(c-1)*12+26);it.h=null}commit();render()}
+  function applyCols(it,el){if(!it.cols||phone()||!el)return el;const grid=typeof el==="string"?null:el.matches(".cb-party")?el:el.querySelector(".pc-cards");if(grid)grid.style.gridTemplateColumns=`repeat(${it.cols},minmax(0,1fr))`;return el}
+  /* auto arrange: equal columns that fit the screen, wide widgets span two, tallest placed first into the shortest column */
+  function arrange(){const g=$(".home-board");if(!g||phone())return;const bw=BW(g),cols=Math.max(1,Math.floor((bw+GAP)/(300+GAP))),cw=Math.floor((bw-GAP*(cols-1))/cols),cap=Math.max(260,Math.round(innerHeight*.8));
+    const WIDE=new Set(["combat","party","enc","job","shop","gen-npc","gen-shop","npcsplay","quests"]);
+    const L=items().map(it=>{const d=g.querySelector(`.tile[data-id="${it.id}"]`);const span=it.cols?Math.min(cols,Math.max(1,Math.ceil(it.cols*COLS[it.type]/(cw+GAP)))):cols>=3&&(WIDE.has(it.type)||it.size==="l")?2:1;
+      const w=cw*span+GAP*(span-1);let h=200;if(d){d.style.width=w+"px";d.style.height="";h=d.offsetHeight}return {it,span,w,h:Math.min(h,cap),capped:h>cap&&!AUTOH.has(it.type)}});
+    L.sort((a,b)=>b.span-a.span||b.h-a.h);const colH=Array(cols).fill(0);
+    L.forEach(o=>{let best=0,by=1e9;for(let c=0;c+o.span<=cols;c++){const y=Math.max(...colH.slice(c,c+o.span));if(y<by-1){by=y;best=c}}
+      Object.assign(o.it,{x:best*(cw+GAP),y:by,w:o.w,h:o.capped?o.h:null,z:0,auto:false});for(let c=best;c<best+o.span;c++)colH[c]=by+o.h+GAP});
+    commit();render();toast("Arranged · Ctrl+Z to undo")}
   function body(it){
     switch(it.type){
       case "npc":{const m=C.roster.find(x=>x.id===it.ref);if(!m)return "";const mem=NPCs.isMember(m);
@@ -135,8 +158,8 @@ const Home=(()=>{
         return `<div class="init-top">${st.started?`<b>Round ${st.round}</b><button class="btn small primary" data-w="inext">Next turn ▶</button><button class="btn small ghost" data-w="iend" title="Stop tracking turns; keeps the list">End</button>`:`<b class="muted">Setting up</b><button class="btn small primary" data-w="istart"${R.length?"":" disabled"}>Start round 1 ▶</button>`}${PCs.list().some(m=>!R.some(r=>r.n===m.name))?'<button class="btn small" data-w="iparty" title="Add every party member; fill in their rolls after">＋ Whole party</button>':""}${C.encounters.some(en=>en.groups.length)?`<select data-w="ienc" title="Roll initiative for every monster in an encounter"><option value="">＋ Encounter…</option>${C.encounters.filter(en=>en.groups.length).map(en=>`<option value="${en.id}">${esc(en.name)} (${en.groups.reduce((a,g)=>a+g.n,0)})</option>`).join("")}</select>`:""}<button class="btn small ghost" data-w="iclear">Clear</button></div>
           <table class="ref init">${R.map((r,i)=>`<tr class="${st.started&&i===st.turn?"on":""}"><td>${esc(r.n)}</td><td><input class="init-in${r.i==null?" need":""}" type="number" data-w="iset" data-v="${i}" value="${r.i??""}" placeholder="?"></td><td><button class="btn small ghost" data-w="irm" data-v="${i}">✕</button></td></tr>`).join("")}</table>
           <form class="dice-row" data-w="iadd">${whoSel(st)}<input name="n" placeholder="Name" hidden style="flex:1;min-width:90px"><input name="i" type="number" placeholder="Roll" title="Leave blank to roll d20 + their initiative bonus" style="width:64px"><button class="btn small">Add</button></form>`}
-      case "party":return PCs.tableSection();
-      case "combat":return Combat.partyEl();
+      case "party":return applyCols(it,PCs.tableSection());
+      case "combat":return applyCols(it,Combat.partyEl());
       case "quests":{const w=document.createElement("div");w.className="tile-stack";const L=C.jobs.filter(h=>h.accepted&&!h.done);
         if(!L.length)w.innerHTML='<p class="muted">No quests in play. On the Quests tab, use ⋯ → "Add to the party\'s quests" and they show up here.</p>';L.forEach(h=>w.appendChild(Jobs.dmCard(h,true)));return w}
       case "npcsplay":return NPCs.tableEl();
@@ -177,6 +200,8 @@ const Home=(()=>{
   async function onClick(e){
     const h=e.target.closest("[data-h]")?.dataset.h;
     if(h==="add")return picker();
+    if(h==="arrange")return arrange();
+    if(h==="hlock"){UI.homeLock=!UI.homeLock;saveUI();render();toast(UI.homeLock?"Layout locked: widgets stay put":"Layout unlocked: drag title bars to move");return}
     if(h==="tidy"){const g=$(".home-board");if(g){items().forEach(i=>{i.h=null;i.z=0;i.auto=true});commit();render();toast("Tidied up · Ctrl+Z to undo")}return}
     if(h==="clear"){const b=e.target.closest("[data-h]");const n=items().filter(i=>!i.locked).length;if(!n){toast("Everything here is locked");return}
       if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Remove ${n} unlocked? Click again`;return}
@@ -192,7 +217,7 @@ const Home=(()=>{
     const w=e.target.closest("[data-w]");if(!w||w.tagName==="INPUT"||w.tagName==="TEXTAREA"||w.tagName==="FORM")return;const a=w.dataset.w,v=w.dataset.v;
     if(it.type==="enc"){const en=C.encounters.find(x=>x.id===it.ref);if(en&&Bestiary.encAct(en,a,e))render();return}
     if(a==="bigview"){const m=C.roster.find(x=>x.id===it.ref);if(m)(m.pc?PCs:NPCs).openBig(m);return}
-    if(a==="map"){const m=C.maps.find(x=>x.id===it.ref);if(m)App.openMap(m.img,m.name||"Map");return}
+    if(a==="map"){const m=C.maps.find(x=>x.id===it.ref);if(m)App.openMap(m.img,m.name||"Map",m.id);return}
     if(a==="roll"){gen[it.id]=it.type==="gen-npc"?NPCs.generate():it.type==="gen-shop"?Shops.newShop():names();Usage.event("gen:"+it.type);return render()}
     if(a==="copy")return copyText(v);
     if(a==="savenpc"||a==="pinnpc"){const m=gen[it.id];if(!m)return;m.pinned=a==="pinnpc";C.roster.push(m);delete gen[it.id];commit();render();toast(`${m.name} saved to NPCs${m.pinned?" and pinned here":""}`);return}
@@ -215,6 +240,7 @@ const Home=(()=>{
   function onInput(e){const it=find(e);if(!it)return;const w=e.target.dataset.w;
     if(w==="notes"||w==="expr"){it.text=e.target.value;if(w==="notes"){clearTimeout(noteT);noteT=setTimeout(commit,700)}}}
   function onChange(e){const it=find(e);if(!it)return;
+    if(e.target.dataset.t==="cols")return setCols(it,+e.target.value);
     if(e.target.dataset.w==="iwho"){const f=e.target.form;f.n.hidden=e.target.value!=="custom";if(!f.n.hidden)f.n.focus();else f.i.focus();return}
     if(e.target.dataset.w==="ienc"&&e.target.value){const en=C.encounters.find(x=>x.id===e.target.value);if(!en)return;
       const go=()=>{const n=Bestiary.rollInto(en,it.state);const pin=!items().some(i=>i.type==="enc"&&i.ref===en.id);if(pin)add("enc",en.id);commit();render();

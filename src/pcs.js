@@ -33,7 +33,8 @@ const PCs=(()=>{
   function cardHTML(m){const p=P(m);
     return `<button class="pc-card" data-pc="${m.id}">${pic(m,"pc-pic")}
       <div class="pc-body"><div class="pc-name">${esc(m.name)}</div><div class="pc-sub">Lv ${m.level||"?"} ${esc(m.ancestry||"")}${m.player?` · ${esc(m.player)}`:""}</div>
-      ${has(m)?`<div class="pc-chips"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>HP</span><span><b>${sg(init(m))}</b>Init</span><span><b>${esc(walk(m))}</b>Speed</span></div>
+      ${has(m)?`<div class="pc-live" data-pclive="${m.id}">${Combat.liveHTML(m)}</div>`:""}
+      ${has(m)?`<div class="pc-chips"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>Max HP</span><span><b>${sg(init(m))}</b>Init</span><span><b>${esc(walk(m))}</b>Speed</span></div>
       <div class="pc-abs">${AB.map(a=>`<span class="${(p.saves||[]).includes(a)?"sv":""}"><i>${ABN[a]}</i>${sg(mod(m,a))}</span>`).join("")}</div>
       <div class="pc-pass">Passive Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div>
       ${p.senses||p.resist||moves(m)?`<div class="pc-note">${esc([moves(m)&&moves(m)[0].toUpperCase()+moves(m).slice(1),p.senses,p.resist&&("Resist: "+p.resist)].filter(Boolean).join(" · "))}</div>`:""}`
@@ -42,7 +43,7 @@ const PCs=(()=>{
     const ABIL=`<section><h3>Abilities</h3><table class="pc-tab"><tr><th></th><th>Score</th><th>Mod</th><th>Save</th></tr>${AB.map(a=>`<tr><td>${ABN[a]}</td><td>${score(m,a)}</td><td><b>${sg(mod(m,a))}</b></td><td class="${(p.saves||[]).includes(a)?"sv":""}">${sg(save(m,a))}</td></tr>`).join("")}</table>
           <h3>Passives</h3><div class="pc-pass">Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div></section>`,OTH=`<section><h3>Other</h3>${[["Movement",moves(m)&&p.speed],["Senses",p.senses],["Resistances",p.resist],["Languages",p.langs],["Tools",tl.join(", ")],["In the guild",[m.status,m.assign&&("operating "+Roster.assignName(m))].filter(Boolean).join(" · ")]].filter(x=>x[1]).map(([k,v])=>`<div class="row"><b>${k}:</b> ${esc(v)}</div>`).join("")||'<p class="muted">Nothing else recorded.</p>'}</section>`;
     /* with a full-body image, the narrow sections (abilities, other) sit under the picture to use that column */
-    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools"><button class="btn small" data-combat>⚔ Combat sheet</button>${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
+    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools"><button class="btn small" data-combat>⚔ Combat sheet</button>${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button><button class="btn small" data-goto title="Open Guild → Members at this character">↗ Go to page</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
       <div class="pc-big-head">${pic(m,"pc-bigpic")}<div><h2>${esc(m.name)}</h2><div class="pc-sub">Level ${m.level||"?"} ${esc(m.ancestry||"")}${m.player?` · played by ${esc(m.player)}`:""}</div>
         <div class="pc-chips big"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>Max HP</span><span><b>${sg(init(m))}</b>Initiative</span><span><b>${esc(walk(m))} ft</b>Speed</span><span><b>${sg(pb(m))}</b>Prof.</span>${sp?`<span><b>${sp.dc}</b>Spell DC</span><span><b>${sg(sp.atk)}</b>Spell atk</span>`:""}</div></div></div>
       <div class="pc-grid">
@@ -71,10 +72,11 @@ const PCs=(()=>{
     box.addEventListener("click",e=>{
       if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close()}
       else if(e.target.closest("[data-edit]")&&isDM())edit();
+      else if(e.target.closest("[data-goto]")&&isDM())App.goTo("pc",m.id);
       else if(e.target.closest("[data-combat]")){md.close();Combat.openSheet(m)}
       else if(e.target.closest("[data-spinfo]")&&!d&&!e.target.closest(".pc-edit"))Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
       else if(e.target.closest("[data-cancel]"))view();
-      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
+      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,res:m.pc?.res,inv:m.pc?.inv,coins:m.pc?.coins,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
   function confirmLeave(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Discard?";b.classList.add("danger");return false}
 
   /* ---------- Roster editor ---------- */
@@ -132,7 +134,7 @@ const PCs=(()=>{
         r={x:L?ax-w:ax,y:T?ay-h:ay,w,h}}
       draw()});
     box.addEventListener("pointerup",()=>{drag=null});
-    el.addEventListener("click",e=>{if(e.target===el)fin(null);else if(e.target.closest("[data-x]"))fin(null);else if(e.target.closest("[data-full]"))fin(file);
+    let dn=null;el.addEventListener("pointerdown",e=>{dn=e.target},true);el.addEventListener("click",e=>{if(e.target===el){if(dn===el)fin(null)}else if(e.target.closest("[data-x]"))fin(null);else if(e.target.closest("[data-full]"))fin(file);
       else if(e.target.closest("[data-ok]")){const k=img.naturalWidth/W,sw=r.w*k,sh=r.h*k,z=Math.min(1,3000/Math.max(sw,sh)),c=document.createElement("canvas");
         c.width=Math.max(1,Math.round(sw*z));c.height=Math.max(1,Math.round(sh*z));c.getContext("2d").drawImage(img,r.x*k,r.y*k,sw,sh,0,0,c.width,c.height);
         c.toBlob(b=>fin(b||file),"image/png")}});

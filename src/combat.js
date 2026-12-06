@@ -4,8 +4,8 @@
    m.pc.mana = max-mana override (blank = worked out from the class in m.ancestry and the level).
    Free rules text: data/srd-spells.json (SRD 5.2 + 5.1 spells, 2024 conditions; built by tools/srd-spells.py), cached in IDB kv "spells:1".
    Table state goes through Firebase (Live.put/sub), never into C:
-     live/<KEY>/pc/<id>       = {hp,tmp,mp,conc,cond[],ds[s,f],big[],chk,at}   anyone can write (players aren't signed in)
-     live/<KEY>/pcspells/<id> = {list,at}                                    spell lists edited at the table; DM devices adopt newer ones into C
+     live/<KEY>/pc/<id>       = {hp,tmp,mxa,mp,conc,cond[],ds[s,f],big[],chk,at}   anyone can write (players aren't signed in); mxa = temporary max-HP change (Aid etc.; long rest clears)
+     live/<KEY>/pcspells/<id> = {ver:2,list,res,inv[{id,n,q}],coins{cp,sp,ep,gp,pp},at}  the sheet edited at the table; DM devices adopt newer ones into C (m.pc.spells/res/inv/coins)
    Every write is also kept in localStorage (ygh.combat), so the sheet still works on one device if the live table is down. */
 const Combat=(()=>{
   const COST=[0,2,3,5,6,7,9,10,11,13];
@@ -13,6 +13,7 @@ const Combat=(()=>{
   const MAXLV=[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,9,9];
   const ORD=["Cantrips","1st","2nd","3rd","4th","5th","6th","7th","8th","9th"];
   const SRC=["../data/srd-spells.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-spells.json"];
+  const OTHER=["Hidden","Raging","Dodging","Hasted","Blessed","Inspired","Flying","Hexed","Marked","Slowed","Bardic Inspiration","Heavily obscured"];
   const CONDS=["Blinded","Charmed","Deafened","Exhaustion","Frightened","Grappled","Incapacitated","Invisible","Paralyzed","Petrified","Poisoned","Prone","Restrained","Stunned","Unconscious"];
   let SP=null,SPI={},CO={},LIC="",loading=null,live={},liveSp={},denied=false,subbed=false;
   const hosts=new Set();
@@ -43,22 +44,27 @@ const Combat=(()=>{
 
   /* ---------- state ---------- */
   const conBonus=m=>{const s=P(m).stats?.con,mod=Math.floor(((s==null||s===""?10:+s)-10)/2);return mod+((P(m).saves||[]).includes("con")?2+Math.floor(((+m.level||1)-1)/4):0)};
-  function st(m){const a=live[m.id],b=local[m.id],s=(a&&(!b||a.at>=b.at))?a:b||{};const mx=+P(m).hp||0;
-    return {hp:s.hp??mx,tmp:s.tmp||0,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},rused:s.rused&&typeof s.rused==="object"?s.rused:{},chk:s.chk||null,at:s.at||0}}
+  function st(m){const a=live[m.id],b=local[m.id],s=(a&&(!b||Live.up()&&!denied||a.at>=b.at))?a:b||{};const mxa=+s.mxa||0,mx=Math.max(0,(+P(m).hp||0)+mxa);
+    return {hp:s.hp??mx,tmp:s.tmp||0,mxa,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},rused:s.rused&&typeof s.rused==="object"?s.rused:{},chk:s.chk||null,at:s.at||0}}
+  /* maximum HP right now (sheet max + any temporary change) */
+  const maxOf=(m,s)=>Math.max(0,(+P(m).hp||0)+((s||st(m)).mxa||0));
   function save(m,patch){const s=Object.assign(st(m),patch,{at:Date.now()});local[m.id]=s;lsSet("ygh.combat",local);
     Live.put(`pc/${m.id}`,s).then(()=>{denied=false}).catch(()=>{denied=true;refresh()});refresh()}
   /* the sheet = spell list + resource trackers; the newest of the campaign copy, the live table and this device wins */
-  const newest=(m,k)=>{const c={list:P(m).spells||[],res:P(m).res||[],at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&x[k]).sort((x,y)=>y.at-x.at)[0]};
+  /* ver:2 copies hold every key, so a missing one means empty (Firebase drops empty lists); older copies only count for the keys they have */
+  const newest=(m,k)=>{const c={ver:2,list:P(m).spells||[],res:P(m).res||[],inv:P(m).inv||[],coins:P(m).coins||{},at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&(x[k]||x.ver>=2)).sort((x,y)=>(y.at||0)-(x.at||0))[0]};
   function spells(m){return arr(newest(m,"list")?.list)}
   function resList(m){return arr(newest(m,"res")?.res)}
-  function setSheet(m,patch){const at=Date.now(),v={list:patch.list||spells(m),res:patch.res||resList(m),at};
-    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.spellsAt=at;commit();Sync.soon()}
+  function invList(m){return arr(newest(m,"inv")?.inv)}
+  function coinsOf(m){const c=newest(m,"coins")?.coins||{};return Object.fromEntries(COINS.map(k=>[k,Math.max(0,Math.floor(+c[k]||0))]))}
+  function setSheet(m,patch){const at=Date.now(),v={ver:2,list:patch.list||spells(m),res:patch.res||resList(m),inv:patch.inv||invList(m),coins:patch.coins||coinsOf(m),at};
+    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.inv=v.inv;m.pc.coins=v.coins;m.pc.spellsAt=at;commit();Sync.soon()}
     localSp[m.id]=v;lsSet("ygh.combatSpells",localSp);
     Live.put(`pcspells/${m.id}`,v).catch(()=>{if(!isDM()){denied=true;toast("Saved on this phone only: the live table didn't accept it")}});refresh()}
   const setSpells=(m,list)=>setSheet(m,{list}),setRes=(m,res)=>setSheet(m,{res});
   /* DM devices make spell lists edited at the table permanent */
   function adopt(){if(!isDM())return;let ch=false;
-    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&v.list&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res)m.pc.res=arr(v.res);m.pc.spellsAt=v.at;ch=true}}
+    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&(v.list||v.ver>=2)&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res||v.ver>=2)m.pc.res=arr(v.res);if(v.ver>=2){m.pc.inv=arr(v.inv);m.pc.coins=v.coins||{}}m.pc.spellsAt=v.at;ch=true}}
     if(ch){commit();Sync.soon()}}
   function start(){if(subbed)return;subbed=true;
     document.addEventListener("click",e=>{const a=e.target.closest("a.cond-l");if(!a)return;e.preventDefault();e.stopPropagation();condInfo(a.dataset.cond)},true);
@@ -72,7 +78,7 @@ const Combat=(()=>{
     if(hp===0&&s.hp>0){p.cond=[...new Set([...s.cond,"Unconscious"])];p.ds=[0,0];if(s.conc){p.conc=null;p.chk=null;toast(`Dropped to 0 HP: concentration on ${s.conc} ends`)}}
     else if(s.conc&&n>0)p.chk={dc:Math.min(30,Math.max(10,Math.floor(n/2))),sp:s.conc};
     save(m,p)}
-  function heal(m,n){if(!(n>0))return;const s=st(m),mx=+P(m).hp||s.hp+n;const p={hp:Math.min(mx,s.hp+n)};if(s.hp===0){p.ds=[0,0];p.cond=s.cond.filter(c=>c!=="Unconscious")}save(m,p)}
+  function heal(m,n){if(!(n>0))return;const s=st(m),mx=maxOf(m,s)||s.hp+n;const p={hp:Math.min(mx,s.hp+n)};if(s.hp===0){p.ds=[0,0];p.cond=s.cond.filter(c=>c!=="Unconscious")}save(m,p)}
   function temp(m,n){if(n>=0)save(m,{tmp:Math.max(st(m).tmp,n)})}
   /* how a spell is cast: entry.use = undefined (mana) | {atwill:1} | {n: number|"pb", rest:"long"|"short", mana:bool (can also be cast with mana)} */
   const pbOf=m=>2+Math.floor(((+m.level||1)-1)/4);
@@ -98,8 +104,8 @@ const Combat=(()=>{
       p.mp=s.mp-c;if(lvl>=6)p.big=[...s.big,lvl]}
     if(sp.conc){if(s.conc&&s.conc!==sp.name)toast(`Concentration on ${s.conc} ends`);p.conc=sp.name;p.chk=null}
     save(m,p);toast(`${sp.name}${lvl>0?` (level ${lvl}): −${c} mana`:""}`)}
-  async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions and death saves?`,["Long rest","Cancel"]))return;
-    save(m,{hp:+P(m).hp||0,tmp:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{}});toast("Rested")}
+  async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions, death saves and any change to maximum HP?`,["Long rest","Cancel"]))return;
+    save(m,{hp:+P(m).hp||0,tmp:0,mxa:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{}});toast("Rested")}
   function shortRest(m){const s=st(m),L=spells(m),u={},R=resList(m),ru={};Object.entries(s.used).forEach(([k,v])=>{const e=L.find(x=>x.id===k);if(!e||!e.use||e.use.rest!=="short")u[k]=v});
     Object.entries(s.rused).forEach(([k,v])=>{const r=R.find(x=>x.id===k);if(!r)return;if(r.rest==="short")return;const back=+r.sr||0;if(v-back>0)ru[k]=v-back});
     save(m,{used:u,rused:ru});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
@@ -107,12 +113,12 @@ const Combat=(()=>{
   /* ---------- views ---------- */
   const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
   const pips=(n,k,cls)=>[0,1,2].map(i=>`<button class="cb-pip ${cls}${i<n?" on":""}" data-c="ds" data-v="${k}:${i}" aria-label="${cls==="ok"?"Success":"Failure"} ${i+1}"></button>`).join("");
-  function hpBlock(m,s){const mx=+P(m).hp||0,low=s.hp<=mx/2;
-    return `<section class="cb-box cb-hp"><div class="cb-row"><h3>Hit points</h3>${s.tmp?`<span class="cb-tmp">+${s.tmp} temporary</span>`:""}</div>
+  function hpBlock(m,s){const mx=maxOf(m,s),low=s.hp<=mx/2;
+    return `<section class="cb-box cb-hp"><div class="cb-row"><h3>Hit points</h3>${s.tmp?`<span class="cb-tmp">+${s.tmp} temporary</span>`:""}${s.mxa?`<span class="cb-mxa" title="Maximum HP is changed by a spell or effect until a long rest">max ${sg(s.mxa)}</span>`:""}</div>
       <div class="cb-hprow"><button class="cb-step cb-dmg" data-c="hp1" data-v="-1" aria-label="Lose 1 HP">−</button><div class="cb-big${s.hp===0?" down":low?" low":""}"><b>${s.hp}</b><span>/ ${mx||"?"}</span></div><button class="cb-step cb-heal" data-c="hp1" data-v="1" aria-label="Gain 1 HP">+</button></div>
       <div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i>${s.tmp?`<em style="width:${pct(s.tmp,mx)}%"></em>`:""}</div>
       <div class="cb-pad"><input type="number" inputmode="numeric" min="0" data-c="amt" placeholder="Amount" aria-label="Amount">
-        <button class="btn cb-dmg" data-c="dmg">Damage</button><button class="btn cb-heal" data-c="heal">Heal</button><button class="btn" data-c="tmp" title="Temporary hit points don't stack: you keep the higher amount">Temp</button></div>
+        <button class="btn cb-dmg" data-c="dmg">Damage</button><button class="btn cb-heal" data-c="heal">Heal</button><button class="btn" data-c="tmp" title="Temporary hit points don't stack: you keep the higher amount">Temp</button><button class="btn" data-c="maxadj" title="Raise or lower your maximum HP for a while (Aid, Heroes' Feast, Life Drain…)">Max ±</button></div>
       ${s.hp===0?`<div class="cb-ds"><span>Death saves</span><span class="muted">Successes</span>${pips(s.ds[0],0,"ok")}<span class="muted">Failures</span>${pips(s.ds[1],1,"bad")}</div>
         <p class="cb-hint">Roll a d20 at the start of each turn: 10 or higher is a success, a 20 brings you back with 1 HP, a 1 counts as two failures. Three successes and you're stable; three failures and you die. Any healing wakes you up.</p>`:""}</section>`}
   function manaBlock(m,s){const mx=manaMax(m);if(!mx)return "";const ml=maxLv(m);
@@ -128,8 +134,8 @@ const Combat=(()=>{
         <div class="actions"><button class="btn small primary" data-c="kept">Kept it</button><button class="btn small danger" data-c="lost">Lost it</button></div></div>`:""}</section>`}
   function condBlock(m,s){
     return `<section class="cb-box cb-cond"><div class="cb-row"><h3>Conditions</h3>
-      <select data-c="addcond" aria-label="Add a condition"><option value="">＋ Add…</option>${CONDS.filter(c=>!s.cond.includes(c)).map(c=>`<option>${c}</option>`).join("")}</select></div>
-      ${s.cond.length?`<div class="cb-chips">${s.cond.map(c=>`<span class="cb-chip"><button class="cb-chipn" data-c="condinfo" data-v="${esc(c)}">${esc(c)}</button><button class="cb-x" data-c="rmcond" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join("")}</div>`:'<div class="muted">None. Tap a condition to read what it does.</div>'}</section>`}
+      <select data-c="addcond" aria-label="Add a condition"><option value="">＋ Add…</option>${CONDS.filter(c=>!s.cond.includes(c)).map(c=>`<option>${c}</option>`).join("")}<option value="__other">Other (type your own)…</option></select></div>
+      ${s.cond.length?`<div class="cb-chips">${s.cond.map(c=>`<span class="cb-chip${CONDS.includes(c)?"":" own"}"><button class="cb-chipn" data-c="condinfo" data-v="${esc(c)}">${esc(c)}</button><button class="cb-x" data-c="rmcond" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join("")}</div>`:'<div class="muted">None. Tap a condition to read what it does; “Other” tracks anything else, like Hidden.</div>'}</section>`}
   function spellRow(m,e,i,s){const sp=spellOf(e);if(!sp)return `<div class="cb-sp"><span class="muted">Loading…</span></div>`;
     const c=cost(sp.lvl),cant=sp.lvl===0,u=e.use,left=useLeft(m,e,s),manaOk=!u||u.mana,short=sp.lvl>0&&s.mp<c;
     const btn=u&&u.atwill?["Cast",false]:u&&u.n!=null?(left?[`Cast · ${left}/${useMax(m,u)}`,false]:manaOk&&sp.lvl>0&&manaMax(m)?[`Cast · ${c}`,short]:["Used",true]):[cant?"Cast":`Cast · ${c}`,short];
@@ -242,19 +248,66 @@ const Combat=(()=>{
         <div class="cb-chipsrow"><span><b>${p.ac||"—"}</b> AC</span>${sp?`<span><b>${sp.dc||8+pb+mod}</b> Spell save DC</span><span><b>${sg(sp.atk!=null&&sp.atk!==""?+sp.atk:pb+mod)}</b> Spell attack</span>`:""}</div></div>
         ${o.switch?'<button class="btn small ghost cb-switch" data-c="switch">Switch</button>':""}${o.close?'<button class="btn ghost cb-switch" data-close aria-label="Close">✕</button>':""}</div>
       <div class="cb-grid">${hpBlock(m,s)}${manaBlock(m,s)}${concBlock(m,s)}${condBlock(m,s)}</div>
-      ${resBlock(m,s,o.redit)}${spellsBlock(m,s,o.edit)}${attacksBlock(m)}
+      ${resBlock(m,s,o.redit)}${spellsBlock(m,s,o.edit)}${attacksBlock(m)}${invBlock(m,o)}
       <div class="cb-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()&&!denied?"● Shared live with the DM":denied?"Saved on this device only: the live table isn't accepting player updates yet":"Saved on this device (live table offline)"}</span></div></div>`}
   const sg=n=>(n>=0?"+":"")+n;
+  /* ---------- inventory & coins (travel with the spell list in pcspells/<id>; DM devices keep them in m.pc.inv / m.pc.coins) ---------- */
+  const COINS=["cp","sp","ep","gp","pp"],COINN={cp:"Copper",sp:"Silver",ep:"Electrum",gp:"Gold",pp:"Platinum"},GPV={cp:.01,sp:.1,ep:.5,gp:1,pp:10};
+  function invBlock(m,o){const I=invList(m),c=coinsOf(m),tot=COINS.reduce((a,k)=>a+c[k]*GPV[k],0);
+    return `<details class="cb-box cb-inv" data-inv${o.inv?" open":""}><summary><h3>Inventory &amp; coins</h3><span class="muted">${I.length} item${I.length===1?"":"s"} · ${fmt(Math.round(tot*100)/100)} gp in coins</span></summary>
+      <div class="cb-coins">${COINS.map(k=>`<label class="cb-coin cb-c-${k}"><span>${COINN[k]}</span><input type="number" inputmode="numeric" min="0" data-c="coin" data-v="${k}" value="${c[k]}" aria-label="${COINN[k]} pieces"></label>`).join("")}</div>
+      <div class="cb-items">${I.map((x,i)=>`<div class="cb-item"><button class="btn small" data-c="iq" data-v="${i}:-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0" class="cb-iq" data-c="iqty" data-v="${i}" value="${+x.q||0}" aria-label="How many"><button class="btn small" data-c="iq" data-v="${i}:1" aria-label="One more">+</button>
+        <input class="cb-iname" data-c="iname" data-v="${i}" value="${esc(x.n||"")}" aria-label="Item"><button class="btn small ghost" data-c="irm" data-v="${i}" aria-label="Remove ${esc(x.n||"item")}">✕</button></div>`).join("")||'<p class="muted">Nothing yet. Add what you carry below.</p>'}</div>
+      <div class="cb-additem"><input data-c="inew" placeholder="Add an item (e.g. Rope, 50 ft)" aria-label="New item"><input type="number" inputmode="numeric" min="1" data-c="inewq" value="1" aria-label="How many"><button class="btn small primary" data-c="iadd">＋ Add</button></div></details>`}
+  function setInv(m,inv){setSheet(m,{inv})}
+  function invAct(m,a,v,host){const I=invList(m).map(x=>Object.assign({},x));
+    if(a==="iadd"){const n=host.querySelector('[data-c="inew"]'),q=host.querySelector('[data-c="inewq"]'),name=n.value.trim();if(!name){toast("Type the item first");n.focus();return}
+      const ex=I.find(x=>(x.n||"").toLowerCase()===name.toLowerCase()),k=Math.max(1,Math.floor(+q.value)||1);if(ex)ex.q=(+ex.q||0)+k;else I.push({id:uid(),n:name,q:k});n.value="";q.value=1;setInv(m,I);setTimeout(()=>host.querySelector('[data-c="inew"]')?.focus(),0);return}
+    if(a==="iq"){const [i,d]=v.split(":").map(Number);if(!I[i])return;I[i].q=Math.max(0,(+I[i].q||0)+d);setInv(m,I);return}
+    if(a==="irm"){I.splice(+v,1);setInv(m,I)}}
+  function invChange(m,t){const c=t.dataset.c,v=t.dataset.v;
+    if(c==="coin"){const k=coinsOf(m);k[v]=Math.max(0,Math.floor(+t.value)||0);setSheet(m,{coins:k});return true}
+    if(c==="iqty"||c==="iname"){const I=invList(m).map(x=>Object.assign({},x)),x=I[+v];if(!x)return true;if(c==="iqty")x.q=Math.max(0,Math.floor(+t.value)||0);else{const n=t.value.trim();if(!n){I.splice(+v,1)}else x.n=n}setInv(m,I);return true}
+    return false}
+  /* temporary change to maximum HP (Aid, Heroes' Feast, Life Drain…) */
+  function maxAdj(m){const s=st(m),base=+P(m).hp||0;
+    const w=modal(`<h2>Change maximum HP</h2><p class="muted">For spells and effects that raise or lower your hit point maximum for a while, like Aid, Heroes' Feast or a wraith's Life Drain. A long rest puts it back to normal.</p>
+      <p>Normal maximum <b>${base}</b>${s.mxa?`, changed by <b>${sg(s.mxa)}</b> right now (<b>${maxOf(m,s)}</b>)`:""}.</p>
+      <div class="cb-pad"><input type="number" data-f="n" placeholder="5 or -5" aria-label="Change by"><span class="muted">positive raises it, negative lowers it</span></div>
+      <label class="inline" style="margin-top:8px"><input type="checkbox" data-f="cur" checked> Also change current HP by the same amount <span class="muted">(Aid does this)</span></label>
+      <div class="actions"><button class="btn primary" data-k="ok">Apply</button>${s.mxa?'<button class="btn" data-k="reset">Back to normal</button>':""}<button class="btn ghost" data-close>Cancel</button></div>`,"cb-modal");
+    const f=k=>w.el.querySelector(`[data-f="${k}"]`);f("n").addEventListener("input",()=>{f("cur").checked=+f("n").value>0});
+    f("n").addEventListener("keydown",e=>{if(e.key==="Enter")w.el.querySelector('[data-k="ok"]').click()});
+    w.el.addEventListener("click",e=>{const k=e.target.closest("[data-k],[data-close]");if(!k)return;if(k.hasAttribute("data-close"))return w.close();const s=st(m);
+      if(k.dataset.k==="reset"){save(m,{mxa:0,hp:Math.min(s.hp,base)});w.close();return toast("Maximum HP back to normal")}
+      const n=Math.trunc(+f("n").value);if(!n){toast("Type how much to change it by");return f("n").focus()}
+      const mxa=s.mxa+n,mx=Math.max(1,base+mxa),hp=Math.max(0,Math.min(mx,s.hp+(f("cur").checked?n:0)));save(m,{mxa:mx-base,hp});w.close();toast(`Maximum HP is now ${mx}`)})}
+  /* any condition, even ones that aren't official (Hidden, Raging…) */
+  async function addOther(m){const s=st(m),v=await askText("Track something else",`A state that matters in this fight but isn't an official condition.`,OTHER.filter(x=>!s.cond.includes(x)),"e.g. Hidden");
+    if(v&&!st(m).cond.includes(v))save(m,{cond:[...st(m).cond,v]})}
+  /* compact live line for the party cards everyone can see */
+  function liveHTML(m){const s=st(m),mx=maxOf(m,s),mm=manaMax(m);
+    return `<div class="cb-pline"><span class="cb-pl">HP</span><div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i></div><b>${s.hp}/${mx||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}</div>
+      ${mm?`<div class="cb-pline"><span class="cb-pl">MP</span><div class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></div><b>${s.mp}/${mm}</b></div>`:""}
+      ${s.conc||s.cond.length||s.hp===0?`<div class="cb-ptags">${s.conc?`<span class="badge gold">◉ ${esc(s.conc)}</span>`:""}${s.cond.map(c=>`<span class="badge red">${esc(c)}</span>`).join("")}${s.hp===0?'<span class="badge red">Down</span>':""}</div>`:""}`}
 
   /* mount: renders the sheet into host and keeps it updated */
-  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,keep=f&&host.contains(f)&&f.dataset.c==="amt"?f.value:null;
-      const sc=host.scrollTop;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(keep!=null){const i=host.querySelector('[data-c="amt"]');i.value=keep;i.focus()}}};
+  /* redraws keep whatever box is being typed in (another player's update must never wipe it) and the scroll position */
+  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,typing=f&&host.contains(f)&&f.tagName==="INPUT"&&f.dataset.c&&f.type!=="checkbox";
+      const sel=typing?`input[data-c="${f.dataset.c}"]${f.dataset.v!=null?`[data-v="${f.dataset.v}"]`:""}`:null,val=typing?f.value:null;let ss=null;try{ss=typing&&f.selectionStart}catch(e){}
+      const sc=host.scrollTop,wy=window.scrollY;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(window.scrollY!==wy)window.scrollTo(0,wy);
+      if(sel){const i=host.querySelector(sel);if(i){i.value=val;i.focus({preventScroll:true});try{if(ss!=null)i.setSelectionRange(ss,ss)}catch(e){}}}}};
     hosts.add(h);h.draw();
+    host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-inv]"))h.o.inv=e.target.open},true);
+    host.onkeydown=e=>{if(e.key!=="Enter")return;const c=e.target.dataset?.c;if(c==="inew"||c==="inewq"){e.preventDefault();host.querySelector('[data-c="iadd"]')?.click()}else if(c==="iname"||c==="iqty"||c==="coin")e.target.blur()};
     host.onchange=e=>{const t=e.target,mm=byId(h.id);if(!mm)return;
+      if(invChange(mm,t))return;
+      if(t.dataset.c==="addcond"&&t.value==="__other"){t.value="";addOther(mm);return}
       if(t.dataset.c==="addcond"&&t.value){const s=st(mm);save(mm,{cond:[...s.cond,t.value]})}};
     host.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,v=b.dataset.v,mm=byId(h.id);if(!mm)return;const s=st(mm);
       const amt=()=>{const i=host.querySelector('[data-c="amt"]'),n=Math.floor(+i.value);if(!(n>0)){toast("Type an amount first");i.focus();return 0}i.value="";return n};
-      if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}
+      if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}else if(a==="maxadj")maxAdj(mm)
+      else if(/^(iadd|iq|irm)$/.test(a))invAct(mm,a,v,host)
       else if(a==="mp")save(mm,{mp:Math.max(0,Math.min(manaMax(mm),s.mp+ +v))})
       else if(a==="ds"){const [k,i]=v.split(":").map(Number),d=[...s.ds];d[k]=d[k]>i?i:i+1;save(mm,{ds:d})}
       else if(a==="endconc")save(mm,{conc:null,chk:null});else if(a==="kept")save(mm,{chk:null});else if(a==="lost"){toast(`Concentration on ${s.conc} ends`);save(mm,{conc:null,chk:null})}
@@ -267,11 +320,11 @@ const Combat=(()=>{
       else if(a==="rest")longRest(mm);else if(a==="srest")shortRest(mm);else if(a==="switch"){lsSet("ygh.myPc","");App.render()}};
     return h}
   function unmountGone(){hosts.forEach(h=>{if(!h.el.isConnected)hosts.delete(h)})}
-  function refresh(){document.querySelectorAll("[data-reslist]").forEach(el=>{const m=byId(el.dataset.reslist);if(m)el.outerHTML=resEditHTML(m)});document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m,!!el.dataset.sprmlist)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
+  function refresh(){document.querySelectorAll("[data-pclive]").forEach(el=>{const m=byId(el.dataset.pclive);if(m)el.innerHTML=liveHTML(m)});document.querySelectorAll("[data-reslist]").forEach(el=>{const m=byId(el.dataset.reslist);if(m)el.outerHTML=resEditHTML(m)});document.querySelectorAll("[data-splist]").forEach(el=>{const m=byId(el.dataset.splist);if(m)el.outerHTML=listHTML(m,!!el.dataset.sprmlist)});unmountGone();hosts.forEach(h=>h.draw());widgets.forEach(w=>{if(!w.isConnected)widgets.delete(w);else drawWidget(w)})}
 
   /* pickers / modals */
   function condInfo(c){const d=CO[c];if(!d&&!SP)load().then(()=>condInfo(c)).catch(e=>toast(e.message));
-    else modal(`<h2>${esc(c)}</h2><div class="cb-rules">${d?md(d):'<p class="muted">No rules text for this one.</p>'}</div><p class="cb-lic muted">${esc(LIC)}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal").el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))e.currentTarget.remove()})}
+    else modal(`<h2>${esc(c)}</h2><div class="cb-rules">${d?md(d):CONDS.includes(c)?'<p class="muted">No rules text for this one.</p>':'<p class="muted">Not an official condition: it\'s something you\'re tracking yourself. Ask the DM how it works in this fight.</p>'}</div><p class="cb-lic muted">${esc(LIC)}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal").el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))e.currentTarget.remove()})}
   function spellCard(sp){const tags=[sp.lvl?`${ORD[sp.lvl]}-level ${sp.school||""}`:`${sp.school||""} cantrip`,sp.conc&&"Concentration",sp.rit&&"Ritual"].filter(Boolean);
     return `<h2>${esc(sp.name)}</h2><div class="muted">${esc(tags.join(" · "))}${sp.src?` · ${esc(sp.src==="2024"||sp.src==="2014"?sp.src+" rules":sp.src)}`:" · custom"}</div>
       <div class="cb-spstats">${[["Casting time",sp.time],["Range",sp.range],["Components",[sp.comp,sp.mat&&`(${sp.mat})`].filter(Boolean).join(" ")],["Duration",sp.dur]].filter(x=>x[1]).map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>
@@ -359,7 +412,7 @@ const Combat=(()=>{
       i.value="";(b.dataset.pw==="dmg"?damage:heal)(m,n)});
     return d}
   function drawWidget(d){const L=PCs.list();if(d.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return; // don't wipe a number mid-typing
-    d.innerHTML=L.length?L.map(m=>{const s=st(m),mx=+P(m).hp||0,mm=manaMax(m);
+    d.innerHTML=L.length?L.map(m=>{const s=st(m),mx=maxOf(m,s),mm=manaMax(m);
       return `<div class="cb-prow${s.hp===0?" down":""}" data-pcrow="${m.id}"><button class="cb-pname" data-pw="open" title="Open the combat sheet">${esc(m.name)}</button>
         <div class="cb-pstat"><div class="cb-pline"><span class="cb-pl">HP</span><div class="cb-bar hp"><i style="width:${pct(s.hp,mx)}%"></i></div><b>${s.hp}/${mx||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}</div>
           ${mm?`<div class="cb-pline"><span class="cb-pl">MP</span><div class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></div><b>${s.mp}/${mm}</b></div>`:""}
@@ -367,5 +420,5 @@ const Combat=(()=>{
         <div class="cb-pq"><input type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Amount (blank = 1)" title="Blank = 1"><button class="btn small cb-dmg" data-pw="dmg" title="Damage">−</button><button class="btn small cb-heal" data-pw="heal" title="Heal">+</button></div></div>`}).join("")
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
-  return {resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
+  return {liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();refresh()}}};
 })();
