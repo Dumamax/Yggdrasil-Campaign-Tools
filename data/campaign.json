@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T20:27:02.983Z",
+ "savedAt": "2026-12-06T20:27:15.703Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1776,7 +1776,7 @@
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp",
     "spells": [],
-    "spellsAt": 1796588821482,
+    "spellsAt": 1796588834202,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -1787,8 +1787,8 @@
      },
      {
       "id": "r:qlmi23jm",
+      "name": "Gust of Wind",
       "max": "1",
-      "name": "Wind Caller",
       "rest": "long"
      }
     ],
@@ -2815,7 +2815,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796588822983,
+   "at": 1796588835703,
    "since": 1794728609411,
    "tabs": {
     "home": 34,
