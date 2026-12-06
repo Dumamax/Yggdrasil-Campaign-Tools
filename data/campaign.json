@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T01:15:34.612Z",
+ "savedAt": "2026-12-06T01:39:06.140Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1128,14 +1128,15 @@
       "id": "s24:healing-word"
      },
      {
-      "id": "s24:spiritual-weapon"
+      "id": "s24:aid",
+      "prep": true
      },
      {
-      "id": "s24:aid",
+      "id": "s24:lesser-restoration",
       "prep": true
      }
     ],
-    "spellsAt": 1796514223754,
+    "spellsAt": 1796521145144,
     "res": [
      {
       "id": "r:8gllmjve",
@@ -2785,8 +2786,8 @@
        "g": "mco7ppby:o7rv1xqc"
       }
      ],
-     "turn": 6,
-     "round": 1,
+     "turn": 4,
+     "round": 2,
      "started": true
     },
     "w": 484,
@@ -2910,7 +2911,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796519734612,
+   "at": 1796521146140,
    "since": 1796511257756,
    "tabs": {
     "home": 10,
@@ -2927,7 +2928,7 @@
     "home:move": 19,
     "widget:quests": 1,
     "menu:settings": 1,
-    "monster:open": 10,
+    "monster:open": 22,
     "init:start": 1
    },
    "search": []
@@ -4088,17 +4089,19 @@
       "k": "o7rv1xqc#3",
       "mid": "o7rv1xqc",
       "label": "Vine Blight 3",
-      "hp": 26,
+      "hp": 9,
       "max": 26,
       "ac": 12,
       "init": 0,
-      "cond": []
+      "cond": [
+       "Prone"
+      ]
      },
      {
       "k": "o7rv1xqc#4",
       "mid": "o7rv1xqc",
       "label": "Vine Blight 4",
-      "hp": 26,
+      "hp": 20,
       "max": 26,
       "ac": 12,
       "init": 0,
@@ -4118,7 +4121,7 @@
       "k": "fzxsecdf#2",
       "mid": "fzxsecdf",
       "label": "Needle Blight 2",
-      "hp": 5,
+      "hp": 1,
       "max": 11,
       "ac": 12,
       "init": 4,
@@ -4128,7 +4131,7 @@
       "k": "2alxi01m#1",
       "mid": "2alxi01m",
       "label": "Assassin Vine",
-      "hp": 66,
+      "hp": 44,
       "max": 85,
       "ac": 13,
       "init": 1,
