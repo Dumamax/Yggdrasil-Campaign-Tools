@@ -66,13 +66,14 @@ const Sheet=(()=>{
   /* everything the character can do: attacks (Action), ready spells by casting time, features that mention a bonus action/reaction */
   const kindOf=t=>{t=String(t||"").toLowerCase();return /bonus/.test(t)?"bonus":/reaction/.test(t)?"reaction":/action/.test(t)?"action":"long"};
   function doables(m,s){const k=K(),att=PC().attacks(m),attN=new Set(att.map(a=>a.n.toLowerCase())),G={action:[],bonus:[],reaction:[],long:[]};
-    att.forEach(a=>G.action.push(`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`));
+    att.forEach(a=>G.action.push(attRow(a)));
     k.spells(m).forEach((e,i)=>{if(!k.ready(m,e))return;const sp=k.spellOf(e);if(!sp){G.action.push(k.spellRow(m,e,i,s));return}
       if(sp.lvl===0&&attN.has(sp.name.toLowerCase()))return; /* the attack line already covers this cantrip */
       G[kindOf(sp.time)].push(k.spellRow(m,e,i,s))});
     String(k.P(m).features||"").split("\n").map(x=>x.trim()).filter(Boolean).forEach(l=>{const g=/\bbonus action\b/i.test(l)?"bonus":/\breaction\b/i.test(l)?"reaction":null;if(!g)return;
-      const i=l.search(/[:(]/),n=i>0?l.slice(0,i).trim():l;G[g].push(`<div class="ch-act ch-feat"><b>${esc(n)}</b><span class="muted">${esc(i>0?l.slice(i).replace(/^[:\s]+/,""):"")}</span></div>`)});
+      const i=l.search(/[:(]/),n=i>0?l.slice(0,i).trim():l;G[g].push(`<button class="ch-act ch-feat" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b><span class="muted">${esc(i>0?l.slice(i).replace(/^[:\s]+/,""):"")}</span></button>`)});
     return G}
+  const attRow=a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span><b class="ch-hit">${esc(a.h)}</b></div>`;
   function byAction(m,s,o){const G=doables(m,s),box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}</h3>${body}${extra}</section>`;
     return box("Action",G.action.join("")||'<p class="muted">Nothing listed yet.</p>',`<p class="ch-std">${ACTIONS24}</p>`)
       +box("Bonus action",G.bonus.join("")||'<p class="muted">Nothing that takes a bonus action.</p>')
@@ -80,22 +81,42 @@ const Sheet=(()=>{
       +(K().resList(m).length?K().resBlock(m,s,!!(o&&o.redit)):"")
       +(G.long.length?`<details class="cb-box ch-grp"><summary><h3>Longer casts</h3> <span class="muted">${G.long.length} (a minute or more)</span></summary>${G.long.join("")}</details>`:"")}
   function byKind(m,s,o){const att=PC().attacks(m);
-    return (att.length?`<section class="cb-box ch-grp"><h3>Attacks</h3>${att.map(a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`).join("")}</section>`:"")
+    return (att.length?`<section class="cb-box ch-grp"><h3>Attacks</h3>${att.map(attRow).join("")}</section>`:"")
       +K().spellsBlock(m,s,false)+K().resBlock(m,s,!!(o&&o.redit))+featuresHTML(m)}
   function partyHTML(m){const L=PCs.list().filter(x=>x.id!==m.id);if(!L.length)return "";
     return `<section class="cb-box ch-party"><h3>Party</h3>${L.map(x=>`<div class="ch-prow"><b>${esc(x.name)}</b><div>${K().liveHTML(x)}</div></div>`).join("")}</section>`}
-  function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";return `<section class="cb-box"><h3>Features &amp; abilities</h3><ul class="pc-feat">${F.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></section>`}
+  const splitF=l=>{const i=l.search(/[:(]/);return i>0?[l.slice(0,i).trim(),l.slice(i).replace(/^[:\s]+/,"")]:[l,""]};
+  function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";
+    return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(r)}</span>`:""}</button>`}).join("")}</div></section>`}
+  /* ---------- rules text for features, traits, feats and weapon masteries (SRD, lazy-loaded like the spell list) ---------- */
+  let FT=null,ftLoad=null,FLIC="";
+  function loadFT(){if(FT)return Promise.resolve(FT);if(ftLoad)return ftLoad;
+    ftLoad=(async()=>{let t=null;try{t=await IDB.get("feats:1")}catch(e){}
+      if(!t)for(const u of ["../data/srd-features.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-features.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){t=await r.text();break}}catch(e){}}
+      if(!t)throw new Error("Couldn't load the rules text (offline?)");try{IDB.set("feats:1",t)}catch(e){}const d=JSON.parse(t);FLIC=d.license;FT=d.features;return FT})().catch(e=>{ftLoad=null;throw e});return ftLoad}
+  const norm=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+  function rulesFor(m,name){if(!FT)return null;const k=norm(name),who=String(m.ancestry||"").toLowerCase(),old=K().spells(m).filter(e=>/^s14:/.test(e.id)).length>K().spells(m).filter(e=>/^s24:/.test(e.id)).length;
+    const L=FT.filter(x=>norm(x.n)===k);if(!L.length)return null;
+    return L.map(x=>({x,sc:(x.of&&x.of.split(", ").some(o=>who.includes(o.toLowerCase()))?4:0)+(x.sub&&who.includes(x.sub.toLowerCase())?2:0)+((x.src==="2014")===old?1:0)})).sort((a,b)=>b.sc-a.sc)[0].x}
+  const mdx=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
+  function featInfo(m,name){const line=PC().lines(K().P(m).features).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
+    const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(line)}</div>`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
+    const box=w.el.querySelector(".ch-frules");
+    loadFT().then(()=>{const r=rulesFor(m,name);if(!r){box.innerHTML=line?"":'<p class="muted">Nothing more on this one: it isn\'t in the free rules (it may come from a sourcebook or the DM).</p>';return}
+      box.innerHTML=`<div class="muted ch-fsrc">${esc([r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.src+" rules"].join(" · "))}</div>${mdx(r.d)}`;w.el.querySelector(".ch-flic").textContent=FLIC})
+      .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>
       <div class="ch-abs">${c.AB.map(a=>`<div class="ch-ab"><span>${c.ABN[a]}</span><b>${sg(c.mod(m,a))}</b><small>${c.score(m,a)}</small></div>`).join("")}</div>
       ${savesHTML(m).replace('class="ch-saves"','class="ch-saves ch-saves-x" aria-label="Saving throws"')}
-      <section class="cb-box"><h3>Skills <span class="muted">· proficiency ${sg(c.pb(m))}</span></h3><div class="ch-skills">${c.SKILLS.map(([n,a])=>{const pr=c.prof(m,n);return `<div class="${pr?"on":""}"><i>${pr===2?"◆":pr?"●":""}</i><span>${n} <small>${c.ABN[a]}</small></span><b>${sg(c.skill(m,n))}</b></div>`}).join("")}</div></section>
+      <section class="cb-box"><h3>Skills <span class="muted">· proficiency ${sg(c.pb(m))}</span></h3><div class="ch-skills">${c.SKILLS.map(([n,a])=>{const pr=c.prof(m,n);return `<div class="${pr?"on":""}"><i>${pr===2?"◆":pr?"●":""}</i><span>${n} <small>${c.ABN[a]}</small></span><em class="ch-lead"></em><b>${sg(c.skill(m,n))}</b></div>`}).join("")}</div></section>
       <section class="cb-box ch-other">${[["Speed",(c.walk(m)+" ft")+(mv?", "+mv:"")],["Initiative",sg(c.init(m))],sp&&["Spells",`save DC ${sp.dc} · attack ${sg(sp.atk)}`],["Senses",p.senses],["Resistances",p.resist],["Languages",p.langs],["Tools & other",tl.join(", ")]].filter(x=>x&&x[1]).map(([k,v])=>`<div><b>${k}:</b> ${esc(v)}</div>`).join("")}</section>`}
   function secHTML(m,s,k,o){const ed=`<button class="btn small ghost ch-ed" data-c="cedit" title="Fix something on your sheet">✎ Edit</button>`;
     const head=(t,x="")=>`<div class="ch-sech"><h2>${t}</h2>${x}</div>`;
     if(k==="skills")return head("Abilities &amp; skills",ed)+statsHTML(m);
     if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+K().resBlock(m,s,!!(o&&o.redit))+featuresHTML(m)
-      +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`).join("")}</section>`:"")}
+      +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(attRow).join("")}</section>`:"")}
     if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
     if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);
     if(k==="notes")return head("Notes",'<span class="muted">only you and the DM can see these</span>')+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>`;
@@ -122,16 +143,18 @@ const Sheet=(()=>{
     if(a==="ctab"){pref.tab=v;savePref();K().refresh();return true}
     if(a==="cset"){settings(m);return true}
     if(a==="cedit"){editor(m);return true}
+    if(a==="featinfo"){featInfo(m,b.dataset.n||"");return true}
     return false}
   function input(m,t){if(t.dataset.c!=="notes")return;clearTimeout(noteT);const v=t.value;noteT=setTimeout(()=>K().setSheet(m,{notes:v}),800)}
   function change(){return false}
-  function settings(m){const opt=(k,v,l,d)=>`<label class="ch-opt"><input type="radio" name="${k}" value="${v}"${pref[k]===v?" checked":""}><span><b>${l}</b><small class="muted">${d}</small></span></label>`;
-    const w=modal(`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit my character</button><button class="btn" data-k="switch">Switch character</button></div>
-      <h3>Combat layout</h3>${opt("group","action","By action","Action, Bonus action, Reaction")}${opt("group","kind","By kind","Attacks, Spells, Abilities")}
-      <h3>Exploring layout</h3>${opt("nav","page","One page","Everything in one scroll, with jump buttons")}${opt("nav","tabs","Tabs","One section at a time")}
-      <div class="actions"><button class="btn primary" data-close>Done</button></div>`,"cb-modal ch-setm");
-    w.el.addEventListener("change",e=>{const t=e.target;if(t.name){pref[t.name]=t.value;savePref();K().refresh()}});
-    w.el.addEventListener("click",e=>{const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="switch")who()})}
+  function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]]};
+    const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
+    const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit my character</button><button class="btn" data-k="switch">Switch character</button></div>
+      <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}
+      <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
+    const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
+    w.el.addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){pref[p.dataset.pk]=p.dataset.pv;savePref();K().refresh();box.innerHTML=body();return}
+      const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="switch")who()})}
 
   /* ---------- player editing (fix anything on the sheet; the DM sees a log of these changes) ---------- */
   function editor(m){const c=PC(),p=K().P(m),sk=new Map((m.skills||[]).map(x=>[String(x.s).toLowerCase(),x]));
