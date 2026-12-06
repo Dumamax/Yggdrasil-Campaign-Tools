@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T03:01:07.408Z",
+ "savedAt": "2026-12-06T03:01:56.568Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -697,7 +697,7 @@
   }
  ],
  "guild": {
-  "treasury": 30,
+  "treasury": 180,
   "owned": {
    "common-room": 1,
    "rumors": 1
@@ -2906,7 +2906,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796526067408,
+   "at": 1796526116568,
    "since": 1796511257756,
    "tabs": {
     "home": 12,
