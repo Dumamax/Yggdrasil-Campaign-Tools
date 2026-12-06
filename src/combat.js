@@ -252,7 +252,7 @@ const Combat=(()=>{
       <div class="cb-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()&&!denied?"● Shared live with the DM":denied?"Saved on this device only: the live table isn't accepting player updates yet":"Saved on this device (live table offline)"}</span></div></div>`}
   const sg=n=>(n>=0?"+":"")+n;
   /* ---------- inventory & coins (travel with the spell list in pcspells/<id>; DM devices keep them in m.pc.inv / m.pc.coins) ---------- */
-  const COINS=["cp","sp","ep","gp","pp"],COINN={cp:"Copper",sp:"Silver",ep:"Electrum",gp:"Gold",pp:"Platinum"},GPV={cp:.01,sp:.1,ep:.5,gp:1,pp:10};
+  const COINS=["cp","sp","gp","pp"],COINN={cp:"Copper",sp:"Silver",gp:"Gold",pp:"Platinum"},GPV={cp:.01,sp:.1,gp:1,pp:10}; /* no electrum in this campaign */
   function invBlock(m,o){const I=invList(m),c=coinsOf(m),tot=COINS.reduce((a,k)=>a+c[k]*GPV[k],0);
     return `<details class="cb-box cb-inv" data-inv${o.inv?" open":""}><summary><h3>Inventory &amp; coins</h3><span class="muted">${I.length} item${I.length===1?"":"s"} · ${fmt(Math.round(tot*100)/100)} gp in coins</span></summary>
       <div class="cb-coins">${COINS.map(k=>`<label class="cb-coin cb-c-${k}"><span>${COINN[k]}</span><input type="number" inputmode="numeric" min="0" data-c="coin" data-v="${k}" value="${c[k]}" aria-label="${COINN[k]} pieces"></label>`).join("")}</div>

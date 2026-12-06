@@ -135,7 +135,7 @@ const Home=(()=>{
     switch(it.type){
       case "npc":{const m=C.roster.find(x=>x.id===it.ref);if(!m)return "";const mem=NPCs.isMember(m);
         return `<div class="card-head">${Roster.thumb(m)}<div>${mem?`<div class="badges"><span class="badge gold">${esc(m.kind)}</span>${m.role?`<span class="badge">${esc(m.role)}</span>`:""}</div>`:NPCs.badges(m)}</div></div>
-          ${mem?(m.notes?`<div class="row">${esc(m.notes)}</div>`:""):NPCs.profileHTML(m)}<div class="actions"><button class="btn small" data-w="bigview">Full view</button></div>`}
+          ${mem?(m.notes?`<div class="row">${esc(m.notes)}</div>`:""):NPCs.profileHTML(m)}`}
       case "job":{const h=C.jobs.find(x=>x.id===it.ref);return h?Jobs.dmCard(h,true):""}
       case "shop":{const s=C.shops.find(x=>x.id===it.ref);return s?shopHTML(s):""}
       case "map":{const m=C.maps.find(x=>x.id===it.ref);return m?`<img class="tile-map" src="${m.img}" alt="${esc(m.name||"Map")}" data-w="map" title="Open full screen">`:""}
@@ -214,6 +214,7 @@ const Home=(()=>{
     if(t==="open")return openRef(it);
     if(t==="present"){Live.present(it.type,it.ref);return render()}
     const mon=e.target.closest("a[data-mon]");if(mon){e.preventDefault();const en=it.type==="enc"&&C.encounters.find(x=>x.id===it.ref);return Bestiary.open(mon.dataset.mon,en?Bestiary.skinOf(en,mon.dataset.mon):null,en||null)}
+    if(it.type==="npc"&&e.target.closest('[data-a="view"]')){const m=C.roster.find(x=>x.id===it.ref);if(m)(m.pc?PCs:NPCs).openBig(m);return}
     const w=e.target.closest("[data-w]");if(!w||w.tagName==="INPUT"||w.tagName==="TEXTAREA"||w.tagName==="FORM")return;const a=w.dataset.w,v=w.dataset.v;
     if(it.type==="enc"){const en=C.encounters.find(x=>x.id===it.ref);if(en&&Bestiary.encAct(en,a,e))render();return}
     if(a==="bigview"){const m=C.roster.find(x=>x.id===it.ref);if(m)(m.pc?PCs:NPCs).openBig(m);return}
