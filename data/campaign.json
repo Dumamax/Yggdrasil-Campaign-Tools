@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T03:16:35.316Z",
+ "savedAt": "2026-12-06T20:08:08.579Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2771,51 +2771,16 @@
     "type": "init",
     "size": "s",
     "state": {
-     "rows": [
-      {
-       "n": "Silas Evermere",
-       "i": 18
-      },
-      {
-       "n": "Birdy",
-       "i": 15
-      },
-      {
-       "n": "Tigress",
-       "i": 7
-      },
-      {
-       "n": "Dirgen Ironmaul",
-       "i": 6
-      },
-      {
-       "n": "Dante Oscura ",
-       "i": 4
-      },
-      {
-       "n": "Assassin Vine",
-       "i": 1,
-       "g": "mco7ppby:2alxi01m"
-      },
-      {
-       "n": "Vrekka Copperquill",
-       "i": 1
-      },
-      {
-       "n": "Vine Blight ×4",
-       "i": 0,
-       "g": "mco7ppby:o7rv1xqc"
-      }
-     ],
+     "rows": [],
      "turn": 0,
      "round": 1,
      "started": false
     },
     "w": 484,
-    "auto": false,
+    "auto": true,
     "x": 0,
-    "y": 415,
-    "z": 30,
+    "y": 0,
+    "z": 0,
     "h": null,
     "locked": true
    },
@@ -2824,23 +2789,23 @@
     "type": "party",
     "size": "l",
     "w": 661,
-    "auto": false,
-    "x": 489,
+    "auto": true,
+    "x": 500,
     "y": 0,
-    "z": 35,
-    "h": 1007,
+    "z": 0,
+    "h": null,
     "locked": true
    },
    {
     "id": "vh5kjh74",
     "type": "combat",
     "size": "l",
-    "w": 487,
-    "auto": false,
-    "x": 0,
+    "w": 580,
+    "auto": true,
+    "x": 1219,
     "y": 0,
-    "z": 16,
-    "h": 408,
+    "z": 0,
+    "h": null,
     "locked": true
    }
   ],
@@ -2850,7 +2815,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796512835185,
+   "at": 1796587688579,
    "since": 1794728609411,
    "tabs": {
     "home": 33,
@@ -2875,7 +2840,7 @@
     "widget:init": 2,
     "widget:party": 2,
     "home:move": 34,
-    "home:resize": 29,
+    "home:resize": 33,
     "widget:quests": 2,
     "widget:npcsplay": 1,
     "monster:open": 59,
