@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T20:49:10.906Z",
+ "savedAt": "2026-12-06T22:08:52.019Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1786,7 +1786,7 @@
     },
     "ac": 14,
     "hp": 41,
-    "speed": "30 ft, fly 30 ft",
+    "speed": "30 ft",
     "saves": [
      "str",
      "con"
@@ -1794,7 +1794,7 @@
     "resist": "Bludgeoning, piercing, slashing while raging",
     "langs": "Common, Primordial (Auran)",
     "attacks": "Greataxe | +5 | 1d12+3 slashing (Cleave)\nHandaxe | +5 | 1d6+3 slashing, thrown 20/60 (Vex)\nTalons | +5 | 1d6+3 slashing",
-    "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nFlight 30 ft (no medium/heavy armor)\nWind Caller: Gust of Wind 1/long rest, DC 10, not while raging",
+    "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nWind Caller: Gust of Wind 1/long rest, DC 10, not while raging",
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp",
     "spells": [],
@@ -1821,7 +1821,10 @@
      "ep": 0,
      "gp": 0,
      "pp": 0
-    }
+    },
+    "senses": "",
+    "spell": {},
+    "editAt": 1796594590366
    }
   },
   {
@@ -2837,10 +2840,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796590150906,
+   "at": 1796594932019,
    "since": 1794728609411,
    "tabs": {
-    "home": 34,
+    "home": 35,
     "npcs": 25,
     "council": 10,
     "bestiary": 36,
@@ -2874,7 +2877,8 @@
     "menu:sync": 2,
     "init:start": 2,
     "monster:paste": 10,
-    "menu:preview": 1
+    "menu:preview": 2,
+    "menu:print": 2
    },
    "search": []
   },
