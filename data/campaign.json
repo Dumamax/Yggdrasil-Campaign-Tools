@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T20:08:08.579Z",
+ "savedAt": "2026-12-06T20:27:02.983Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1775,17 +1775,8 @@
     "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nFlight 30 ft (no medium/heavy armor)\nWind Caller: Gust of Wind 1/long rest, DC 10, not while raging",
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp",
-    "spells": [
-     {
-      "id": "s24:gust-of-wind",
-      "use": {
-       "mana": false,
-       "n": 1,
-       "rest": "long"
-      }
-     }
-    ],
-    "spellsAt": 1796514504022,
+    "spells": [],
+    "spellsAt": 1796588821482,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -1800,7 +1791,15 @@
       "name": "Wind Caller",
       "rest": "long"
      }
-    ]
+    ],
+    "inv": [],
+    "coins": {
+     "cp": 0,
+     "sp": 0,
+     "ep": 0,
+     "gp": 0,
+     "pp": 0
+    }
    }
   },
   {
@@ -2776,10 +2775,10 @@
      "round": 1,
      "started": false
     },
-    "w": 484,
-    "auto": true,
-    "x": 0,
-    "y": 0,
+    "w": 361,
+    "auto": false,
+    "x": 1125,
+    "y": 447,
     "z": 0,
     "h": null,
     "locked": true
@@ -2788,21 +2787,22 @@
     "id": "kza5dkcv",
     "type": "party",
     "size": "l",
-    "w": 661,
-    "auto": true,
-    "x": 500,
+    "w": 1117,
+    "auto": false,
+    "x": 0,
     "y": 0,
-    "z": 0,
-    "h": null,
-    "locked": true
+    "z": 1,
+    "h": 802,
+    "locked": true,
+    "cols": 3
    },
    {
     "id": "vh5kjh74",
     "type": "combat",
     "size": "l",
-    "w": 580,
-    "auto": true,
-    "x": 1219,
+    "w": 736,
+    "auto": false,
+    "x": 1125,
     "y": 0,
     "z": 0,
     "h": null,
@@ -2815,14 +2815,14 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796587688579,
+   "at": 1796588822983,
    "since": 1794728609411,
    "tabs": {
-    "home": 33,
+    "home": 34,
     "npcs": 25,
     "council": 10,
     "bestiary": 36,
-    "jobs": 39,
+    "jobs": 40,
     "shop": 8,
     "members": 28,
     "standing": 4,
@@ -2840,7 +2840,7 @@
     "widget:init": 2,
     "widget:party": 2,
     "home:move": 34,
-    "home:resize": 33,
+    "home:resize": 34,
     "widget:quests": 2,
     "widget:npcsplay": 1,
     "monster:open": 59,
@@ -2851,7 +2851,8 @@
     "menu:load": 2,
     "menu:sync": 2,
     "init:start": 2,
-    "monster:paste": 10
+    "monster:paste": 10,
+    "menu:preview": 1
    },
    "search": []
   },
