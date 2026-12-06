@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T00:40:49.103Z",
+ "savedAt": "2026-12-06T01:15:34.612Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2744,10 +2744,50 @@
     "type": "init",
     "size": "s",
     "state": {
-     "rows": [],
-     "turn": 0,
+     "rows": [
+      {
+       "n": "Silas Evermere",
+       "i": 18
+      },
+      {
+       "n": "Birdy",
+       "i": 15
+      },
+      {
+       "n": "Tigress",
+       "i": 7
+      },
+      {
+       "n": "Dirgen Ironmaul",
+       "i": 6
+      },
+      {
+       "n": "Dante Oscura ",
+       "i": 4
+      },
+      {
+       "n": "Needle Blight ×2",
+       "i": 4,
+       "g": "mco7ppby:fzxsecdf"
+      },
+      {
+       "n": "Assassin Vine",
+       "i": 1,
+       "g": "mco7ppby:2alxi01m"
+      },
+      {
+       "n": "Vrekka Copperquill",
+       "i": 1
+      },
+      {
+       "n": "Vine Blight ×4",
+       "i": 0,
+       "g": "mco7ppby:o7rv1xqc"
+      }
+     ],
+     "turn": 6,
      "round": 1,
-     "started": false
+     "started": true
     },
     "w": 484,
     "auto": false,
@@ -2765,8 +2805,8 @@
     "auto": false,
     "x": 489,
     "y": 0,
-    "z": 31,
-    "h": 919,
+    "z": 35,
+    "h": 1007,
     "locked": true
    },
    {
@@ -2779,6 +2819,18 @@
     "y": 0,
     "z": 16,
     "h": 408,
+    "locked": true
+   },
+   {
+    "id": "9b6thvm8",
+    "type": "enc",
+    "size": "m",
+    "ref": "mco7ppby",
+    "w": 500,
+    "auto": false,
+    "x": 0,
+    "y": 894,
+    "z": 43,
     "locked": true
    }
   ],
@@ -2858,7 +2910,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796517649103,
+   "at": 1796519734612,
    "since": 1796511257756,
    "tabs": {
     "home": 10,
@@ -2871,10 +2923,12 @@
     "bestiary": 1
    },
    "events": {
-    "home:resize": 4,
-    "home:move": 9,
+    "home:resize": 6,
+    "home:move": 19,
     "widget:quests": 1,
-    "menu:settings": 1
+    "menu:settings": 1,
+    "monster:open": 10,
+    "init:start": 1
    },
    "search": []
   }
@@ -4017,7 +4071,7 @@
       "hp": 26,
       "max": 26,
       "ac": 12,
-      "init": null,
+      "init": 0,
       "cond": []
      },
      {
@@ -4027,7 +4081,7 @@
       "hp": 26,
       "max": 26,
       "ac": 12,
-      "init": null,
+      "init": 0,
       "cond": []
      },
      {
@@ -4037,7 +4091,7 @@
       "hp": 26,
       "max": 26,
       "ac": 12,
-      "init": null,
+      "init": 0,
       "cond": []
      },
      {
@@ -4047,37 +4101,37 @@
       "hp": 26,
       "max": 26,
       "ac": 12,
-      "init": null,
+      "init": 0,
       "cond": []
      },
      {
       "k": "fzxsecdf#1",
       "mid": "fzxsecdf",
       "label": "Needle Blight 1",
-      "hp": 11,
+      "hp": 0,
       "max": 11,
       "ac": 12,
-      "init": null,
+      "init": 4,
       "cond": []
      },
      {
       "k": "fzxsecdf#2",
       "mid": "fzxsecdf",
       "label": "Needle Blight 2",
-      "hp": 11,
+      "hp": 5,
       "max": 11,
       "ac": 12,
-      "init": null,
+      "init": 4,
       "cond": []
      },
      {
       "k": "2alxi01m#1",
       "mid": "2alxi01m",
       "label": "Assassin Vine",
-      "hp": 85,
+      "hp": 66,
       "max": 85,
       "ac": 13,
-      "init": null,
+      "init": 1,
       "cond": []
      }
     ],
