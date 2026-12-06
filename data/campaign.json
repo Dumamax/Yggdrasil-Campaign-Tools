@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T22:09:07.666Z",
+ "savedAt": "2026-12-06T22:23:36.897Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1299,7 +1299,7 @@
     ],
     "senses": "Darkvision 60 ft",
     "resist": "Lightning",
-    "langs": "Common, Primordial (Aquan, Auran, Ignan, Terran), Sylvan",
+    "langs": "Common, Primordial (Auran), Sylvan",
     "spell": {
      "ab": "cha",
      "dc": null,
@@ -1343,7 +1343,8 @@
       }
      }
     ],
-    "spellsAt": 1796512778359
+    "spellsAt": 1796512778359,
+    "editAt": 1796595154163
    }
   },
   {
@@ -2840,16 +2841,16 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796594947666,
+   "at": 1796595816897,
    "since": 1794728609411,
    "tabs": {
-    "home": 35,
-    "npcs": 25,
+    "home": 37,
+    "npcs": 26,
     "council": 10,
     "bestiary": 36,
     "jobs": 40,
     "shop": 8,
-    "members": 28,
+    "members": 29,
     "standing": 4,
     "market": 3,
     "maps": 9,
@@ -2877,7 +2878,7 @@
     "menu:sync": 2,
     "init:start": 2,
     "monster:paste": 10,
-    "menu:preview": 2,
+    "menu:preview": 5,
     "menu:print": 2
    },
    "search": []
