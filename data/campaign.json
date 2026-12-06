@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T01:49:44.087Z",
+ "savedAt": "2026-12-06T02:21:04.783Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2781,9 +2781,9 @@
        "g": "mco7ppby:o7rv1xqc"
       }
      ],
-     "turn": 7,
-     "round": 2,
-     "started": true
+     "turn": 0,
+     "round": 1,
+     "started": false
     },
     "w": 484,
     "auto": false,
@@ -2816,19 +2816,6 @@
     "z": 16,
     "h": 408,
     "locked": true
-   },
-   {
-    "id": "9b6thvm8",
-    "type": "enc",
-    "size": "m",
-    "ref": "mco7ppby",
-    "w": 488,
-    "auto": false,
-    "x": 0,
-    "y": 861,
-    "z": 45,
-    "locked": true,
-    "h": 900
    }
   ],
   "combatAdded": 1
@@ -2907,7 +2894,7 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796521784087,
+   "at": 1796523664783,
    "since": 1796511257756,
    "tabs": {
     "home": 10,
@@ -2921,10 +2908,10 @@
    },
    "events": {
     "home:resize": 7,
-    "home:move": 20,
+    "home:move": 22,
     "widget:quests": 1,
     "menu:settings": 1,
-    "monster:open": 27,
+    "monster:open": 39,
     "init:start": 1
    },
    "search": []
@@ -4065,7 +4052,7 @@
       "k": "o7rv1xqc#1",
       "mid": "o7rv1xqc",
       "label": "Vine Blight 1",
-      "hp": 26,
+      "hp": 21,
       "max": 26,
       "ac": 12,
       "init": 0,
@@ -4075,7 +4062,7 @@
       "k": "o7rv1xqc#2",
       "mid": "o7rv1xqc",
       "label": "Vine Blight 2",
-      "hp": 26,
+      "hp": 9,
       "max": 26,
       "ac": 12,
       "init": 0,
@@ -4097,7 +4084,7 @@
       "k": "o7rv1xqc#4",
       "mid": "o7rv1xqc",
       "label": "Vine Blight 4",
-      "hp": 20,
+      "hp": 0,
       "max": 26,
       "ac": 12,
       "init": 0,
@@ -4127,7 +4114,7 @@
       "k": "2alxi01m#1",
       "mid": "2alxi01m",
       "label": "Assassin Vine",
-      "hp": 44,
+      "hp": 0,
       "max": 85,
       "ac": 13,
       "init": 1,
