@@ -94,7 +94,7 @@ const Sheet=(()=>{
   function secHTML(m,s,k,o){const ed=`<button class="btn small ghost ch-ed" data-c="cedit" title="Fix something on your sheet">✎ Edit</button>`;
     const head=(t,x="")=>`<div class="ch-sech"><h2>${t}</h2>${x}</div>`;
     if(k==="skills")return head("Abilities &amp; skills",ed)+statsHTML(m);
-    if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+(K().resList(m).length?K().resBlock(m,s,!!(o&&o.redit)):"")+featuresHTML(m)
+    if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+K().resBlock(m,s,!!(o&&o.redit))+featuresHTML(m)
       +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`).join("")}</section>`:"")}
     if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
     if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);

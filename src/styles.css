@@ -889,3 +889,4 @@ body.mobile .missed-chip{bottom:calc(76px + env(safe-area-inset-bottom))}.missed
 .pc-dmonly{grid-column:1/-1;border:1px dashed var(--gold);border-radius:10px;padding:10px 12px}.pc-dmonly textarea{width:100%;box-sizing:border-box}.pc-log{margin:6px 0 0;padding-left:18px;font-size:14px}
 
 .cb-whos{grid-template-columns:repeat(3,minmax(0,1fr))}body.mobile .cb-whos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cb-sug{display:inline-flex;align-items:center;gap:2px;margin:2px 4px 2px 0}.cb-sugx{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;padding:4px 6px;min-width:28px;min-height:28px}.cb-sugx:hover{color:var(--red)}
