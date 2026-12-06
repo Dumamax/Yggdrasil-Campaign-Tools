@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T22:23:36.897Z",
+ "savedAt": "2026-12-06T22:27:14.110Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -609,93 +609,7 @@
    "accepted": false
   }
  ],
- "shops": [
-  {
-   "id": "4nygxxnx",
-   "type": "Tavern & Inn",
-   "custom": "",
-   "place": "The City (base bazaar)",
-   "wealth": "Modest",
-   "tier": 0,
-   "kept": false,
-   "ai": false,
-   "tagline": "",
-   "readAloud": "",
-   "prompt": null,
-   "note": null,
-   "staff": [
-    {
-     "name": "Tavish Okonkwo",
-     "role": "Innkeeper",
-     "ancestry": "human",
-     "look": "athletic, with a dancer's posture, with mousy brown hair that won't stay tied and a pockmarked face; wearing a scarf long enough to trip on",
-     "personality": "gruff but scrupulously fair",
-     "voice": "has a nasal, reedy voice",
-     "want": "needs someone to collect an overdue debt"
-    }
-   ],
-   "name": "The Kettle Under the Whispering Bough",
-   "look": {
-    "exterior": "A narrow storefront built into a root that broke through the street",
-    "interior": "Mismatched tables from a dozen worlds, all wobbling",
-    "sensory": "Bells from the Tree's entrance ring every hour",
-    "detail": "A lost-and-found bin that seems to contain things not yet lost"
-   },
-   "stock": [
-    {
-     "name": "Bowl of stew",
-     "price": 0.1,
-     "desc": "Contents vary. Don't ask.",
-     "rarity": null
-    },
-    {
-     "name": "Bath, hot",
-     "price": 0.1,
-     "desc": "Water heated by a bored fire spirit.",
-     "rarity": null
-    },
-    {
-     "name": "Bottle of wine (common)",
-     "price": 0.19,
-     "desc": "Red, rough, honest.",
-     "rarity": null
-    },
-    {
-     "name": "Meal (modest)",
-     "price": 0.33,
-     "desc": "Bread, cheese, meat, and a pickle.",
-     "rarity": null
-    },
-    {
-     "name": "Room (modest, 1 night)",
-     "price": 0.5,
-     "desc": "Clean sheets, a lock that works.",
-     "rarity": null
-    },
-    {
-     "name": "House special drink",
-     "price": 0.56,
-     "desc": "Changes color as you drink it.",
-     "rarity": null
-    },
-    {
-     "name": "Room (comfortable, 1 night)",
-     "price": 0.85,
-     "desc": "Feather bed, a window, a hearth.",
-     "rarity": null
-    },
-    {
-     "name": "Private dining room",
-     "price": 2.2,
-     "desc": "For secret meetings and loud parties.",
-     "rarity": null
-    }
-   ],
-   "quirk": "prices drop if you tell the owner a joke they haven't heard",
-   "rumor": "The owner owes money to a Gold-tier guild and is getting desperate.",
-   "haggle": "Haggles only in riddles: DC 13 Intelligence to win 15% off."
-  }
- ],
+ "shops": [],
  "guild": {
   "treasury": 45,
   "owned": {
@@ -2841,20 +2755,20 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796595816897,
+   "at": 1796596034110,
    "since": 1794728609411,
    "tabs": {
-    "home": 37,
-    "npcs": 26,
+    "home": 40,
+    "npcs": 27,
     "council": 10,
     "bestiary": 36,
     "jobs": 40,
     "shop": 8,
-    "members": 29,
+    "members": 30,
     "standing": 4,
-    "market": 3,
-    "maps": 9,
-    "worlds": 5
+    "market": 4,
+    "maps": 11,
+    "worlds": 6
    },
    "events": {
     "widget:gen-name": 1,
@@ -2878,7 +2792,7 @@
     "menu:sync": 2,
     "init:start": 2,
     "monster:paste": 10,
-    "menu:preview": 5,
+    "menu:preview": 6,
     "menu:print": 2
    },
    "search": []
