@@ -68,11 +68,13 @@ const Live=(()=>{
     toast(`The DM is showing you ${nameOf(p.t,o)}`);backChip(/^(npc|pc|map)$/.test(p.t))}})}
   /* "↩ Back to Combat": closing the shown pop-up returns automatically; for notices/shops a button stays until used (or 2 min) */
   let back=null,backT=null,backObs=null;const TABN={"p-char":"your character","p-board":"Quests","p-party":"Party","p-guild":"Guild","p-council":"NPCs","p-map":"World"};
-  function goBack(){const b=back;back=null;clearTimeout(backT);backObs?.disconnect();$("#backChip")?.remove();if(!b)return;
+  function goBack(){const b=back;back=null;clearTimeout(backT);backObs?.disconnect();$("#backChip")?.remove();if(!b)return;document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove());
     UI.tab=b.tab;UI.pNpc=b.pNpc;if(b.pWorld)UI.pWorld=b.pWorld;saveUI();App.render();requestAnimationFrame(()=>window.scrollTo(0,b.y||0))}
   function backChip(modal){if(!back||back.tab===UI.tab&&!modal){if(back&&back.tab===UI.tab&&!modal)back=null;return}
-    let c=$("#backChip");if(!c){c=document.createElement("button");c.id="backChip";c.className="back-chip";document.body.appendChild(c);c.onclick=goBack}
-    c.textContent=`↩ Back to ${TABN[back.tab]||"where you were"}`;clearTimeout(backT);backT=setTimeout(()=>{back=null;$("#backChip")?.remove()},120e3);
+    /* pop-ups (NPC, character, map): closing them (✕) already takes the player back, so no chip; notices/shops get the chip */
+    clearTimeout(backT);backT=setTimeout(()=>{back=null;$("#backChip")?.remove()},120e3);
+    if(!modal){let c=$("#backChip");if(!c){c=document.createElement("button");c.id="backChip";c.className="back-chip";document.body.appendChild(c);c.onclick=goBack}
+      c.textContent=`↩ Back to ${TABN[back.tab]||"where you were"}`}else $("#backChip")?.remove();
     backObs?.disconnect();if(modal){const w=[...document.querySelectorAll(".qs:not(#qs)")].pop();if(w){backObs=new MutationObserver(()=>{if(!w.isConnected){backObs.disconnect();if(back)goBack()}});backObs.observe(document.body,{childList:true})}}}
   function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
 
