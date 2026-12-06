@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-06T02:21:04.783Z",
+ "savedAt": "2026-12-06T03:01:07.408Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -333,7 +333,9 @@
     "item": "A small favor owed"
    },
    "open": false,
-   "accepted": true
+   "accepted": true,
+   "done": "success",
+   "doneAt": 1796526057018
   },
   {
    "id": "gyrt4g3l",
@@ -695,7 +697,7 @@
   }
  ],
  "guild": {
-  "treasury": null,
+  "treasury": 30,
   "owned": {
    "common-room": 1,
    "rumors": 1
@@ -763,8 +765,18 @@
   ],
   "uniques": [],
   "cp": {
-   "pts": 0,
-   "log": []
+   "pts": 3,
+   "log": [
+    {
+     "id": "4rrzzs4r",
+     "t": 1796526057018,
+     "kind": "Job",
+     "label": "Completed: The Bag of Very Angry Seeds (Dashiell Mistral)",
+     "pts": 3,
+     "rank": 0,
+     "jobId": "t4v72fnl"
+    }
+   ]
   }
  },
  "roster": [
@@ -2894,14 +2906,14 @@
   },
   "uosw4r": {
    "label": "Tablet / phone",
-   "at": 1796523664783,
+   "at": 1796526067408,
    "since": 1796511257756,
    "tabs": {
-    "home": 10,
-    "jobs": 11,
-    "shop": 6,
+    "home": 12,
+    "jobs": 14,
+    "shop": 7,
     "npcs": 3,
-    "members": 5,
+    "members": 6,
     "maps": 7,
     "market": 1,
     "bestiary": 1
