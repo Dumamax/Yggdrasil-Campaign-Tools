@@ -887,3 +887,5 @@ body.mobile .ch-pad{flex-wrap:nowrap;gap:5px}body.mobile .ch-pad input{width:64p
 .attn-bar{width:min(520px,calc(100vw - 20px));box-sizing:border-box}.attn-bar span{flex:1;min-width:0}.missed-chip{position:fixed;left:10px;bottom:16px;z-index:55;background:var(--panel2);color:var(--ink);border:1px solid var(--gold);border-radius:20px;padding:6px 12px;font:600 14px "Crimson Pro",serif;cursor:pointer}
 body.mobile .missed-chip{bottom:calc(76px + env(safe-area-inset-bottom))}.missed-list{display:grid;gap:6px;margin:8px 0}.missed-list .btn{text-align:left}
 .pc-dmonly{grid-column:1/-1;border:1px dashed var(--gold);border-radius:10px;padding:10px 12px}.pc-dmonly textarea{width:100%;box-sizing:border-box}.pc-log{margin:6px 0 0;padding-left:18px;font-size:14px}
+
+.cb-whos{grid-template-columns:repeat(3,minmax(0,1fr))}body.mobile .cb-whos{grid-template-columns:repeat(2,minmax(0,1fr))}

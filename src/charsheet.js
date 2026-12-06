@@ -73,15 +73,15 @@ const Sheet=(()=>{
     String(k.P(m).features||"").split("\n").map(x=>x.trim()).filter(Boolean).forEach(l=>{const g=/\bbonus action\b/i.test(l)?"bonus":/\breaction\b/i.test(l)?"reaction":null;if(!g)return;
       const i=l.search(/[:(]/),n=i>0?l.slice(0,i).trim():l;G[g].push(`<div class="ch-act ch-feat"><b>${esc(n)}</b><span class="muted">${esc(i>0?l.slice(i).replace(/^[:\s]+/,""):"")}</span></div>`)});
     return G}
-  function byAction(m,s){const G=doables(m,s),box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}</h3>${body}${extra}</section>`;
+  function byAction(m,s,o){const G=doables(m,s),box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}</h3>${body}${extra}</section>`;
     return box("Action",G.action.join("")||'<p class="muted">Nothing listed yet.</p>',`<p class="ch-std">${ACTIONS24}</p>`)
       +box("Bonus action",G.bonus.join("")||'<p class="muted">Nothing that takes a bonus action.</p>')
       +box("Reaction",G.reaction.join("")+`<div class="ch-act ch-feat"><b>Opportunity attack</b><span class="muted">a melee attack when a creature you can see leaves your reach</span></div>`)
-      +(K().resList(m).length?K().resBlock(m,s,false):"")
+      +(K().resList(m).length?K().resBlock(m,s,!!(o&&o.redit)):"")
       +(G.long.length?`<details class="cb-box ch-grp"><summary><h3>Longer casts</h3> <span class="muted">${G.long.length} (a minute or more)</span></summary>${G.long.join("")}</details>`:"")}
-  function byKind(m,s){const att=PC().attacks(m);
+  function byKind(m,s,o){const att=PC().attacks(m);
     return (att.length?`<section class="cb-box ch-grp"><h3>Attacks</h3>${att.map(a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`).join("")}</section>`:"")
-      +K().spellsBlock(m,s,false)+K().resBlock(m,s,false)+featuresHTML(m)}
+      +K().spellsBlock(m,s,false)+K().resBlock(m,s,!!(o&&o.redit))+featuresHTML(m)}
   function partyHTML(m){const L=PCs.list().filter(x=>x.id!==m.id);if(!L.length)return "";
     return `<section class="cb-box ch-party"><h3>Party</h3>${L.map(x=>`<div class="ch-prow"><b>${esc(x.name)}</b><div>${K().liveHTML(x)}</div></div>`).join("")}</section>`}
   function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";return `<section class="cb-box"><h3>Features &amp; abilities</h3><ul class="pc-feat">${F.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></section>`}
@@ -94,7 +94,7 @@ const Sheet=(()=>{
   function secHTML(m,s,k,o){const ed=`<button class="btn small ghost ch-ed" data-c="cedit" title="Fix something on your sheet">✎ Edit</button>`;
     const head=(t,x="")=>`<div class="ch-sech"><h2>${t}</h2>${x}</div>`;
     if(k==="skills")return head("Abilities &amp; skills",ed)+statsHTML(m);
-    if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+(K().resList(m).length?K().resBlock(m,s,false):"")+featuresHTML(m)
+    if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+(K().resList(m).length?K().resBlock(m,s,!!(o&&o.redit)):"")+featuresHTML(m)
       +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d)}</span><b class="ch-hit">${esc(a.h)}</b></div>`).join("")}</section>`:"")}
     if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
     if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);
@@ -105,12 +105,12 @@ const Sheet=(()=>{
       return `<div class="ch-tabs" role="tablist">${SECS.map(([k,n])=>`<button role="tab" class="${k===t?"on":""}" data-c="ctab" data-v="${k}">${n}</button>`).join("")}</div><div class="ch-body"><section class="ch-sec">${secHTML(m,s,t,o)}</section></div>`}
     return `${wide()?"":`<div class="ch-chips">${SECS.map(([k,n],i)=>`<button class="${i?"":"on"}" data-c="jump" data-v="${k}">${n}</button>`).join("")}</div>`}
       <div class="ch-body ch-page">${SECS.map(([k])=>`<section class="ch-sec" id="ch-${k}">${secHTML(m,s,k,o)}</section>`).join("")}</div>`}
-  function combat(m,s){
+  function combat(m,s,o){
     return `<div class="ch-body ch-fight"><div class="ch-col">${checkHTML(m,s)}${padHTML()}${deathHTML(s)}<div class="ch-lbl">Saving throws</div>${savesHTML(m)}
-      ${pref.group==="kind"?byKind(m,s):byAction(m,s)}</div><div class="ch-col">${partyHTML(m)}</div></div>`}
+      ${pref.group==="kind"?byKind(m,s,o):byAction(m,s,o)}</div><div class="ch-col">${partyHTML(m)}</div></div>`}
   function html(m,o,s){if(o.vitals)return `<div class="cb" data-cb="${m.id}"><div class="cb-head"><div><h2>${esc(m.name)}</h2></div><button class="btn ghost cb-switch" data-close aria-label="Close">✕</button></div><div class="cb-grid">${K().hpBlock(m,s)}${K().manaBlock(m,s)}</div></div>`;
     const md=mode();
-    return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md)}${md==="combat"?combat(m,s):explore(m,s,o)}
+    return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md)}${md==="combat"?combat(m,s,o):explore(m,s,o)}
       <div class="cb-foot ch-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
   function after(host){tops();chipSpy()}
 
