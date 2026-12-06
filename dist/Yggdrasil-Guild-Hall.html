@@ -906,6 +906,9 @@ button.ch-act{all:unset;display:flex;align-items:baseline;gap:8px;padding:6px 0;
 .cb-rn,.ch-mast{all:unset;cursor:pointer;font-weight:700;text-decoration:underline dotted #7a6a52;text-underline-offset:3px}.ch-mast{font-weight:inherit}
 .ch-fline{background:var(--panel2);border-left:3px solid var(--gold);padding:6px 10px;border-radius:6px;margin:6px 0 10px}.ch-fsrc{font-size:13px;margin-bottom:6px}
 .ch-seth{margin:14px 0 6px;font:700 13px Cinzel,serif;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}.ch-seg{display:flex;gap:0}.ch-seg .btn{flex:1}.ch-segd{margin:4px 0 0;font-size:14px}
+.ch-skx>summary{cursor:pointer;list-style:none}.ch-skx>summary h3::before{content:"▸ ";color:var(--gold)}.ch-skx[open]>summary h3::before{content:"▾ "}.ch-skx[open]{display:flex;flex-direction:column;gap:10px}
+.ch-skx .cb-box{padding:6px 0;border:0;background:none;box-shadow:none}
+body.mobile .ch-skills{column-gap:10px}body.mobile .ch-skills .ch-lead{min-width:3px;margin:0 2px 6px}body.mobile .ch-skills small{display:none}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1413,7 +1416,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 06 15:34";
+const BUILD="Dec 06 15:41";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9286,12 +9289,13 @@ const Sheet=(()=>{
       <div class="ch-body ch-page">${SECS.map(([k])=>`<section class="ch-sec" id="ch-${k}">${secHTML(m,s,k,o)}</section>`).join("")}</div>`}
   function combat(m,s,o){
     return `<div class="ch-body ch-fight"><div class="ch-col">${checkHTML(m,s)}${padHTML()}${deathHTML(s)}<div class="ch-lbl">Saving throws</div>${savesHTML(m)}
+      <details class="cb-box ch-skx" data-skx${o.skOpen?" open":""}><summary><h3>Abilities &amp; skills</h3></summary>${statsHTML(m).replace(/<div class="ch-saves[^]*?<\/div><\/div>/,"")}</details>
       ${pref.group==="kind"?byKind(m,s,o):byAction(m,s,o)}</div><div class="ch-col">${partyHTML(m)}</div></div>`}
   function html(m,o,s){if(o.vitals)return `<div class="cb" data-cb="${m.id}"><div class="cb-head"><div><h2>${esc(m.name)}</h2></div><button class="btn ghost cb-switch" data-close aria-label="Close">✕</button></div><div class="cb-grid">${K().hpBlock(m,s)}${K().manaBlock(m,s)}</div></div>`;
     const md=mode();
     return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md)}${md==="combat"?combat(m,s,o):explore(m,s,o)}
-      <div class="cb-foot ch-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
-  function after(host){tops();chipSpy()}
+      <div class="cb-foot ch-foot"><span>${md==="combat"?"":'<button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button>'}</span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
+  function after(host,h){tops();chipSpy();if(h&&!host._skx){host._skx=1;host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-skx]"))h.o.skOpen=e.target.open},true)}}
 
   /* ---------- actions ---------- */
   function act(m,a,v,b,h){

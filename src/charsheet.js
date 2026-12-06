@@ -128,12 +128,13 @@ const Sheet=(()=>{
       <div class="ch-body ch-page">${SECS.map(([k])=>`<section class="ch-sec" id="ch-${k}">${secHTML(m,s,k,o)}</section>`).join("")}</div>`}
   function combat(m,s,o){
     return `<div class="ch-body ch-fight"><div class="ch-col">${checkHTML(m,s)}${padHTML()}${deathHTML(s)}<div class="ch-lbl">Saving throws</div>${savesHTML(m)}
+      <details class="cb-box ch-skx" data-skx${o.skOpen?" open":""}><summary><h3>Abilities &amp; skills</h3></summary>${statsHTML(m).replace(/<div class="ch-saves[^]*?<\/div><\/div>/,"")}</details>
       ${pref.group==="kind"?byKind(m,s,o):byAction(m,s,o)}</div><div class="ch-col">${partyHTML(m)}</div></div>`}
   function html(m,o,s){if(o.vitals)return `<div class="cb" data-cb="${m.id}"><div class="cb-head"><div><h2>${esc(m.name)}</h2></div><button class="btn ghost cb-switch" data-close aria-label="Close">✕</button></div><div class="cb-grid">${K().hpBlock(m,s)}${K().manaBlock(m,s)}</div></div>`;
     const md=mode();
     return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md)}${md==="combat"?combat(m,s,o):explore(m,s,o)}
-      <div class="cb-foot ch-foot"><span><button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button></span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
-  function after(host){tops();chipSpy()}
+      <div class="cb-foot ch-foot"><span>${md==="combat"?"":'<button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button>'}</span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
+  function after(host,h){tops();chipSpy();if(h&&!host._skx){host._skx=1;host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-skx]"))h.o.skOpen=e.target.open},true)}}
 
   /* ---------- actions ---------- */
   function act(m,a,v,b,h){

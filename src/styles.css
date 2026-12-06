@@ -896,3 +896,6 @@ button.ch-act{all:unset;display:flex;align-items:baseline;gap:8px;padding:6px 0;
 .cb-rn,.ch-mast{all:unset;cursor:pointer;font-weight:700;text-decoration:underline dotted #7a6a52;text-underline-offset:3px}.ch-mast{font-weight:inherit}
 .ch-fline{background:var(--panel2);border-left:3px solid var(--gold);padding:6px 10px;border-radius:6px;margin:6px 0 10px}.ch-fsrc{font-size:13px;margin-bottom:6px}
 .ch-seth{margin:14px 0 6px;font:700 13px Cinzel,serif;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}.ch-seg{display:flex;gap:0}.ch-seg .btn{flex:1}.ch-segd{margin:4px 0 0;font-size:14px}
+.ch-skx>summary{cursor:pointer;list-style:none}.ch-skx>summary h3::before{content:"▸ ";color:var(--gold)}.ch-skx[open]>summary h3::before{content:"▾ "}.ch-skx[open]{display:flex;flex-direction:column;gap:10px}
+.ch-skx .cb-box{padding:6px 0;border:0;background:none;box-shadow:none}
+body.mobile .ch-skills{column-gap:10px}body.mobile .ch-skills .ch-lead{min-width:3px;margin:0 2px 6px}body.mobile .ch-skills small{display:none}
