@@ -361,7 +361,7 @@ const Combat=(()=>{
       <div class="cb-rules">${rulesHTML(sp.desc||"")}${sp.hi?`<div class="rb-sec"><div class="rb-h">${sp.src==="2014"?"At Higher Levels":"Using a Higher-Level Spell Slot"}</div>${rulesHTML(sp.hi,{nolead:1})}</div>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}
   function spellView(m,i){const e0=spells(m)[i],sp=spellOf(e0);if(!sp)return;const u=e0.use||{},mode=u.atwill?"atwill":u.n!=null?"uses":"mana";
     const w=modal(`${spellCard(sp)}
-      <details class="cb-how"${e0.use?" open":""}><summary><b>How ${esc(m.name)} casts it:</b> ${esc(e0.use?useLabel(m,e0.use):sp.lvl?"with mana":"at will (cantrip)")}</summary>
+      <details class="cb-how"><summary><b>How ${esc(m.name)} casts it:</b> ${esc(e0.use?useLabel(m,e0.use):sp.lvl?"with mana":"at will (cantrip)")}</summary>
         <p class="muted">For spells from a feat, species or class feature (Magic Initiate, Fey Touched, an Aarakocra's Gust of Wind…) that are cast for free a few times per rest.</p>
         <div class="cb-howrow"><select data-h="mode"><option value="mana"${mode==="mana"?" selected":""}>${sp.lvl?"Mana (normal)":"At will (cantrip)"}</option><option value="uses"${mode==="uses"?" selected":""}>Free, limited uses</option><option value="atwill"${mode==="atwill"?" selected":""}>Free, at will</option></select>
           <span data-h="usebox"${mode==="uses"?"":" hidden"}><select data-h="n">${[1,2,3,4,5,6].map(n=>`<option${u.n===n?" selected":""}>${n}</option>`).join("")}<option value="pb"${u.n==="pb"?" selected":""}>Proficiency bonus (${pbOf(m)})</option></select> per
