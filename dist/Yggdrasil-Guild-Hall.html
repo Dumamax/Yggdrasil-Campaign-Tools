@@ -922,6 +922,10 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .pv>.ch-host{max-width:1100px}
 .ch-edm .ch-skedit label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:8px;color:var(--ink);font-size:15px}.ch-edm .ch-skedit select{width:auto}
 
+/* DM: Character screen inside a pop-up (Combat.openSheet) */
+.qs-box.ch-modal{width:min(1100px,96vw);max-width:96vw}.ch-modal .ch-strip{top:0}.ch-modal .ch-chips{top:calc(var(--chStripH,0px) + 4px)}
+.ch-modal .ch.wide .ch-fight .ch-col:last-child{top:calc(var(--chStripH,0px) + 12px)}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1432,7 +1436,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 07 15:19";
+const BUILD="Dec 07 15:26";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -7239,7 +7243,7 @@ const PCs=(()=>{
     const ABIL=`<section><h3>Abilities</h3><table class="pc-tab"><tr><th></th><th>Score</th><th>Mod</th><th>Save</th></tr>${AB.map(a=>`<tr><td>${ABN[a]}</td><td>${score(m,a)}</td><td><b>${sg(mod(m,a))}</b></td><td class="${(p.saves||[]).includes(a)?"sv":""}">${sg(save(m,a))}</td></tr>`).join("")}</table>
           <h3>Passives</h3><div class="pc-pass">Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div></section>`,OTH=`<section><h3>Other</h3>${[["Movement",moves(m)&&p.speed],["Senses",p.senses],["Resistances",p.resist],["Languages",p.langs],["Tools",tl.join(", ")],["In the guild",[m.status,m.assign&&("operating "+Roster.assignName(m))].filter(Boolean).join(" · ")]].filter(x=>x[1]).map(([k,v])=>`<div class="row"><b>${k}:</b> ${esc(v)}</div>`).join("")||'<p class="muted">Nothing else recorded.</p>'}</section>`;
     /* with a full-body image, the narrow sections (abilities, other) sit under the picture to use that column */
-    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools">${isDM()?'<button class="btn small" data-combat>⚔ Combat sheet</button>':m.id===lsGet("ygh.myPc","")?'<button class="btn small" data-mine>★ My sheet</button>':""}${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button><button class="btn small" data-goto title="Open Guild → Members at this character">↗ Go to page</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
+    return `<div class="pc-big${p.body?" has-body":""}">${p.body?`<div class="pc-left"><img class="pc-bodyimg" src="${esc(p.body)}" alt="">${ABIL}${OTH}</div>`:""}<div><div class="pc-tools">${isDM()?'<button class="btn small" data-combat>⚔ Character sheet</button>':m.id===lsGet("ygh.myPc","")?'<button class="btn small" data-mine>★ My sheet</button>':""}${isDM()?'<button class="btn small" data-edit>✎ Edit stats</button><button class="btn small" data-goto title="Open Guild → Members at this character">↗ Go to page</button>':""}<button class="btn ghost" data-close aria-label="Close">✕</button></div>
       <div class="pc-big-head">${pic(m,"pc-bigpic")}<div><h2>${esc(m.name)}</h2><div class="pc-sub">Level ${m.level||"?"} ${esc(m.ancestry||"")}${m.player?` · played by ${esc(m.player)}`:""}</div>
         <div class="pc-chips big"><span><b>${p.ac||"—"}</b>AC</span><span><b>${p.hp||"—"}</b>Max HP</span><span><b>${sg(init(m))}</b>Initiative</span><span><b>${esc(walk(m))} ft</b>Speed</span><span><b>${sg(pb(m))}</b>Prof.</span>${sp?`<span><b>${sp.dc}</b>Spell DC</span><span><b>${sg(sp.atk)}</b>Spell atk</span>`:""}</div></div></div>
       <div class="pc-grid">
@@ -9160,7 +9164,8 @@ const Combat=(()=>{
       el.onclick=e=>{const b=e.target.closest("[data-who]");if(b){lsSet("ygh.myPc",b.dataset.who);App.render()}};return}
     el.onclick=null;const host=document.createElement("div");el.append(host);mount(host,m,{switch:true})}
   /* full sheet as a pop-up (DM, or from a party card) */
-  function openSheet(m){const w=modal("","pc-modal cb-sheetm");const host=w.el.querySelector(".qs-box");mount(host,m,{close:true});
+  /* DM: the same Character screen the player sees (modes, rules pop-ups, gear, notes…), in a pop-up */
+  function openSheet(m){const w=modal("","pc-modal cb-sheetm ch-modal");const host=w.el.querySelector(".qs-box");mount(host,m,{char:true,inv:true,close:true});
     host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
 
   /* ---------- DM: Party status (Home widget) ---------- */
@@ -9234,9 +9239,9 @@ const Sheet=(()=>{
     const host=document.createElement("div");host.className="ch-host";el.append(host);K().mount(host,m,{char:true,inv:true})}
 
   /* ---------- pieces ---------- */
-  function strip(m,s,md){const p=K().P(m),hp=K().maxOf(m,s),mm=K().manaMax(m),pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
+  function strip(m,s,md,o={}){const p=K().P(m),hp=K().maxOf(m,s),mm=K().manaMax(m),pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
     return `<div class="ch-strip">${wide()?PC().pic(m,"ch-pic"):""}<div class="ch-sm">
-      <div class="ch-r1"><b class="ch-name">${esc(m.name)}</b><button class="ch-mode ${md}" data-c="mode" title="Switch view">${md==="combat"?"⚔ Combat":"Exploring"}</button><span class="ch-ac"><b>${p.ac||"—"}</b> AC</span><button class="ch-gear" data-c="cset" aria-label="Settings">⚙</button></div>
+      <div class="ch-r1"><b class="ch-name">${esc(m.name)}</b><button class="ch-mode ${md}" data-c="mode" title="Switch view">${md==="combat"?"⚔ Combat":"Exploring"}</button><span class="ch-ac"><b>${p.ac||"—"}</b> AC</span><button class="ch-gear" data-c="cset" aria-label="Settings">⚙</button>${o.close?'<button class="ch-gear" data-close aria-label="Close">✕</button>':""}</div>
       <button class="ch-bars" data-c="vitals" title="HP and mana">
         <span class="cb-pline"><span class="cb-pl">HP</span><span class="cb-bar hp"><i style="width:${pct(s.hp,hp)}%"></i></span><b>${s.hp}/${hp||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}${s.mxa?`<span class="cb-mxa">max ${sg(s.mxa)}</span>`:""}</span>
         ${mm?`<span class="cb-pline"><span class="cb-pl">MP</span><span class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></span><b>${s.mp}/${mm}</b></span>`:""}</button>
@@ -9305,7 +9310,7 @@ const Sheet=(()=>{
       +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(attRow).join("")}</section>`:"")}
     if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
     if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);
-    if(k==="notes")return head("Notes",'<span class="muted">only you and the DM can see these</span>')+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>`;
+    if(k==="notes")return head("Notes",(isDM()?'<span class="muted">private: only this player and you</span>':'<span class="muted">only you and the DM can see these</span>'))+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>`;
     return ""}
   function explore(m,s,o){const tabs=pref.nav==="tabs";
     if(tabs){const t=SECS.some(x=>x[0]===pref.tab)?pref.tab:"skills";
@@ -9318,7 +9323,7 @@ const Sheet=(()=>{
       ${pref.group==="kind"?byKind(m,s,o):byAction(m,s,o)}</div><div class="ch-col">${partyHTML(m)}</div></div>`}
   function html(m,o,s){if(o.vitals)return `<div class="cb" data-cb="${m.id}"><div class="cb-head"><div><h2>${esc(m.name)}</h2></div><button class="btn ghost cb-switch" data-close aria-label="Close">✕</button></div><div class="cb-grid">${K().hpBlock(m,s)}${K().manaBlock(m,s)}</div></div>`;
     const md=mode();
-    return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md)}${md==="combat"?combat(m,s,o):explore(m,s,o)}
+    return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md,o)}${md==="combat"?combat(m,s,o):explore(m,s,o)}
       <div class="cb-foot ch-foot"><span>${md==="combat"?"":'<button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button>'}</span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
   function after(host,h){tops();chipSpy();if(h&&!host._skx){host._skx=1;host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-skx]"))h.o.skOpen=e.target.open},true)}}
 
@@ -9326,7 +9331,8 @@ const Sheet=(()=>{
   function act(m,a,v,b,h){
     if(a==="mode"){shown=mode()==="combat"?"explore":"combat";K().refresh();window.scrollTo(0,0);return true}
     if(a==="vitals"){const w=modal("","pc-modal cb-sheetm");const host=w.el.querySelector(".qs-box");K().mount(host,m,{char:true,vitals:true});host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});return true}
-    if(a==="jump"){const sec=document.getElementById("ch-"+v),row=document.querySelector(".ch-chips");spyOff=Date.now()+1200;row?.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===v));if(sec){const off=(row?row.getBoundingClientRect().bottom:0)+6;window.scrollTo({top:window.scrollY+sec.getBoundingClientRect().top-off,behavior:"smooth"})}return true}
+    if(a==="jump"){const root=h.el,sec=root.querySelector("#ch-"+v),row=root.querySelector(".ch-chips"),box=root.closest(".qs-box");spyOff=Date.now()+1200;row?.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+      if(sec){const off=(row?row.getBoundingClientRect().bottom:0)+6,d=sec.getBoundingClientRect().top-off;if(box)box.scrollBy({top:d,behavior:"smooth"});else window.scrollTo({top:window.scrollY+d,behavior:"smooth"})}return true}
     if(a==="ctab"){pref.tab=v;savePref();K().refresh();return true}
     if(a==="cset"){settings(m);return true}
     if(a==="cedit"){editor(m);return true}
@@ -9336,7 +9342,7 @@ const Sheet=(()=>{
   function change(){return false}
   function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]]};
     const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
-    const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit my character</button><button class="btn" data-k="switch">Switch character</button></div>
+    const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
       <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}
       <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
     const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
@@ -9373,7 +9379,7 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);who()}},1500)}
-  return {html,after,act,input,change,tab,who,start,onInit,tops,mode:()=>mode()}})();
+  return {html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
 
 /* ===== LINKS: names in quests, notices and cards become tappable (NPCs, party members, worlds, places, maps, monsters) =====
    Works on rendered text, so every view gets it without changes: a MutationObserver walks new text inside SCOPE and wraps

@@ -911,3 +911,7 @@ body.mobile .ch-mode,body.mobile .ch-addc{min-height:32px}body.mobile .ch-tags .
 body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow input{min-width:0}
 .pv>.ch-host{max-width:1100px}
 .ch-edm .ch-skedit label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:8px;color:var(--ink);font-size:15px}.ch-edm .ch-skedit select{width:auto}
+
+/* DM: Character screen inside a pop-up (Combat.openSheet) */
+.qs-box.ch-modal{width:min(1100px,96vw);max-width:96vw}.ch-modal .ch-strip{top:0}.ch-modal .ch-chips{top:calc(var(--chStripH,0px) + 4px)}
+.ch-modal .ch.wide .ch-fight .ch-col:last-child{top:calc(var(--chStripH,0px) + 12px)}

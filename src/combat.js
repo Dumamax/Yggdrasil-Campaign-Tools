@@ -429,7 +429,8 @@ const Combat=(()=>{
       el.onclick=e=>{const b=e.target.closest("[data-who]");if(b){lsSet("ygh.myPc",b.dataset.who);App.render()}};return}
     el.onclick=null;const host=document.createElement("div");el.append(host);mount(host,m,{switch:true})}
   /* full sheet as a pop-up (DM, or from a party card) */
-  function openSheet(m){const w=modal("","pc-modal cb-sheetm");const host=w.el.querySelector(".qs-box");mount(host,m,{close:true});
+  /* DM: the same Character screen the player sees (modes, rules pop-ups, gear, notes…), in a pop-up */
+  function openSheet(m){const w=modal("","pc-modal cb-sheetm ch-modal");const host=w.el.querySelector(".qs-box");mount(host,m,{char:true,inv:true,close:true});
     host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
 
   /* ---------- DM: Party status (Home widget) ---------- */
