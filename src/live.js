@@ -42,7 +42,7 @@ const Live=(()=>{
       D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
-      D.onValue(R("init"),s=>{ini=s.val();strip();try{Sheet.onInit()}catch(e){console.warn(e)}});
+      D.onValue(R("init"),s=>{ini=s.val();strip();try{Sheet.onInit()}catch(e){console.warn(e)}try{Combat.refresh()}catch(e){}});
       subs.forEach(([p,cb])=>D.onValue(R(p),s=>cb(s.val())));
       /* phones put the connection to sleep with the screen and can take minutes to notice: reconnect (and re-read everything) on wake */
       let hid=0;const kick=()=>{try{D.goOffline(db);D.goOnline(db)}catch(e){}};
@@ -83,7 +83,7 @@ const Live=(()=>{
   function dots(){NEW.delete(UI.tab);$$("#mainNav button").forEach(b=>b.classList.toggle("newdot",NEW.has(b.dataset.tab)))}
 
   /* initiative strip: the DM's first Home initiative tracker, mirrored to players while a fight is running (names and order only) */
-  function initSync(st){if(!ready())return;const v=st&&st.started&&st.rows.length?{round:st.round,turn:st.turn,rows:st.rows.map(r=>String(r.n||"?"))}:null;
+  function initSync(st){if(!ready())return;const v=st&&st.started&&st.rows.length?{round:st.round,turn:st.turn,sid:st.sid||0,rows:st.rows.map(r=>String(r.n||"?"))}:null;
     const k=JSON.stringify(v);if(k===lastIni)return;lastIni=k;F.D.set(R("init"),v&&Object.assign(v,{at:Date.now()})).catch(()=>{lastIni=""})}
   /* players' turn-order bar: compact "now / next" line, tap to open the full order. Party = names matching an active PC
      (green), everyone else = foes (red); the player's own character is marked, and their turn gets a banner + buzz. */
@@ -120,7 +120,7 @@ const Live=(()=>{
   const label=()=>db&&up?" · ● Live":"";
 
   const initOn=()=>!!(ini&&ini.rows&&Date.now()-(ini.at||0)<12*3600e3);
-  return {initOn,start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip();try{Sheet.onInit()}catch(e){}}}}})(); // _sim: feed fake events when testing
+  return {initOn,initInfo:()=>initOn()?ini:null,start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip();try{Combat.refresh()}catch(e){}try{Sheet.onInit()}catch(e){}}}}})(); // _sim: feed fake events when testing
 
 /* ===== ATTN: don't yank a busy player's screen =====
    Busy = touched/scrolled/typed in the last 5 s, a text box focused, or a pop-up open. Idle players get the change right away;

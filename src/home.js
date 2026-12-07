@@ -232,7 +232,7 @@ const Home=(()=>{
     if(a==="treset"){timers[it.id]={left:(+it.text||5)*60e3,end:0};return render()}
     if(a==="iparty"){const st=it.state,cur=st.rows[st.turn]?.n,have=new Set(st.rows.map(r=>r.n));const add=PCs.list().filter(m=>!have.has(m.name));add.forEach(m=>st.rows.push({n:m.name,i:null}));isort(st,cur);commit();render();
       toast(`${add.length} added. Type each roll in the ? boxes`);setTimeout(()=>$(`.tile[data-id="${it.id}"] .init-in.need`)?.focus(),60);return}
-    if(a==="istart"){const st=it.state;if(!st.rows.length)return;const miss=st.rows.filter(r=>r.i==null).length;if(miss&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent=`${miss} without a roll. Start anyway?`;return}st.started=true;st.turn=0;st.round=1;commit();Usage.event("init:start");return render()}
+    if(a==="istart"){const st=it.state;if(!st.rows.length)return;const miss=st.rows.filter(r=>r.i==null).length;if(miss&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent=`${miss} without a roll. Start anyway?`;return}st.started=true;st.sid=Date.now();st.turn=0;st.round=1;commit();Usage.event("init:start");return render()}
     if(a==="iend"){it.state.started=false;it.state.turn=0;it.state.round=1;commit();return render()}
     if(a==="inext"){const st=it.state;if(!st.rows.length||!st.started)return;st.turn++;if(st.turn>=st.rows.length){st.turn=0;st.round++}commit();return render()}
     if(a==="iclear"){it.state={rows:[],turn:0,round:1,started:false};commit();return render()}

@@ -917,6 +917,7 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .ch-modal .ch.wide .ch-fight .ch-col:last-child{top:calc(var(--chStripH,0px) + 12px)}
 
 /* one window per character: read-only view of other players' characters */
+.ch.ro [data-c=mmspend],.ch.ro .ch-aedit{display:none!important}
 .ch.ro [data-c]:not([data-c=attinfo]):not([data-c=stdact]):not([data-c=featinfo]):not([data-c=condinfo]):not([data-c=spell]):not([data-c=jump]):not([data-c=ctab]):not([data-c=mode]):not([data-c=art]),.ch.ro input,.ch.ro select,.ch.ro textarea{pointer-events:none}
 .ch.ro .ch-pad,.ch.ro .ch-addc,.ch.ro .cb-additem,.ch.ro [data-c=cedit],.ch.ro .ch-foot>span:first-child,.ch.ro .cb-x,.ch.ro .cb-sug,.ch.ro .cb-sugx,.ch.ro [data-c=addres],.ch.ro [data-c=editres],.ch.ro [data-c=addsp],.ch.ro [data-c=editsp],.ch.ro [data-c=prepsp],.ch.ro .cb-cast,.ch.ro [data-c=cast],.ch.ro [data-c=endconc]{display:none!important}
 .ch-artb{all:unset;cursor:zoom-in;flex:none;display:block;border-radius:12px}
@@ -963,3 +964,12 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .cb-rules .rb-ul{margin:.2em 0 .8em;padding-left:1.3em}.cb-rules .rb-ul li{margin:.2em 0}.cb-rules .rb-ul li::marker{color:var(--gold)}
 .cb-rules .rb-dice{font-weight:700;color:var(--ink);white-space:nowrap}
 .cb-rules b{color:var(--ink)}
+
+.ch-spend{margin-left:auto;flex:none;font:600 12px/1 inherit;padding:5px 9px;border-radius:999px;border:1px solid rgba(122,156,198,.6);background:rgba(122,156,198,.12);color:#cfe0f5;cursor:pointer}.ch-spend:hover{background:rgba(122,156,198,.25)}
+.ch-spl{color:#cfe0f5;white-space:nowrap}
+
+.ch-rx{display:flex;align-items:center;gap:10px;margin:2px 0 6px;flex-wrap:wrap}
+.ch-rxb{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(127,168,106,.6);background:rgba(127,168,106,.14);color:#d9ecd0;font:600 14px/1 inherit;cursor:pointer}
+.ch-rxb i{width:12px;height:12px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 2px rgba(127,168,106,.3)}
+.ch-rx.used .ch-rxb{border-color:#5a4b38;background:transparent;color:var(--mute)}.ch-rx.used .ch-rxb i{background:transparent;border:2px solid #6a5a44;box-shadow:none;width:8px;height:8px}
+.ch-rx.used~*{opacity:.5}

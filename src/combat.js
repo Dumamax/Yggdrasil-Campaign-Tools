@@ -45,7 +45,7 @@ const Combat=(()=>{
   /* ---------- state ---------- */
   const conBonus=m=>{const s=P(m).stats?.con,mod=Math.floor(((s==null||s===""?10:+s)-10)/2);return mod+((P(m).saves||[]).includes("con")?2+Math.floor(((+m.level||1)-1)/4):0)};
   function st(m){const a=live[m.id],b=local[m.id],s=(a&&(!b||Live.up()&&!denied||a.at>=b.at))?a:b||{};const mxa=+s.mxa||0,mx=Math.max(0,(+P(m).hp||0)+mxa);
-    return {hp:s.hp??mx,tmp:s.tmp||0,mxa,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},rused:s.rused&&typeof s.rused==="object"?s.rused:{},chk:s.chk||null,at:s.at||0}}
+    return {hp:s.hp??mx,tmp:s.tmp||0,mxa,mp:s.mp??manaMax(m),conc:s.conc||null,cond:arr(s.cond),ds:s.ds?arr(s.ds):[0,0],big:arr(s.big),used:s.used&&typeof s.used==="object"?s.used:{},rused:s.rused&&typeof s.rused==="object"?s.rused:{},chk:s.chk||null,rx:s.rx||null,at:s.at||0}}
   /* maximum HP right now (sheet max + any temporary change) */
   const maxOf=(m,s)=>Math.max(0,(+P(m).hp||0)+((s||st(m)).mxa||0));
   function save(m,patch){const s=Object.assign(st(m),patch,{at:Date.now()});local[m.id]=s;lsSet("ygh.combat",local);
@@ -60,7 +60,13 @@ const Combat=(()=>{
   const notesOf=m=>String(newest(m,"notes")?.notes||"");
   const hideOf=m=>arr(newest(m,"hide")?.hide).map(x=>String(x).toLowerCase()); /* resource suggestions the player waved off */
   /* combat-screen choices: move = [{n,g}] (a feature put in action/bonus/reaction/hide), add = [{id,n,g,d}] (own entries) */
-  const actsOf=m=>{const a=newest(m,"acts")?.acts||{};return {move:arr(a.move),add:arr(a.add)}};
+  const actsOf=m=>{const a=newest(m,"acts")?.acts||{};return {move:arr(a.move),add:arr(a.add),ed:a.ed==="2014"?"2014":"2024"}};
+  /* rules edition for this character (default 2024); swapEd moves SRD spells to the other edition's version where one exists */
+  const edOf=m=>actsOf(m).ed;
+  async function swapEd(m,ed){await load();const pre=ed==="2014"?"s14:":"s24:";let n=0;
+    const L=spells(m).map(e=>{if(!/^s(14|24):/.test(e.id)||e.id.startsWith(pre))return e;const sp=spellOf(e);const alt=sp&&SP.find(x=>x.id.startsWith(pre)&&x.name.toLowerCase()===sp.name.toLowerCase());if(!alt)return e;n++;return Object.assign({},e,{id:alt.id})});
+    if(n)setSpells(m,L);return n}
+  const spellEd=m=>{const L=spells(m).filter(e=>/^s(14|24):/.test(e.id));return {s14:L.filter(e=>e.id.startsWith("s14:")).length,s24:L.filter(e=>e.id.startsWith("s24:")).length}};
   /* a player's own sheet edits ride along as edit = {at, level, pc:{…}, skills:[…]}: the newest one wins (by edit.at) */
   const editOf=m=>[liveSp[m.id],localSp[m.id]].map(x=>x&&x.edit).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
   function setSheet(m,patch){const at=Date.now(),v={ver:2,list:patch.list||spells(m),res:patch.res||resList(m),inv:patch.inv||invList(m),coins:patch.coins||coinsOf(m),notes:patch.notes!=null?patch.notes:notesOf(m),hide:patch.hide||hideOf(m),acts:patch.acts||actsOf(m),at};
@@ -125,10 +131,10 @@ const Combat=(()=>{
     if(sp.conc){if(s.conc&&s.conc!==sp.name)toast(`Concentration on ${s.conc} ends`);p.conc=sp.name;p.chk=null}
     save(m,p);toast(`${sp.name}${lvl>0?` (level ${lvl}): −${c} mana`:""}`)}
   async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions, death saves and any change to maximum HP?`,["Long rest","Cancel"]))return;
-    save(m,{hp:+P(m).hp||0,tmp:0,mxa:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{}});toast("Rested")}
+    save(m,{hp:+P(m).hp||0,tmp:0,mxa:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{},rx:null});toast("Rested")}
   function shortRest(m){const s=st(m),L=spells(m),u={},R=resList(m),ru={};Object.entries(s.used).forEach(([k,v])=>{const e=L.find(x=>x.id===k);if(!e||!e.use||e.use.rest!=="short")u[k]=v});
     Object.entries(s.rused).forEach(([k,v])=>{const r=R.find(x=>x.id===k);if(!r)return;if(r.rest==="short")return;const back=+r.sr||0;if(v-back>0)ru[k]=v-back});
-    save(m,{used:u,rused:ru});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
+    save(m,{used:u,rused:ru,rx:null});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
 
   /* ---------- views ---------- */
   const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
@@ -386,7 +392,7 @@ const Combat=(()=>{
     const pref=edPref(m),out=[],seen=new Set();
     SP.forEach(s=>{const k=s.name.toLowerCase();if(have.has(k)||seen.has(k)||k.length<4)return;
       if(new RegExp(`[^\\p{L}]${s.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?![\\p{L}])${/\s/.test(s.name)?"":"(?! [a-z])"}`,"u").test(txt)){seen.add(k);out.push(SP.find(x=>x.name===s.name&&x.src===pref)||s)}});return out}
-  const edPref=m=>{const L=spells(m);return L.filter(e=>e.id.startsWith("s14:")).length>L.filter(e=>e.id.startsWith("s24:")).length?"2014":"2024"};
+  const edPref=m=>edOf(m);
   /* "Fire Bolt, Shield\n1st level: Magic Missile (prepared)…" → SRD matches (edition preferred) + names it couldn't find */
   function parseList(m,txt,ed){const have=new Set(spells(m).map(e=>e.id)),out=[],miss=[],seen=new Set();
     String(txt||"").split(/[\n,;•·]+/).map(x=>x.replace(/^\s*[-*•\d.)]+\s*/,"").replace(/^[^:]{0,24}(level|cantrips?|spells?)[^:]{0,12}:\s*/i,"").replace(/\(.*?\)|\[.*?\]/g,"").replace(/\s+/g," ").trim())
@@ -452,6 +458,6 @@ const Combat=(()=>{
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
   /* internals for the player character screen (charsheet.js) */
-  const K={actsOf,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
+  const K={actsOf,edOf,swapEd,spellEd,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
   return {K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
 })();

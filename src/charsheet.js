@@ -106,7 +106,7 @@ const Sheet=(()=>{
   function padHTML(){return `<div class="cb-pad ch-pad"><input type="number" inputmode="numeric" min="0" data-c="amt" placeholder="Amt" aria-label="Amount"><button class="btn cb-dmg" data-c="dmg">Damage</button><button class="btn cb-heal" data-c="heal">Heal</button><button class="btn" data-c="tmp" title="Temporary hit points">Temp</button><button class="btn" data-c="maxadj" title="Change maximum HP for a while">Max ±</button></div>`}
   /* everything the character can do: attacks (Action), ready spells by casting time, features that mention a bonus action/reaction */
   const kindOf=t=>{t=String(t||"").toLowerCase();return /bonus/.test(t)?"bonus":/reaction/.test(t)?"reaction":/action/.test(t)?"action":"long"};
-  function doables(m,s){const k=K(),att=PC().attacks(m),attN=new Set(att.map(a=>a.n.toLowerCase())),G={action:[],bonus:[],reaction:[],long:[]};
+  function doables(m,s){const k=K(),att=PC().attacks(m),attN=new Set(att.map(a=>a.n.toLowerCase())),G={action:[],bonus:[],reaction:[],free:[],long:[]};
     att.forEach(a=>G.action.push(attRow(a)));
     k.spells(m).forEach((e,i)=>{if(!k.ready(m,e))return;const sp=k.spellOf(e);if(!sp){G.action.push(k.spellRow(m,e,i,s));return}
       if(sp.lvl===0&&attN.has(sp.name.toLowerCase()))return; /* the attack line already covers this cantrip */
@@ -114,28 +114,38 @@ const Sheet=(()=>{
     actItems(m).forEach(x=>{if(G[x.g])G[x.g].push(featRow(x))});
     return G}
   /* which turn slot a feature uses: the sheet's own words first, then the free rules text (works for any SRD class or species) */
-  function slotOf(t,rules){t=String(t||"");const hits=[["bonus",/\bbonus action\b/i],["reaction",rules?/\b(as a|use your|take a|your|a) reaction\b/i:/\breaction\b/i],["action",rules?/\b(magic action|as an action|take an action|use an action|utilize action)\b/i:/^$/]]
-      .map(([g,re])=>[g,t.search(re)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]);return hits.length?hits[0][0]:null}
+  const FREE_RE=/\b(no action required|free action|no action|take one additional action|when you cast a spell,? you can spend|once (?:per|on each of your) turns?,? when you hit|sneak attack)\b/i;
+  function slotOf(t,rules){t=String(t||"");if(/^\s*metamagic\b/i.test(t))return "free";const hits=[["bonus",/\bbonus action\b/i],["reaction",rules?/\b(as a|use your|take a|your|a) reaction\b/i:/\breaction\b/i],["action",rules?/\b(magic action|as an action|take an action|use an action|utilize action)\b/i:/^$/]]
+      .map(([g,re])=>[g,t.search(re)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]);return hits.length?hits[0][0]:FREE_RE.test(t)?"free":null}
   let ftAsked=false;
   /* every feature or resource that belongs in a turn slot: {n,d,g,own?,id?,auto} after the player's own moves and additions */
   function actItems(m){const k=K(),A=k.actsOf(m),seen=new Set(),out=[];
     if(!FT&&!ftAsked){ftAsked=true;loadFT().then(()=>k.refresh()).catch(()=>{})}
-    const cands=[];PC().lines(k.P(m).features).forEach(l=>{const [n,d]=splitF(l);cands.push({n,d})});
+    const cands=[],ed=k.edOf(m),txt=String(k.P(m).features||"");
+    PC().lines(k.P(m).features).flatMap(l=>l.split(/;\s+/)).forEach(l=>{const [n,d]=splitF(l);if(/^metamagic\b/i.test(l))return;cands.push({n,d})});
+    MMN.forEach(o=>{const r=new RegExp(o.replace(" ","\\s+")+"\\s*(?:\\((\\d+)\\))?","i"),h=txt.match(r);if(!h)return;
+      const c=h[1]?+h[1]:ed==="2014"&&MM14C[o]?MM14C[o]:MM24[o][0];cands.push({n:o,d:`Metamagic · ${typeof c==="number"?`${c} sorcery point${c>1?"s":""}`:c}`,cost:typeof c==="number"?c:null,mm:1})});
     k.resList(m).forEach(r=>cands.push({n:r.name,d:""}));
     const mv=new Map(A.move.map(x=>[norm(x.n),x.g]));
     cands.forEach(c=>{const key=norm(c.n);if(!key||seen.has(key))return;seen.add(key);
       let auto=slotOf(c.n+" "+c.d,false);if(!auto&&FT){const r=rulesFor(m,c.n);if(r)auto=slotOf(r.d,true)}
-      const g=mv.has(key)?mv.get(key):auto;out.push({n:c.n,d:c.d,g:g||"none",auto:auto||"none"})});
+      if(c.mm)auto="free";const g=mv.has(key)?mv.get(key):auto;out.push({n:c.n,d:c.d,g:g||"none",auto:auto||"none",cost:c.cost,mm:c.mm})});
     A.add.forEach(x=>out.push({n:x.n,d:x.d||"",g:x.g,own:true,id:x.id}));
     return out}
-  const featRow=x=>`<button class="ch-act ch-feat" data-c="featinfo" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><span class="muted">${esc(x.d)}</span></button>`;
-  const SLOTS=[["action","Action"],["bonus","Bonus action"],["reaction","Reaction"],["none","Not listed"]];
+  const featRow=x=>`<div class="ch-act ch-feat ch-tap" data-c="featinfo" data-n="${esc(x.n)}" role="button" tabindex="0"><b>${esc(x.n)}</b><span class="muted">${esc(x.d)}</span>${x.mm&&x.cost?`<button class="ch-spend" data-c="mmspend" data-v="${x.cost}" title="Spend ${x.cost} sorcery point${x.cost>1?"s":""}">−${x.cost} SP</button>`:""}</div>`;
+  const SLOTS=[["action","Action"],["bonus","Bonus action"],["reaction","Reaction"],["free","Free (no action)"],["none","Not listed"]];
+  const SLOTT={action:"Actions",bonus:"Bonus actions",reaction:"Reactions",free:"Free (no action)"};
+  /* one reaction per round: rx = {r: round, sid: tracker start} while the DM's initiative runs (comes back next round), {m:1} outside it (tap to reset) */
+  function rxUsed(s){const x=s.rx,I=Live.initInfo&&Live.initInfo();if(!x)return false;if(I)return x.sid===(I.sid||0)&&x.r===I.round;return !!x.m}
+  function rxHTML(m,s,ro){const u=rxUsed(s),I=Live.initInfo&&Live.initInfo();
+    return `<div class="ch-rx${u?" used":""}"><button class="ch-rxb" data-c="rx"${ro?" disabled":""} title="${u?"Mark your reaction as available again":"Mark your reaction as used"}"><i></i>${u?"Reaction used":"Reaction available"}</button><span class="muted">${u?(I?`back at the start of round ${I.round+1}`:"tap to get it back"):"one per round"}</span></div>`}
+  const spRes=m=>K().resList(m).find(r=>/sorcery/i.test(r.name));
   /* ✎ on an Action / Bonus action / Reaction box: move features between boxes, add what the sheet missed */
   function actEdit(m,g){const k=K(),w=modal("","cb-modal ch-actm"),box=w.el.querySelector(".qs-box");
     const save=A=>{k.setSheet(m,{acts:A});draw()};
     const draw=()=>{const L=actItems(m),here=L.filter(x=>x.g===g),rest=L.filter(x=>x.g!==g&&!x.own),title=SLOTS.find(s=>s[0]===g)[1];
       const sel=x=>`<select data-mv="${esc(x.own?"#"+x.id:x.n)}">${SLOTS.map(([v,l])=>`<option value="${v}"${x.g===v?" selected":""}>${l}</option>`).join("")}</select>`;
-      box.innerHTML=`<h2>${esc(title)}s · ${esc(m.name)}</h2><p class="muted">Spells and attacks go where their casting time says. Move features here, or add anything the sheet missed.</p>
+      box.innerHTML=`<h2>${esc(SLOTT[g]||title)} · ${esc(m.name)}</h2><p class="muted">Spells and attacks go where their casting time says. Move features here, or add anything the sheet missed.</p>
         ${here.length?`<div class="ch-ael">${here.map(x=>`<div class="ch-aer"><b>${esc(x.n)}</b>${x.own?` <span class="muted">${esc(x.d)}</span>`:""}<span class="ch-aec">${sel(x)}${x.own?`<button class="btn ghost" data-del="${esc(x.id)}" aria-label="Remove">✕</button>`:""}</span></div>`).join("")}</div>`:`<p class="muted">Nothing here from the sheet yet.</p>`}
         ${rest.length?`<h3>Add from the sheet</h3><div class="ch-aer"><select data-pick><option value="">Choose a feature or resource…</option>${rest.map(x=>`<option value="${esc(x.n)}">${esc(x.n)}${x.g!=="none"?` (now: ${SLOTS.find(s=>s[0]===x.g)[1]})`:""}</option>`).join("")}</select><button class="btn" data-addpick>＋ Add</button></div>`:""}
         <h3>Add your own</h3><div class="ch-aer"><input data-an placeholder="Name (e.g. Enter a rage)"><input data-ad placeholder="Short note (optional)"><button class="btn" data-addown>＋ Add</button></div>
@@ -151,10 +161,11 @@ const Sheet=(()=>{
       if(t.closest("[data-addown]")){const n=box.querySelector("[data-an]").value.trim();if(!n)return;const a=A();a.add.push({id:uid(),n,g,d:box.querySelector("[data-ad]").value.trim()});save(a)}});
     draw()}
   const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(a.d).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span><b class="ch-hit">${esc(a.h)}</b></div>`;
-  function byAction(m,s,o){const G=doables(m,s),ed=g=>o&&o.ro?"":`<button class="ch-aedit" data-c="actedit" data-v="${g}" title="Add or move things in this box">✎</button>`,box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}${ed({Action:"action","Bonus action":"bonus",Reaction:"reaction"}[t])}</h3>${body}${extra}</section>`;
+  function byAction(m,s,o){const G=doables(m,s),sp=spRes(m),spL=sp?K().resMax(m,sp)-(+s.rused[sp.id]||0):null,ed=g=>o&&o.ro?"":`<button class="ch-aedit" data-c="actedit" data-v="${g}" title="Add or move things in this box">✎</button>`,box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}${ed({Action:"action","Bonus action":"bonus",Reaction:"reaction","Free · no action":"free"}[t])}</h3>${body}${extra}</section>`;
     return box("Action",G.action.join("")||'<p class="muted">Nothing listed yet.</p>',`<p class="ch-std">${ACTIONS24}</p>`)
       +box("Bonus action",G.bonus.join("")||'<p class="muted">Nothing that takes a bonus action.</p>')
-      +box("Reaction",G.reaction.join("")+`<button class="ch-act ch-feat" data-c="stdact" data-n="Opportunity attack"><b>Opportunity attack</b><span class="muted">a melee attack when a creature you can see leaves your reach</span></button>`)
+      +box("Reaction",rxHTML(m,s,o&&o.ro)+G.reaction.join("")+`<button class="ch-act ch-feat" data-c="stdact" data-n="Opportunity attack"><b>Opportunity attack</b><span class="muted">a melee attack when a creature you can see leaves your reach</span></button>`)
+      +box("Free · no action",`<p class="ch-std">Part of something else you do: spending a resource as you cast or hit, an extra action…${sp?` <b class="ch-spl">${esc(sp.name)}: ${spL} left</b>`:""}</p>`+(G.free.join("")||'<p class="muted">Nothing yet. Use ✎ to add things like Metamagic or Sneak Attack.</p>'))
       +(K().resList(m).length?K().resBlock(m,s,!!(o&&o.redit)):"")
       +(G.long.length?`<details class="cb-box ch-grp"><summary><h3>Longer casts</h3> <span class="muted">${G.long.length} (a minute or more)</span></summary>${G.long.join("")}</details>`:"")}
   function byKind(m,s,o){const att=PC().attacks(m);
@@ -172,16 +183,31 @@ const Sheet=(()=>{
       if(!t)for(const u of ["../data/srd-features.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-features.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){t=await r.text();break}}catch(e){}}
       if(!t)throw new Error("Couldn't load the rules text (offline?)");try{IDB.set("feats:1",t)}catch(e){}const d=JSON.parse(t);FLIC=d.license;FT=d.features;return FT})().catch(e=>{ftLoad=null;throw e});return ftLoad}
   const norm=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
-  function rulesFor(m,name){if(!FT)return null;const k=norm(name),who=String(m.ancestry||"").toLowerCase(),old=K().spells(m).filter(e=>/^s14:/.test(e.id)).length>K().spells(m).filter(e=>/^s24:/.test(e.id)).length;
-    const L=FT.filter(x=>norm(x.n)===k);if(!L.length)return null;
-    return L.map(x=>({x,sc:(x.of&&x.of.split(", ").some(o=>who.includes(o.toLowerCase()))?4:0)+(x.sub&&who.includes(x.sub.toLowerCase())?2:0)+((x.src==="2014")===old?1:0)})).sort((a,b)=>b.sc-a.sc)[0].x}
+  /* 2024 Metamagic options (the free 2024 data has the Metamagic feature but not its options): summarised in our own words */
+  const MM24={"Careful Spell":[1,"When you cast a spell that forces a saving throw, choose up to your Charisma modifier (minimum one) of the creatures it affects. They automatically succeed on the save, and take no damage if they would normally take half damage on a success."],
+    "Distant Spell":[1,"A spell with a range of 5 feet or more has its range doubled. A spell with a range of Touch gets a range of 30 feet instead."],
+    "Empowered Spell":[1,"When you roll damage for a spell, reroll up to your Charisma modifier (minimum one) of the damage dice and use the new rolls. You can use this even if you've already used a different Metamagic option on the spell."],
+    "Extended Spell":[1,"A spell with a duration of 1 minute or longer lasts twice as long, up to 24 hours. If it needs Concentration, you have Advantage on saving throws to keep it."],
+    "Heightened Spell":[2,"When you cast a spell that forces a saving throw, one target of your choice has Disadvantage on saves against it."],
+    "Quickened Spell":[2,"A spell with a casting time of an action is cast as a Bonus Action instead. You can't do this if you've already cast a level 1+ spell this turn, and you can't cast another level 1+ spell this turn after it."],
+    "Seeking Spell":[1,"If you make an attack roll for a spell and miss, reroll it and use the new roll. You can use this even if you've already used a different Metamagic option on the spell."],
+    "Subtle Spell":[1,"Cast the spell without Verbal, Somatic or Material components (Material components that are used up or have a cost are still needed)."],
+    "Transmuted Spell":[1,"Change the spell's damage type to Acid, Cold, Fire, Lightning, Poison or Thunder (from one of those types)."],
+    "Twinned Spell":[1,"When you cast a spell that can target one more creature if cast with a higher-level slot (like Charm Person), its effective level goes up by 1."]};
+  const MM14C={"Heightened Spell":3,"Twinned Spell":"spell level"};
+  const MMN=Object.keys(MM24);
+  function rulesFor(m,name){const want=K().edOf(m),k=norm(name).replace(/^metamagic:\s*/,"");
+    const mm=MMN.find(x=>norm(x)===k);if(mm&&want==="2024")return {k:"class",of:"Sorcerer",n:mm,src:"2024",own:true,d:MM24[mm][1]+"\n\nCost: "+MM24[mm][0]+" Sorcery Point"+(MM24[mm][0]>1?"s":"")+". You can use only one Metamagic option on a spell when you cast it, unless an option says otherwise."};
+    if(!FT)return null;const who=String(m.ancestry||"").toLowerCase();
+    const L=FT.filter(x=>norm(x.n)===k||norm(x.n)==="metamagic: "+k);if(!L.length)return null;
+    return L.map(x=>({x,sc:(x.src===want?8:0)+(x.of&&x.of.split(", ").some(o=>who.includes(o.toLowerCase()))?4:0)+(x.sub&&who.includes(x.sub.toLowerCase())?2:0)})).sort((a,b)=>b.sc-a.sc)[0].x}
   const mdx=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
   function featInfo(m,name){const line=PC().lines(K().P(m).features).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
     const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(line)}</div>`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-frules");
     loadFT().then(()=>{const r=rulesFor(m,name);if(!r){box.innerHTML=line?"":'<p class="muted">Nothing more on this one: it isn\'t in the free rules (it may come from a sourcebook or the DM).</p>';return}
-      box.innerHTML=`<div class="muted ch-fsrc">${esc([r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.src+" rules"].join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=FLIC})
+      box.innerHTML=`<div class="muted ch-fsrc">${esc([r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")].join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=FLIC})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>
@@ -229,6 +255,10 @@ const Sheet=(()=>{
     if(a==="cedit"){isDM()?dmEdit(m):editor(m);return true}
     if(a==="featinfo"){featInfo(m,b.dataset.n||"");return true}
     if(a==="actedit"){actEdit(m,v);return true}
+    if(a==="rx"){const s=K().st(m),I=Live.initInfo&&Live.initInfo();K().save(m,{rx:rxUsed(s)?null:I?{r:I.round,sid:I.sid||0}:{m:1}});return true}
+    if(a==="mmspend"){const r=spRes(m),s=K().st(m);if(!r){toast("Add a Sorcery Points tracker under Resources first");return true}
+      const used=+s.rused[r.id]||0,left=K().resMax(m,r)-used,c=+v||1;if(left<c){toast(`Not enough ${r.name} (${left} left)`);return true}
+      K().save(m,{rused:Object.assign({},s.rused,{[r.id]:used+c})});toast(`−${c} ${r.name} (${left-c} left)`);return true}
     if(a==="attinfo"){attInfo(m,b.dataset.n||"");return true}
     if(a==="stdact"){stdInfo(b.dataset.n||"");return true}
     return false}
@@ -239,10 +269,13 @@ const Sheet=(()=>{
   function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]]};
     const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
     const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
+      ${isDM()||m.id===lsGet("ygh.myPc","")?`<h3 class="ch-seth">Rules for ${esc(m.name)}</h3><div class="seg ch-seg">${["2024","2014"].map(v=>`<button class="btn${K().edOf(m)===v?" on":""}" data-ed="${v}">${v} rules</button>`).join("")}</div><p class="muted ch-segd">Which version rules pop-ups and new spells use. Older text only shows when the free rules have nothing newer.</p>${(()=>{const c=K().spellEd(m),o=K().edOf(m)==="2024"?c.s14:c.s24;return o?`<p><button class="btn" data-swaped>Switch ${o} spell${o>1?"s":""} to the ${K().edOf(m)} version</button></p>`:""})()}`:""}
       <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}
       <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
     const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
     w.el.addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){pref[p.dataset.pk]=p.dataset.pv;savePref();K().refresh();box.innerHTML=body();return}
+      const eb=e.target.closest("[data-ed]");if(eb){K().setSheet(m,{acts:Object.assign(K().actsOf(m),{ed:eb.dataset.ed})});box.innerHTML=body();return}
+      if(e.target.closest("[data-swaped]")){K().swapEd(m,K().edOf(m)).then(n=>{toast(n?`${n} spell${n>1?"s":""} switched`:"No matching versions found");box.innerHTML=body()});return}
       const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="full")PCs.editStats(m);else if(k.dataset.k==="switch")who()})}
 
   /* ---------- player editing (fix anything on the sheet; the DM sees a log of these changes) ---------- */
