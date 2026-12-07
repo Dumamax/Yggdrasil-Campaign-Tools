@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-07T22:08:19.038Z",
+ "savedAt": "2026-12-07T22:09:33.743Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2735,52 +2735,7 @@
     "type": "init",
     "size": "s",
     "state": {
-     "rows": [
-      {
-       "n": "Dirgen Ironmaul",
-       "i": 17
-      },
-      {
-       "n": "Tigress",
-       "i": 16
-      },
-      {
-       "n": "Vrekka Copperquill",
-       "i": 15
-      },
-      {
-       "n": "Silas Evermere",
-       "i": 8
-      },
-      {
-       "n": "Dante Oscura ",
-       "i": 7
-      },
-      {
-       "n": "Violet Fungus ×2",
-       "i": 6,
-       "g": "tk73lkw8:s24:violet-fungus"
-      },
-      {
-       "n": "Birdy",
-       "i": 5
-      },
-      {
-       "n": "Myconid Adult ×3",
-       "i": 4,
-       "g": "tk73lkw8:im2s0lmr"
-      },
-      {
-       "n": "Myconid Sovereign",
-       "i": 3,
-       "g": "tk73lkw8:9bocxps7"
-      },
-      {
-       "n": "Gas Spore ×2",
-       "i": -2,
-       "g": "tk73lkw8:4n83lt14"
-      }
-     ],
+     "rows": [],
      "turn": 0,
      "round": 1,
      "started": false
@@ -2812,23 +2767,11 @@
     "size": "l",
     "w": 736,
     "auto": false,
-    "x": 0,
-    "y": 743,
-    "z": 0,
-    "h": null,
-    "locked": true
-   },
-   {
-    "id": "jfkpcvvz",
-    "type": "enc",
-    "size": "m",
-    "ref": "tk73lkw8",
-    "w": 736,
-    "auto": false,
     "x": 750,
     "y": 0,
     "z": 0,
-    "h": 729
+    "h": null,
+    "locked": true
    }
   ],
   "combatAdded": 1
@@ -2837,7 +2780,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796681299038,
+   "at": 1796681373743,
    "since": 1794728609411,
    "tabs": {
     "home": 43,
@@ -2872,7 +2815,7 @@
     "menu:settings": 2,
     "menu:load": 2,
     "menu:sync": 2,
-    "init:start": 4,
+    "init:start": 5,
     "monster:paste": 10,
     "menu:preview": 6,
     "menu:print": 2
