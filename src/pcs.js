@@ -64,10 +64,16 @@ const PCs=(()=>{
   function dmPrivate(m){const L=(C.charLog||[]).filter(x=>x.id===m.id);
     return `<section class="pc-dmonly"><h3>Player's notes <span class="muted">(private: only this player and you)</span></h3><textarea data-dmnotes rows="4" placeholder="Nothing yet">${esc(Combat.notesOf(m))}</textarea>
       <details${L.length?"":" hidden"}><summary>Changes the player made to their sheet (${L.length})</summary><ul class="pc-log">${L.slice(0,60).map(x=>`<li><span class="muted">${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span> ${x.what.map(esc).join("; ")}</li>`).join("")}</ul></details></section>`}
-  function openBig(m){const md=modal(bigHTML(m),"pc-modal"),box=md.el.querySelector(".qs-box");let d=null;
+  /* one window per character: everything opens the Character sheet (Combat.openSheet); read-only for other players' characters */
+  function openBig(m){Combat.openSheet(m)}
+  /* DM change log (player edits to their own sheet), shown in the sheet's Notes for the DM */
+  function changeLog(m){const L=(C.charLog||[]).filter(x=>x.id===m.id);if(!L.length)return "";
+    return `<details class="ch-log"><summary>Changes ${esc(m.name)}'s player made to the sheet (${L.length})</summary><ul class="pc-log">${L.slice(0,60).map(x=>`<li><span class="muted">${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span> ${x.what.map(esc).join("; ")}</li>`).join("")}</ul></details>`}
+  /* DM full editor (art, play stats, spells, resources): the old card's edit view, on its own */
+  function editStats(m,done){const md=modal("","pc-modal"),box=md.el.querySelector(".qs-box");let d=null;
+    const view=()=>{md.close();Combat.refresh();done&&done()};
     let nT=null;box.addEventListener("input",e=>{if(e.target.dataset.dmnotes==null)return;clearTimeout(nT);const v=e.target.value;nT=setTimeout(()=>Combat.setSheet(m,{notes:v}),700)});
     const form=()=>editorHTML(d).replace('<details class="pc-edit"','<details class="pc-edit" open');
-    const view=()=>{d=null;box.innerHTML=bigHTML(m);box.scrollTop=0};
     const edit=()=>{d=clone(m);d.pc=d.pc||{};
       box.innerHTML=`<div class="pc-big"><div class="pc-tools"><button class="btn ghost" data-close aria-label="Close">✕</button></div><h2>Edit ${esc(m.name)}</h2>
         <div class="grid" style="margin:10px 0;max-width:420px"><label>Level <input type="number" min="1" max="20" data-lvl value="${esc(m.level??"")}"></label></div>
@@ -75,8 +81,9 @@ const PCs=(()=>{
         <div class="actions pc-edit-bar"><button class="btn primary" data-save>Save changes</button><button class="btn" data-cancel>Cancel</button><span class="muted">Skills, tools and notes: Roster → Edit.</span></div></div>`;
       const host=box.querySelector("#pcEdM");bindEditor(host,d,()=>{host.innerHTML=form()});
       box.querySelector("[data-lvl]").oninput=e=>{d.level=e.target.value?+e.target.value:null};box.scrollTop=0};
+    edit();
     box.addEventListener("click",e=>{
-      if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close()}
+      if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close();Combat.refresh()}
       else if(e.target.closest("[data-edit]")&&isDM())edit();
       else if(e.target.closest("[data-goto]")&&isDM())App.goTo("pc",m.id);
       else if(e.target.closest("[data-combat]")){md.close();Combat.openSheet(m)}
@@ -169,5 +176,5 @@ const PCs=(()=>{
     return Object.keys(o).length?o:null}
 
   const calc={AB,ABN,SKILLS,SK,score,mod,pb,prof,skill,save,passive,init,spell,walk,moves,tools,attacks,lines,pic,has};
-  return {calc,init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
+  return {calc,changeLog,editStats,init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
 })();

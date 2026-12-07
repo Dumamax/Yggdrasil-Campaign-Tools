@@ -926,6 +926,12 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .qs-box.ch-modal{width:min(1100px,96vw);max-width:96vw}.ch-modal .ch-strip{top:0}.ch-modal .ch-chips{top:calc(var(--chStripH,0px) + 4px)}
 .ch-modal .ch.wide .ch-fight .ch-col:last-child{top:calc(var(--chStripH,0px) + 12px)}
 
+/* one window per character: read-only view of other players' characters */
+.ch.ro [data-c]:not([data-c=featinfo]):not([data-c=condinfo]):not([data-c=spell]):not([data-c=jump]):not([data-c=ctab]):not([data-c=mode]):not([data-c=art]),.ch.ro input,.ch.ro select,.ch.ro textarea{pointer-events:none}
+.ch.ro .ch-pad,.ch.ro .ch-addc,.ch.ro .cb-additem,.ch.ro [data-c=cedit],.ch.ro .ch-foot>span:first-child,.ch.ro .cb-x,.ch.ro .cb-sug,.ch.ro .cb-sugx,.ch.ro [data-c=addres],.ch.ro [data-c=editres],.ch.ro [data-c=addsp],.ch.ro [data-c=editsp],.ch.ro [data-c=prepsp],.ch.ro .cb-cast,.ch.ro [data-c=cast],.ch.ro [data-c=endconc]{display:none!important}
+.ch-artb{all:unset;cursor:zoom-in;flex:none;display:block;border-radius:12px}
+.ch-log{margin-top:8px}.ch-log summary{cursor:pointer;color:var(--mute)}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1436,7 +1442,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 07 15:26";
+const BUILD="Dec 07 15:34";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -7264,10 +7270,16 @@ const PCs=(()=>{
   function dmPrivate(m){const L=(C.charLog||[]).filter(x=>x.id===m.id);
     return `<section class="pc-dmonly"><h3>Player's notes <span class="muted">(private: only this player and you)</span></h3><textarea data-dmnotes rows="4" placeholder="Nothing yet">${esc(Combat.notesOf(m))}</textarea>
       <details${L.length?"":" hidden"}><summary>Changes the player made to their sheet (${L.length})</summary><ul class="pc-log">${L.slice(0,60).map(x=>`<li><span class="muted">${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span> ${x.what.map(esc).join("; ")}</li>`).join("")}</ul></details></section>`}
-  function openBig(m){const md=modal(bigHTML(m),"pc-modal"),box=md.el.querySelector(".qs-box");let d=null;
+  /* one window per character: everything opens the Character sheet (Combat.openSheet); read-only for other players' characters */
+  function openBig(m){Combat.openSheet(m)}
+  /* DM change log (player edits to their own sheet), shown in the sheet's Notes for the DM */
+  function changeLog(m){const L=(C.charLog||[]).filter(x=>x.id===m.id);if(!L.length)return "";
+    return `<details class="ch-log"><summary>Changes ${esc(m.name)}'s player made to the sheet (${L.length})</summary><ul class="pc-log">${L.slice(0,60).map(x=>`<li><span class="muted">${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span> ${x.what.map(esc).join("; ")}</li>`).join("")}</ul></details>`}
+  /* DM full editor (art, play stats, spells, resources): the old card's edit view, on its own */
+  function editStats(m,done){const md=modal("","pc-modal"),box=md.el.querySelector(".qs-box");let d=null;
+    const view=()=>{md.close();Combat.refresh();done&&done()};
     let nT=null;box.addEventListener("input",e=>{if(e.target.dataset.dmnotes==null)return;clearTimeout(nT);const v=e.target.value;nT=setTimeout(()=>Combat.setSheet(m,{notes:v}),700)});
     const form=()=>editorHTML(d).replace('<details class="pc-edit"','<details class="pc-edit" open');
-    const view=()=>{d=null;box.innerHTML=bigHTML(m);box.scrollTop=0};
     const edit=()=>{d=clone(m);d.pc=d.pc||{};
       box.innerHTML=`<div class="pc-big"><div class="pc-tools"><button class="btn ghost" data-close aria-label="Close">✕</button></div><h2>Edit ${esc(m.name)}</h2>
         <div class="grid" style="margin:10px 0;max-width:420px"><label>Level <input type="number" min="1" max="20" data-lvl value="${esc(m.level??"")}"></label></div>
@@ -7275,8 +7287,9 @@ const PCs=(()=>{
         <div class="actions pc-edit-bar"><button class="btn primary" data-save>Save changes</button><button class="btn" data-cancel>Cancel</button><span class="muted">Skills, tools and notes: Roster → Edit.</span></div></div>`;
       const host=box.querySelector("#pcEdM");bindEditor(host,d,()=>{host.innerHTML=form()});
       box.querySelector("[data-lvl]").oninput=e=>{d.level=e.target.value?+e.target.value:null};box.scrollTop=0};
+    edit();
     box.addEventListener("click",e=>{
-      if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close()}
+      if(e.target.closest("[data-close]")){if(d&&JSON.stringify(d.pc)!==JSON.stringify(m.pc||{})&&!confirmLeave(e.target.closest("[data-close]")))return;md.close();Combat.refresh()}
       else if(e.target.closest("[data-edit]")&&isDM())edit();
       else if(e.target.closest("[data-goto]")&&isDM())App.goTo("pc",m.id);
       else if(e.target.closest("[data-combat]")){md.close();Combat.openSheet(m)}
@@ -7369,7 +7382,7 @@ const PCs=(()=>{
     return Object.keys(o).length?o:null}
 
   const calc={AB,ABN,SKILLS,SK,score,mod,pb,prof,skill,save,passive,init,spell,walk,moves,tools,attacks,lines,pic,has};
-  return {calc,init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
+  return {calc,changeLog,editStats,init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
 })();
 
 /* Shop Generator default tables (prices in gp; 0.1 = 1 sp, 0.01 = 1 cp) */
@@ -9165,7 +9178,7 @@ const Combat=(()=>{
     el.onclick=null;const host=document.createElement("div");el.append(host);mount(host,m,{switch:true})}
   /* full sheet as a pop-up (DM, or from a party card) */
   /* DM: the same Character screen the player sees (modes, rules pop-ups, gear, notes…), in a pop-up */
-  function openSheet(m){const w=modal("","pc-modal cb-sheetm ch-modal");const host=w.el.querySelector(".qs-box");mount(host,m,{char:true,inv:true,close:true});
+  function openSheet(m){const w=modal("","pc-modal cb-sheetm ch-modal");const host=w.el.querySelector(".qs-box");mount(host,m,{char:true,inv:true,close:true,ro:!isDM()&&m.id!==lsGet("ygh.myPc","")});
     host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
 
   /* ---------- DM: Party status (Home widget) ---------- */
@@ -9202,7 +9215,7 @@ const Sheet=(()=>{
   const K=()=>Combat.K,PC=()=>PCs.calc;
   const pref=Object.assign({group:"action",nav:"page",tab:"skills"},lsGet("ygh.sheet",{}));
   const savePref=()=>lsSet("ygh.sheet",pref);
-  const SECS=[["skills","Skills"],["features","Features"],["gear","Gear"],["spells","Spells"],["notes","Notes"]];
+  const SECS0=[["skills","Skills"],["features","Features"],["gear","Gear"],["spells","Spells"],["notes","Notes"]];let SECS=SECS0;
   const ACTIONS24="Attack · Dash · Disengage · Dodge · Help · Hide · Influence · Magic · Ready · Search · Study · Utilize";
   let shown=null,lastAuto=null,noteT=null;
   const wide=()=>!document.body.classList.contains("mobile");
@@ -9240,8 +9253,9 @@ const Sheet=(()=>{
 
   /* ---------- pieces ---------- */
   function strip(m,s,md,o={}){const p=K().P(m),hp=K().maxOf(m,s),mm=K().manaMax(m),pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
-    return `<div class="ch-strip">${wide()?PC().pic(m,"ch-pic"):""}<div class="ch-sm">
-      <div class="ch-r1"><b class="ch-name">${esc(m.name)}</b><button class="ch-mode ${md}" data-c="mode" title="Switch view">${md==="combat"?"⚔ Combat":"Exploring"}</button><span class="ch-ac"><b>${p.ac||"—"}</b> AC</span><button class="ch-gear" data-c="cset" aria-label="Settings">⚙</button>${o.close?'<button class="ch-gear" data-close aria-label="Close">✕</button>':""}</div>
+    const art=p.body||p.portrait;
+    return `<div class="ch-strip">${wide()?(art?`<button class="ch-artb" data-c="art" title="See the full picture">${PC().pic(m,"ch-pic")}</button>`:PC().pic(m,"ch-pic")):""}<div class="ch-sm">
+      <div class="ch-r1"><b class="ch-name">${esc(m.name)}</b><button class="ch-mode ${md}" data-c="mode" title="Switch view">${md==="combat"?"⚔ Combat":"Exploring"}</button><span class="ch-ac"><b>${p.ac||"—"}</b> AC</span>${isDM()?`<button class="ch-gear" data-c="present" title="Show ${esc(m.name)} on the players' screens" aria-label="Show players">📺</button><button class="ch-gear" data-c="goto" title="Open Guild → Members at this character" aria-label="Go to page">↗</button>`:""}${o.ro?"":'<button class="ch-gear" data-c="cset" aria-label="Settings">⚙</button>'}${o.close?'<button class="ch-gear" data-close aria-label="Close">✕</button>':""}</div>
       <button class="ch-bars" data-c="vitals" title="HP and mana">
         <span class="cb-pline"><span class="cb-pl">HP</span><span class="cb-bar hp"><i style="width:${pct(s.hp,hp)}%"></i></span><b>${s.hp}/${hp||"?"}</b>${s.tmp?`<span class="cb-tmp">+${s.tmp}</span>`:""}${s.mxa?`<span class="cb-mxa">max ${sg(s.mxa)}</span>`:""}</span>
         ${mm?`<span class="cb-pline"><span class="cb-pl">MP</span><span class="cb-bar mp"><i style="width:${pct(s.mp,mm)}%"></i></span><b>${s.mp}/${mm}</b></span>`:""}</button>
@@ -9310,7 +9324,7 @@ const Sheet=(()=>{
       +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(attRow).join("")}</section>`:"")}
     if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
     if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);
-    if(k==="notes")return head("Notes",(isDM()?'<span class="muted">private: only this player and you</span>':'<span class="muted">only you and the DM can see these</span>'))+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>`;
+    if(k==="notes"){if(o.ro)return "";return head("Notes",(isDM()?'<span class="muted">private: only this player and you</span>':'<span class="muted">only you and the DM can see these</span>'))+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>${isDM()?PCs.changeLog(m):""}`}
     return ""}
   function explore(m,s,o){const tabs=pref.nav==="tabs";
     if(tabs){const t=SECS.some(x=>x[0]===pref.tab)?pref.tab:"skills";
@@ -9321,33 +9335,40 @@ const Sheet=(()=>{
     return `<div class="ch-body ch-fight"><div class="ch-col">${checkHTML(m,s)}${padHTML()}${deathHTML(s)}<div class="ch-lbl">Saving throws</div>${savesHTML(m)}
       <details class="cb-box ch-skx" data-skx${o.skOpen?" open":""}><summary><h3>Abilities &amp; skills</h3></summary>${statsHTML(m).replace(/<div class="ch-saves[^]*?<\/div><\/div>/,"")}</details>
       ${pref.group==="kind"?byKind(m,s,o):byAction(m,s,o)}</div><div class="ch-col">${partyHTML(m)}</div></div>`}
-  function html(m,o,s){if(o.vitals)return `<div class="cb" data-cb="${m.id}"><div class="cb-head"><div><h2>${esc(m.name)}</h2></div><button class="btn ghost cb-switch" data-close aria-label="Close">✕</button></div><div class="cb-grid">${K().hpBlock(m,s)}${K().manaBlock(m,s)}</div></div>`;
+  function html(m,o,s){SECS=o.ro?SECS0.slice(0,4):SECS0;if(o.vitals)return `<div class="cb" data-cb="${m.id}"><div class="cb-head"><div><h2>${esc(m.name)}</h2></div><button class="btn ghost cb-switch" data-close aria-label="Close">✕</button></div><div class="cb-grid">${K().hpBlock(m,s)}${K().manaBlock(m,s)}</div></div>`;
     const md=mode();
-    return `<div class="cb ch ${md}${wide()?" wide":""}" data-cb="${m.id}">${strip(m,s,md,o)}${md==="combat"?combat(m,s,o):explore(m,s,o)}
-      <div class="cb-foot ch-foot"><span>${md==="combat"?"":'<button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button>'}</span><span class="muted">${Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
-  function after(host,h){tops();chipSpy();if(h&&!host._skx){host._skx=1;host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-skx]"))h.o.skOpen=e.target.open},true)}}
+    return `<div class="cb ch ${md}${wide()?" wide":""}${o.ro?" ro":""}" data-cb="${m.id}">${strip(m,s,md,o)}${md==="combat"?combat(m,s,o):explore(m,s,o)}
+      <div class="cb-foot ch-foot"><span>${md==="combat"?"":'<button class="btn" data-c="srest">☕ Short rest</button> <button class="btn" data-c="rest">🌙 Long rest</button>'}</span><span class="muted">${o.ro?`Viewing ${esc(m.name)} · only their player and the DM can change it`:Live.up()?"● Live with the table":"Saved on this device (live table offline)"}</span></div></div>`}
+  function after(host,h){tops();const st=host.querySelector(".ch-strip");if(st)host.style.setProperty("--chStripH",st.offsetHeight+"px");chipSpy();if(h&&!host._skx){host._skx=1;host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-skx]"))h.o.skOpen=e.target.open},true)}}
 
   /* ---------- actions ---------- */
+  const RO_OK=new Set(["featinfo","condinfo","spell","jump","ctab","mode","art"]);
   function act(m,a,v,b,h){
+    if(h.o.ro&&!RO_OK.has(a))return true;
+    if(a==="art"){const p=K().P(m);App.openMap(p.body||p.portrait,m.name);return true}
+    if(a==="present"&&isDM()){Live.present("pc",m.id);return true}
+    if(a==="goto"&&isDM()){App.goTo("pc",m.id);return true}
     if(a==="mode"){shown=mode()==="combat"?"explore":"combat";K().refresh();window.scrollTo(0,0);return true}
     if(a==="vitals"){const w=modal("","pc-modal cb-sheetm");const host=w.el.querySelector(".qs-box");K().mount(host,m,{char:true,vitals:true});host.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});return true}
     if(a==="jump"){const root=h.el,sec=root.querySelector("#ch-"+v),row=root.querySelector(".ch-chips"),box=root.closest(".qs-box");spyOff=Date.now()+1200;row?.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
       if(sec){const off=(row?row.getBoundingClientRect().bottom:0)+6,d=sec.getBoundingClientRect().top-off;if(box)box.scrollBy({top:d,behavior:"smooth"});else window.scrollTo({top:window.scrollY+d,behavior:"smooth"})}return true}
     if(a==="ctab"){pref.tab=v;savePref();K().refresh();return true}
     if(a==="cset"){settings(m);return true}
-    if(a==="cedit"){editor(m);return true}
+    if(a==="cedit"){isDM()?dmEdit(m):editor(m);return true}
     if(a==="featinfo"){featInfo(m,b.dataset.n||"");return true}
     return false}
-  function input(m,t){if(t.dataset.c!=="notes")return;clearTimeout(noteT);const v=t.value;noteT=setTimeout(()=>K().setSheet(m,{notes:v}),800)}
-  function change(){return false}
+  function input(m,t,h){if(h&&h.o.ro)return;if(t.dataset.c!=="notes")return;clearTimeout(noteT);const v=t.value;noteT=setTimeout(()=>K().setSheet(m,{notes:v}),800)}
+  function change(m,t,h){return !!(h&&h.o.ro)}
+  /* DM: quick sheet editor (stats, skills, features…) or the full editor (pictures, spells, resources, play-stat details) */
+  function dmEdit(m){ask(`Edit ${esc(m.name)}`,`<p class="muted">Quick edit covers what players can fix themselves. The full editor adds pictures, spells, resources and the rest of the play stats.</p>`,["✎ Quick edit","🖼 Full editor","Cancel"]).then(i=>{if(i===0)editor(m);else if(i===1)PCs.editStats(m)})}
   function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]]};
     const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
-    const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
+    const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
       <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}
       <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
     const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
     w.el.addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){pref[p.dataset.pk]=p.dataset.pv;savePref();K().refresh();box.innerHTML=body();return}
-      const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="switch")who()})}
+      const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="full")PCs.editStats(m);else if(k.dataset.k==="switch")who()})}
 
   /* ---------- player editing (fix anything on the sheet; the DM sees a log of these changes) ---------- */
   function editor(m){const c=PC(),p=K().P(m),sk=new Map((m.skills||[]).map(x=>[String(x.s).toLowerCase(),x]));

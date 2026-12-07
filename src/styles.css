@@ -915,3 +915,9 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 /* DM: Character screen inside a pop-up (Combat.openSheet) */
 .qs-box.ch-modal{width:min(1100px,96vw);max-width:96vw}.ch-modal .ch-strip{top:0}.ch-modal .ch-chips{top:calc(var(--chStripH,0px) + 4px)}
 .ch-modal .ch.wide .ch-fight .ch-col:last-child{top:calc(var(--chStripH,0px) + 12px)}
+
+/* one window per character: read-only view of other players' characters */
+.ch.ro [data-c]:not([data-c=featinfo]):not([data-c=condinfo]):not([data-c=spell]):not([data-c=jump]):not([data-c=ctab]):not([data-c=mode]):not([data-c=art]),.ch.ro input,.ch.ro select,.ch.ro textarea{pointer-events:none}
+.ch.ro .ch-pad,.ch.ro .ch-addc,.ch.ro .cb-additem,.ch.ro [data-c=cedit],.ch.ro .ch-foot>span:first-child,.ch.ro .cb-x,.ch.ro .cb-sug,.ch.ro .cb-sugx,.ch.ro [data-c=addres],.ch.ro [data-c=editres],.ch.ro [data-c=addsp],.ch.ro [data-c=editsp],.ch.ro [data-c=prepsp],.ch.ro .cb-cast,.ch.ro [data-c=cast],.ch.ro [data-c=endconc]{display:none!important}
+.ch-artb{all:unset;cursor:zoom-in;flex:none;display:block;border-radius:12px}
+.ch-log{margin-top:8px}.ch-log summary{cursor:pointer;color:var(--mute)}
