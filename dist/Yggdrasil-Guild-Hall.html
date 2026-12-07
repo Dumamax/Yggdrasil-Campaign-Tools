@@ -910,6 +910,18 @@ button.ch-act{all:unset;display:flex;align-items:baseline;gap:8px;padding:6px 0;
 .ch-skx .cb-box{padding:6px 0;border:0;background:none;box-shadow:none}
 body.mobile .ch-skills{column-gap:10px}body.mobile .ch-skills .ch-lead{min-width:3px;margin:0 2px 6px}body.mobile .ch-skills small{display:none}
 
+/* ---- audit fixes (Dec 6 2026) ---- */
+.pv .ch-host{width:min(1100px,100%);justify-self:center}
+.ch-edm .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px 12px;margin:8px 0}.ch-edm .grid label.wide{grid-column:1/-1}
+.ch-edm .grid label,.ch-edm>label{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--mute)}.ch-edm .grid input,.ch-edm .grid select,.ch-edm textarea{width:100%;box-sizing:border-box}
+body.mobile .ch-edm .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ch.wide .ch-prow{grid-template-columns:130px minmax(0,1fr)}
+body.mobile .ch-prow{grid-template-columns:1fr;gap:2px}
+body.mobile .ch-mode,body.mobile .ch-addc{min-height:32px}body.mobile .ch-tags .cb-chip button{min-height:30px}
+body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow input{min-width:0}
+.pv>.ch-host{max-width:1100px}
+.ch-edm .ch-skedit label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:8px;color:var(--ink);font-size:15px}.ch-edm .ch-skedit select{width:auto}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -926,6 +938,8 @@ body.mobile .ch-skills{column-gap:10px}body.mobile .ch-skills .ch-lead{min-width
 .notice .stamp{position:absolute;right:16px;bottom:52px;width:74px;height:74px;border-radius:50%;border:3px double rgba(150,30,20,.7);color:rgba(150,30,20,.8);display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px "Cinzel",serif;transform:rotate(-14deg);line-height:1.05;padding:6px}
 .notice .sig{font-style:italic;text-align:right;margin-top:6px}
 .notice-wrap{display:flex;flex-direction:column;gap:6px}
+
+.notice .nreward,.notice .nfoot{padding-right:86px}
 
 </style>
 </head>
@@ -1172,6 +1186,8 @@ function newCampaign(){return {app:APP_ID,schema:SCHEMA,savedAt:null,settings:cl
 /* v3: "The Trunk" was renamed "The Roots" */
 function renameTrunk(c){if(!c||(c.schema||1)>=3)return c;try{return JSON.parse(JSON.stringify(c).replace(/Trunk Guides/g,"Root Guides").replace(/Trunk ferry/g,"Roots ferry").replace(/the Trunk's/g,"the Roots'").replace(/([Tt])he Trunk/g,"$1he Roots"))}catch(e){return c}}
 function normalize(c){c=renameTrunk(c);const n=newCampaign();const o=Object.assign(n,c||{});
+  /* stray spaces around names break name links and look-ups ("Dante Oscura ") */
+  if(Array.isArray(o.roster))o.roster.forEach(m=>{if(m&&typeof m.name==="string")m.name=m.name.trim().replace(/\s+/g," ")});
   o.settings=Object.assign(clone(DEFAULT_SETTINGS),o.settings||{});o.tables=Object.assign({jobs:null,upgrades:null,prices:null,shops:null,npcs:null,places:null},o.tables||{});o.shops=o.shops||[];o.maps=o.maps||[];o.worlds=o.worlds||[]; /* v7: worlds registry */ /* v6: maps shown in Player View */o.schema=SCHEMA;
   o.guild=Object.assign({treasury:null,owned:{},addons:{},offers:[],uniques:[]},o.guild||{});
   /* v5: guild standing (points toward the next rank) */
@@ -1416,7 +1432,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 06 15:41";
+const BUILD="Dec 06 23:06";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -6383,7 +6399,7 @@ const DEFAULT_UPG_TABLES={
 const DEFAULT_PRICES={rule:"1 gp ≈ one day of modest living. Copper and silver are everyday money; gold is for gear, services, and big purchases.",rows:[["Mug of ale / loaf of bread","4 cp / 2 cp"],["Inn, one night (modest / comfortable)","5 sp / 8 sp"],["Meals, one day (modest / comfortable)","3 sp / 5 sp"],["Lifestyle per day (poor / modest / comfortable / wealthy)","2 sp / 1 gp / 2 gp / 4 gp"],["Hireling, per day (unskilled / skilled)","2 sp / 2 gp"],["Travel, per mile (messenger / coach / ship)","2 cp / 3 cp / 1 sp"],["Torch / rope / rations (per day)","1 cp / 1 gp / 5 sp"],["Backpack / healer's kit / tool kit","2 gp / 5 gp / 5–50 gp"],["Dagger / longsword / shortbow","2 / 15 / 25 gp"],["Chain mail / plate armor","75 / 1,500 gp"],["Riding horse / cart","75 / 15 gp"],["Potion of Healing","50 gp"],["Spellcasting service (cantrip / 1st / 2nd / 3rd / 4th–5th / 6th–8th / 9th)","30 / 50 / 200 / 300 / 2,000 / 20,000 / 100,000 gp"],["Magic items (common / uncommon / rare / very rare / legendary)","100 / 400 / 4,000 / 40,000 / 200,000 gp"]]};
 
 /* ================= JOB BOARD ================= */
-const NOTICE_CSS=".notice{position:relative;background:\n  radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),\n  radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),\n  linear-gradient(135deg,#ead9b0,#d9c08a 55%,#cfb178);\n  color:#3a2a16;padding:30px 26px 26px;border-radius:3px;font-family:\"IM Fell English\",serif;\n  box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 0 40px rgba(110,70,20,.35);transform:rotate(var(--rot,0deg))}\n.notice::before{content:\"\";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e6e6e6,#6b6b6b 60%,#333);box-shadow:0 2px 3px rgba(0,0,0,.6)}\n.notice .nhead{text-align:center;font-family:\"IM Fell English SC\",serif;font-size:15px;letter-spacing:.25em;color:#6b4a22}\n.notice .ntitle{text-align:center;font-family:\"IM Fell English SC\",serif;font-size:28px;line-height:1.1;margin:4px 0 10px;color:#2a1c0c}\n.notice .nbody{font-size:17.5px;line-height:1.4}\n.notice .nrule{border:0;border-top:1px solid rgba(80,50,20,.45);margin:12px 0}\n.notice .nfoot{display:flex;justify-content:space-between;gap:10px;font-size:15.5px}\n.notice .nreward{font-family:\"IM Fell English SC\",serif;font-size:18px;color:#5a1e10}\n.notice .stamp{position:absolute;right:16px;bottom:52px;width:74px;height:74px;border-radius:50%;border:3px double rgba(150,30,20,.7);color:rgba(150,30,20,.8);display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px \"Cinzel\",serif;transform:rotate(-14deg);line-height:1.05;padding:6px}\n.notice .sig{font-style:italic;text-align:right;margin-top:6px}\n.notice-wrap{display:flex;flex-direction:column;gap:6px}\n";
+const NOTICE_CSS=".notice{position:relative;background:\n  radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),\n  radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),\n  linear-gradient(135deg,#ead9b0,#d9c08a 55%,#cfb178);\n  color:#3a2a16;padding:30px 26px 26px;border-radius:3px;font-family:\"IM Fell English\",serif;\n  box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 0 40px rgba(110,70,20,.35);transform:rotate(var(--rot,0deg))}\n.notice::before{content:\"\";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e6e6e6,#6b6b6b 60%,#333);box-shadow:0 2px 3px rgba(0,0,0,.6)}\n.notice .nhead{text-align:center;font-family:\"IM Fell English SC\",serif;font-size:15px;letter-spacing:.25em;color:#6b4a22}\n.notice .ntitle{text-align:center;font-family:\"IM Fell English SC\",serif;font-size:28px;line-height:1.1;margin:4px 0 10px;color:#2a1c0c}\n.notice .nbody{font-size:17.5px;line-height:1.4}\n.notice .nrule{border:0;border-top:1px solid rgba(80,50,20,.45);margin:12px 0}\n.notice .nfoot{display:flex;justify-content:space-between;gap:10px;font-size:15.5px}\n.notice .nreward{font-family:\"IM Fell English SC\",serif;font-size:18px;color:#5a1e10}\n.notice .stamp{position:absolute;right:16px;bottom:52px;width:74px;height:74px;border-radius:50%;border:3px double rgba(150,30,20,.7);color:rgba(150,30,20,.8);display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px \"Cinzel\",serif;transform:rotate(-14deg);line-height:1.05;padding:6px}\n.notice .sig{font-style:italic;text-align:right;margin-top:6px}\n.notice-wrap{display:flex;flex-direction:column;gap:6px}\n\n.notice .nreward,.notice .nfoot{padding-right:86px}\n";
 const Jobs=(()=>{
   let T=DEFAULT_JOB_TABLES;
   function reloadTables(){T=C.tables.jobs||DEFAULT_JOB_TABLES}
@@ -7023,7 +7039,7 @@ const Roster=(()=>{
   function bestSkill(m,skills){let best=null;(m.skills||[]).forEach(sk=>{if(skills.some(s=>s.toLowerCase()===String(sk.s||"").toLowerCase())){const g=gradeOf(m,sk);if(!best||GORDER.indexOf(g)>GORDER.indexOf(best.g))best={s:sk.s,g}}});return best}
   const assignName=m=>m.assign?(Upgrades.catItem(m.assign)?.name||m.assign):"";
   const sorted=()=>C.roster.filter(m=>KINDS.includes(m.kind)).sort((a,b)=>KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind)||String(a.name).localeCompare(b.name));
-  function save(m){const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;
+  function save(m){if(typeof m.name==="string")m.name=m.name.trim().replace(/\s+/g," ");const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;
     const ex=i>=0&&C.roster[i];if(ex&&ex.pc&&m.pc&&(ex.pc.spellsAt||0)>=(m.pc.spellsAt||0)){m.pc.spells=ex.pc.spells;m.pc.res=ex.pc.res;m.pc.inv=ex.pc.inv;m.pc.coins=ex.pc.coins;m.pc.spellsAt=ex.pc.spellsAt} /* spells are edited live, not through the draft */if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
   function render(){park();render0();place()}
   /* the editor opens in place, right after the card being edited; parked at the top while lists re-render */
@@ -9205,8 +9221,8 @@ const Sheet=(()=>{
     if(e.target.closest("[data-whodm]")){close&&close();return dmGate()}if(e.target.closest("[data-whoskip]")){lsSet("ygh.whoSkip",1);close&&close()}})}
   function who(){const w=modal(whoHTML(),"cb-modal ch-whom");bindWho(w.el,w.close)}
   function tab(el){const m=me();
-    if(!m){el.innerHTML=whoHTML();bindWho(el);return}
-    const host=document.createElement("div");el.append(host);K().mount(host,m,{char:true,inv:true})}
+    if(!m){el.innerHTML=`<div class="ch-host">${whoHTML()}</div>`;bindWho(el);return}
+    const host=document.createElement("div");host.className="ch-host";el.append(host);K().mount(host,m,{char:true,inv:true})}
 
   /* ---------- pieces ---------- */
   function strip(m,s,md){const p=K().P(m),hp=K().maxOf(m,s),mm=K().manaMax(m),pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;

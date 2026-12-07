@@ -7,7 +7,7 @@ const Roster=(()=>{
   function bestSkill(m,skills){let best=null;(m.skills||[]).forEach(sk=>{if(skills.some(s=>s.toLowerCase()===String(sk.s||"").toLowerCase())){const g=gradeOf(m,sk);if(!best||GORDER.indexOf(g)>GORDER.indexOf(best.g))best={s:sk.s,g}}});return best}
   const assignName=m=>m.assign?(Upgrades.catItem(m.assign)?.name||m.assign):"";
   const sorted=()=>C.roster.filter(m=>KINDS.includes(m.kind)).sort((a,b)=>KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind)||String(a.name).localeCompare(b.name));
-  function save(m){const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;
+  function save(m){if(typeof m.name==="string")m.name=m.name.trim().replace(/\s+/g," ");const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;
     const ex=i>=0&&C.roster[i];if(ex&&ex.pc&&m.pc&&(ex.pc.spellsAt||0)>=(m.pc.spellsAt||0)){m.pc.spells=ex.pc.spells;m.pc.res=ex.pc.res;m.pc.inv=ex.pc.inv;m.pc.coins=ex.pc.coins;m.pc.spellsAt=ex.pc.spellsAt} /* spells are edited live, not through the draft */if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
   function render(){park();render0();place()}
   /* the editor opens in place, right after the card being edited; parked at the top while lists re-render */

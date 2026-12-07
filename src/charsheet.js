@@ -44,8 +44,8 @@ const Sheet=(()=>{
     if(e.target.closest("[data-whodm]")){close&&close();return dmGate()}if(e.target.closest("[data-whoskip]")){lsSet("ygh.whoSkip",1);close&&close()}})}
   function who(){const w=modal(whoHTML(),"cb-modal ch-whom");bindWho(w.el,w.close)}
   function tab(el){const m=me();
-    if(!m){el.innerHTML=whoHTML();bindWho(el);return}
-    const host=document.createElement("div");el.append(host);K().mount(host,m,{char:true,inv:true})}
+    if(!m){el.innerHTML=`<div class="ch-host">${whoHTML()}</div>`;bindWho(el);return}
+    const host=document.createElement("div");host.className="ch-host";el.append(host);K().mount(host,m,{char:true,inv:true})}
 
   /* ---------- pieces ---------- */
   function strip(m,s,md){const p=K().P(m),hp=K().maxOf(m,s),mm=K().manaMax(m),pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;

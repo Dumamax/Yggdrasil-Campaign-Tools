@@ -899,3 +899,15 @@ button.ch-act{all:unset;display:flex;align-items:baseline;gap:8px;padding:6px 0;
 .ch-skx>summary{cursor:pointer;list-style:none}.ch-skx>summary h3::before{content:"▸ ";color:var(--gold)}.ch-skx[open]>summary h3::before{content:"▾ "}.ch-skx[open]{display:flex;flex-direction:column;gap:10px}
 .ch-skx .cb-box{padding:6px 0;border:0;background:none;box-shadow:none}
 body.mobile .ch-skills{column-gap:10px}body.mobile .ch-skills .ch-lead{min-width:3px;margin:0 2px 6px}body.mobile .ch-skills small{display:none}
+
+/* ---- audit fixes (Dec 6 2026) ---- */
+.pv .ch-host{width:min(1100px,100%);justify-self:center}
+.ch-edm .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px 12px;margin:8px 0}.ch-edm .grid label.wide{grid-column:1/-1}
+.ch-edm .grid label,.ch-edm>label{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--mute)}.ch-edm .grid input,.ch-edm .grid select,.ch-edm textarea{width:100%;box-sizing:border-box}
+body.mobile .ch-edm .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ch.wide .ch-prow{grid-template-columns:130px minmax(0,1fr)}
+body.mobile .ch-prow{grid-template-columns:1fr;gap:2px}
+body.mobile .ch-mode,body.mobile .ch-addc{min-height:32px}body.mobile .ch-tags .cb-chip button{min-height:30px}
+body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow input{min-width:0}
+.pv>.ch-host{max-width:1100px}
+.ch-edm .ch-skedit label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:8px;color:var(--ink);font-size:15px}.ch-edm .ch-skedit select{width:auto}

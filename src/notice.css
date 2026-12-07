@@ -14,3 +14,5 @@
 .notice .stamp{position:absolute;right:16px;bottom:52px;width:74px;height:74px;border-radius:50%;border:3px double rgba(150,30,20,.7);color:rgba(150,30,20,.8);display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px "Cinzel",serif;transform:rotate(-14deg);line-height:1.05;padding:6px}
 .notice .sig{font-style:italic;text-align:right;margin-top:6px}
 .notice-wrap{display:flex;flex-direction:column;gap:6px}
+
+.notice .nreward,.notice .nfoot{padding-right:86px}
