@@ -963,6 +963,17 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .ch-tap{cursor:pointer}.ch-tap:hover,.ch-stdb:hover{background:rgba(214,168,74,.08)}
 .ch-stdb{all:unset;cursor:pointer;color:var(--mute);border-bottom:1px dotted #6a5a44;padding:2px 0}.ch-stdb:hover{color:var(--gold)}
 
+/* readable rules text */
+.cb-rules{line-height:1.6;color:#e2d8c4;max-width:68ch}
+.cb-rules p{margin:0 0 .75em}.cb-rules p:last-child{margin-bottom:0}
+.cb-rules .rb-lead{font-size:1.06em;color:var(--ink)}
+.cb-rules .rb-sec{margin:1em 0 .8em;padding:2px 0 2px 12px;border-left:2px solid rgba(214,168,74,.4)}
+.cb-rules .rb-h{font:600 12.5px/1.3 Cinzel,serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.cb-rules .rb-sec p{margin-bottom:.4em}
+.cb-rules .rb-ul{margin:.2em 0 .8em;padding-left:1.3em}.cb-rules .rb-ul li{margin:.2em 0}.cb-rules .rb-ul li::marker{color:var(--gold)}
+.cb-rules .rb-dice{font-weight:700;color:var(--ink);white-space:nowrap}
+.cb-rules b{color:var(--ink)}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1185,6 +1196,17 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 function wpick(entries){const tot=entries.reduce((s,e)=>s+Math.max(0,e[1]),0);let r=Math.random()*tot;for(const [k,w] of entries){r-=Math.max(0,w);if(r<0)return k}return entries[entries.length-1][0]}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* rules text (spells, features, conditions) → readable blocks: lead paragraph, "Label." sub-headings, bullet lists, bold dice */
+function rulesHTML(t,o={}){const inl=s=>esc(String(s).replace(/([a-z])-(?=(?:with|and|which|or|that|such|either|including|whether)\s)/g,"$1 — ").replace(/(\s(?:either|with|and)\s[^.;\n]{2,60}?)-(?=[a-z])/g,"$1 — ")).replace(/\*\*\*(.+?)\*\*\*/g,"<b>$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+?)\*/g,"$1<i>$2</i>").replace(/\*/g,"")
+    .replace(/\b(\d*d\d+(?:\s*[+−-]\s*\d+)?|DC \d+)\b/g,'<span class="rb-dice">$1</span>');
+  const SPLIT=/\s(?=(?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels)\.\s)/g;
+  const lines=String(t||"").replace(SPLIT,"\n").split(/\n+/).map(x=>x.trim()).filter(Boolean);let out="",ul=[],first=true;
+  const flush=()=>{if(ul.length){out+=`<ul class="rb-ul">${ul.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`;ul=[]}};
+  for(const l of lines){const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);continue}flush();
+    const h=l.match(/^\*{2,3}([^*]{2,60}?)\.?\*{2,3}\.?\s*(.*)$/)||l.match(/^((?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels))\.\s*(.*)$/);
+    if(h){out+=`<div class="rb-sec"><div class="rb-h">${esc(h[1].replace(/\.$/,""))}</div>${h[2]?`<p>${inl(h[2])}</p>`:""}</div>`;first=false;continue}
+    out+=`<p${first&&!o.nolead?' class="rb-lead"':""}>${inl(l)}</p>`;first=false}
+  flush();return out}
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const fmt=n=>Number(n||0).toLocaleString();
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1473,7 +1495,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 07 15:48";
+const BUILD="Dec 07 15:53";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9145,11 +9167,11 @@ const Combat=(()=>{
 
   /* pickers / modals */
   function condInfo(c){const d=CO[c];if(!d&&!SP)load().then(()=>condInfo(c)).catch(e=>toast(e.message));
-    else modal(`<h2>${esc(c)}</h2><div class="cb-rules">${d?md(d):CONDS.includes(c)?'<p class="muted">No rules text for this one.</p>':'<p class="muted">Not an official condition: it\'s something you\'re tracking yourself. Ask the DM how it works in this fight.</p>'}</div><p class="cb-lic muted">${esc(LIC)}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal").el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))e.currentTarget.remove()})}
+    else modal(`<h2>${esc(c)}</h2><div class="cb-rules">${d?rulesHTML(d):CONDS.includes(c)?'<p class="muted">No rules text for this one.</p>':'<p class="muted">Not an official condition: it\'s something you\'re tracking yourself. Ask the DM how it works in this fight.</p>'}</div><p class="cb-lic muted">${esc(LIC)}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal").el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))e.currentTarget.remove()})}
   function spellCard(sp){const tags=[sp.lvl?`${ORD[sp.lvl]}-level ${sp.school||""}`:`${sp.school||""} cantrip`,sp.conc&&"Concentration",sp.rit&&"Ritual"].filter(Boolean);
     return `<h2>${esc(sp.name)}</h2><div class="muted">${esc(tags.join(" · "))}${sp.src?` · ${esc(sp.src==="2024"||sp.src==="2014"?sp.src+" rules":sp.src)}`:" · custom"}</div>
       <div class="cb-spstats">${[["Casting time",sp.time],["Range",sp.range],["Components",[sp.comp,sp.mat&&`(${sp.mat})`].filter(Boolean).join(" ")],["Duration",sp.dur]].filter(x=>x[1]).map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>
-      <div class="cb-rules">${md(sp.desc||"")}${sp.hi?`<p><b>${sp.src==="2014"?"At Higher Levels.":"Using a Higher-Level Spell Slot."}</b> ${md(sp.hi)}</p>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}
+      <div class="cb-rules">${rulesHTML(sp.desc||"")}${sp.hi?`<div class="rb-sec"><div class="rb-h">${sp.src==="2014"?"At Higher Levels":"Using a Higher-Level Spell Slot"}</div>${rulesHTML(sp.hi,{nolead:1})}</div>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}
   function spellView(m,i){const e0=spells(m)[i],sp=spellOf(e0);if(!sp)return;const u=e0.use||{},mode=u.atwill?"atwill":u.n!=null?"uses":"mana";
     const w=modal(`${spellCard(sp)}
       <details class="cb-how"${e0.use?" open":""}><summary><b>How ${esc(m.name)} casts it:</b> ${esc(e0.use?useLabel(m,e0.use):sp.lvl?"with mana":"at will (cantrip)")}</summary>
@@ -9430,7 +9452,7 @@ const Sheet=(()=>{
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-frules");
     loadFT().then(()=>{const r=rulesFor(m,name);if(!r){box.innerHTML=line?"":'<p class="muted">Nothing more on this one: it isn\'t in the free rules (it may come from a sourcebook or the DM).</p>';return}
-      box.innerHTML=`<div class="muted ch-fsrc">${esc([r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.src+" rules"].join(" · "))}</div>${mdx(r.d)}`;w.el.querySelector(".ch-flic").textContent=FLIC})
+      box.innerHTML=`<div class="muted ch-fsrc">${esc([r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.src+" rules"].join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=FLIC})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>

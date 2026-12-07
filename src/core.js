@@ -7,6 +7,17 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 function wpick(entries){const tot=entries.reduce((s,e)=>s+Math.max(0,e[1]),0);let r=Math.random()*tot;for(const [k,w] of entries){r-=Math.max(0,w);if(r<0)return k}return entries[entries.length-1][0]}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* rules text (spells, features, conditions) → readable blocks: lead paragraph, "Label." sub-headings, bullet lists, bold dice */
+function rulesHTML(t,o={}){const inl=s=>esc(String(s).replace(/([a-z])-(?=(?:with|and|which|or|that|such|either|including|whether)\s)/g,"$1 — ").replace(/(\s(?:either|with|and)\s[^.;\n]{2,60}?)-(?=[a-z])/g,"$1 — ")).replace(/\*\*\*(.+?)\*\*\*/g,"<b>$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+?)\*/g,"$1<i>$2</i>").replace(/\*/g,"")
+    .replace(/\b(\d*d\d+(?:\s*[+−-]\s*\d+)?|DC \d+)\b/g,'<span class="rb-dice">$1</span>');
+  const SPLIT=/\s(?=(?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels)\.\s)/g;
+  const lines=String(t||"").replace(SPLIT,"\n").split(/\n+/).map(x=>x.trim()).filter(Boolean);let out="",ul=[],first=true;
+  const flush=()=>{if(ul.length){out+=`<ul class="rb-ul">${ul.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`;ul=[]}};
+  for(const l of lines){const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);continue}flush();
+    const h=l.match(/^\*{2,3}([^*]{2,60}?)\.?\*{2,3}\.?\s*(.*)$/)||l.match(/^((?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels))\.\s*(.*)$/);
+    if(h){out+=`<div class="rb-sec"><div class="rb-h">${esc(h[1].replace(/\.$/,""))}</div>${h[2]?`<p>${inl(h[2])}</p>`:""}</div>`;first=false;continue}
+    out+=`<p${first&&!o.nolead?' class="rb-lead"':""}>${inl(l)}</p>`;first=false}
+  flush();return out}
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const fmt=n=>Number(n||0).toLocaleString();
 const uid=()=>Math.random().toString(36).slice(2,10);
