@@ -313,10 +313,15 @@ const Combat=(()=>{
 
   /* mount: renders the sheet into host and keeps it updated */
   /* redraws keep whatever box is being typed in (another player's update must never wipe it) and the scroll position */
-  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,typing=f&&host.contains(f)&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.dataset.c&&f.type!=="checkbox";
+  function mount(host,m,o={}){const h={el:host,id:m.id,o,last:"",draw(){const mm=byId(h.id);if(!mm)return;
+      /* never swap the page out from under a finger: wait until the tap/click has finished, then draw */
+      if(h.down&&Date.now()-h.downAt<4000){h.pending=true;setTimeout(()=>h.pending&&h.draw(),4100);return}h.down=false;h.pending=false;const f=document.activeElement,typing=f&&host.contains(f)&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.dataset.c&&f.type!=="checkbox";
       const sel=typing?`${f.tagName.toLowerCase()}[data-c="${f.dataset.c}"]${f.dataset.v!=null?`[data-v="${f.dataset.v}"]`:""}`:null,val=typing?f.value:null;let ss=null;try{ss=typing&&f.selectionStart}catch(e){}
-      const sc=host.scrollTop,wy=window.scrollY;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(h.o.char)Sheet.after(host,h);if(window.scrollY!==wy)window.scrollTo(0,wy);
+      const sc=host.scrollTop,wy=window.scrollY;const html=sheetHTML(mm,h.o);if(html===h.last&&host.firstChild)return;h.last=html;host.innerHTML=html;host.scrollTop=sc;if(h.o.char)Sheet.after(host,h);if(window.scrollY!==wy)window.scrollTo(0,wy);
       if(sel){const i=host.querySelector(sel);if(i){i.value=val;i.focus({preventScroll:true});try{if(ss!=null)i.setSelectionRange(ss,ss)}catch(e){}}}}};
+    host.addEventListener("pointerdown",()=>{h.down=true;h.downAt=Date.now()},true);
+    const up=()=>{if(!h.down)return;h.down=false;if(h.pending)setTimeout(()=>{if(!h.down&&h.pending)h.draw()},60)};
+    addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
     hosts.add(h);h.draw();
     host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-inv]"))h.o.inv=e.target.open},true);
     host.onkeydown=e=>{if(e.key!=="Enter")return;const c=e.target.dataset?.c;if(c==="inew"||c==="inewq"){e.preventDefault();host.querySelector('[data-c="iadd"]')?.click()}else if(c==="iname"||c==="iqty"||c==="coin")e.target.blur()};

@@ -1432,7 +1432,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 06 23:06";
+const BUILD="Dec 07 15:16";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1684,7 +1684,9 @@ const Sync=(()=>{
    Anyone can read; only the DM Google accounts named in the database rules can write. GitHub stays the permanent save,
    so if Firebase is unreachable the app behaves exactly as before (ntfy ping + polling). */
 const Live=(()=>{
-  const CDN="https://www.gstatic.com/firebasejs/13.4.0/",KEY="yggdrasil";
+  /* ?live=test (or any short name) points this copy at a sandbox branch of the database, for multi-device tests that must not touch the real table */
+  const SANDBOX=(new URLSearchParams(location.search).get("live")||"").replace(/[^a-z0-9-]/gi,"").slice(0,20);
+  const CDN="https://www.gstatic.com/firebasejs/13.4.0/",KEY=SANDBOX?"sandbox-"+SANDBOX:"yggdrasil";
   const CFG={apiKey:"AIzaSyB7tlCd_0JFag5U3tNcEXyTVe9_pGHIHE0",authDomain:"yggdrasil-companion-app.firebaseapp.com",
     databaseURL:"https://yggdrasil-companion-app-default-rtdb.firebaseio.com",projectId:"yggdrasil-companion-app",
     storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};
@@ -9040,10 +9042,15 @@ const Combat=(()=>{
 
   /* mount: renders the sheet into host and keeps it updated */
   /* redraws keep whatever box is being typed in (another player's update must never wipe it) and the scroll position */
-  function mount(host,m,o={}){const h={el:host,id:m.id,o,draw(){const mm=byId(h.id);if(!mm)return;const f=document.activeElement,typing=f&&host.contains(f)&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.dataset.c&&f.type!=="checkbox";
+  function mount(host,m,o={}){const h={el:host,id:m.id,o,last:"",draw(){const mm=byId(h.id);if(!mm)return;
+      /* never swap the page out from under a finger: wait until the tap/click has finished, then draw */
+      if(h.down&&Date.now()-h.downAt<4000){h.pending=true;setTimeout(()=>h.pending&&h.draw(),4100);return}h.down=false;h.pending=false;const f=document.activeElement,typing=f&&host.contains(f)&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.dataset.c&&f.type!=="checkbox";
       const sel=typing?`${f.tagName.toLowerCase()}[data-c="${f.dataset.c}"]${f.dataset.v!=null?`[data-v="${f.dataset.v}"]`:""}`:null,val=typing?f.value:null;let ss=null;try{ss=typing&&f.selectionStart}catch(e){}
-      const sc=host.scrollTop,wy=window.scrollY;host.innerHTML=sheetHTML(mm,h.o);host.scrollTop=sc;if(h.o.char)Sheet.after(host,h);if(window.scrollY!==wy)window.scrollTo(0,wy);
+      const sc=host.scrollTop,wy=window.scrollY;const html=sheetHTML(mm,h.o);if(html===h.last&&host.firstChild)return;h.last=html;host.innerHTML=html;host.scrollTop=sc;if(h.o.char)Sheet.after(host,h);if(window.scrollY!==wy)window.scrollTo(0,wy);
       if(sel){const i=host.querySelector(sel);if(i){i.value=val;i.focus({preventScroll:true});try{if(ss!=null)i.setSelectionRange(ss,ss)}catch(e){}}}}};
+    host.addEventListener("pointerdown",()=>{h.down=true;h.downAt=Date.now()},true);
+    const up=()=>{if(!h.down)return;h.down=false;if(h.pending)setTimeout(()=>{if(!h.down&&h.pending)h.draw()},60)};
+    addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
     hosts.add(h);h.draw();
     host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-inv]"))h.o.inv=e.target.open},true);
     host.onkeydown=e=>{if(e.key!=="Enter")return;const c=e.target.dataset?.c;if(c==="inew"||c==="inewq"){e.preventDefault();host.querySelector('[data-c="iadd"]')?.click()}else if(c==="iname"||c==="iqty"||c==="coin")e.target.blur()};

@@ -5,7 +5,9 @@
    Anyone can read; only the DM Google accounts named in the database rules can write. GitHub stays the permanent save,
    so if Firebase is unreachable the app behaves exactly as before (ntfy ping + polling). */
 const Live=(()=>{
-  const CDN="https://www.gstatic.com/firebasejs/13.4.0/",KEY="yggdrasil";
+  /* ?live=test (or any short name) points this copy at a sandbox branch of the database, for multi-device tests that must not touch the real table */
+  const SANDBOX=(new URLSearchParams(location.search).get("live")||"").replace(/[^a-z0-9-]/gi,"").slice(0,20);
+  const CDN="https://www.gstatic.com/firebasejs/13.4.0/",KEY=SANDBOX?"sandbox-"+SANDBOX:"yggdrasil";
   const CFG={apiKey:"AIzaSyB7tlCd_0JFag5U3tNcEXyTVe9_pGHIHE0",authDomain:"yggdrasil-companion-app.firebaseapp.com",
     databaseURL:"https://yggdrasil-companion-app-default-rtdb.firebaseio.com",projectId:"yggdrasil-companion-app",
     storageBucket:"yggdrasil-companion-app.firebasestorage.app",messagingSenderId:"1015242933670",appId:"1:1015242933670:web:31228e1dadea91db7a7b67"};

@@ -102,4 +102,6 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 ## Audit (Dec 6 2026)
 - Tooling used: ESLint (no-undef etc.) over the concatenated `src/*.js` in build order (clean apart from guarded browser APIs), and a Playwright crawl of every DM tab/sub-tab, player tab/sub-tab and the main pop-ups at 1280×900 and 390×844 (page errors, console errors, sideways overflow, small tap targets on phones). Re-run it after big UI changes.
 - Fixed: quest notice stamp no longer covers the reward/rank lines (`notice.css` padding), Character tab uses up to 1100px on wide screens (`.pv>.ch-host`), player edit form is a compact grid with readable skill rows, phone member editor skill names no longer squashed (`.skillrow`), bigger phone tap targets on the strip, wider party names in combat, roster names trimmed on load/save (`normalize`, `Roster.save`).
+- Sheet redraws (`Combat.mount` → `draw`) are skipped when the HTML is unchanged (`h.last`) and wait while a pointer is down in the host (`h.down`, max 4 s), so a live update can't swallow a tap.
+- `?live=<name>` in the URL points that copy at Firebase `live/sandbox-<name>/…` instead of `live/yggdrasil` (multi-device tests without touching the real table).
 
