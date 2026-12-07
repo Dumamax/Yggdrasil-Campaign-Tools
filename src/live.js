@@ -26,13 +26,15 @@ const Live=(()=>{
   /* generic table state for other modules (Combat): anyone may read; writes depend on the database rules for that path */
   const subs=[];
   function sub(p,cb){subs.push([p,cb]);if(db)F.D.onValue(R(p),s=>cb(s.val()))}
-  function putPath(p,v){return db?F.D.set(R(p),v):Promise.reject(new Error("Live table isn't connected"))}
+  /* Firebase refuses a whole write if any field is undefined (and throws instead of rejecting): strip them first */
+  const clean=v=>v==null?null:JSON.parse(JSON.stringify(v));
+  function putPath(p,v){if(!db)return Promise.reject(new Error("Live table isn't connected"));try{return F.D.set(R(p),clean(v))}catch(e){return Promise.reject(e)}}
   /* private/<KEY>/… : DM-only data (book stat blocks); readable and writable only by the DM accounts, attached after sign-in */
   const privs=[];let privOn=false;
   const PR=p=>F.D.ref(db,`private/${KEY}/${p}`);
   function privAttach(){if(privOn||!db||!signedIn())return;privOn=true;privs.forEach(([p,cb])=>F.D.onValue(PR(p),s=>cb(s.val()),()=>{privOn=false}))}
   function priv(p,cb){privs.push([p,cb]);if(privOn)F.D.onValue(PR(p),s=>cb(s.val()))}
-  function privPut(p,v){return ready()?F.D.set(PR(p),v):Promise.reject(new Error("Sign in with a DM Google account first: ⋯ → Settings → Live table"))}
+  function privPut(p,v){return ready()?F.D.set(PR(p),clean(v)):Promise.reject(new Error("Sign in with a DM Google account first: ⋯ → Settings → Live table"))}
   async function start(){if(F||failed)return;
     try{const [A,D,U]=await Promise.all(["app","database","auth"].map(n=>import(CDN+`firebase-${n}.js`)));
       F={A,D,U};const app=A.initializeApp(CFG);db=D.getDatabase(app);auth=U.getAuth(app);
