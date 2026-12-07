@@ -12,7 +12,47 @@ const Sheet=(()=>{
   const pref=Object.assign({group:"action",nav:"page",tab:"skills"},lsGet("ygh.sheet",{}));
   const savePref=()=>lsSet("ygh.sheet",pref);
   const SECS0=[["skills","Skills"],["features","Features"],["gear","Gear"],["spells","Spells"],["notes","Notes"]];let SECS=SECS0;
-  const ACTIONS24="Attack · Dash · Disengage · Dodge · Help · Hide · Influence · Magic · Ready · Search · Study · Utilize";
+  /* the standard actions anyone can take (2024 rules, summarised in our own words) */
+  const STD={Attack:"Make one attack with a weapon or an Unarmed Strike. Features like Extra Attack let you make more than one.",
+    Dash:"Gain extra movement this turn equal to your Speed.",
+    Disengage:"Your movement doesn't provoke Opportunity Attacks for the rest of the turn.",
+    Dodge:"Until the start of your next turn, attack rolls against you have Disadvantage if you can see the attacker, and you make Dexterity saving throws with Advantage. You lose this if you're Incapacitated or your Speed is 0.",
+    Help:"Give an ally Advantage on their next ability check with a skill or tool you're proficient in, or distract an enemy within 5 feet of you so the next attack roll an ally makes against it has Advantage.",
+    Hide:"While heavily obscured or behind three-quarters or total cover, and out of any enemy's line of sight, make a DC 15 Dexterity (Stealth) check. On a success you have the Invisible condition until you make noise, attack, cast a spell with a Verbal component, or someone finds you.",
+    Influence:"Try to sway a creature's attitude: a Charisma check (Deception, Intimidation, Performance or Persuasion) or Wisdom (Animal Handling) for a beast. The DM decides what's possible.",
+    Magic:"Cast a spell that takes an action, use a magic item, or use a magical feature that needs the Magic action.",
+    Ready:"Pick a trigger you can perceive and an action (or your movement) to take when it happens. When it does, you may use your Reaction to do it. A readied spell must be cast now and held with Concentration.",
+    Search:"Make a Wisdom check to notice something: Insight, Medicine, Perception or Survival.",
+    Study:"Make an Intelligence check to recall or work something out: Arcana, History, Investigation, Nature or Religion.",
+    Utilize:"Use a nonmagical object: open a door, pull a lever, drink a potion…",
+    "Opportunity attack":"When a creature you can see leaves your reach, you can use your Reaction to make one melee attack against it, just before it leaves.",
+    "Unarmed Strike":"Choose one: Damage (attack roll with Strength + proficiency; 1 + Strength modifier bludgeoning), Grapple, or Shove (the target makes a Strength or Dexterity save against DC 8 + Strength modifier + proficiency bonus, or is Grappled / pushed 5 feet or knocked Prone)."};
+  const ACTIONS24=Object.keys(STD).slice(0,12).map(n=>`<button class="ch-stdb" data-c="stdact" data-n="${n}">${n}</button>`).join(" · ");
+  /* SRD 5.2 weapons table: name | S simple, SR simple ranged, M martial, MR martial ranged | damage | properties | mastery */
+  const WEAP="Club|S|1d4 bludgeoning|Light|Slow\nDagger|S|1d4 piercing|Finesse, Light, Thrown (20/60)|Nick\nGreatclub|S|1d8 bludgeoning|Two-Handed|Push\nHandaxe|S|1d6 slashing|Light, Thrown (20/60)|Vex\nJavelin|S|1d6 piercing|Thrown (30/120)|Slow\nLight Hammer|S|1d4 bludgeoning|Light, Thrown (20/60)|Nick\nMace|S|1d6 bludgeoning||Sap\nQuarterstaff|S|1d6 bludgeoning|Versatile (1d8)|Topple\nSickle|S|1d4 slashing|Light|Nick\nSpear|S|1d6 piercing|Thrown (20/60), Versatile (1d8)|Sap\nDart|SR|1d4 piercing|Finesse, Thrown (20/60)|Vex\nLight Crossbow|SR|1d8 piercing|Ammunition (80/320, bolt), Loading, Two-Handed|Slow\nShortbow|SR|1d6 piercing|Ammunition (80/320, arrow), Two-Handed|Vex\nSling|SR|1d4 bludgeoning|Ammunition (30/120, bullet)|Slow\nBattleaxe|M|1d8 slashing|Versatile (1d10)|Topple\nFlail|M|1d8 bludgeoning||Sap\nGlaive|M|1d10 slashing|Heavy, Reach, Two-Handed|Graze\nGreataxe|M|1d12 slashing|Heavy, Two-Handed|Cleave\nGreatsword|M|2d6 slashing|Heavy, Two-Handed|Graze\nHalberd|M|1d10 slashing|Heavy, Reach, Two-Handed|Cleave\nLance|M|1d10 piercing|Heavy, Reach, Two-Handed (unless mounted)|Topple\nLongsword|M|1d8 slashing|Versatile (1d10)|Sap\nMaul|M|2d6 bludgeoning|Heavy, Two-Handed|Topple\nMorningstar|M|1d8 piercing||Sap\nPike|M|1d10 piercing|Heavy, Reach, Two-Handed|Push\nRapier|M|1d8 piercing|Finesse|Vex\nScimitar|M|1d6 slashing|Finesse, Light|Nick\nShortsword|M|1d6 piercing|Finesse, Light|Vex\nTrident|M|1d8 piercing|Thrown (20/60), Versatile (1d10)|Topple\nWarhammer|M|1d8 bludgeoning|Versatile (1d10)|Push\nWar Pick|M|1d8 piercing|Versatile (1d10)|Sap\nWhip|M|1d4 slashing|Finesse, Reach|Slow\nBlowgun|MR|1 piercing|Ammunition (25/100, needle), Loading|Vex\nHand Crossbow|MR|1d6 piercing|Ammunition (30/120, bolt), Light, Loading|Vex\nHeavy Crossbow|MR|1d10 piercing|Ammunition (100/400, bolt), Heavy, Loading, Two-Handed|Push\nLongbow|MR|1d8 piercing|Ammunition (150/600, arrow), Heavy, Two-Handed|Slow\nMusket|MR|1d12 piercing|Ammunition (40/120, bullet), Loading, Two-Handed|Slow\nPistol|MR|1d10 piercing|Ammunition (30/90, bullet), Loading|Vex".split("\n").map(l=>{const [n,c,d,p,ms]=l.split("|");return {n,c,d,p,ms}});
+  const weaponOf=name=>{let t=" "+norm(name).replace(/,\s*(light|heavy|hand)\b/,"").replace(/\b(crossbow)\s*,\s*(light|heavy|hand)/,"$2 $1")+" ";return WEAP.filter(w=>t.includes(" "+w.n.toLowerCase())).sort((a,b)=>b.n.length-a.n.length)[0]||null};
+  /* weapon properties, 2024 wording summarised (the free 2024 rules data has masteries but not properties) */
+  const PROP={Ammunition:"You need ammunition to attack at range; each attack uses one piece, and you can recover half of it after the fight. The range in brackets is normal/long; beyond normal range you have Disadvantage.",
+    Finesse:"Use Strength or Dexterity for the attack and damage rolls (the same one for both).",Heavy:"You have Disadvantage on attacks with it unless your Strength (melee) or Dexterity (ranged) is 13 or higher.",
+    Light:"After attacking with it as part of the Attack action, you can make one extra attack as a Bonus Action with a different Light weapon, without adding your ability modifier to its damage (unless it's negative).",
+    Loading:"You fire only one piece of ammunition from it per action, bonus action or reaction, however many attacks you'd normally get.",Reach:"Adds 5 feet to your reach when you attack with it, and for Opportunity Attacks.",
+    Thrown:"You can throw it to make a ranged attack, using the same ability as for a melee attack. The range in brackets is normal/long.",Versatile:"Can be used one- or two-handed; the damage in brackets is for two hands.",
+    "Two-Handed":"Needs two hands when you attack with it."};
+  function stdInfo(n){const w=modal(`<h2>${esc(n)}</h2><div class="cb-rules"><p>${esc(STD[n]||"")}</p></div><p class="cb-lic muted">Summary of the 2024 rules (SRD 5.2, CC BY 4.0).</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
+  /* tap an attack: spell attacks open the spell, weapons show their table row plus property and mastery rules */
+  function attInfo(m,name){const k=K(),a=PC().attacks(m).find(x=>x.n===name)||{n:name,h:"",d:""};
+    const si=k.spells(m).findIndex(e=>norm(k.spellOf(e)?.name||e.name)===norm(name.replace(/\s*\(.*$/,"")));
+    if(si>=0&&k.spellOf(k.spells(m)[si])){Combat.spellView(m,si);return}
+    if(/unarmed/i.test(name)){stdInfo("Unarmed Strike");return}
+    const wp=weaponOf(name),props=wp?wp.p.split(/,\s*(?![^(]*\))/).filter(Boolean):[],mast=(String(a.d).match(/\(([A-Z][a-z]+)\)/)||[])[1]||(wp&&wp.ms);
+    const md=modal(`<h2>${esc(a.n)}</h2><div class="ch-fline"><b>${esc(a.h)}</b> to hit · ${esc(a.d)}</div>
+      ${wp?`<div class="muted ch-fsrc">${{S:"Simple melee",SR:"Simple ranged",M:"Martial melee",MR:"Martial ranged"}[wp.c]} weapon · ${esc(wp.d)}${wp.p?` · ${esc(wp.p)}`:""}${wp.ms?` · Mastery: ${esc(wp.ms)}`:""}</div>`:'<p class="muted">Not a weapon from the free rules, so only the sheet\'s line is shown.</p>'}
+      <div class="cb-rules ch-frules"></div><p class="cb-lic muted">Weapon table and rules: SRD 5.2 (CC BY 4.0), properties summarised.</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close()});
+    const box=md.el.querySelector(".ch-frules"),names=[...props.map(p=>p.replace(/\s*\(.*$/,"")),...(mast?[mast]:[])];if(!names.length)return;
+    box.innerHTML='<p class="muted">Looking up the rules…</p>';
+    loadFT().then(()=>{box.innerHTML=names.map(n=>{if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const r=rulesFor(m,n);return r?`<p><b>${esc(n)}${n===mast?" (mastery)":""}.</b> ${mdx(r.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{box.innerHTML=""})}
   let shown=null,lastAuto=null,noteT=null;
   const wide=()=>!document.body.classList.contains("mobile");
   const sg=n=>(n>=0?"+":"")+n;
@@ -71,14 +111,50 @@ const Sheet=(()=>{
     k.spells(m).forEach((e,i)=>{if(!k.ready(m,e))return;const sp=k.spellOf(e);if(!sp){G.action.push(k.spellRow(m,e,i,s));return}
       if(sp.lvl===0&&attN.has(sp.name.toLowerCase()))return; /* the attack line already covers this cantrip */
       G[kindOf(sp.time)].push(k.spellRow(m,e,i,s))});
-    String(k.P(m).features||"").split("\n").map(x=>x.trim()).filter(Boolean).forEach(l=>{const g=/\bbonus action\b/i.test(l)?"bonus":/\breaction\b/i.test(l)?"reaction":null;if(!g)return;
-      const i=l.search(/[:(]/),n=i>0?l.slice(0,i).trim():l;G[g].push(`<button class="ch-act ch-feat" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b><span class="muted">${esc(i>0?l.slice(i).replace(/^[:\s]+/,""):"")}</span></button>`)});
+    actItems(m).forEach(x=>{if(G[x.g])G[x.g].push(featRow(x))});
     return G}
-  const attRow=a=>`<div class="ch-act"><b>${esc(a.n)}</b><span class="muted">${esc(a.d).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span><b class="ch-hit">${esc(a.h)}</b></div>`;
-  function byAction(m,s,o){const G=doables(m,s),box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}</h3>${body}${extra}</section>`;
+  /* which turn slot a feature uses: the sheet's own words first, then the free rules text (works for any SRD class or species) */
+  function slotOf(t,rules){t=String(t||"");const hits=[["bonus",/\bbonus action\b/i],["reaction",rules?/\b(as a|use your|take a|your|a) reaction\b/i:/\breaction\b/i],["action",rules?/\b(magic action|as an action|take an action|use an action|utilize action)\b/i:/^$/]]
+      .map(([g,re])=>[g,t.search(re)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]);return hits.length?hits[0][0]:null}
+  let ftAsked=false;
+  /* every feature or resource that belongs in a turn slot: {n,d,g,own?,id?,auto} after the player's own moves and additions */
+  function actItems(m){const k=K(),A=k.actsOf(m),seen=new Set(),out=[];
+    if(!FT&&!ftAsked){ftAsked=true;loadFT().then(()=>k.refresh()).catch(()=>{})}
+    const cands=[];PC().lines(k.P(m).features).forEach(l=>{const [n,d]=splitF(l);cands.push({n,d})});
+    k.resList(m).forEach(r=>cands.push({n:r.name,d:""}));
+    const mv=new Map(A.move.map(x=>[norm(x.n),x.g]));
+    cands.forEach(c=>{const key=norm(c.n);if(!key||seen.has(key))return;seen.add(key);
+      let auto=slotOf(c.n+" "+c.d,false);if(!auto&&FT){const r=rulesFor(m,c.n);if(r)auto=slotOf(r.d,true)}
+      const g=mv.has(key)?mv.get(key):auto;out.push({n:c.n,d:c.d,g:g||"none",auto:auto||"none"})});
+    A.add.forEach(x=>out.push({n:x.n,d:x.d||"",g:x.g,own:true,id:x.id}));
+    return out}
+  const featRow=x=>`<button class="ch-act ch-feat" data-c="featinfo" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><span class="muted">${esc(x.d)}</span></button>`;
+  const SLOTS=[["action","Action"],["bonus","Bonus action"],["reaction","Reaction"],["none","Not listed"]];
+  /* ✎ on an Action / Bonus action / Reaction box: move features between boxes, add what the sheet missed */
+  function actEdit(m,g){const k=K(),w=modal("","cb-modal ch-actm"),box=w.el.querySelector(".qs-box");
+    const save=A=>{k.setSheet(m,{acts:A});draw()};
+    const draw=()=>{const L=actItems(m),here=L.filter(x=>x.g===g),rest=L.filter(x=>x.g!==g&&!x.own),title=SLOTS.find(s=>s[0]===g)[1];
+      const sel=x=>`<select data-mv="${esc(x.own?"#"+x.id:x.n)}">${SLOTS.map(([v,l])=>`<option value="${v}"${x.g===v?" selected":""}>${l}</option>`).join("")}</select>`;
+      box.innerHTML=`<h2>${esc(title)}s · ${esc(m.name)}</h2><p class="muted">Spells and attacks go where their casting time says. Move features here, or add anything the sheet missed.</p>
+        ${here.length?`<div class="ch-ael">${here.map(x=>`<div class="ch-aer"><b>${esc(x.n)}</b>${x.own?` <span class="muted">${esc(x.d)}</span>`:""}<span class="ch-aec">${sel(x)}${x.own?`<button class="btn ghost" data-del="${esc(x.id)}" aria-label="Remove">✕</button>`:""}</span></div>`).join("")}</div>`:`<p class="muted">Nothing here from the sheet yet.</p>`}
+        ${rest.length?`<h3>Add from the sheet</h3><div class="ch-aer"><select data-pick><option value="">Choose a feature or resource…</option>${rest.map(x=>`<option value="${esc(x.n)}">${esc(x.n)}${x.g!=="none"?` (now: ${SLOTS.find(s=>s[0]===x.g)[1]})`:""}</option>`).join("")}</select><button class="btn" data-addpick>＋ Add</button></div>`:""}
+        <h3>Add your own</h3><div class="ch-aer"><input data-an placeholder="Name (e.g. Enter a rage)"><input data-ad placeholder="Short note (optional)"><button class="btn" data-addown>＋ Add</button></div>
+        <div class="actions"><button class="btn primary" data-close>Done</button></div>`};
+    const A=()=>JSON.parse(JSON.stringify(k.actsOf(m)));
+    const setMove=(a,n,v)=>{const auto=actItems(m).find(x=>!x.own&&norm(x.n)===norm(n))?.auto;a.move=a.move.filter(x=>norm(x.n)!==norm(n));if(v!==auto)a.move.push({n,g:v});return a};
+    box.addEventListener("change",e=>{const s=e.target.closest("[data-mv]");if(!s)return;const a=A(),key=s.dataset.mv;
+      if(key[0]==="#"){const it=a.add.find(x=>x.id===key.slice(1));if(it)it.g=s.value;save(a)}else save(setMove(a,key,s.value))});
+    box.addEventListener("click",e=>{const t=e.target;
+      if(t.closest("[data-close]")){w.close();return}
+      if(t.closest("[data-del]")){const a=A();a.add=a.add.filter(x=>x.id!==t.closest("[data-del]").dataset.del);save(a);return}
+      if(t.closest("[data-addpick]")){const n=box.querySelector("[data-pick]").value;if(n)save(setMove(A(),n,g));return}
+      if(t.closest("[data-addown]")){const n=box.querySelector("[data-an]").value.trim();if(!n)return;const a=A();a.add.push({id:uid(),n,g,d:box.querySelector("[data-ad]").value.trim()});save(a)}});
+    draw()}
+  const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(a.d).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span><b class="ch-hit">${esc(a.h)}</b></div>`;
+  function byAction(m,s,o){const G=doables(m,s),ed=g=>o&&o.ro?"":`<button class="ch-aedit" data-c="actedit" data-v="${g}" title="Add or move things in this box">✎</button>`,box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}${ed({Action:"action","Bonus action":"bonus",Reaction:"reaction"}[t])}</h3>${body}${extra}</section>`;
     return box("Action",G.action.join("")||'<p class="muted">Nothing listed yet.</p>',`<p class="ch-std">${ACTIONS24}</p>`)
       +box("Bonus action",G.bonus.join("")||'<p class="muted">Nothing that takes a bonus action.</p>')
-      +box("Reaction",G.reaction.join("")+`<div class="ch-act ch-feat"><b>Opportunity attack</b><span class="muted">a melee attack when a creature you can see leaves your reach</span></div>`)
+      +box("Reaction",G.reaction.join("")+`<button class="ch-act ch-feat" data-c="stdact" data-n="Opportunity attack"><b>Opportunity attack</b><span class="muted">a melee attack when a creature you can see leaves your reach</span></button>`)
       +(K().resList(m).length?K().resBlock(m,s,!!(o&&o.redit)):"")
       +(G.long.length?`<details class="cb-box ch-grp"><summary><h3>Longer casts</h3> <span class="muted">${G.long.length} (a minute or more)</span></summary>${G.long.join("")}</details>`:"")}
   function byKind(m,s,o){const att=PC().attacks(m);
@@ -138,7 +214,7 @@ const Sheet=(()=>{
   function after(host,h){tops();const st=host.querySelector(".ch-strip");if(st)host.style.setProperty("--chStripH",st.offsetHeight+"px");chipSpy();if(h&&!host._skx){host._skx=1;host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-skx]"))h.o.skOpen=e.target.open},true)}}
 
   /* ---------- actions ---------- */
-  const RO_OK=new Set(["featinfo","condinfo","spell","jump","ctab","mode","art"]);
+  const RO_OK=new Set(["attinfo","stdact","featinfo","condinfo","spell","jump","ctab","mode","art"]);
   function act(m,a,v,b,h){
     if(h.o.ro&&!RO_OK.has(a))return true;
     if(a==="art"){const p=K().P(m);App.openMap(p.body||p.portrait,m.name);return true}
@@ -152,6 +228,9 @@ const Sheet=(()=>{
     if(a==="cset"){settings(m);return true}
     if(a==="cedit"){isDM()?dmEdit(m):editor(m);return true}
     if(a==="featinfo"){featInfo(m,b.dataset.n||"");return true}
+    if(a==="actedit"){actEdit(m,v);return true}
+    if(a==="attinfo"){attInfo(m,b.dataset.n||"");return true}
+    if(a==="stdact"){stdInfo(b.dataset.n||"");return true}
     return false}
   function input(m,t,h){if(h&&h.o.ro)return;if(t.dataset.c!=="notes")return;clearTimeout(noteT);const v=t.value;noteT=setTimeout(()=>K().setSheet(m,{notes:v}),800)}
   function change(m,t,h){return !!(h&&h.o.ro)}

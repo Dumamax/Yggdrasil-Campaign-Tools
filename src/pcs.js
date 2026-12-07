@@ -90,7 +90,7 @@ const PCs=(()=>{
       else if(e.target.closest("[data-mine]")){md.close();UI.tab="p-char";saveUI();App.render()}
       else if(e.target.closest("[data-spinfo]")&&!d&&!e.target.closest(".pc-edit"))Combat.spellView(m,+e.target.closest("[data-spinfo]").dataset.spinfo)
       else if(e.target.closest("[data-cancel]"))view();
-      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,res:m.pc?.res,inv:m.pc?.inv,coins:m.pc?.coins,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
+      else if(e.target.closest("[data-save]")){m.pc=Object.assign(d.pc,{spells:m.pc?.spells,res:m.pc?.res,inv:m.pc?.inv,coins:m.pc?.coins,acts:m.pc?.acts,spellsAt:m.pc?.spellsAt});m.level=d.level;commit();App.render();view();toast(`${m.name} updated`)}})}
   function confirmLeave(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Discard?";b.classList.add("danger");return false}
 
   /* ---------- Roster editor ---------- */

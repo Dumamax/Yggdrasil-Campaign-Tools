@@ -52,24 +52,26 @@ const Combat=(()=>{
     Live.put(`pc/${m.id}`,s).then(()=>{denied=false}).catch(()=>{denied=true;refresh()});refresh()}
   /* the sheet = spell list + resource trackers; the newest of the campaign copy, the live table and this device wins */
   /* ver:2 copies hold every key, so a missing one means empty (Firebase drops empty lists); older copies only count for the keys they have */
-  const newest=(m,k)=>{const c={ver:2,list:P(m).spells||[],res:P(m).res||[],inv:P(m).inv||[],coins:P(m).coins||{},notes:P(m).notes||"",hide:P(m).resHide||[],at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&(x[k]||x.ver>=2)).sort((x,y)=>(y.at||0)-(x.at||0))[0]};
+  const newest=(m,k)=>{const c={ver:2,list:P(m).spells||[],res:P(m).res||[],inv:P(m).inv||[],coins:P(m).coins||{},notes:P(m).notes||"",hide:P(m).resHide||[],acts:P(m).acts||{},at:P(m).spellsAt||0};return [c,liveSp[m.id],localSp[m.id]].filter(x=>x&&(x[k]||x.ver>=2)).sort((x,y)=>(y.at||0)-(x.at||0))[0]};
   function spells(m){return arr(newest(m,"list")?.list)}
   function resList(m){return arr(newest(m,"res")?.res)}
   function invList(m){return arr(newest(m,"inv")?.inv)}
   function coinsOf(m){const c=newest(m,"coins")?.coins||{};return Object.fromEntries(COINS.map(k=>[k,Math.max(0,Math.floor(+c[k]||0))]))}
   const notesOf=m=>String(newest(m,"notes")?.notes||"");
   const hideOf=m=>arr(newest(m,"hide")?.hide).map(x=>String(x).toLowerCase()); /* resource suggestions the player waved off */
+  /* combat-screen choices: move = [{n,g}] (a feature put in action/bonus/reaction/hide), add = [{id,n,g,d}] (own entries) */
+  const actsOf=m=>{const a=newest(m,"acts")?.acts||{};return {move:arr(a.move),add:arr(a.add)}};
   /* a player's own sheet edits ride along as edit = {at, level, pc:{…}, skills:[…]}: the newest one wins (by edit.at) */
   const editOf=m=>[liveSp[m.id],localSp[m.id]].map(x=>x&&x.edit).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
-  function setSheet(m,patch){const at=Date.now(),v={ver:2,list:patch.list||spells(m),res:patch.res||resList(m),inv:patch.inv||invList(m),coins:patch.coins||coinsOf(m),notes:patch.notes!=null?patch.notes:notesOf(m),hide:patch.hide||hideOf(m),at};
+  function setSheet(m,patch){const at=Date.now(),v={ver:2,list:patch.list||spells(m),res:patch.res||resList(m),inv:patch.inv||invList(m),coins:patch.coins||coinsOf(m),notes:patch.notes!=null?patch.notes:notesOf(m),hide:patch.hide||hideOf(m),acts:patch.acts||actsOf(m),at};
     const e=patch.edit||editOf(m);if(e)v.edit=e;
-    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.inv=v.inv;m.pc.coins=v.coins;m.pc.notes=v.notes;m.pc.resHide=v.hide;m.pc.spellsAt=at;commit();Sync.soon()}
+    if(isDM()){m.pc=m.pc||{};m.pc.spells=v.list;m.pc.res=v.res;m.pc.inv=v.inv;m.pc.coins=v.coins;m.pc.notes=v.notes;m.pc.resHide=v.hide;m.pc.acts=v.acts;m.pc.spellsAt=at;commit();Sync.soon()}
     localSp[m.id]=v;lsSet("ygh.combatSpells",localSp);
     Live.put(`pcspells/${m.id}`,v).catch(()=>{if(!isDM()){denied=true;toast("Saved on this phone only: the live table didn't accept it")}});refresh()}
   const setSpells=(m,list)=>setSheet(m,{list}),setRes=(m,res)=>setSheet(m,{res});
   /* DM devices make spell lists edited at the table permanent */
   function adopt(){if(!isDM())return;let ch=false;
-    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&(v.list||v.ver>=2)&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res||v.ver>=2)m.pc.res=arr(v.res);if(v.ver>=2){m.pc.inv=arr(v.inv);m.pc.coins=v.coins||{};m.pc.notes=v.notes||"";m.pc.resHide=arr(v.hide)}m.pc.spellsAt=v.at;ch=true}}
+    for(const id in liveSp){const v=liveSp[id],m=byId(id);if(m&&v&&(v.list||v.ver>=2)&&v.at>(P(m).spellsAt||0)){m.pc=m.pc||{};m.pc.spells=arr(v.list);if(v.res||v.ver>=2)m.pc.res=arr(v.res);if(v.ver>=2){m.pc.inv=arr(v.inv);m.pc.coins=v.coins||{};m.pc.notes=v.notes||"";m.pc.resHide=arr(v.hide);m.pc.acts=v.acts||{}}m.pc.spellsAt=v.at;ch=true}}
     if(ch){commit();Sync.soon()}}
   /* players' own sheet edits: laid over the campaign copy on every device; DM devices keep them and log what changed */
   const EDF={level:"Level",ac:"AC",hp:"Max HP",speed:"Speed",init:"Initiative",saves:"Saving throws",senses:"Senses",resist:"Resistances",langs:"Languages",attacks:"Attacks",features:"Features",spell:"Spellcasting ability",skills:"Skills & proficiencies",stats:"Ability scores"};
@@ -450,6 +452,6 @@ const Combat=(()=>{
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
   /* internals for the player character screen (charsheet.js) */
-  const K={hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
+  const K={actsOf,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
   return {K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
 })();

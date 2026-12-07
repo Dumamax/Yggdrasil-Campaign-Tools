@@ -169,7 +169,19 @@ Don't change the perk's mechanics.`;
     const open=g.offers.filter(o=>!o.sold);
     const ped=withOffers&&open.length?`<div class="peddlers"><h2 style="margin-top:0">Today's Peddlers</h2><table>${open.map(o=>`<tr><td class="nm">${esc(o.name)}<br><span class="lvl">${{unique:"One of a kind",deal:`Deal: ${o.discount}% off`,hire:"Rare hire"}[o.type]}</span></td><td>${esc(o.perk)}${o.days?` <i>(${o.days} d)</i>`:""}</td><td class="c">${fmt(o.cost)} gp</td></tr>`).join("")}</table></div>`:"";
     return `<div class="pr pr-sheet"><h1>The Builder's Ledger</h1><div class="prsub">Upgrades for the guild hall · ${rankName(S.tierRank)}${g.treasury!=null?` · Treasury: ${fmt(g.treasury)} gp`:""}</div>${ped}${sec("Facilities")}${sec("Services")}${sec("Staff")}<div class="foot">Prices are final. Complaints may be addressed to Mordecai, who will ignore them.</div></div>`}
-  function cardsHTML(){const g=G(),cards=[];
+  /* Player View (screen): carved wooden plaques with an emblem, tier pips and the benefit called out */
+  const UICO={Facilities:"hall",Services:"store",Staff:"people"};
+  function screenCardsHTML(){const g=G(),cards=[],pips=(n,of)=>`<span class="upc-pips" title="Tier ${ROMAN[n-1]} of ${ROMAN[of-1]}">${Array.from({length:of},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`,
+      emb=(cat,u)=>`<div class="upc-emb${u?" uq":""}">${App.ico(u?"shield":UICO[cat]||"hall")}</div>`;
+    T.catalog.forEach(u=>{const own=g.owned[u.id]||0;if(!own)return;const L=u.levels[own-1],x=C.expanded[u.id],ad=g.addons[u.id]||[],op=u.op?C.roster.find(m=>m.assign===u.id):null;
+      cards.push(`<article class="upc">${emb(u.cat)}<div class="upc-top"><div class="upc-k">${esc(u.cat)} · Tier ${ROMAN[own-1]}</div><h3>${esc(u.name)}</h3><div class="upc-lv">${esc(L.name)}</div>${pips(own,u.levels.length)}</div>
+        ${x?.description||u.flavor?`<p class="upc-fl">${esc(x?.description||u.flavor)}</p>`:""}
+        <div class="upc-perk"><span>Benefit</span>${esc(L.perk)}</div>
+        ${own>1?`<ul class="upc-also">${u.levels.slice(0,own-1).map((l,i)=>`<li><b>${ROMAN[i]}</b> ${esc(l.perk)}</li>`).join("")}</ul>`:""}
+        ${ad.length||u.op?`<div class="upc-foot">${ad.map(a=>`<span class="upc-chip">✦ ${esc(a)}</span>`).join("")}${u.op?`<span class="upc-op">Run by <b>${esc(op?.name||"no one yet")}</b></span>`:""}</div>`:""}</article>`)});
+    g.uniques.forEach(u=>cards.push(`<article class="upc uq">${emb(u.cat,1)}<div class="upc-top"><div class="upc-k">Unique · ${esc(u.cat)}</div><h3>${esc(u.name)}</h3></div>${u.x?.description?`<p class="upc-fl">${esc(u.x.description)}</p>`:""}<div class="upc-perk"><span>Benefit</span>${esc(u.perk)}</div></article>`));
+    return cards.length?`<div class="upc-grid">${cards.join("")}</div>`:""}
+  function cardsHTML(screen){if(screen)return screenCardsHTML();const g=G(),cards=[];
     T.catalog.forEach(u=>{const own=g.owned[u.id]||0;if(!own)return;const L=u.levels[own-1],x=C.expanded[u.id],ad=g.addons[u.id]||[];
       cards.push(`<div class="pr pr-card"><div class="k">${esc(u.cat)} · ${ROMAN[own-1]}</div><h3>${esc(u.name)}: ${esc(L.name)}</h3><p class="fl">${esc(x?.description||u.flavor||"")}</p><p>${esc(L.perk)}</p>${own>1?`<p style="font-size:13px">Also: ${u.levels.slice(0,own-1).map(l=>esc(l.perk)).join(" ")}</p>`:""}${ad.length?`<p style="font-size:13px"><b>Add-ons:</b> ${ad.map(esc).join(", ")}</p>`:""}${u.op?`<p style="font-size:13px"><b>Operator:</b> ${esc(C.roster.find(m=>m.assign===u.id)?.name||"unassigned")}</p>`:""}</div>`)});
     g.uniques.forEach(u=>cards.push(`<div class="pr pr-card"><div class="k">Unique · ${esc(u.cat)}</div><h3>${esc(u.name)}</h3>${u.x?.description?`<p class="fl">${esc(u.x.description)}</p>`:""}<p>${esc(u.perk)}</p></div>`));
@@ -182,5 +194,5 @@ Don't change the perk's mechanics.`;
     $("#vShop").onclick=()=>{UI.shopView="shop";saveUI();render()};
     $("#cats").onclick=e=>{const c=e.target.dataset.c;if(!c)return;UI.shopCat=c;saveUI();render()};
   }
-  return {reloadTables,render,bind,ledgerHTML,cardsHTML,PRINT_CSS,catItem,opCatalog,priceOf,fee,tables:()=>T,ROMAN};
+  return {reloadTables,render,bind,ledgerHTML,cardsHTML,screenCardsHTML,PRINT_CSS,catItem,opCatalog,priceOf,fee,tables:()=>T,ROMAN};
 })();
