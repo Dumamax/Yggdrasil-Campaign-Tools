@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-07T22:28:50.716Z",
+ "savedAt": "2026-12-07T22:40:47.632Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -621,63 +621,56 @@
   "addons": {},
   "offers": [
    {
-    "id": "pm9jc0ki",
+    "id": "p3f9kz5p",
     "type": "unique",
-    "genre": "High fantasy",
-    "vendor": "a dwarven building clan",
+    "genre": "Steampunk / gaslamp",
+    "vendor": "a branch-merchant passing through the bazaar",
     "tier": 0,
-    "name": "Hall of Echoes",
-    "cat": "Facilities",
-    "cost": 55,
-    "days": 4,
-    "perk": "Speak a member's name and they hear you, anywhere in the city.",
-    "sold": true
-   },
-   {
-    "id": "uz0h3pwv",
-    "type": "deal",
-    "genre": "Low fantasy / medieval",
-    "vendor": "a wandering builder-monk",
-    "tier": 0,
-    "name": "Scholar I: Skilled Scholar",
+    "name": "Clockwork Porter",
     "cat": "Staff",
-    "cost": 45,
+    "cost": 75,
     "days": 0,
-    "perk": "Operates the Library.",
-    "ref": {
-     "id": "scholar",
-     "lvl": 0
-    },
-    "orig": 75,
-    "discount": 40,
-    "reason": "a bankrupt builder clearing stock",
-    "x": null,
-    "sold": false,
-    "role": "Alchemist",
-    "skills": [
-     "Alchemist's Supplies"
-    ],
-    "grade": "Master",
-    "quirk": "answers questions with riddles"
+    "perk": "Hauls 300 lb of gear to and from any branch."
    },
    {
-    "id": "nemf55al",
+    "id": "wvzy0o32",
     "type": "deal",
     "genre": "High fantasy",
-    "vendor": "a dwarven building clan",
+    "vendor": "a retired adventurer selling off their old hall",
     "tier": 0,
     "ref": {
-     "id": "forge",
+     "id": "fence",
      "lvl": 0
     },
-    "name": "Forge I: Anvil & Bellows",
+    "name": "Fence & Broker I: Loot Buyer",
+    "cat": "Services",
+    "orig": 40,
+    "cost": 30,
+    "discount": 20,
+    "days": 1,
+    "perk": "Sell mundane loot at full price.",
+    "reason": "a rival guild's leftover materials"
+   },
+   {
+    "id": "u9ut50ya",
+    "type": "unique",
+    "genre": "Planar / elemental",
+    "vendor": "a rival guild selling off old fixtures",
+    "tier": 0,
+    "ref": {
+     "id": "supply",
+     "lvl": 0
+    },
+    "name": "Talking Portrait of a Previous Tenant",
     "cat": "Facilities",
-    "orig": 95,
-    "cost": 70,
-    "discount": 25,
-    "days": 2,
-    "perk": "Free repairs; mundane weapons, armor, and ammo at half cost.",
-    "reason": "a branch-merchant who owes Mordecai a favor"
+    "orig": 55,
+    "cost": 20,
+    "discount": 40,
+    "days": 0,
+    "perk": "Knows the hall's secrets; once per tier, reveals one useful one.",
+    "reason": "a charity rate for new guilds (Mordecai is offended)",
+    "x": null,
+    "sold": false
    }
   ],
   "uniques": [
@@ -2025,13 +2018,18 @@
  "expanded": {},
  "recent": {
   "vendor": [
-   "a rival guild selling off old fixtures",
-   "a Council-licensed handyman",
-   "a wandering builder-monk"
+   "a wandering builder-monk",
+   "a branch-merchant passing through the bazaar",
+   "a retired adventurer selling off their old hall",
+   "a traveling contractor with a cart of oddities",
+   "a ship's carpenter on shore leave",
+   "a rival guild selling off old fixtures"
   ],
   "dealr": [
    "off-season rates in the carpenters' quarter",
-   "a bankrupt builder clearing stock"
+   "a bankrupt builder clearing stock",
+   "a rival guild's leftover materials",
+   "a charity rate for new guilds (Mordecai is offended)"
   ],
   "hire": [
    "exiled fey alchemist"
@@ -2726,6 +2724,11 @@
    "Bath, hot",
    "Private dining room",
    "Room (modest, 1 night)"
+  ],
+  "unique": [
+   "Clockwork Porter",
+   "Smuggler's Hold",
+   "Talking Portrait of a Previous Tenant"
   ]
  },
  "home": {
@@ -2780,15 +2783,15 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796682530716,
+   "at": 1796683247632,
    "since": 1794728609411,
    "tabs": {
-    "home": 44,
+    "home": 46,
     "npcs": 30,
     "council": 10,
     "bestiary": 38,
     "jobs": 40,
-    "shop": 8,
+    "shop": 10,
     "members": 33,
     "standing": 4,
     "market": 4,
@@ -2817,7 +2820,7 @@
     "menu:sync": 2,
     "init:start": 5,
     "monster:paste": 10,
-    "menu:preview": 7,
+    "menu:preview": 8,
     "menu:print": 2
    },
    "search": []
