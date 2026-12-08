@@ -222,7 +222,7 @@ const Sheet=(()=>{
     const saveNote=()=>{clearTimeout(t);const I=K().invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;const v=ta.value.trim();if((I[j].note||"")===v)return;if(v)I[j].note=v;else delete I[j].note;K().setSheet(m,{inv:I})};
     ta.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(saveNote,800)});ta.addEventListener("blur",saveNote);
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close],.qs-x")){saveNote();w.close();return}const b=e.target.closest("[data-itm]");if(b)featInfo(m,b.dataset.itm)});
-    const show=()=>{const r=itemLookup(item.n,ed),bk=!r&&typeof Book!=="undefined"?Book.get(item.n,m):null;
+    const show=()=>{const bk=typeof Book!=="undefined"?Book.get(item.n,m):null,r=bk?null:itemLookup(item.n,ed);
       if(r){const x=r.it||r.base,parts=[];
         if(r.it)parts.push(`<div class="muted ch-fsrc">${esc(r.it.c||"")}${r.it.src?` · ${r.it.src} rules`:""}</div>${itemFacts(r.it)}${r.it.d?`<div class="cb-rules">${mdx(r.it.d)}</div>`:""}`);
         if(r.base&&r.it)parts.push(`<h3 class="it-base">${esc(r.base.n)}</h3><div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base)}${r.base.d?`<div class="cb-rules">${mdx(r.base.d)}</div>`:""}`);
