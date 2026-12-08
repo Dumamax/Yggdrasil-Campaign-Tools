@@ -132,7 +132,8 @@ const Sync=(()=>{
   async function pack(obj){const found=[];JSON.stringify(obj,(k,v)=>{if(isData(v))found.push(v);return v});const imgs=new Map();
     for(const v of found)imgs.set(await imgName(v),v);const base=rawBase();
     const ref=v=>{const n=names.get(v),L=v.length-v.indexOf(",")-1;return REF+n+(L>CH?"#"+Math.ceil(L/CH):"")};
-    const json=JSON.stringify(obj,(k,v)=>isData(v)?ref(v):typeof v==="string"&&v.startsWith(base)?REF+v.slice(base.length).split("?")[0]:v,1);
+    /* custom spells' text stays out of the public repo (it lives in the live table's pcspells and on the devices) */
+    const json=JSON.stringify(obj,function(k,v){if(k==="desc"&&this&&typeof this.id==="string"&&this.id.startsWith("c:"))return undefined;return isData(v)?ref(v):typeof v==="string"&&v.startsWith(base)?REF+v.slice(base.length).split("?")[0]:v},1);
     return {json,imgs}}
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const visible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener("visibilitychange",f);setTimeout(r,1500)}};document.addEventListener("visibilitychange",f)}):Promise.resolve();

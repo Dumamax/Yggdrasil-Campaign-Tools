@@ -38,7 +38,7 @@ const Sheet=(()=>{
     Loading:"You fire only one piece of ammunition from it per action, bonus action or reaction, however many attacks you'd normally get.",Reach:"Adds 5 feet to your reach when you attack with it, and for Opportunity Attacks.",
     Thrown:"You can throw it to make a ranged attack, using the same ability as for a melee attack, and you can draw it as part of that attack. The range in brackets is normal/long.",Versatile:"Can be used one- or two-handed; the damage in brackets is for two hands.",
     "Two-Handed":"Needs two hands when you attack with it."};
-  function stdInfo(n){const w=modal(`<h2>${esc(n)}</h2><div class="cb-rules"><p>${esc(STD[n]||"")}</p></div><p class="cb-lic muted">Summary of the 2024 rules (SRD 5.2, CC BY 4.0).</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+  function stdInfo(n){const bk=Book.get(n);const w=modal(`<h2>${esc(n)}</h2><div class="cb-rules">${bk?rulesHTML(bk.t):`<p>${esc(STD[n]||"")}</p>`}</div><p class="cb-lic muted">${bk?"🔒 Your book text":"Summary of the 2024 rules (SRD 5.2, CC BY 4.0)."}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
   /* tap an attack: spell attacks open the spell, weapons show their table row plus property and mastery rules */
   function attInfo(m,name){const k=K(),a=PC().attacks(m).find(x=>x.n===name)||{n:name,h:"",d:""};
@@ -52,7 +52,7 @@ const Sheet=(()=>{
     md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close()});
     const box=md.el.querySelector(".ch-frules"),names=[...props.map(p=>p.replace(/\s*\(.*$/,"")),...(mast?[mast]:[])];if(!names.length)return;
     box.innerHTML='<p class="muted">Looking up the rules…</p>';
-    loadFT().then(()=>{box.innerHTML=names.map(n=>{if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const r=rulesFor(m,n);return r?`<p><b>${esc(n)}${n===mast?" (mastery)":""}.</b> ${mdx(r.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{box.innerHTML=""})}
+    loadFT().then(()=>{box.innerHTML=names.map(n=>{const bk=Book.get(n);if(bk)return `<div class="rb-sec"><div class="rb-h">${esc(n)}${n===mast?" (mastery) ":" "}🔒</div>${rulesHTML(bk.t,{nolead:1})}</div>`;if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const r=rulesFor(m,n);return r?`<p><b>${esc(n)}${n===mast?" (mastery)":""}.</b> ${mdx(r.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{box.innerHTML=""})}
   let shown=null,lastAuto=null,noteT=null;
   const wide=()=>!document.body.classList.contains("mobile");
   const sg=n=>(n>=0?"+":"")+n;
@@ -196,7 +196,8 @@ const Sheet=(()=>{
     "Twinned Spell":[1,"When you cast a spell that can target one more creature if cast with a higher-level slot (like Charm Person), its effective level goes up by 1."]};
   const MM14C={"Heightened Spell":3,"Twinned Spell":"spell level"};
   const MMN=Object.keys(MM24);
-  function rulesFor(m,name){const want=K().edOf(m),k=norm(name).replace(/^metamagic:\s*/,"");
+  function rulesFor(m,name){const bk=Book.get(name);if(bk)return {k:bk.kind,n:bk.n,src:"book",book:true,d:bk.t};
+    const want=K().edOf(m),k=norm(name).replace(/^metamagic:\s*/,"");
     const mm=MMN.find(x=>norm(x)===k);if(mm&&want==="2024")return {k:"class",of:"Sorcerer",n:mm,src:"2024",own:true,d:MM24[mm][1]+"\n\nCost: "+MM24[mm][0]+" Sorcery Point"+(MM24[mm][0]>1?"s":"")+". You can use only one Metamagic option on a spell when you cast it, unless an option says otherwise."};
     if(!FT)return null;const who=String(m.ancestry||"").toLowerCase();
     const L=FT.filter(x=>norm(x.n)===k||norm(x.n)==="metamagic: "+k);if(!L.length)return null;
@@ -206,8 +207,10 @@ const Sheet=(()=>{
     const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(line)}</div>`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-frules");
+    if(isDM()){const acts=w.el.querySelector(".actions");acts.insertAdjacentHTML("afterbegin",`<button class="btn" data-bkadd>🔒 ${Book.get(name)?"Edit":"Paste"} book text</button>`);
+      acts.querySelector("[data-bkadd]").onclick=()=>{w.close();Book.addOne(name,()=>featInfo(m,name))}}
     loadFT().then(()=>{const r=rulesFor(m,name);if(!r){box.innerHTML=line?"":'<p class="muted">Nothing more on this one: it isn\'t in the free rules (it may come from a sourcebook or the DM).</p>';return}
-      box.innerHTML=`<div class="muted ch-fsrc">${esc([r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")].join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=FLIC})
+      box.innerHTML=`<div class="muted ch-fsrc">${esc((r.book?["🔒 Your book text"]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book · private to your table":r.own?"":FLIC})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>
@@ -270,10 +273,12 @@ const Sheet=(()=>{
     const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
     const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
       ${isDM()||m.id===lsGet("ygh.myPc","")?`<h3 class="ch-seth">Rules for ${esc(m.name)}</h3><div class="seg ch-seg">${["2024","2014"].map(v=>`<button class="btn${K().edOf(m)===v?" on":""}" data-ed="${v}">${v} rules</button>`).join("")}</div><p class="muted ch-segd">Which version rules pop-ups and new spells use. Older text only shows when the free rules have nothing newer.</p>${(()=>{const c=K().spellEd(m),o=K().edOf(m)==="2024"?c.s14:c.s24;return o?`<p><button class="btn" data-swaped>Switch ${o} spell${o>1?"s":""} to the ${K().edOf(m)} version</button></p>`:""})()}`:""}
+      ${isDM()?"":`<h3 class="ch-seth">Book text</h3><div data-bookp>${Book.playerHTML()}</div>`}
       <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}
       <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
     const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
     w.el.addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){pref[p.dataset.pk]=p.dataset.pv;savePref();K().refresh();box.innerHTML=body();return}
+      if(e.target.closest("[data-book]")){Book.playerClick(e);return}
       const eb=e.target.closest("[data-ed]");if(eb){K().setSheet(m,{acts:Object.assign(K().actsOf(m),{ed:eb.dataset.ed})});box.innerHTML=body();return}
       if(e.target.closest("[data-swaped]")){K().swapEd(m,K().edOf(m)).then(n=>{toast(n?`${n} spell${n>1?"s":""} switched`:"No matching versions found");box.innerHTML=body()});return}
       const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="full")PCs.editStats(m);else if(k.dataset.k==="switch")who()})}
