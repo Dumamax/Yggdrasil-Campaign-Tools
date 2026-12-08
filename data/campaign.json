@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-07T23:05:23.524Z",
+ "savedAt": "2026-12-08T04:29:34.012Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1734,7 +1734,7 @@
       }
      }
     ],
-    "spellsAt": 1796596086158,
+    "spellsAt": 1796704172634,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -1744,7 +1744,18 @@
       "sr": 1
      }
     ],
-    "inv": [],
+    "inv": [
+     {
+      "id": "w0p8h4rp",
+      "n": "Greataxe",
+      "q": 1
+     },
+     {
+      "id": "wrqkdyll",
+      "n": "Handaxe",
+      "q": 1
+     }
+    ],
     "coins": {
      "cp": 0,
      "gp": 0,
@@ -1757,7 +1768,10 @@
     "notes": "",
     "resHide": [
      "wind caller"
-    ]
+    ],
+    "acts": {
+     "ed": "2024"
+    }
    }
   },
   {
@@ -2783,7 +2797,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796684723524,
+   "at": 1796704174012,
    "since": 1794728609411,
    "tabs": {
     "home": 47,
@@ -2815,7 +2829,7 @@
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
-    "menu:settings": 2,
+    "menu:settings": 3,
     "menu:load": 2,
     "menu:sync": 2,
     "init:start": 5,
