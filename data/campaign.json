@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-08T04:29:58.022Z",
+ "savedAt": "2026-12-08T04:32:56.013Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1734,7 +1734,7 @@
       }
      }
     ],
-    "spellsAt": 1796704196188,
+    "spellsAt": 1796704374358,
     "res": [
      {
       "id": "r:ncnfuw6e",
@@ -1754,6 +1754,11 @@
       "id": "wrqkdyll",
       "n": "Handaxe",
       "q": 2
+     },
+     {
+      "id": "4pnrai7v",
+      "n": "Ring of Jumping",
+      "q": 1
      }
     ],
     "coins": {
@@ -2797,7 +2802,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796704198022,
+   "at": 1796704376013,
    "since": 1794728609411,
    "tabs": {
     "home": 47,
