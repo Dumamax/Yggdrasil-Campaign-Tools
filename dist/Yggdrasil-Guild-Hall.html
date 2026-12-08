@@ -1552,7 +1552,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 07 21:39";
+const BUILD="Dec 07 21:44";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1582,7 +1582,7 @@ function modal(html,cls=""){const w=document.createElement("div");w.className="q
   let down=null;w.addEventListener("pointerdown",e=>{down=e.target},true);
   const close=()=>w.remove();w.addEventListener("click",e=>{if(e.target===w&&down===w)close();down=null});
   /* an always-visible ✕ in the top corner (pop-ups with their own header ✕, like character cards and maps, skip it) */
-  if(!/\b(pc-modal|map-modal|crop-modal)\b/.test(cls)){const b=w.querySelector(".qs-box"),x=document.createElement("div");x.className="qs-xw";x.innerHTML='<button class="qs-x" type="button" aria-label="Close">✕</button>';b.prepend(x);b.classList.add("has-x");x.firstChild.onclick=close}w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  if(!/\b(pc-modal|map-modal|crop-modal)\b/.test(cls)){const b=w.querySelector(".qs-box"),x=document.createElement("div");x.className="qs-xw";x.innerHTML='<button class="qs-x" type="button" aria-label="Close">✕</button>';b.prepend(x);b.classList.add("has-x");x.firstChild.onclick=close;new MutationObserver(()=>{if(x.parentNode!==b)b.prepend(x)}).observe(b,{childList:true})}w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   setTimeout(()=>{w.querySelector("input,button")?.focus({preventScroll:true});const b=w.querySelector(".qs-box");if(b)b.scrollTop=0},30);return {el:w,close}}
 function ask(title,msg,buttons){return new Promise(res=>{const m=modal(`<h2>${esc(title)}</h2><p>${msg}</p><div class="actions">${buttons.map((b,i)=>`<button class="btn${i===0?" primary":""}" data-i="${i}">${esc(b)}</button>`).join("")}</div>`);
   m.el.addEventListener("click",e=>{const i=e.target.dataset.i;if(i==null)return;m.close();res(+i)})})}
@@ -7426,8 +7426,8 @@ const PCs=(()=>{
       <div class="pc-grid">
         ${p.body?ABIL.replace("<section>",'<section class="mob-only">'):ABIL}
         <section class="pc-sk"><h3>Skills</h3><div class="pc-skills">${SKILLS.map(([n,a])=>{const pr=prof(m,n);return `<span class="${pr?"on":""}${pr===2?" exp":""}">${n} <i>${ABN[a]}</i><em class="lead"></em><b>${sg(skill(m,n))}</b></span>`}).join("")}</div></section>
-        ${at.length?`<section><h3>Attacks</h3><table class="pc-tab">${at.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(hitLabel(x.h))}</td><td>${esc(plain(x.d))}</td></tr>`).join("")}</table></section>`:""}
-        ${ft.length?`<section><h3>Features &amp; abilities</h3><ul class="pc-feat">${ft.map(f=>`<li>${esc(plain(f))}</li>`).join("")}</ul></section>`:""}
+        ${at.length?`<section><h3>Attacks</h3><table class="pc-tab">${at.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(hitLabel(x.h))}</td><td>${esc(x.d)}</td></tr>`).join("")}</table></section>`:""}
+        ${ft.length?`<section><h3>Features &amp; abilities</h3><ul class="pc-feat">${ft.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></section>`:""}
         ${Combat.listHTML(m)}
         ${isDM()?dmPrivate(m):""}
         ${p.body?OTH.replace("<section>",'<section class="mob-only">'):OTH}
@@ -9416,8 +9416,10 @@ const Combat=(()=>{
    and private notes (pcspells/<id>.notes; the DM reads/edits them on the PC's full card). */
 const Sheet=(()=>{
   const K=()=>Combat.K,PC=()=>PCs.calc;
-  const pref=Object.assign({group:"action",nav:"page",tab:"skills"},lsGet("ygh.sheet",{}));
+  const pref=Object.assign({group:"action",nav:"page",tab:"skills",words:"short"},lsGet("ygh.sheet",{}));
   const savePref=()=>lsSet("ygh.sheet",pref);
+  /* sheet rows keep the short sheet wording unless this device chose "Spelled out"; pop-ups always spell it out */
+  const pl=t=>pref.words==="plain"?PCs.plain(t):String(t||"");
   const SECS0=[["skills","Skills"],["features","Features"],["gear","Gear"],["spells","Spells"],["notes","Notes"]];let SECS=SECS0;
   /* the standard actions anyone can take (2024 rules, summarised in our own words) */
   const STD={Attack:"Make one attack with a weapon or an Unarmed Strike. Features like Extra Attack let you make more than one.",
@@ -9539,7 +9541,7 @@ const Sheet=(()=>{
       if(c.mm)auto="free";const g=mv.has(key)?mv.get(key):auto;out.push({n:c.n,d:c.d,g:g||"none",auto:auto||"none",cost:c.cost,mm:c.mm})});
     A.add.forEach(x=>out.push({n:x.n,d:x.d||"",g:x.g,own:true,id:x.id}));
     return out}
-  const featRow=x=>`<div class="ch-act ch-feat ch-tap" data-c="featinfo" data-n="${esc(x.n)}" role="button" tabindex="0"><b>${esc(x.n)}</b><span class="muted">${esc(PCs.plain(x.d))}</span>${x.mm&&x.cost?`<button class="ch-spend" data-c="mmspend" data-v="${x.cost}" title="Spend ${x.cost} sorcery point${x.cost>1?"s":""}">−${x.cost} SP</button>`:""}</div>`;
+  const featRow=x=>`<div class="ch-act ch-feat ch-tap" data-c="featinfo" data-n="${esc(x.n)}" role="button" tabindex="0"><b>${esc(x.n)}</b><span class="muted">${esc(pl(x.d))}</span>${x.mm&&x.cost?`<button class="ch-spend" data-c="mmspend" data-v="${x.cost}" title="Spend ${x.cost} sorcery point${x.cost>1?"s":""}">−${x.cost} SP</button>`:""}</div>`;
   const SLOTS=[["action","Action"],["bonus","Bonus action"],["reaction","Reaction"],["free","Free (no action)"],["none","Not listed"]];
   const SLOTT={action:"Actions",bonus:"Bonus actions",reaction:"Reactions",free:"Free (no action)"};
   /* one reaction per round: rx = {r: round, sid: tracker start} while the DM's initiative runs (comes back next round), {m:1} outside it (tap to reset) */
@@ -9567,7 +9569,7 @@ const Sheet=(()=>{
       if(t.closest("[data-addpick]")){const n=box.querySelector("[data-pick]").value;if(n)save(setMove(A(),n,g));return}
       if(t.closest("[data-addown]")){const n=box.querySelector("[data-an]").value.trim();if(!n)return;const a=A();a.add.push({id:uid(),n,g,d:box.querySelector("[data-ad]").value.trim()});save(a)}});
     draw()}
-  const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(PCs.plain(a.d)).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span>${hitHTML(a.h)}</div>`;
+  const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(pl(a.d)).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span>${hitHTML(a.h)}</div>`;
   const ABW={Str:"Strength",Dex:"Dexterity",Con:"Constitution",Int:"Intelligence",Wis:"Wisdom",Cha:"Charisma"};
   function hitHTML(h){h=String(h||"").trim();if(!h)return "";
     if(/^[+-]?\d+$/.test(h))return `<b class="ch-hit">${esc(/^[+-]/.test(h)?h:"+"+h)}<small>to hit</small></b>`;
@@ -9587,7 +9589,7 @@ const Sheet=(()=>{
     return `<section class="cb-box ch-party"><h3>Party</h3>${L.map(x=>`<div class="ch-prow"><b>${esc(x.name)}</b><div>${K().liveHTML(x)}</div></div>`).join("")}</section>`}
   const splitF=l=>{const i=l.search(/[:(]/);return i>0?[l.slice(0,i).trim(),l.slice(i).replace(/^[:\s]+/,"")]:[l,""]};
   function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";
-    return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(PCs.plain(r))}</span>`:""}</button>`}).join("")}</div></section>`}
+    return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(pl(r))}</span>`:""}</button>`}).join("")}</div></section>`}
   /* ---------- rules text for features, traits, feats and weapon masteries (SRD, lazy-loaded like the spell list) ---------- */
   let FT=null,ftLoad=null,FLIC="";
   function loadFT(){if(FT)return Promise.resolve(FT);if(ftLoad)return ftLoad;
@@ -9681,12 +9683,12 @@ const Sheet=(()=>{
   function change(m,t,h){return !!(h&&h.o.ro)}
   /* DM: quick sheet editor (stats, skills, features…) or the full editor (pictures, spells, resources, play-stat details) */
   function dmEdit(m){ask(`Edit ${esc(m.name)}`,`<p class="muted">Quick edit covers what players can fix themselves. The full editor adds pictures, spells, resources and the rest of the play stats.</p>`,["✎ Quick edit","🖼 Full editor","Cancel"]).then(i=>{if(i===0)editor(m);else if(i===1)PCs.editStats(m)})}
-  function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]]};
+  function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]],words:[["short","Short","Sheet shorthand (Adv on Str saves). Tap any ability for the full wording."],["plain","Spelled out","Full words everywhere (advantage on Strength saving throws). Longer, easier for new players."]]};
     const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
     const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
       ${isDM()||m.id===lsGet("ygh.myPc","")?`<h3 class="ch-seth">Rules for ${esc(m.name)}</h3><div class="seg ch-seg">${["2024","2014"].map(v=>`<button class="btn${K().edOf(m)===v?" on":""}" data-ed="${v}">${v} rules</button>`).join("")}</div><p class="muted ch-segd">Which version rules pop-ups and new spells use. Older text only shows when the free rules have nothing newer.</p>${(()=>{const c=K().spellEd(m),o=K().edOf(m)==="2024"?c.s14:c.s24;return o?`<p><button class="btn" data-swaped>Switch ${o} spell${o>1?"s":""} to the ${K().edOf(m)} version</button></p>`:""})()}`:""}
       ${isDM()?"":`<h3 class="ch-seth">Book text</h3><div data-bookp>${Book.playerHTML()}</div>`}
-      <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}
+      <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}<h3 class="ch-seth">Wording</h3>${seg("words")}
       <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
     const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
     w.el.addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){pref[p.dataset.pk]=p.dataset.pv;savePref();K().refresh();box.innerHTML=body();return}

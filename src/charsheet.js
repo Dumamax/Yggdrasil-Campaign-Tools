@@ -9,8 +9,10 @@
    and private notes (pcspells/<id>.notes; the DM reads/edits them on the PC's full card). */
 const Sheet=(()=>{
   const K=()=>Combat.K,PC=()=>PCs.calc;
-  const pref=Object.assign({group:"action",nav:"page",tab:"skills"},lsGet("ygh.sheet",{}));
+  const pref=Object.assign({group:"action",nav:"page",tab:"skills",words:"short"},lsGet("ygh.sheet",{}));
   const savePref=()=>lsSet("ygh.sheet",pref);
+  /* sheet rows keep the short sheet wording unless this device chose "Spelled out"; pop-ups always spell it out */
+  const pl=t=>pref.words==="plain"?PCs.plain(t):String(t||"");
   const SECS0=[["skills","Skills"],["features","Features"],["gear","Gear"],["spells","Spells"],["notes","Notes"]];let SECS=SECS0;
   /* the standard actions anyone can take (2024 rules, summarised in our own words) */
   const STD={Attack:"Make one attack with a weapon or an Unarmed Strike. Features like Extra Attack let you make more than one.",
@@ -132,7 +134,7 @@ const Sheet=(()=>{
       if(c.mm)auto="free";const g=mv.has(key)?mv.get(key):auto;out.push({n:c.n,d:c.d,g:g||"none",auto:auto||"none",cost:c.cost,mm:c.mm})});
     A.add.forEach(x=>out.push({n:x.n,d:x.d||"",g:x.g,own:true,id:x.id}));
     return out}
-  const featRow=x=>`<div class="ch-act ch-feat ch-tap" data-c="featinfo" data-n="${esc(x.n)}" role="button" tabindex="0"><b>${esc(x.n)}</b><span class="muted">${esc(PCs.plain(x.d))}</span>${x.mm&&x.cost?`<button class="ch-spend" data-c="mmspend" data-v="${x.cost}" title="Spend ${x.cost} sorcery point${x.cost>1?"s":""}">−${x.cost} SP</button>`:""}</div>`;
+  const featRow=x=>`<div class="ch-act ch-feat ch-tap" data-c="featinfo" data-n="${esc(x.n)}" role="button" tabindex="0"><b>${esc(x.n)}</b><span class="muted">${esc(pl(x.d))}</span>${x.mm&&x.cost?`<button class="ch-spend" data-c="mmspend" data-v="${x.cost}" title="Spend ${x.cost} sorcery point${x.cost>1?"s":""}">−${x.cost} SP</button>`:""}</div>`;
   const SLOTS=[["action","Action"],["bonus","Bonus action"],["reaction","Reaction"],["free","Free (no action)"],["none","Not listed"]];
   const SLOTT={action:"Actions",bonus:"Bonus actions",reaction:"Reactions",free:"Free (no action)"};
   /* one reaction per round: rx = {r: round, sid: tracker start} while the DM's initiative runs (comes back next round), {m:1} outside it (tap to reset) */
@@ -160,7 +162,7 @@ const Sheet=(()=>{
       if(t.closest("[data-addpick]")){const n=box.querySelector("[data-pick]").value;if(n)save(setMove(A(),n,g));return}
       if(t.closest("[data-addown]")){const n=box.querySelector("[data-an]").value.trim();if(!n)return;const a=A();a.add.push({id:uid(),n,g,d:box.querySelector("[data-ad]").value.trim()});save(a)}});
     draw()}
-  const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(PCs.plain(a.d)).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span>${hitHTML(a.h)}</div>`;
+  const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(pl(a.d)).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span>${hitHTML(a.h)}</div>`;
   const ABW={Str:"Strength",Dex:"Dexterity",Con:"Constitution",Int:"Intelligence",Wis:"Wisdom",Cha:"Charisma"};
   function hitHTML(h){h=String(h||"").trim();if(!h)return "";
     if(/^[+-]?\d+$/.test(h))return `<b class="ch-hit">${esc(/^[+-]/.test(h)?h:"+"+h)}<small>to hit</small></b>`;
@@ -180,7 +182,7 @@ const Sheet=(()=>{
     return `<section class="cb-box ch-party"><h3>Party</h3>${L.map(x=>`<div class="ch-prow"><b>${esc(x.name)}</b><div>${K().liveHTML(x)}</div></div>`).join("")}</section>`}
   const splitF=l=>{const i=l.search(/[:(]/);return i>0?[l.slice(0,i).trim(),l.slice(i).replace(/^[:\s]+/,"")]:[l,""]};
   function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";
-    return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(PCs.plain(r))}</span>`:""}</button>`}).join("")}</div></section>`}
+    return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(pl(r))}</span>`:""}</button>`}).join("")}</div></section>`}
   /* ---------- rules text for features, traits, feats and weapon masteries (SRD, lazy-loaded like the spell list) ---------- */
   let FT=null,ftLoad=null,FLIC="";
   function loadFT(){if(FT)return Promise.resolve(FT);if(ftLoad)return ftLoad;
@@ -274,12 +276,12 @@ const Sheet=(()=>{
   function change(m,t,h){return !!(h&&h.o.ro)}
   /* DM: quick sheet editor (stats, skills, features…) or the full editor (pictures, spells, resources, play-stat details) */
   function dmEdit(m){ask(`Edit ${esc(m.name)}`,`<p class="muted">Quick edit covers what players can fix themselves. The full editor adds pictures, spells, resources and the rest of the play stats.</p>`,["✎ Quick edit","🖼 Full editor","Cancel"]).then(i=>{if(i===0)editor(m);else if(i===1)PCs.editStats(m)})}
-  function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]]};
+  function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]],words:[["short","Short","Sheet shorthand (Adv on Str saves). Tap any ability for the full wording."],["plain","Spelled out","Full words everywhere (advantage on Strength saving throws). Longer, easier for new players."]]};
     const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
     const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
       ${isDM()||m.id===lsGet("ygh.myPc","")?`<h3 class="ch-seth">Rules for ${esc(m.name)}</h3><div class="seg ch-seg">${["2024","2014"].map(v=>`<button class="btn${K().edOf(m)===v?" on":""}" data-ed="${v}">${v} rules</button>`).join("")}</div><p class="muted ch-segd">Which version rules pop-ups and new spells use. Older text only shows when the free rules have nothing newer.</p>${(()=>{const c=K().spellEd(m),o=K().edOf(m)==="2024"?c.s14:c.s24;return o?`<p><button class="btn" data-swaped>Switch ${o} spell${o>1?"s":""} to the ${K().edOf(m)} version</button></p>`:""})()}`:""}
       ${isDM()?"":`<h3 class="ch-seth">Book text</h3><div data-bookp>${Book.playerHTML()}</div>`}
-      <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}
+      <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}<h3 class="ch-seth">Wording</h3>${seg("words")}
       <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
     const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
     w.el.addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){pref[p.dataset.pk]=p.dataset.pv;savePref();K().refresh();box.innerHTML=body();return}

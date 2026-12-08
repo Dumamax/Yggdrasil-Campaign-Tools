@@ -123,7 +123,7 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 - `pack()` drops `desc` from custom spells (`id` "c:…") so their text never reaches the public repo.
 
 ## Player polish (Dec 7 2026)
-- `PCs.plain(text)` spells out sheet shorthand (Adv, Str, B/P/S, saves, DC, ft, temp HP, 1/long rest…) for display only; stored text and feature names (used for rules lookups and `useFromSheet`) stay raw. `PCs.hitLabel` / charsheet `hitHTML` show "+5 to hit" or "13 · Dexterity save".
+- `PCs.plain(text)` (pop-ups always; sheet rows only when the device picked ⚙ → Wording → "Spelled out", `pref.words`, default short) spells out sheet shorthand (Adv, Str, B/P/S, saves, DC, ft, temp HP, 1/long rest…) for display only; stored text and feature names (used for rules lookups and `useFromSheet`) stay raw. `PCs.hitLabel` / charsheet `hitHTML` show "+5 to hit" or "13 · Dexterity save".
 - Player quest board = `Jobs.playerBoardHTML()`: List (default; `details.pq` rows, tap for the notice) or Notices (`UI.pBoard`), always newest first with unseen on top (no sort control: reward value is subjective), "New" badge for jobs this device hasn't seen (`ygh.seenJobs`). Notice titles use `playerTitle`. `h.finalAt` set when marked Final. Live "show players" for a job sets `UI.pJobOpen` so its row opens.
 - Gear: `Combat` inventory has "Add my weapons" (attack names matched via `Sheet.weaponOf`) and "Paste a list" (`parseGear`: counts like "2 Handaxes"/"x2"/"(2)", coins like "15 gp"; ep → 5 sp).
 - The "Who are you playing?" pop-up isn't opened over the Me tab (which has its own picker).

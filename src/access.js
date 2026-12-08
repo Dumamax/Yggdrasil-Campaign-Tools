@@ -33,7 +33,7 @@ function modal(html,cls=""){const w=document.createElement("div");w.className="q
   let down=null;w.addEventListener("pointerdown",e=>{down=e.target},true);
   const close=()=>w.remove();w.addEventListener("click",e=>{if(e.target===w&&down===w)close();down=null});
   /* an always-visible ✕ in the top corner (pop-ups with their own header ✕, like character cards and maps, skip it) */
-  if(!/\b(pc-modal|map-modal|crop-modal)\b/.test(cls)){const b=w.querySelector(".qs-box"),x=document.createElement("div");x.className="qs-xw";x.innerHTML='<button class="qs-x" type="button" aria-label="Close">✕</button>';b.prepend(x);b.classList.add("has-x");x.firstChild.onclick=close}w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  if(!/\b(pc-modal|map-modal|crop-modal)\b/.test(cls)){const b=w.querySelector(".qs-box"),x=document.createElement("div");x.className="qs-xw";x.innerHTML='<button class="qs-x" type="button" aria-label="Close">✕</button>';b.prepend(x);b.classList.add("has-x");x.firstChild.onclick=close;new MutationObserver(()=>{if(x.parentNode!==b)b.prepend(x)}).observe(b,{childList:true})}w.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   setTimeout(()=>{w.querySelector("input,button")?.focus({preventScroll:true});const b=w.querySelector(".qs-box");if(b)b.scrollTop=0},30);return {el:w,close}}
 function ask(title,msg,buttons){return new Promise(res=>{const m=modal(`<h2>${esc(title)}</h2><p>${msg}</p><div class="actions">${buttons.map((b,i)=>`<button class="btn${i===0?" primary":""}" data-i="${i}">${esc(b)}</button>`).join("")}</div>`);
   m.el.addEventListener("click",e=>{const i=e.target.dataset.i;if(i==null)return;m.close();res(+i)})})}

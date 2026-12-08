@@ -69,8 +69,8 @@ const PCs=(()=>{
       <div class="pc-grid">
         ${p.body?ABIL.replace("<section>",'<section class="mob-only">'):ABIL}
         <section class="pc-sk"><h3>Skills</h3><div class="pc-skills">${SKILLS.map(([n,a])=>{const pr=prof(m,n);return `<span class="${pr?"on":""}${pr===2?" exp":""}">${n} <i>${ABN[a]}</i><em class="lead"></em><b>${sg(skill(m,n))}</b></span>`}).join("")}</div></section>
-        ${at.length?`<section><h3>Attacks</h3><table class="pc-tab">${at.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(hitLabel(x.h))}</td><td>${esc(plain(x.d))}</td></tr>`).join("")}</table></section>`:""}
-        ${ft.length?`<section><h3>Features &amp; abilities</h3><ul class="pc-feat">${ft.map(f=>`<li>${esc(plain(f))}</li>`).join("")}</ul></section>`:""}
+        ${at.length?`<section><h3>Attacks</h3><table class="pc-tab">${at.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(hitLabel(x.h))}</td><td>${esc(x.d)}</td></tr>`).join("")}</table></section>`:""}
+        ${ft.length?`<section><h3>Features &amp; abilities</h3><ul class="pc-feat">${ft.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></section>`:""}
         ${Combat.listHTML(m)}
         ${isDM()?dmPrivate(m):""}
         ${p.body?OTH.replace("<section>",'<section class="mob-only">'):OTH}
