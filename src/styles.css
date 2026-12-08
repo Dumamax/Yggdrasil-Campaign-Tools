@@ -987,3 +987,7 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .bk-rules{width:100%;font:12px/1.4 ui-monospace,monospace}
 label.bk-chk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px}
 .bk-chk input,.bk-top input[type=checkbox]{width:auto!important;flex:none;margin:0}
+
+.bk-pw{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}.bk-pw input{min-width:200px}
+.bk-filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.bk-filt .bk-q{flex:1;min-width:160px}
+.bk-sc{font-size:12px;margin-top:2px}

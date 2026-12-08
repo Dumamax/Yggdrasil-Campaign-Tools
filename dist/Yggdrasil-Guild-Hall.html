@@ -998,6 +998,10 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 label.bk-chk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px}
 .bk-chk input,.bk-top input[type=checkbox]{width:auto!important;flex:none;margin:0}
 
+.bk-pw{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}.bk-pw input{min-width:200px}
+.bk-filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.bk-filt .bk-q{flex:1;min-width:160px}
+.bk-sc{font-size:12px;margin-top:2px}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1519,7 +1523,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 07 17:13";
+const BUILD="Dec 07 17:34";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1805,7 +1809,7 @@ const Live=(()=>{
   async function start(){if(F||failed)return;
     try{const [A,D,U]=await Promise.all(["app","database","auth"].map(n=>import(CDN+`firebase-${n}.js`)));
       F={A,D,U};const app=A.initializeApp(CFG);db=D.getDatabase(app);auth=U.getAuth(app);
-      U.onAuthStateChanged(auth,u=>{user=u;refresh();privAttach();try{Book.onAuth()}catch(e){console.warn(e)}});
+      U.onAuthStateChanged(auth,u=>{user=u;refresh();privAttach();try{Book.connect()}catch(e){console.warn(e)}});
       D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
@@ -1880,12 +1884,14 @@ const Live=(()=>{
   function signInAny(){if(!auth)return toast("Live table isn't connected");F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).catch(e=>toast("Sign-in failed: "+e.message))}
   function signOutAny(){if(auth)F.U.signOut(auth)}
   function privWatch(p,cb,err){if(!db||!user)return ()=>{};return F.D.onValue(PR(p),s=>cb(s.val()),e=>{err&&err(e)})}
+  function pubWatch(p,cb,err){if(!db)return ()=>{};return F.D.onValue(PR(p),s=>cb(s.val()),e=>{err&&err(e)})}
+  function pubGet(p){return db?F.D.get(PR(p)).then(s=>s.val()):Promise.reject(new Error("Live table isn't connected"))}
+  function privUpdate(p,v){if(!db||!user)return Promise.reject(new Error("Sign in first: ⋯ → Settings → Live table"));try{return F.D.update(PR(p),clean(v))}catch(e){return Promise.reject(e)}}
   function privSet(p,v){if(!db||!user)return Promise.reject(new Error("Sign in first: ⋯ → Settings → Live table"));try{return F.D.set(PR(p),clean(v))}catch(e){return Promise.reject(e)}}
   /* the database rules this app needs, built from the DM list (paste into the Firebase console) */
   function dbRules(){const dm="auth != null && auth.token.email_verified == true && ("+DMS.map(e=>`auth.token.email == '${e}'`).join(" || ")+")";
     return JSON.stringify({rules:{live:{"$k":{".read":true,".write":dm,pc:{".write":true},pcspells:{".write":true}}},
-      private:{"$k":{".read":dm,".write":dm,rules:{".read":`auth != null && ((${dm}) || root.child('private').child($k).child('readers').child(auth.uid).exists())`},
-        req:{"$uid":{".write":"auth != null && auth.uid == $uid"}}}}}},null,2)}
+      private:{"$k":{".read":dm,".write":dm,"$bk":{".read":"$bk.beginsWith('book_')"}}}}},null,2)}
   function signIn(){if(!auth)return toast("Live table isn't connected");
     F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).then(r=>{if(!signedIn())toast(`${r.user.email} isn't a DM account`)}).catch(e=>toast("Sign-in failed: "+e.message))}
 
@@ -1898,7 +1904,7 @@ const Live=(()=>{
   const label=()=>db&&up?" · ● Live":"";
 
   const initOn=()=>!!(ini&&ini.rows&&Date.now()-(ini.at||0)<12*3600e3);
-  return {me,signInAny,signOutAny,privWatch,privSet,dbRules,refresh,initOn,initInfo:()=>initOn()?ini:null,start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip();try{Combat.refresh()}catch(e){}try{Sheet.onInit()}catch(e){}}}}})(); // _sim: feed fake events when testing
+  return {me,signInAny,signOutAny,privWatch,privSet,pubWatch,pubGet,privUpdate,dbRules,refresh,initOn,initInfo:()=>initOn()?ini:null,start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip();try{Combat.refresh()}catch(e){}try{Sheet.onInit()}catch(e){}}}}})(); // _sim: feed fake events when testing
 
 /* ===== ATTN: don't yank a busy player's screen =====
    Busy = touched/scrolled/typed in the last 5 s, a text box focused, or a pop-up open. Idle players get the change right away;
@@ -8877,9 +8883,12 @@ const Combat=(()=>{
       if(!txt)for(const u of SRC){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){txt=await r.text();break}}catch(e){}}
       if(!txt)throw new Error("Couldn't load the spell list (are you offline?)");
       const d=JSON.parse(txt);try{IDB.set("spells:1",txt)}catch(e){}
-      SP=d.spells;LIC=d.license;SPI={};SP.forEach(s=>SPI[s.id]=s);CO={};(d.conditions||[]).forEach(c=>CO[c.name]=c.desc);refresh();return SP})().catch(e=>{loading=null;throw e});
+      SP=d.spells;LIC=d.license;SPI={};SP.forEach(s=>SPI[s.id]=s);bookSpells(BKS);CO={};(d.conditions||[]).forEach(c=>CO[c.name]=c.desc);refresh();return SP})().catch(e=>{loading=null;throw e});
     return loading}
-  const spellOf=e=>!e?null:/^s(24|14):/.test(e.id)?SPI[e.id]||null:e;
+  /* spells loaded from the DM's books (Book): id "b:<entry id>", shown and searchable like SRD ones, unless an SRD spell of the same name and edition exists */
+  let BKS=[];function bookSpells(L){BKS=L||[];if(!SP)return;SP=SP.filter(s=>!String(s.id).startsWith("b:"));const have=new Set(SP.map(s=>s.src+"|"+s.name.toLowerCase()));
+    BKS.forEach(s=>{if(!have.has(s.src+"|"+s.name.toLowerCase()))SP.push(s)});SPI={};SP.forEach(s=>SPI[s.id]=s)}
+  const spellOf=e=>!e?null:/^s(24|14):/.test(e.id)?SPI[e.id]||null:/^b:/.test(e.id)?SPI[e.id]||{id:e.id,name:e.name||String(e.id).split("|")[3]||"Book spell",lvl:e.lvl??1,desc:"(This spell's text comes from the DM's book: unlock book text in ⚙ to read it.)",src:"book"}:e;
   const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*\*/g,"").replace(/\n/g,"<br>");
 
   /* ---------- mana ---------- */
@@ -9213,7 +9222,7 @@ const Combat=(()=>{
   function spellCard(sp){const tags=[sp.lvl?`${ORD[sp.lvl]}-level ${sp.school||""}`:`${sp.school||""} cantrip`,sp.conc&&"Concentration",sp.rit&&"Ritual"].filter(Boolean);
     return `<h2>${esc(sp.name)}</h2><div class="muted">${esc(tags.join(" · "))}${sp.src?` · ${esc(sp.src==="2024"||sp.src==="2014"?sp.src+" rules":sp.src)}`:" · custom"}</div>
       <div class="cb-spstats">${[["Casting time",sp.time],["Range",sp.range],["Components",[sp.comp,sp.mat&&`(${sp.mat})`].filter(Boolean).join(" ")],["Duration",sp.dur]].filter(x=>x[1]).map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>
-      ${(()=>{const bk=Book.get(sp.name);return bk?`<div class="cb-rules">${rulesHTML(bk.t)}</div><p class="cb-lic muted">🔒 From your DM's own book · private to your table</p>`:""})()||`<div class="cb-rules">${rulesHTML(sp.desc||"")}${sp.hi?`<div class="rb-sec"><div class="rb-h">${sp.src==="2014"?"At Higher Levels":"Using a Higher-Level Spell Slot"}</div>${rulesHTML(sp.hi,{nolead:1})}</div>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}`}
+      ${(()=>{const bk=Book.get(sp.name,null,"spell");return bk?`<div class="cb-rules">${rulesHTML(bk.t)}</div><p class="cb-lic muted">${esc(Book.label(bk))}</p>`:""})()||`<div class="cb-rules">${rulesHTML(sp.desc||"")}${sp.hi?`<div class="rb-sec"><div class="rb-h">${sp.src==="2014"?"At Higher Levels":"Using a Higher-Level Spell Slot"}</div>${rulesHTML(sp.hi,{nolead:1})}</div>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}`}
   function spellView(m,i){const e0=spells(m)[i],sp=spellOf(e0);if(!sp)return;const u=e0.use||{},mode=u.atwill?"atwill":u.n!=null?"uses":"mana";
     const w=modal(`${spellCard(sp)}
       <details class="cb-how"><summary><b>How ${esc(m.name)} casts it:</b> ${esc(e0.use?useLabel(m,e0.use):sp.lvl?"with mana":"at will (cantrip)")}</summary>
@@ -9308,7 +9317,7 @@ const Combat=(()=>{
 
   /* internals for the player character screen (charsheet.js) */
   const K={actsOf,edOf,swapEd,spellEd,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
-  return {K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
+  return {bookSpells,K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
 })();
 
 /* ===== SHEET: the player's Character tab (p-char) =====
@@ -9351,7 +9360,7 @@ const Sheet=(()=>{
     Loading:"You fire only one piece of ammunition from it per action, bonus action or reaction, however many attacks you'd normally get.",Reach:"Adds 5 feet to your reach when you attack with it, and for Opportunity Attacks.",
     Thrown:"You can throw it to make a ranged attack, using the same ability as for a melee attack, and you can draw it as part of that attack. The range in brackets is normal/long.",Versatile:"Can be used one- or two-handed; the damage in brackets is for two hands.",
     "Two-Handed":"Needs two hands when you attack with it."};
-  function stdInfo(n){const bk=Book.get(n);const w=modal(`<h2>${esc(n)}</h2><div class="cb-rules">${bk?rulesHTML(bk.t):`<p>${esc(STD[n]||"")}</p>`}</div><p class="cb-lic muted">${bk?"🔒 Your book text":"Summary of the 2024 rules (SRD 5.2, CC BY 4.0)."}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+  function stdInfo(n){const bk=Book.get(n,null,"rule");const w=modal(`<h2>${esc(n)}</h2><div class="cb-rules">${bk?rulesHTML(bk.t):`<p>${esc(STD[n]||"")}</p>`}</div><p class="cb-lic muted">${bk?esc(Book.label(bk)):"Summary of the 2024 rules (SRD 5.2, CC BY 4.0)."}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
   /* tap an attack: spell attacks open the spell, weapons show their table row plus property and mastery rules */
   function attInfo(m,name){const k=K(),a=PC().attacks(m).find(x=>x.n===name)||{n:name,h:"",d:""};
@@ -9365,7 +9374,7 @@ const Sheet=(()=>{
     md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close()});
     const box=md.el.querySelector(".ch-frules"),names=[...props.map(p=>p.replace(/\s*\(.*$/,"")),...(mast?[mast]:[])];if(!names.length)return;
     box.innerHTML='<p class="muted">Looking up the rules…</p>';
-    loadFT().then(()=>{box.innerHTML=names.map(n=>{const bk=Book.get(n);if(bk)return `<div class="rb-sec"><div class="rb-h">${esc(n)}${n===mast?" (mastery) ":" "}🔒</div>${rulesHTML(bk.t,{nolead:1})}</div>`;if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const r=rulesFor(m,n);return r?`<p><b>${esc(n)}${n===mast?" (mastery)":""}.</b> ${mdx(r.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{box.innerHTML=""})}
+    loadFT().then(()=>{box.innerHTML=names.map(n=>{const bk=Book.get(n);if(bk)return `<div class="rb-sec"><div class="rb-h">${esc(n)}${n===mast?" (mastery)":""}</div>${rulesHTML(bk.t,{nolead:1})}</div>`;if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const r=rulesFor(m,n);return r?`<p><b>${esc(n)}${n===mast?" (mastery)":""}.</b> ${mdx(r.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{box.innerHTML=""})}
   let shown=null,lastAuto=null,noteT=null;
   const wide=()=>!document.body.classList.contains("mobile");
   const sg=n=>(n>=0?"+":"")+n;
@@ -9509,7 +9518,7 @@ const Sheet=(()=>{
     "Twinned Spell":[1,"When you cast a spell that can target one more creature if cast with a higher-level slot (like Charm Person), its effective level goes up by 1."]};
   const MM14C={"Heightened Spell":3,"Twinned Spell":"spell level"};
   const MMN=Object.keys(MM24);
-  function rulesFor(m,name){const bk=Book.get(name);if(bk)return {k:bk.kind,n:bk.n,src:"book",book:true,d:bk.t};
+  function rulesFor(m,name){const bk=Book.get(name,m);if(bk)return {k:bk.kind,n:bk.n,src:"book",book:true,d:bk.t,lab:Book.label(bk)};
     const want=K().edOf(m),k=norm(name).replace(/^metamagic:\s*/,"");
     const mm=MMN.find(x=>norm(x)===k);if(mm&&want==="2024")return {k:"class",of:"Sorcerer",n:mm,src:"2024",own:true,d:MM24[mm][1]+"\n\nCost: "+MM24[mm][0]+" Sorcery Point"+(MM24[mm][0]>1?"s":"")+". You can use only one Metamagic option on a spell when you cast it, unless an option says otherwise."};
     if(!FT)return null;const who=String(m.ancestry||"").toLowerCase();
@@ -9520,10 +9529,10 @@ const Sheet=(()=>{
     const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(line)}</div>`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-frules");
-    if(isDM()){const acts=w.el.querySelector(".actions");acts.insertAdjacentHTML("afterbegin",`<button class="btn" data-bkadd>🔒 ${Book.get(name)?"Edit":"Paste"} book text</button>`);
+    if(isDM()){const acts=w.el.querySelector(".actions");acts.insertAdjacentHTML("afterbegin",`<button class="btn" data-bkadd>${Book.get(name,m)?"Edit":"Paste"} book text</button>`);
       acts.querySelector("[data-bkadd]").onclick=()=>{w.close();Book.addOne(name,()=>featInfo(m,name))}}
     loadFT().then(()=>{const r=rulesFor(m,name);if(!r){box.innerHTML=line?"":'<p class="muted">Nothing more on this one: it isn\'t in the free rules (it may come from a sourcebook or the DM).</p>';return}
-      box.innerHTML=`<div class="muted ch-fsrc">${esc((r.book?["🔒 Your book text"]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book · private to your table":r.own?"":FLIC})
+      box.innerHTML=`<div class="muted ch-fsrc">${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>
@@ -9628,97 +9637,192 @@ const Sheet=(()=>{
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);who()}},1500)}
   return {html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
 
-/* Book text (Dec 2026): rules text the DM pastes from their own books, kept in the private part of the live database
-   (private/<KEY>/rules/<key> = {n,t,kind,at}), never in the campaign file or the public repo. Readable by the DM accounts
-   and by players the DM approves (private/<KEY>/readers/<uid>); players ask once via req/<uid> after a Google sign-in.
-   Pop-ups prefer it over the free rules and our own summaries. Cached on each device in IDB kv book:1. */
-const Book=(()=>{let DATA={},IX=new Map(),state="signin",REQ={},RD={},unsub=[],retry=null;
-  const key=n=>String(n||"").toLowerCase().replace(/^metamagic:\s*/,"").replace(/^level \d+:\s*/,"").replace(/[’']/g,"'").replace(/\s+/g," ").trim();
-  const fbKey=k=>k.replace(/[.#$\[\]\/]/g,"_").slice(0,200);
-  function setData(v,save){DATA=v||{};IX=new Map(Object.values(DATA).filter(x=>x&&x.n&&x.t).map(x=>[key(x.n),x]));if(save)try{IDB.set("book:1",JSON.stringify(DATA))}catch(e){}try{Combat.refresh()}catch(e){}}
-  IDB.get("book:1").then(t=>{if(t&&!IX.size)setData(JSON.parse(t))}).catch(()=>{});
-  const get=n=>IX.get(key(n))||null,count=()=>IX.size;
-  function onAuth(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearTimeout(retry);const me=Live.me();
-    if(!me){state="signin";refreshUI();return}state="pending";refreshUI();
-    unsub.push(Live.privWatch("rules",v=>{state=me.dm?"dm":"ok";setData(v,true);refreshUI()},()=>{state="pending";
-      if(!me.dm)Live.privSet(`req/${me.uid}`,{email:me.email||"",name:me.name||"",at:Date.now()}).catch(()=>{});
-      refreshUI();retry=setTimeout(onAuth,60000)}));
-    if(me.dm){unsub.push(Live.privWatch("req",v=>{REQ=v||{};refreshUI()}));unsub.push(Live.privWatch("readers",v=>{RD=v||{};refreshUI()}))}}
+/* Book text (Dec 2026): rules the DM loads from their own books (PDF upload read in the browser, or a pasted section).
+   Stored only in the private part of the live database under a path derived from the table password:
+   private/<KEY>/book_<sha>/rules/<id> = {n,t,kind,cls?,sub?,sp?,lvl?,p?,book,ed, spell fields…} and …/meta = {at,books}.
+   The DM's copy of the password lives in private/<KEY>/bookPath (DM-only). Players type the password once (⚙ on the
+   Character tab); its hash is the path, so nothing in the public repo or the public site points at the text.
+   Never in C / GitHub. Cached per device in IDB kv book:2. */
+const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")||"",dmPw="",state="",un=[],bkUn=null;
+  const key=n=>String(n||"").toLowerCase().replace(/^metamagic:\s*/,"").replace(/^level \d+:\s*/,"").replace(/\s*\[[^\]]*\]\s*$/,"").replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+  const fbKey=s=>String(s).replace(/[.#$\[\]\/]/g,"_").slice(0,240);
+  const CLASSES=["Artificer","Barbarian","Bard","Cleric","Druid","Fighter","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock","Wizard"];
+  const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ygh-book:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40);
+  function setData(v,save){DATA=v||{};BY=new Map();
+    for(const id in DATA){const e=DATA[id];if(!e||!e.n||!e.t)continue;e.id=id;const k=key(e.n);if(!BY.has(k))BY.set(k,[]);BY.get(k).push(e)}
+    if(save)IDB.set("book:2",JSON.stringify({meta:META,data:DATA})).catch(()=>{});
+    try{Combat.bookSpells(spellList())}catch(e){}try{Combat.refresh()}catch(e){}refreshUI()}
+  IDB.get("book:2").then(t=>{if(t&&!BY.size){const o=JSON.parse(t);META=o.meta||null;setData(o.data)}}).catch(()=>{});
+  const count=()=>Object.keys(DATA).length;
+  /* best entry for a name: kind asked for, the character's class / subclass / species, then their rules edition */
+  function get(name,m,kind){const L=BY.get(key(name));if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=Combat.K.edOf(m)}catch(e){}
+    const has=s=>!!s&&who.includes(String(s).toLowerCase()),subHas=s=>has(s)||has(String(s||"").replace(/^(path|college|oath|circle|way|school|domain|order) of (the )?/i,"").replace(/ (domain|sorcery|patron|college|tradition)$/i,""));
+    return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
+  const label=e=>`From ${e.book||"your book"}${e.p?`, PDF page ${e.p}`:""}`;
+  function spellList(){return Object.values(DATA).filter(e=>e&&e.kind==="spell").map(e=>({id:"b:"+e.id,name:e.n,lvl:e.lvl||0,school:e.school||"",time:e.time||"",range:e.range||"",comp:e.comp||"",mat:"",dur:e.dur||"",conc:/concentration/i.test(e.dur||""),rit:!!e.rit,cls:e.cl||[],desc:e.t,src:e.ed||"2024",book:e.book}))}
+  /* ---------- connection: DM learns the path from bookPath; players from their typed password ---------- */
+  function connect(){un.forEach(f=>{try{f()}catch(e){}});un=[];const me=Live.me();
+    if(me&&me.dm)un.push(Live.privWatch("bookPath",v=>{dmPw=v&&v.pw||"";if(v&&v.h&&v.h!==PATH){PATH=v.h;lsSet("ygh.bookKey",PATH);watch()}refreshUI()}));
+    watch()}
+  function watch(){if(bkUn){try{bkUn()}catch(e){}bkUn=null}if(!PATH){state="";refreshUI();return}state="checking";refreshUI();
+    bkUn=Live.pubWatch(`book_${PATH}/meta`,v=>{if(!v){state="empty";refreshUI();return}state="ok";
+      if(!META||v.at!==META.at)Live.pubGet(`book_${PATH}/rules`).then(d=>{META=v;setData(d||{},true)}).catch(()=>{});else refreshUI()},()=>{state="error";refreshUI()})}
   function refreshUI(){try{Live.refresh()}catch(e){}document.querySelectorAll("[data-bookp]").forEach(el=>el.innerHTML=playerHTML())}
-  /* ---------- players: ⚙ on their sheet ---------- */
-  function playerHTML(){const me=Live.me();
-    if(state==="ok"||state==="dm")return `<p>✓ Book text is on${me?` for <b>${esc(me.email)}</b>`:""} (${count()} entries). <button class="btn small" data-book="out">Sign out</button></p>`;
-    if(me)return `<p>Signed in as <b>${esc(me.email)}</b>. Waiting for the DM to let you in (Settings → Live table). <button class="btn small" data-book="out">Sign out</button></p>`;
-    return `<p class="muted">Your DM can add rules text from their own books. Sign in with Google once to see it in your pop-ups.</p><p><button class="btn small" data-book="in">Sign in with Google</button></p>`}
-  function playerClick(e){const a=e.target.closest("[data-book]")?.dataset.book;if(a==="in")Live.signInAny();else if(a==="out")Live.signOutAny()}
+  /* ---------- players: ⚙ on the Character tab ---------- */
+  function playerHTML(){if(PATH&&state==="ok")return `<p>Book text is on (${count()} entries). <button class="btn small" data-book="forget">Forget</button></p>`;
+    return `${PATH&&state==="empty"?'<p class="muted">Nothing found for that password. Check it with your DM.</p>':'<p class="muted">Your DM can load rules from their own books. Enter the table password once to see them in your pop-ups.</p>'}
+      <div class="bk-pw"><input type="password" data-bookpw placeholder="Table password" autocomplete="off"><button class="btn small primary" data-book="unlock">Unlock</button>${PATH?'<button class="btn small" data-book="forget">Forget</button>':""}</div>`}
+  async function playerClick(e){const a=e.target.closest("[data-book]")?.dataset.book;if(!a)return;
+    if(a==="forget"){PATH="";lsSet("ygh.bookKey","");META=null;setData({},true);watch();return}
+    if(a==="unlock"){const pw=(e.target.closest("[data-bookp]")?.querySelector("[data-bookpw]")?.value||"").trim();if(!pw)return toast("Type the table password");PATH=await sha(pw);lsSet("ygh.bookKey",PATH);watch()}}
   /* ---------- DM: Settings → Live table ---------- */
-  function dmHTML(){if(!Live.me()?.dm)return "";const rq=Object.entries(REQ),rd=Object.entries(RD);
-    return `<h3>📚 Book text</h3><p class="hint">Text you paste from your own books. It's stored only in the private part of the live table, never in the GitHub save. You and the players you let in see it in rules pop-ups.</p>
-      <p><b>${count()}</b> entries. <button class="btn small primary" data-bk="import">＋ Import from a book</button> <button class="btn small" data-bk="manage">Manage</button></p>
-      ${rq.length?`<p><b>Asking to see it:</b></p>${rq.map(([u,x])=>`<div class="bk-row"><span>${esc(x.name||"")} <span class="muted">${esc(x.email||"")}</span></span><button class="btn small primary" data-bk="ok" data-u="${esc(u)}">Let in</button><button class="btn small" data-bk="no" data-u="${esc(u)}">Ignore</button></div>`).join("")}`:""}
-      ${rd.length?`<details><summary>Players who can see it (${rd.length})</summary>${rd.map(([u,x])=>`<div class="bk-row"><span>${esc(x.name||"")} <span class="muted">${esc(x.email||"")}</span></span><button class="btn small" data-bk="rm" data-u="${esc(u)}">Remove</button></div>`).join("")}</details>`:'<p class="muted">Players ask to see it from ⚙ on their Character tab.</p>'}
-      <details><summary>Database rules (paste into Firebase once)</summary><p class="hint">Firebase console → Realtime Database → Rules: replace everything with this and Publish. It keeps today's rules and adds book text and player access.</p><textarea rows="12" readonly class="bk-rules">${esc(Live.dbRules())}</textarea><button class="btn small" data-bk="copyrules">Copy</button></details>`}
-  function dmClick(e){const b=e.target.closest("[data-bk]");if(!b)return;const a=b.dataset.bk,u=b.dataset.u;
-    if(a==="import")importer();else if(a==="manage")manage();
-    else if(a==="ok"){const x=REQ[u]||{};Live.privSet(`readers/${u}`,{email:x.email||"",name:x.name||"",at:Date.now()}).then(()=>Live.privSet(`req/${u}`,null)).then(()=>toast(`${x.name||x.email} can see book text now`)).catch(er=>toast(er.message))}
-    else if(a==="no")Live.privSet(`req/${u}`,null).catch(er=>toast(er.message));
-    else if(a==="rm")Live.privSet(`readers/${u}`,null).catch(er=>toast(er.message));
-    else if(a==="copyrules"){navigator.clipboard?.writeText(Live.dbRules()).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))}}
-  /* ---------- parsing pasted book text ---------- */
-  const SMALL=/^(of|the|a|an|and|or|to|in|on|with|for|from|by|at|vs\.?)$/i,NOTHEAD=/^(casting time|range|components?|duration|cost|prerequisite|level|hit points|armor class|speed|creature type|size)\b/i;
-  const title=s=>s===s.toUpperCase()?s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(Of|The|A|An|And|Or|To|In|On|With|For|From|By|At)\b/g,(w,_,i)=>i?w.toLowerCase():w):s;
-  function isHead(l){l=l.trim();if(!l||l.length>48||/[.,;!?)]$/.test(l)||/^\d/.test(l)||NOTHEAD.test(l)&&!/^level \d+:/i.test(l))return false;
-    if(l.includes(":")&&!/^level \d+:/i.test(l))return false;const w=l.replace(/^level \d+:\s*/i,"").split(/\s+/);
-    return w.length>=1&&w.length<=6&&w.every((x,i)=>/^[A-Z(’'"]/.test(x)||i>0&&SMALL.test(x))}
-  function reflow(lines){const out=[];lines.forEach(l=>{l=l.replace(/^[•●▪]\s*/,"- ").trim();if(!l)return;const p=out[out.length-1];
-      if(!p||/^- /.test(l)||/[.:!?"”)]$/.test(p)&&/^[A-Z"“(]/.test(l)||p.length<60&&/^[A-Z][\w ’']{1,25}: /.test(p)&&/^[A-Z]/.test(l))out.push(l);else out[out.length-1]=p.endsWith("-")&&!p.endsWith(" -")?p.slice(0,-1)+l:p+" "+l});return out}
-  function parse(text,leadins){const L=String(text||"").replace(/\r/g,"").split("\n"),E=[];let cur=null;
-    L.forEach((l,i)=>{if(isHead(l)){const nx=(L.slice(i+1).find(x=>x.trim())||"").trim();cur={n:title(l.trim().replace(/^level \d+:\s*/i,"")),lines:[],kind:/^(level \d+ \w+|\w+ cantrip)\b/i.test(nx)?"spell":"feature"};E.push(cur)}
-      else if(cur)cur.lines.push(l)});
-    let out=E.map(e=>({n:e.n,kind:e.kind,t:reflow(e.lines).join("\n")}));
-    if(leadins)out=out.flatMap(e=>{const ps=e.t.split("\n"),head=[],subs=[];ps.forEach(p=>{const h=p.match(/^([A-Z][\w'’-]*(?: (?:[A-Z][\w'’-]*|of|the|and)){0,4})\.\s+(.+)/);if(h)subs.push({n:h[1],kind:"trait",t:h[2]});else if(subs.length)subs[subs.length-1].t+="\n"+p;else head.push(p)});
-      return [...(head.join("").trim()?[{n:e.n,kind:e.kind,t:head.join("\n")}]:[]),...subs]});
-    return out.filter(e=>e.n&&e.t.trim())}
+  function dmHTML(){if(!Live.me()?.dm)return "";const books=Object.values(META&&META.books||{});
+    return `<h3>Book text</h3><p class="hint">Rules from your own books, read from the PDF in this browser and kept only in the private part of the live table (never in the GitHub save). Players see them after typing the table password once.</p>
+      <div class="bk-pw"><label>Table password <input data-bkpw value="${esc(dmPw)}" placeholder="At least 8 characters"></label><button class="btn small" data-bk="setpw">${dmPw?"Change":"Set"} password</button></div>
+      ${PATH?`<p><b>${count()}</b> entries${books.length?` from ${books.map(b=>esc(b.n)).join(", ")}`:""}.</p>
+      <div class="actions"><button class="btn small primary" data-bk="pdf">Load a book (PDF)</button><button class="btn small" data-bk="import">Paste a section</button><button class="btn small" data-bk="manage">Browse and fix</button></div>`:'<p class="muted">Set a table password to start.</p>'}
+      <details><summary>Database rules (paste into Firebase once)</summary><p class="hint">Firebase console → Realtime Database → Rules: replace everything with this and Publish.</p><textarea rows="12" readonly class="bk-rules">${esc(Live.dbRules())}</textarea><button class="btn small" data-bk="copyrules">Copy</button></details>`}
+  async function setPassword(pw){pw=String(pw||"").trim();if(pw.length<8)return toast("Use at least 8 characters (a short phrase works well)");
+    const h=await sha(pw),old=PATH;try{
+      if(old&&old!==h){const [rules,meta]=await Promise.all([Live.pubGet(`book_${old}/rules`),Live.pubGet(`book_${old}/meta`)]);
+        if(rules||meta)await Live.privSet(`book_${h}`,{rules:rules||null,meta:meta||null});await Live.privSet(`book_${old}`,null)}
+      await Live.privSet("bookPath",{h,pw,at:Date.now()});dmPw=pw;PATH=h;lsSet("ygh.bookKey",h);watch();toast("Table password saved. Tell your players.")}catch(e){toast("Couldn't save: "+e.message)}}
+  function dmClick(e){const b=e.target.closest("[data-bk]");if(!b)return;const a=b.dataset.bk;
+    if(a==="setpw")setPassword(e.target.closest("#liveSettings,.qs-box,body").querySelector("[data-bkpw]")?.value);
+    else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
+    else if(a==="copyrules")navigator.clipboard?.writeText(Live.dbRules()).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))}
+  /* ---------- saving ---------- */
+  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","lvl","p","book","ed","school","time","range","comp","dur","rit","cl"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
+  async function saveEntries(list,book,ed,replace,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
+    const upd={};if(replace)for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
+    list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${key(e.n)}|${book}`);upd[id]=clean(Object.assign({},e,{book,ed:e.ed||ed}))});
+    const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part);prog&&prog(Math.min(ks.length,i+250),ks.length)}
+    const books=Object.assign({},META&&META.books||{});const n=Object.values(DATA).filter(x=>x.book===book).length*(replace?0:1)+list.length;
+    books[fbKey(book)]={n:book,count:n,ed,at:Date.now()};await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
+  async function removeBook(book){const upd={};for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
+    const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part)}
+    const books=Object.assign({},META&&META.books||{});delete books[fbKey(book)];await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
+  /* ---------- PDF reading (pdf.js, in this browser) ---------- */
+  let pdfP=null;const PDFV="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function loadPdf(){return pdfP||(pdfP=new Promise((res,rej)=>{if(window.pdfjsLib)return res(window.pdfjsLib);const s=document.createElement("script");s.src=PDFV+"pdf.min.js";
+    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFV+"pdf.worker.min.js";res(window.pdfjsLib)};s.onerror=()=>{pdfP=null;rej(new Error("Couldn't load the PDF reader (offline?)"))};document.head.appendChild(s)}))}
+  async function readPdf(file,prog){const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+    for(let p=1;p<=doc.numPages;p++){prog(p,doc.numPages);const pg=await doc.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+      try{await pg.getOperatorList()}catch(e){}
+      const FN={},fname=f=>{if(f in FN)return FN[f];let n="";try{if(pg.commonObjs.has(f))n=pg.commonObjs.get(f).name||""}catch(e){}return FN[f]=n};
+      const W=vp.width,H=vp.height;
+      const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{const t=i.transform,fn=fname(i.fontName);return {s:i.str,x:t[4],y:t[5],w:i.width||0,sz:Math.round(Math.hypot(t[2],t[3])*2)/2,b:/bold|black|heavy|semibold|demi/i.test(fn)}})
+        .filter(i=>i.y>H*.035&&i.y<H*.96&&i.sz>0);
+      const mid=W/2,cross=its.filter(i=>i.x<mid-6&&i.x+i.w>mid+6).reduce((a,i)=>a+i.s.length,0),all=its.reduce((a,i)=>a+i.s.length,0)||1;
+      const cols=cross/all>.15?[its]:[its.filter(i=>i.x<mid-4),its.filter(i=>i.x>=mid-4)];
+      cols.forEach(C0=>{C0.sort((a,b)=>b.y-a.y||a.x-b.x);let prevY=null,prevSz=0;const lines=[];
+        C0.forEach(i=>{const L=lines[lines.length-1];if(L&&Math.abs(L.y-i.y)<=Math.max(2,i.sz*.45))L.it.push(i);else lines.push({y:i.y,it:[i]})});
+        lines.forEach(L=>{L.it.sort((a,b)=>a.x-b.x);let txt="",gaps=0,lead="",leadDone=false,boldChars=0,chars=0,szs={};
+          L.it.forEach((i,k)=>{const prev=L.it[k-1];if(prev){const gap=i.x-(prev.x+prev.w);if(gap>i.sz*1.5){gaps++;txt+=" | "}else if(gap>i.sz*.12&&!/[\s-]$/.test(txt)&&!/^\s/.test(i.s))txt+=" "}
+            txt+=i.s;const c=i.s.replace(/\s/g,"").length;chars+=c;if(i.b)boldChars+=c;szs[i.sz]=(szs[i.sz]||0)+c;
+            if(!leadDone){if(i.b)lead+=(lead&&!/\s$/.test(lead)&&!/^\s/.test(i.s)?" ":"")+i.s;else leadDone=true}});
+          const sz=+Object.entries(szs).sort((a,b)=>b[1]-a[1])[0][0];const br=prevY!=null&&(prevY-L.y)>Math.max(prevSz,sz)*1.55;
+          out.push({p,text:txt.replace(/\s+/g," ").trim(),sz,b:chars>0&&boldChars/chars>.9,lead:leadDone&&/[.:]\s*$/.test(lead.trim())&&lead.trim().length<60?lead.trim():"",br,table:gaps>=2});prevY=L.y;prevSz=sz})})}
+    return out}
+  /* ---------- structure: headings by font size / boldness → entries ---------- */
+  const GENERIC=/(class features|subclasses?|becoming an? |multiclass|spell list|options$|table|archetypes?$|traditions?$|origins?$|colleges?$|domains?$|circles?$|oaths?$|patrons?$|conclaves?$|disciplines?$|fighting styles?$|^chapter|^level \d+$|features$|^spells?$|^spell descriptions$)/i;
+  const SPELLHEAD=/^(level \d+ \w+|\w+ cantrip|\d(st|nd|rd|th)-level \w+)\b/i;
+  function headings(lines){const w={};lines.forEach(l=>{if(!l.b)w[l.sz]=(w[l.sz]||0)+l.text.length});const body=+Object.entries(w).sort((a,b)=>b[1]-a[1])[0]?.[0]||10;
+    const isH=l=>l.text.length<=80&&!/^[\d\W]+$/.test(l.text)&&!l.table&&(l.sz>=body*1.12||l.b&&l.sz>=body-.5&&!/[,;]$/.test(l.text)&&!/\.$/.test(l.text)&&l.text.split(" ").length<=8&&!/^[a-z]/.test(l.text));
+    const T=[];lines.forEach(l=>{if(isH(l)){const P=T[T.length-1];if(P&&P.h&&P.sz===l.sz&&P.b===l.b&&!l.br&&P.p===l.p&&l.sz>=body*1.12)P.text+=" "+l.text;else T.push({h:true,sz:l.sz,b:l.b,text:l.text,p:l.p})}else T.push(l)});
+    const sizes=[...new Set(T.filter(t=>t.h&&t.sz>=body*1.12).map(t=>t.sz))].sort((a,b)=>b-a);
+    T.forEach(t=>{if(t.h)t.lvl=t.sz>=body*1.12?sizes.indexOf(t.sz):sizes.length});return {T,body}}
+  function joinLines(L){const out=[];L.forEach((l,i)=>{let t=l.text;if(l.lead&&t.startsWith(l.lead))t=`**${l.lead}** `+t.slice(l.lead.length).trim();if(/^[•●▪]/.test(t))t="- "+t.replace(/^[•●▪]\s*/,"");
+      const prev=L[i-1],p=out[out.length-1];
+      const brk=!p||l.br||l.table||prev.table||/^- /.test(t)||!!l.lead||prev.text.length<50&&/^[A-Z"“(*]/.test(t)||/^[A-Z][\w ’']{1,25}: /.test(prev.text)&&prev.text.length<70;
+      if(brk)out.push(t);else out[out.length-1]=/[a-z]-$/.test(p)&&/^[a-z]/.test(t)?p.slice(0,-1)+t:/-$/.test(p)?p+t:p+" "+t});return out.join("\n").trim()}
+  function structure(lines){const {T}=headings(lines),E=[],stack=[];let cur=null;
+    T.forEach(t=>{if(t.h){while(stack.length&&stack[stack.length-1].lvl>=t.lvl)stack.pop();cur={n:t.text,p:t.p,ctx:stack.map(s=>s.text),L:[]};stack.push(t);E.push(cur)}else if(cur)cur.L.push(t)});
+    const out=[];
+    E.forEach(e=>{if(!e.L.length)return;let n=e.n.replace(/\s+/g," ").trim(),tag=(n.match(/\[([^\]]+)\]\s*$/)||[])[1];n=n.replace(/\s*\[[^\]]*\]\s*$/,"");
+      const lv=n.match(/^level (\d+):\s*(.+)$/i);let lvl=null;if(lv){lvl=+lv[1];n=lv[2]}
+      const first=e.L[0].text;
+      let ci=-1,cls="";e.ctx.forEach((c,i)=>{const k=CLASSES.find(C=>new RegExp(`^(the )?${C}\\b`,"i").test(c)||new RegExp(`\\b${C}( class)?( features| subclasses)?$`,"i").test(c));if(k){ci=i;cls=k}});
+      let sub="";if(ci>=0)for(let i=ci+1;i<e.ctx.length;i++){if(!GENERIC.test(e.ctx[i])&&!CLASSES.some(C=>C.toLowerCase()===e.ctx[i].toLowerCase())){sub=e.ctx[i];break}}
+      if(SPELLHEAD.test(first)){const R=e.L.map(l=>l.text);let i=1;const F={};let lastK=null;
+        for(;i<R.length;i++){const m=R[i].match(/^(Casting Time|Range|Components?|Duration):\s*(.*)$/i);if(m){lastK=m[1].toLowerCase().startsWith("comp")?"comp":m[1].toLowerCase().startsWith("cast")?"time":m[1].toLowerCase().startsWith("range")?"range":"dur";F[lastK]=m[2];if(lastK==="dur"){i++;break}}else if(lastK&&lastK!=="dur")F[lastK]+=" "+R[i];else break}
+        const sl=first,lvm=sl.match(/level (\d)/i)||sl.match(/(\d)(st|nd|rd|th)-level/i),cl=((sl.match(/\(([^)]+)\)/)||[])[1]||"").split(/,\s*/).filter(Boolean);
+        out.push({n,kind:"spell",lvl:/cantrip/i.test(sl)?0:lvm?+lvm[1]:1,school:(sl.match(/(abjuration|conjuration|divination|enchantment|evocation|illusion|necromancy|transmutation)/i)||[])[1]||"",rit:/ritual/i.test(sl),cl,
+          time:F.time||"",range:F.range||"",comp:F.comp||"",dur:F.dur||"",t:joinLines(e.L.slice(i)),p:e.p});return}
+      const t=joinLines(e.L);if(t.length<25)return;
+      const isFeat=/^(origin|general|fighting style|epic boon) feat\b/i.test(first)||/^prerequisite/i.test(first)&&ci<0;
+      const isSpecies=ci<0&&(/creature type:|ability score increase/i.test(t.slice(0,400))||/special traits/i.test(t)||e.ctx.some(c=>/^(species|races?|character origins|fantastical races)\b/i.test(c))&&/\*\*/.test(t));
+      if(isSpecies){out.push({n,kind:"species",t,p:e.p});t.split("\n").forEach(par=>{const h=par.match(/^\*\*([^*]{2,50}?)\.\*\*\s*(.+)$/);if(h&&!/^(creature type|size|speed)$/i.test(h[1]))out.push({n:h[1],kind:"trait",sp:n,t:h[2],p:e.p})});return}
+      if(/^becoming an? /i.test(n)){out.push({n,kind:"rule",cls,t,p:e.p});return}
+      if(ci>=0){const lm=lvl||+(t.match(/(?:at|starting at|when you reach|beginning at) (\d+)(?:st|nd|rd|th) level/i)||[])[1]||null;out.push({n,kind:"feature",cls,sub,lvl:lm||undefined,t,p:e.p});return}
+      out.push({n,kind:isFeat?"feat":tag&&/action|condition|hazard|area/i.test(tag)?"rule":"rule",t,p:e.p})});
+    return out}
+  function outline(lines){return headings(lines).T.filter(t=>t.h).map(t=>`${"  ".repeat(t.lvl)}${t.text}  [p${t.p} · ${t.sz}${t.b?" bold":""}]`).join("\n")}
   function partyNames(){const s=new Set();try{PCs.list().forEach(m=>{const K=Combat.K,p=K.P(m);
       String(p.features||"").split(/\n|;\s+/).forEach(l=>{const n=l.split(/[:(]/)[0].trim();if(n)s.add(key(n));(l.match(/[A-Z][a-z]+ Spell\b/g)||[]).forEach(x=>s.add(key(x)))});
-      K.spells(m).forEach(e=>s.add(key(K.spellOf(e)?.name||e.name)));K.resList(m).forEach(r=>s.add(key(r.name)));String(p.attacks||"").split("\n").forEach(l=>s.add(key(l.split("|")[0])))})}catch(e){}return s}
-  /* ---------- importer ---------- */
-  function importer(){const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let E=[],sel=[],used=partyNames(),only=false,text="",lead=false;
-    const step1=()=>{box.innerHTML=`<h2>Import book text</h2><p class="muted">Copy a section from your book (a class or subclass, the species chapter, a list of spells…) and paste it here. Headings on their own line become separate entries; you check them before anything is saved.</p>
-      <textarea class="bk-paste" rows="14" placeholder="Paste here">${esc(text)}</textarea>
-      <label class="bk-chk"><input type="checkbox" data-lead${lead?" checked":""}> Also split “Name.” lead-ins into their own entries (species traits like “Flight.”, “Wind Caller.”)</label>
-      <div class="actions"><button class="btn primary" data-bkgo>Find entries</button><button class="btn" data-close>Cancel</button></div>`};
-    const step2=()=>{const list=E.map((e,i)=>({e,i})).filter(x=>!only||used.has(key(x.e.n)));
-      box.innerHTML=`<h2>${E.length} entries found</h2><p class="muted">Untick anything that isn't a rule (tables, intros). Fix names so they match the sheet. ✓ marks names your party uses. Existing entries with the same name are replaced.</p>
-        <label class="bk-chk"><input type="checkbox" data-only${only?" checked":""}> Only show ones the party uses</label>
-        <div class="bk-list">${list.map(({e,i})=>`<div class="bk-it${sel[i]?"":" off"}"><div class="bk-top"><input type="checkbox" data-sel="${i}"${sel[i]?" checked":""}><input class="bk-n" data-n="${i}" value="${esc(e.n)}"><select data-k="${i}">${[["feature","Feature"],["trait","Trait"],["spell","Spell"],["other","Other"]].map(([v,l])=>`<option value="${v}"${e.kind===v?" selected":""}>${l}</option>`).join("")}</select>${used.has(key(e.n))?'<span class="bk-use">✓ party</span>':""}${get(e.n)?'<span class="muted">replaces saved</span>':""}${i?`<button class="btn ghost small" data-merge="${i}" title="Join onto the entry above">↥ Merge up</button>`:""}</div><details><summary class="muted">${esc(e.t.slice(0,140))}${e.t.length>140?"…":""}</summary><div class="cb-rules">${rulesHTML(e.t)}</div></details></div>`).join("")||'<p class="muted">Nothing to show.</p>'}</div>
-        <div class="actions"><button class="btn primary" data-save>Save ${sel.filter(Boolean).length} entries</button><button class="btn" data-back>← Back</button><button class="btn" data-close>Cancel</button></div>`};
-    step1();
-    box.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("bk-paste"))text=t.value;if(t.dataset.n!=null)E[+t.dataset.n].n=t.value});
-    box.addEventListener("change",e=>{const t=e.target;if(t.dataset.lead!=null)lead=t.checked;if(t.dataset.only!=null){only=t.checked;step2()}
+      String(m.ancestry||"").split(/[\s(),]+/).forEach(w=>w&&s.add(key(w)));
+      K.spells(m).forEach(e=>s.add(key(K.spellOf(e)?.name||e.name)));K.resList(m).forEach(r=>s.add(key(r.name)))})}catch(e){}return s}
+  /* ---------- review screen (shared by PDF and paste) ---------- */
+  function review(w,E,book,ed,onBack){const box=w.el.querySelector(".qs-box"),used=partyNames();let q="",kf="",onlyParty=false,sel=E.map(()=>true),shown=150;
+    const KINDS=[["species","Species"],["trait","Species trait"],["feature","Class feature"],["spell","Spell"],["feat","Feat"],["rule","Other rule"]];
+    const scope=e=>[e.cls,e.sub,e.sp,e.lvl?`level ${e.lvl}`:e.kind==="spell"?(e.lvl?`level ${e.lvl}`:"cantrip"):""].filter(Boolean).join(" · ");
+    const draw=()=>{const cnt={};E.forEach((e,i)=>{if(sel[i])cnt[e.kind]=(cnt[e.kind]||0)+1});
+      const L=E.map((e,i)=>({e,i})).filter(({e})=>(!kf||e.kind===kf)&&(!q||key(e.n).includes(key(q)))&&(!onlyParty||used.has(key(e.n))||e.sp&&used.has(key(e.sp))));
+      box.innerHTML=`<h2>${esc(book)}: ${E.length} entries</h2><p class="muted">${KINDS.filter(k=>cnt[k[0]]).map(k=>`${cnt[k[0]]} ${k[1].toLowerCase()}${cnt[k[0]]>1&&!/species$/i.test(k[1])?"s":""}`).join(" · ")||"Nothing ticked"}</p>
+        <div class="bk-filt"><input class="bk-q" placeholder="Search" value="${esc(q)}"><select data-kf><option value="">All kinds</option>${KINDS.map(([v,l])=>`<option value="${v}"${kf===v?" selected":""}>${l}</option>`).join("")}</select><label class="bk-chk"><input type="checkbox" data-op${onlyParty?" checked":""}> Party uses</label></div>
+        <p class="muted">Everything is ticked. Spot-check a few, untick anything that isn't a rule, fix a name or kind if needed, then save.</p>
+        <div class="bk-list">${L.slice(0,shown).map(({e,i})=>`<div class="bk-it${sel[i]?"":" off"}"><div class="bk-top"><input type="checkbox" data-sel="${i}"${sel[i]?" checked":""}><input class="bk-n" data-n="${i}" value="${esc(e.n)}"><select data-k="${i}">${KINDS.map(([v,l])=>`<option value="${v}"${e.kind===v?" selected":""}>${l}</option>`).join("")}</select>${used.has(key(e.n))?'<span class="bk-use">party</span>':""}</div><div class="muted bk-sc">${esc(scope(e))}${e.p?` · p. ${e.p}`:""}</div><details><summary class="muted">${esc(e.t.slice(0,120))}…</summary><div class="cb-rules">${rulesHTML(e.t)}</div></details></div>`).join("")}${L.length>shown?`<button class="btn" data-more>Show more (${L.length-shown} left)</button>`:""}</div>
+        <div class="actions"><button class="btn primary" data-save>Save ${sel.filter(Boolean).length} entries</button>${onBack?'<button class="btn" data-back>← Back</button>':""}<button class="btn" data-close>Cancel</button></div><p class="muted bk-prog"></p>`;
+      const qi=box.querySelector(".bk-q");qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;draw();const n=box.querySelector(".bk-q");n.focus();n.setSelectionRange(p,p)}};
+    draw();
+    box.onchange=e=>{const t=e.target;if(t.dataset.kf!=null){kf=t.value;draw()}if(t.dataset.op!=null){onlyParty=t.checked;draw()}
       if(t.dataset.sel!=null){sel[+t.dataset.sel]=t.checked;t.closest(".bk-it").classList.toggle("off",!t.checked);box.querySelector("[data-save]").textContent=`Save ${sel.filter(Boolean).length} entries`}
-      if(t.dataset.k!=null)E[+t.dataset.k].kind=t.value});
-    box.addEventListener("click",e=>{const t=e.target;
-      if(t.closest("[data-close]")){w.close();return}
-      if(t.closest("[data-bkgo]")){E=parse(text,lead);if(!E.length)return toast("No headings found: check that each name is on its own line");sel=E.map(x=>x.t.length>=40);step2();box.scrollTop=0;return}
-      if(t.closest("[data-back]")){step1();return}
-      const mg=t.closest("[data-merge]");if(mg){const i=+mg.dataset.merge;E[i-1].t+="\n"+E[i].n+"\n"+E[i].t;E.splice(i,1);sel.splice(i,1);step2();return}
-      if(t.closest("[data-save]")){const L=E.filter((x,i)=>sel[i]);if(!L.length)return toast("Nothing ticked");
-        Promise.all(L.map(x=>Live.privSet(`rules/${fbKey(key(x.n))}`,{n:x.n.trim(),t:x.t,kind:x.kind,at:Date.now()}))).then(()=>{toast(`${L.length} entries saved`);w.close()}).catch(er=>toast("Couldn't save: "+er.message))}});}
+      if(t.dataset.k!=null)E[+t.dataset.k].kind=t.value;if(t.dataset.n!=null)E[+t.dataset.n].n=t.value.trim()};
+    box.onclick=e=>{const t=e.target;if(t.closest("[data-close]"))return w.close();if(t.closest("[data-back]"))return onBack();if(t.closest("[data-more]")){shown+=150;draw();return}
+      if(t.closest("[data-save]")){const L=E.filter((x,i)=>sel[i]);if(!L.length)return toast("Nothing ticked");const pr=box.querySelector(".bk-prog"),btn=t.closest("[data-save]");btn.disabled=true;
+        saveEntries(L,book,ed,!!onBack===false,(a,b)=>pr.textContent=`Saving ${a} of ${b}…`).then(()=>{toast(`${L.length} entries saved from ${book}`);w.close()}).catch(er=>{btn.disabled=false;toast("Couldn't save: "+er.message)})}}}
+  /* ---------- PDF import ---------- */
+  function pdfImport(){if(!PATH)return toast("Set a table password first");const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let lines=null,file=null;
+    box.innerHTML=`<h2>Load a book</h2><p class="muted">Pick the PDF of a book you own. It's read here in this browser; the text goes straight to the private part of the live table.</p>
+      <div class="grid"><label class="wide">PDF file <input type="file" accept="application/pdf,.pdf" data-f></label><label>Book name <input data-bn placeholder="Player's Handbook (2024)"></label><label>Rules edition <select data-ed><option>2024</option><option>2014</option></select></label></div>
+      <div class="actions"><button class="btn primary" data-read>Read the book</button><button class="btn" data-close>Cancel</button></div><p class="muted bk-prog"></p>`;
+    box.querySelector("[data-f]").onchange=e=>{file=e.target.files[0];const bn=box.querySelector("[data-bn]");if(file&&!bn.value)bn.value=file.name.replace(/\.pdf$/i,"").replace(/[_-]+/g," ")};
+    box.onclick=async e=>{const t=e.target;if(t.closest("[data-close]"))return w.close();if(!t.closest("[data-read]"))return;if(!file)return toast("Choose the PDF first");
+      const book=box.querySelector("[data-bn]").value.trim()||file.name,ed=box.querySelector("[data-ed]").value,pr=box.querySelector(".bk-prog");t.disabled=true;
+      try{lines=await readPdf(file,(p,n)=>pr.textContent=`Reading page ${p} of ${n}…`);pr.textContent="Sorting entries…";await new Promise(r=>setTimeout(r,30));
+        const E=structure(lines);if(!E.length){t.disabled=false;pr.textContent="";return toast("No text found: is this a scanned PDF?")}
+        lastOutline=outline(lines);review(w,E,book,ed,null)}catch(er){t.disabled=false;pr.textContent="";toast("Couldn't read it: "+er.message)}}}
+  let lastOutline="";
+  /* ---------- paste one section ---------- */
+  function importer(){if(!PATH)return toast("Set a table password first");const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let text="";
+    const step1=()=>{box.innerHTML=`<h2>Paste a section</h2><p class="muted">For a book that isn't a PDF. Copy a section and paste it; each heading on its own line becomes an entry.</p>
+      <label>Book name <input data-bn value="Pasted"></label><textarea class="bk-paste" rows="14" placeholder="Paste here">${esc(text)}</textarea>
+      <div class="actions"><button class="btn primary" data-bkgo>Find entries</button><button class="btn" data-close>Cancel</button></div>`;
+      box.onclick=e=>{if(e.target.closest("[data-close]"))return w.close();if(!e.target.closest("[data-bkgo]"))return;text=box.querySelector(".bk-paste").value;const book=box.querySelector("[data-bn]").value.trim()||"Pasted";
+        const L=text.replace(/\r/g,"").split("\n").map(s=>s.trim()).filter(Boolean).map((s,i,a)=>({p:0,text:s,sz:/^[A-Z][^.!?]{0,46}$/.test(s)&&s.split(" ").length<=7&&!/:/.test(s.replace(/^level \d+:/i,""))?13:10,b:false,lead:(s.match(/^([A-Z][\w'’ -]{1,45}\.)\s/)||[])[1]||"",br:false,table:false}));
+        const E=structure(L);if(!E.length)return toast("No headings found: put each name on its own line");review(w,E,book,"2024",step1)}};
+    step1()}
   /* one entry, from a pop-up (DM) */
-  function addOne(name,done){const ex=get(name);const w=modal(`<h2>Book text: ${esc(name)}</h2><p class="muted">Paste the text from your book. It's kept private (live table only).</p>
+  function addOne(name,done){if(!PATH)return toast("Set a table password first (Settings → Live table)");const ex=get(name);const w=modal(`<h2>Book text: ${esc(name)}</h2><p class="muted">Paste the text from your book. It's kept in the private part of the live table.</p>
       <label>Name <input data-f="n" value="${esc(ex?.n||name)}"></label><textarea data-f="t" rows="12" placeholder="Paste here">${esc(ex?.t||"")}</textarea>
       <div class="actions"><button class="btn primary" data-ok>Save</button>${ex?'<button class="btn danger" data-del>Delete</button>':""}<button class="btn" data-close>Cancel</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))return w.close();
-      if(e.target.closest("[data-del]")){Live.privSet(`rules/${fbKey(key(ex.n))}`,null).then(()=>{toast("Deleted");w.close();done&&done()}).catch(er=>toast(er.message));return}
-      if(!e.target.closest("[data-ok]"))return;const n=w.el.querySelector('[data-f="n"]').value.trim(),t=reflow(w.el.querySelector('[data-f="t"]').value.split("\n")).join("\n");if(!n||!t)return toast("Name and text, please");
-      Live.privSet(`rules/${fbKey(key(n))}`,{n,t,kind:ex?.kind||"feature",at:Date.now()}).then(()=>{toast("Saved");w.close();done&&done()}).catch(er=>toast("Couldn't save: "+er.message))})}
-  function manage(){const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let q="";
-    const draw=()=>{const L=[...IX.values()].filter(x=>!q||key(x.n).includes(key(q))).sort((a,b)=>a.n.localeCompare(b.n));
-      box.innerHTML=`<h2>Book text (${IX.size})</h2><input class="bk-q" placeholder="Search" value="${esc(q)}"><div class="bk-list">${L.map(x=>`<div class="bk-row"><b>${esc(x.n)}</b><span class="muted">${esc(x.kind||"")}</span><button class="btn small" data-ed="${esc(x.n)}">Edit</button></div>`).join("")||'<p class="muted">Nothing yet.</p>'}</div><div class="actions"><button class="btn" data-close>Close</button></div>`;
+      if(e.target.closest("[data-del]")){Live.privUpdate(`book_${PATH}/rules`,{[ex.id]:null}).then(()=>Live.privSet(`book_${PATH}/meta`,Object.assign({},META,{at:Date.now()}))).then(()=>{toast("Deleted");w.close();done&&done()}).catch(er=>toast(er.message));return}
+      if(!e.target.closest("[data-ok]"))return;const n=w.el.querySelector('[data-f="n"]').value.trim(),t=joinLines(w.el.querySelector('[data-f="t"]').value.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>({text:s,lead:"",br:false})));if(!n||!t)return toast("Name and text, please");
+      const e0=Object.assign({},ex||{kind:"rule"},{n,t});delete e0.id;
+      (ex?Live.privUpdate(`book_${PATH}/rules`,{[ex.id]:clean(e0)}).then(()=>Live.privSet(`book_${PATH}/meta`,Object.assign({},META||{},{at:Date.now()}))):saveEntries([e0],"Pasted","2024",false)).then(()=>{toast("Saved");w.close();done&&done()}).catch(er=>toast("Couldn't save: "+er.message))})}
+  function manage(){const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let q="",bk="";
+    const draw=()=>{const books=Object.values(META&&META.books||{});const L=Object.values(DATA).filter(x=>(!bk||x.book===bk)&&(!q||key(x.n).includes(key(q)))).sort((a,b)=>a.n.localeCompare(b.n));
+      box.innerHTML=`<h2>Book text (${count()})</h2>${books.map(b=>`<div class="bk-row"><b>${esc(b.n)}</b><span class="muted">${b.count||""} entries · ${esc(b.ed||"")}</span><button class="btn small" data-rmb="${esc(b.n)}">Remove book</button></div>`).join("")}
+        <div class="bk-filt"><input class="bk-q" placeholder="Search" value="${esc(q)}"><select data-bf><option value="">All books</option>${books.map(b=>`<option${bk===b.n?" selected":""}>${esc(b.n)}</option>`).join("")}</select></div>
+        <div class="bk-list">${L.slice(0,300).map(x=>`<div class="bk-row"><b>${esc(x.n)}</b><span class="muted">${esc([x.kind,x.cls,x.sub,x.sp].filter(Boolean).join(" · "))}</span><button class="btn small" data-ed="${esc(x.id)}">Edit</button></div>`).join("")||'<p class="muted">Nothing yet.</p>'}</div>
+        ${lastOutline?'<details><summary>Headings found in the last PDF (for fixing the reader)</summary><textarea rows="10" readonly class="bk-rules">'+esc(lastOutline)+'</textarea></details>':""}
+        <div class="actions"><button class="btn" data-close>Close</button></div>`;
       const qi=box.querySelector(".bk-q");qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;draw();const n=box.querySelector(".bk-q");n.focus();n.setSelectionRange(p,p)}};
-    draw();box.addEventListener("click",e=>{if(e.target.closest("[data-close]"))return w.close();const ed=e.target.closest("[data-ed]");if(ed)addOne(ed.dataset.ed,draw)})}
-  return {get,count,key,onAuth,playerHTML,playerClick,dmHTML,dmClick,addOne,importer,parse,_set:v=>setData(v)}})();
+    draw();box.onchange=e=>{if(e.target.dataset.bf!=null){bk=e.target.value;draw()}};
+    box.onclick=e=>{if(e.target.closest("[data-close]"))return w.close();const ed=e.target.closest("[data-ed]");if(ed){const x=DATA[ed.dataset.ed];if(x)addOne(x.n,draw);return}
+      const rb=e.target.closest("[data-rmb]");if(rb){if(!rb.dataset.sure){rb.dataset.sure=1;rb.textContent="Remove all its entries?";return}removeBook(rb.dataset.rmb).then(()=>{toast("Removed");draw()}).catch(er=>toast(er.message))}}}
+  return {get,label,count,key,connect,playerHTML,playerClick,dmHTML,dmClick,addOne,importer,pdfImport,manage,structure,readPdf,outline,_set:v=>setData(v)}})();
 
 /* ===== LINKS: names in quests, notices and cards become tappable (NPCs, party members, worlds, places, maps, monsters) =====
    Works on rendered text, so every view gets it without changes: a MutationObserver walks new text inside SCOPE and wraps

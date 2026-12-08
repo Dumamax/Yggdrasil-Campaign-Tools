@@ -38,7 +38,7 @@ const Live=(()=>{
   async function start(){if(F||failed)return;
     try{const [A,D,U]=await Promise.all(["app","database","auth"].map(n=>import(CDN+`firebase-${n}.js`)));
       F={A,D,U};const app=A.initializeApp(CFG);db=D.getDatabase(app);auth=U.getAuth(app);
-      U.onAuthStateChanged(auth,u=>{user=u;refresh();privAttach();try{Book.onAuth()}catch(e){console.warn(e)}});
+      U.onAuthStateChanged(auth,u=>{user=u;refresh();privAttach();try{Book.connect()}catch(e){console.warn(e)}});
       D.onValue(D.ref(db,".info/connected"),s=>{up=!!s.val();refresh()});
       D.onValue(R("vis"),s=>onVis(s.val()||{}));
       D.onValue(R("present"),s=>onPresent(s.val()));
@@ -113,12 +113,14 @@ const Live=(()=>{
   function signInAny(){if(!auth)return toast("Live table isn't connected");F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).catch(e=>toast("Sign-in failed: "+e.message))}
   function signOutAny(){if(auth)F.U.signOut(auth)}
   function privWatch(p,cb,err){if(!db||!user)return ()=>{};return F.D.onValue(PR(p),s=>cb(s.val()),e=>{err&&err(e)})}
+  function pubWatch(p,cb,err){if(!db)return ()=>{};return F.D.onValue(PR(p),s=>cb(s.val()),e=>{err&&err(e)})}
+  function pubGet(p){return db?F.D.get(PR(p)).then(s=>s.val()):Promise.reject(new Error("Live table isn't connected"))}
+  function privUpdate(p,v){if(!db||!user)return Promise.reject(new Error("Sign in first: ⋯ → Settings → Live table"));try{return F.D.update(PR(p),clean(v))}catch(e){return Promise.reject(e)}}
   function privSet(p,v){if(!db||!user)return Promise.reject(new Error("Sign in first: ⋯ → Settings → Live table"));try{return F.D.set(PR(p),clean(v))}catch(e){return Promise.reject(e)}}
   /* the database rules this app needs, built from the DM list (paste into the Firebase console) */
   function dbRules(){const dm="auth != null && auth.token.email_verified == true && ("+DMS.map(e=>`auth.token.email == '${e}'`).join(" || ")+")";
     return JSON.stringify({rules:{live:{"$k":{".read":true,".write":dm,pc:{".write":true},pcspells:{".write":true}}},
-      private:{"$k":{".read":dm,".write":dm,rules:{".read":`auth != null && ((${dm}) || root.child('private').child($k).child('readers').child(auth.uid).exists())`},
-        req:{"$uid":{".write":"auth != null && auth.uid == $uid"}}}}}},null,2)}
+      private:{"$k":{".read":dm,".write":dm,"$bk":{".read":"$bk.beginsWith('book_')"}}}}},null,2)}
   function signIn(){if(!auth)return toast("Live table isn't connected");
     F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).then(r=>{if(!signedIn())toast(`${r.user.email} isn't a DM account`)}).catch(e=>toast("Sign-in failed: "+e.message))}
 
@@ -131,7 +133,7 @@ const Live=(()=>{
   const label=()=>db&&up?" · ● Live":"";
 
   const initOn=()=>!!(ini&&ini.rows&&Date.now()-(ini.at||0)<12*3600e3);
-  return {me,signInAny,signOutAny,privWatch,privSet,dbRules,refresh,initOn,initInfo:()=>initOn()?ini:null,start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip();try{Combat.refresh()}catch(e){}try{Sheet.onInit()}catch(e){}}}}})(); // _sim: feed fake events when testing
+  return {me,signInAny,signOutAny,privWatch,privSet,pubWatch,pubGet,privUpdate,dbRules,refresh,initOn,initInfo:()=>initOn()?ini:null,start,sub,priv,privPut,put:putPath,up:()=>!!db&&up,initSync,strip,apply,dots,vis:setVis,present,ready,settingsHTML,bindSettings,label,_sim:{priv:(p,v)=>privs.filter(x=>x[0]===p).forEach(x=>x[1](v)),onVis,onPresent,init:v=>{ini=v;strip();try{Combat.refresh()}catch(e){}try{Sheet.onInit()}catch(e){}}}}})(); // _sim: feed fake events when testing
 
 /* ===== ATTN: don't yank a busy player's screen =====
    Busy = touched/scrolled/typed in the last 5 s, a text box focused, or a pop-up open. Idle players get the change right away;

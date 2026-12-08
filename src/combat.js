@@ -28,9 +28,12 @@ const Combat=(()=>{
       if(!txt)for(const u of SRC){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){txt=await r.text();break}}catch(e){}}
       if(!txt)throw new Error("Couldn't load the spell list (are you offline?)");
       const d=JSON.parse(txt);try{IDB.set("spells:1",txt)}catch(e){}
-      SP=d.spells;LIC=d.license;SPI={};SP.forEach(s=>SPI[s.id]=s);CO={};(d.conditions||[]).forEach(c=>CO[c.name]=c.desc);refresh();return SP})().catch(e=>{loading=null;throw e});
+      SP=d.spells;LIC=d.license;SPI={};SP.forEach(s=>SPI[s.id]=s);bookSpells(BKS);CO={};(d.conditions||[]).forEach(c=>CO[c.name]=c.desc);refresh();return SP})().catch(e=>{loading=null;throw e});
     return loading}
-  const spellOf=e=>!e?null:/^s(24|14):/.test(e.id)?SPI[e.id]||null:e;
+  /* spells loaded from the DM's books (Book): id "b:<entry id>", shown and searchable like SRD ones, unless an SRD spell of the same name and edition exists */
+  let BKS=[];function bookSpells(L){BKS=L||[];if(!SP)return;SP=SP.filter(s=>!String(s.id).startsWith("b:"));const have=new Set(SP.map(s=>s.src+"|"+s.name.toLowerCase()));
+    BKS.forEach(s=>{if(!have.has(s.src+"|"+s.name.toLowerCase()))SP.push(s)});SPI={};SP.forEach(s=>SPI[s.id]=s)}
+  const spellOf=e=>!e?null:/^s(24|14):/.test(e.id)?SPI[e.id]||null:/^b:/.test(e.id)?SPI[e.id]||{id:e.id,name:e.name||String(e.id).split("|")[3]||"Book spell",lvl:e.lvl??1,desc:"(This spell's text comes from the DM's book: unlock book text in ⚙ to read it.)",src:"book"}:e;
   const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*\*/g,"").replace(/\n/g,"<br>");
 
   /* ---------- mana ---------- */
@@ -364,7 +367,7 @@ const Combat=(()=>{
   function spellCard(sp){const tags=[sp.lvl?`${ORD[sp.lvl]}-level ${sp.school||""}`:`${sp.school||""} cantrip`,sp.conc&&"Concentration",sp.rit&&"Ritual"].filter(Boolean);
     return `<h2>${esc(sp.name)}</h2><div class="muted">${esc(tags.join(" · "))}${sp.src?` · ${esc(sp.src==="2024"||sp.src==="2014"?sp.src+" rules":sp.src)}`:" · custom"}</div>
       <div class="cb-spstats">${[["Casting time",sp.time],["Range",sp.range],["Components",[sp.comp,sp.mat&&`(${sp.mat})`].filter(Boolean).join(" ")],["Duration",sp.dur]].filter(x=>x[1]).map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>
-      ${(()=>{const bk=Book.get(sp.name);return bk?`<div class="cb-rules">${rulesHTML(bk.t)}</div><p class="cb-lic muted">🔒 From your DM's own book · private to your table</p>`:""})()||`<div class="cb-rules">${rulesHTML(sp.desc||"")}${sp.hi?`<div class="rb-sec"><div class="rb-h">${sp.src==="2014"?"At Higher Levels":"Using a Higher-Level Spell Slot"}</div>${rulesHTML(sp.hi,{nolead:1})}</div>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}`}
+      ${(()=>{const bk=Book.get(sp.name,null,"spell");return bk?`<div class="cb-rules">${rulesHTML(bk.t)}</div><p class="cb-lic muted">${esc(Book.label(bk))}</p>`:""})()||`<div class="cb-rules">${rulesHTML(sp.desc||"")}${sp.hi?`<div class="rb-sec"><div class="rb-h">${sp.src==="2014"?"At Higher Levels":"Using a Higher-Level Spell Slot"}</div>${rulesHTML(sp.hi,{nolead:1})}</div>`:""}</div>${sp.src?`<p class="cb-lic muted">${esc(LIC)}</p>`:""}`}`}
   function spellView(m,i){const e0=spells(m)[i],sp=spellOf(e0);if(!sp)return;const u=e0.use||{},mode=u.atwill?"atwill":u.n!=null?"uses":"mana";
     const w=modal(`${spellCard(sp)}
       <details class="cb-how"><summary><b>How ${esc(m.name)} casts it:</b> ${esc(e0.use?useLabel(m,e0.use):sp.lvl?"with mana":"at will (cantrip)")}</summary>
@@ -459,5 +462,5 @@ const Combat=(()=>{
 
   /* internals for the player character screen (charsheet.js) */
   const K={actsOf,edOf,swapEd,spellEd,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
-  return {K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
+  return {bookSpells,K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
 })();
