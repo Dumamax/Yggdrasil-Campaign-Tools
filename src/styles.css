@@ -991,3 +991,22 @@ label.bk-chk{display:flex!important;flex-direction:row!important;align-items:cen
 .bk-pw{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}.bk-pw input{min-width:200px}
 .bk-filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.bk-filt .bk-q{flex:1;min-width:160px}
 .bk-sc{font-size:12px;margin-top:2px}
+
+/* Player quest board: compact list + New badges (Dec 2026) */
+.pq-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:640px;margin:0 auto 12px}
+.pq-bar .seg{display:flex}
+.pq-list{display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto}
+details.pq{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+details.pq>summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:1fr;gap:2px}
+details.pq>summary::-webkit-details-marker{display:none}
+details.pq[open]>summary{border-bottom:1px solid var(--line)}
+.pq-t{font:700 17px "Cinzel",serif;color:var(--gold);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pq-r{font-size:15px}.pq-p{font-size:13.5px}
+details.pq>.pr-notice{padding:12px 8px}
+.pq-new{display:inline-block;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#b8432f;color:#fff;border-radius:999px;padding:4px 8px}
+.pr-notice{position:relative}.pr-notice>.pq-new{position:absolute;top:0;right:8px;z-index:2}
+/* attacks: "+5 to hit" / "13 Dexterity save" */
+.ch-hit{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.ch-hit small{font:400 11px system-ui,sans-serif;color:var(--muted,#a99b85)}
+.cb-invtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+/* never show the Me tab's picker underneath the pop-up picker */
+body:has(.ch-whom) #tab-p .ch-host>.cb-who{visibility:hidden}

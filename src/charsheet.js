@@ -46,7 +46,7 @@ const Sheet=(()=>{
     if(si>=0&&k.spellOf(k.spells(m)[si])){Combat.spellView(m,si);return}
     if(/unarmed/i.test(name)){stdInfo("Unarmed Strike");return}
     const wp=weaponOf(name),props=wp?wp.p.split(/,\s*(?![^(]*\))/).filter(Boolean):[],mast=(String(a.d).match(/\(([A-Z][a-z]+)\)/)||[])[1]||(wp&&wp.ms);
-    const md=modal(`<h2>${esc(a.n)}</h2><div class="ch-fline"><b>${esc(a.h)}</b> to hit · ${esc(a.d)}</div>
+    const md=modal(`<h2>${esc(a.n)}</h2><div class="ch-fline"><b>${esc(PCs.hitLabel(a.h))}</b> · ${esc(PCs.plain(a.d))}</div>
       ${wp?`<div class="muted ch-fsrc">${{S:"Simple melee",SR:"Simple ranged",M:"Martial melee",MR:"Martial ranged"}[wp.c]} weapon · ${esc(wp.d)}${wp.p?` · ${esc(wp.p)}`:""}${wp.ms?` · Mastery: ${esc(wp.ms)}`:""}</div>`:'<p class="muted">Not a weapon from the free rules, so only the sheet\'s line is shown.</p>'}
       <div class="cb-rules ch-frules"></div><p class="cb-lic muted">Weapon table and rules: SRD 5.2 (CC BY 4.0), properties summarised.</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close()});
@@ -132,7 +132,7 @@ const Sheet=(()=>{
       if(c.mm)auto="free";const g=mv.has(key)?mv.get(key):auto;out.push({n:c.n,d:c.d,g:g||"none",auto:auto||"none",cost:c.cost,mm:c.mm})});
     A.add.forEach(x=>out.push({n:x.n,d:x.d||"",g:x.g,own:true,id:x.id}));
     return out}
-  const featRow=x=>`<div class="ch-act ch-feat ch-tap" data-c="featinfo" data-n="${esc(x.n)}" role="button" tabindex="0"><b>${esc(x.n)}</b><span class="muted">${esc(x.d)}</span>${x.mm&&x.cost?`<button class="ch-spend" data-c="mmspend" data-v="${x.cost}" title="Spend ${x.cost} sorcery point${x.cost>1?"s":""}">−${x.cost} SP</button>`:""}</div>`;
+  const featRow=x=>`<div class="ch-act ch-feat ch-tap" data-c="featinfo" data-n="${esc(x.n)}" role="button" tabindex="0"><b>${esc(x.n)}</b><span class="muted">${esc(PCs.plain(x.d))}</span>${x.mm&&x.cost?`<button class="ch-spend" data-c="mmspend" data-v="${x.cost}" title="Spend ${x.cost} sorcery point${x.cost>1?"s":""}">−${x.cost} SP</button>`:""}</div>`;
   const SLOTS=[["action","Action"],["bonus","Bonus action"],["reaction","Reaction"],["free","Free (no action)"],["none","Not listed"]];
   const SLOTT={action:"Actions",bonus:"Bonus actions",reaction:"Reactions",free:"Free (no action)"};
   /* one reaction per round: rx = {r: round, sid: tracker start} while the DM's initiative runs (comes back next round), {m:1} outside it (tap to reset) */
@@ -160,7 +160,12 @@ const Sheet=(()=>{
       if(t.closest("[data-addpick]")){const n=box.querySelector("[data-pick]").value;if(n)save(setMove(A(),n,g));return}
       if(t.closest("[data-addown]")){const n=box.querySelector("[data-an]").value.trim();if(!n)return;const a=A();a.add.push({id:uid(),n,g,d:box.querySelector("[data-ad]").value.trim()});save(a)}});
     draw()}
-  const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(a.d).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span><b class="ch-hit">${esc(a.h)}</b></div>`;
+  const attRow=a=>`<div class="ch-act ch-tap" data-c="attinfo" data-n="${esc(a.n)}" role="button" tabindex="0"><b>${esc(a.n)}</b><span class="muted">${esc(PCs.plain(a.d)).replace(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?)\)/g,(x,w)=>`(<button class="ch-mast" data-c="featinfo" data-n="${w}">${w}</button>)`)}</span>${hitHTML(a.h)}</div>`;
+  const ABW={Str:"Strength",Dex:"Dexterity",Con:"Constitution",Int:"Intelligence",Wis:"Wisdom",Cha:"Charisma"};
+  function hitHTML(h){h=String(h||"").trim();if(!h)return "";
+    if(/^[+-]?\d+$/.test(h))return `<b class="ch-hit">${esc(/^[+-]/.test(h)?h:"+"+h)}<small>to hit</small></b>`;
+    const d=h.match(/^DC\s*(\d+)\s*(Str|Dex|Con|Int|Wis|Cha)/i);if(d)return `<b class="ch-hit">${esc(d[1])}<small>${ABW[d[2].charAt(0).toUpperCase()+d[2].slice(1,3).toLowerCase()]} save</small></b>`;
+    return `<b class="ch-hit">${esc(h)}</b>`}
   function byAction(m,s,o){const G=doables(m,s),sp=spRes(m),spL=sp?K().resMax(m,sp)-(+s.rused[sp.id]||0):null,ed=g=>o&&o.ro?"":`<button class="ch-aedit" data-c="actedit" data-v="${g}" title="Add or move things in this box">✎</button>`,box=(t,body,extra="")=>`<section class="cb-box ch-grp"><h3>${t}${ed({Action:"action","Bonus action":"bonus",Reaction:"reaction","Free · no action":"free"}[t])}</h3>${body}${extra}</section>`;
     return box("Action",G.action.join("")||'<p class="muted">Nothing listed yet.</p>',`<p class="ch-std">${ACTIONS24}</p>`)
       +box("Bonus action",G.bonus.join("")||'<p class="muted">Nothing that takes a bonus action.</p>')
@@ -175,7 +180,7 @@ const Sheet=(()=>{
     return `<section class="cb-box ch-party"><h3>Party</h3>${L.map(x=>`<div class="ch-prow"><b>${esc(x.name)}</b><div>${K().liveHTML(x)}</div></div>`).join("")}</section>`}
   const splitF=l=>{const i=l.search(/[:(]/);return i>0?[l.slice(0,i).trim(),l.slice(i).replace(/^[:\s]+/,"")]:[l,""]};
   function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";
-    return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(r)}</span>`:""}</button>`}).join("")}</div></section>`}
+    return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(PCs.plain(r))}</span>`:""}</button>`}).join("")}</div></section>`}
   /* ---------- rules text for features, traits, feats and weapon masteries (SRD, lazy-loaded like the spell list) ---------- */
   let FT=null,ftLoad=null,FLIC="";
   function loadFT(){if(FT)return Promise.resolve(FT);if(ftLoad)return ftLoad;
@@ -225,7 +230,7 @@ const Sheet=(()=>{
       +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(attRow).join("")}</section>`:"")}
     if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
     if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);
-    if(k==="notes"){if(o.ro)return "";return head("Notes",(isDM()?'<span class="muted">private: only this player and you</span>':'<span class="muted">only you and the DM can see these</span>'))+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>${isDM()?PCs.changeLog(m):""}`}
+    if(k==="notes"){if(o.ro)return "";return head("Notes",(isDM()?'<span class="muted">private: only this player and you</span>':'<span class="muted">shown only to you and the DM (not password-protected)</span>'))+`<textarea class="ch-notes" data-c="notes" rows="8" placeholder="Names, clues, debts, plans…">${esc(K().notesOf(m))}</textarea>${isDM()?PCs.changeLog(m):""}`}
     return ""}
   function explore(m,s,o){const tabs=pref.nav==="tabs";
     if(tabs){const t=SECS.some(x=>x[0]===pref.tab)?pref.tab:"skills";
@@ -312,5 +317,5 @@ const Sheet=(()=>{
 
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
-      if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);who()}},1500)}
-  return {html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
+      if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
+  return {weaponOf,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();

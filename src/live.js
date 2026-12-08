@@ -67,7 +67,7 @@ const Live=(()=>{
     Attn.offer({key:"present",text:`The DM is showing you <b>${esc(nameOf(p.t,o))}</b>`,go:()=>{
     document.querySelectorAll(".qs:not(#qs)").forEach(w=>w.remove()); // close any open viewer first
     if(!back)back={tab:UI.tab,pNpc:UI.pNpc,pWorld:UI.pWorld,y:window.scrollY}; // where the player was before the DM interrupted (kept across several shows in a row)
-    UI.tab=TAB[p.t];if(p.t==="npc")UI.pNpc="people";if(p.t==="shop")UI.pWorld="shops";if(p.t==="map")UI.pWorld="maps";saveUI();App.render();window.scrollTo(0,0);
+    UI.tab=TAB[p.t];if(p.t==="job")UI.pJobOpen=p.id;if(p.t==="npc")UI.pNpc="people";if(p.t==="shop")UI.pWorld="shops";if(p.t==="map")UI.pWorld="maps";saveUI();App.render();window.scrollTo(0,0);
     if(p.t==="npc")NPCs.openBig(o);else if(p.t==="pc")PCs.openBig(o);else if(p.t==="map")App.openMap(o.img,o.name||"Map");else App.flash(`#tab-p [data-${p.t}="${p.id}"]`);
     toast(`The DM is showing you ${nameOf(p.t,o)}`);backChip(/^(npc|pc|map)$/.test(p.t))}})}
   /* "↩ Back to Combat": closing the shown pop-up returns automatically; for notices/shops a button stays until used (or 2 min) */

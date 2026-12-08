@@ -109,7 +109,7 @@ Make the world feel coherent: treat its quirk as a grounded, everyday fact of li
   function fallback(h){return {ai:false,title:`${h.type}: ${h.patron.arch}`,summary:`${h.patron.name} needs the party to ${h.objective}.`,
     beats:[`Meet ${h.patron.name} (${h.patron.quirk}).`,`Travel to ${h.location.toLowerCase()} and ${h.objective}.`,`Return for payment${h.complication?", once the complication surfaces":""}.`],
     encounters:[],complication:h.complication,rewardNote:"Paid on return.",notice:basicNotice(h)}}
-  const basicNotice=h=>({heading:"HELP WANTED",title:`${h.type} Needed`,body:`Seeking capable adventurers to ${h.objective}. Inquire with ${h.patron.name}.`,reward:`${fmt(h.gold)} gold & ${h.incentive.item}${h.bonus?`, plus ${h.bonus.item.charAt(0).toLowerCase()+h.bonus.item.slice(1)}`:""}`,deadline:"",signature:h.patron.name});
+  const basicNotice=h=>({heading:"HELP WANTED",title:playerTitle(h),body:`Seeking capable adventurers to ${h.objective}. Inquire with ${h.patron.name}.`,reward:`${fmt(h.gold)} gold & ${h.incentive.item}${h.bonus?`, plus ${h.bonus.item.charAt(0).toLowerCase()+h.bonus.item.slice(1)}`:""}`,deadline:"",signature:h.patron.name});
   function expand(h,btn){const b=budget(h);aiRun({prompt:prompt(h,b),fallback:fallback(h),btn,apply:x=>{h.expanded=x;commit();render()}})}
 
   /* suggest edits: plain-language request -> Claude rewrites the job (and its prep card) */
@@ -213,7 +213,7 @@ Return ONLY JSON: {"job": same shape as CURRENT JOB (type and size must be from 
       else if(a==="keep")h.kept=!h.kept;
       else if(a==="opentog"){h.open=!isOpenJob(h);toast(h.open?"Open notice: anyone may take it; the notice shows the job site":"By arrangement: apply with the patron; details on acceptance")}
       else if(a==="accept"){h.accepted=!h.accepted;Sync.soon();toast(h.accepted?"Added to the party's quests: players now see its full name and notice":"Back on the board as a plain notice")}
-      else if(a==="final"){h.final=!h.final;if(h.final){h.kept=true;const w=Worlds.forJob(h);NPCs.fromPatron(h,true);if(w)setTimeout(()=>toast(`World: ${w.name}, through ${w.gate}`),0)}}
+      else if(a==="final"){h.final=!h.final;if(h.final){h.kept=true;h.finalAt=h.finalAt||Date.now();const w=Worlds.forJob(h);NPCs.fromPatron(h,true);if(w)setTimeout(()=>toast(`World: ${w.name}, through ${w.gate}`),0)}}
       else if(a==="savenpc")NPCs.fromPatron(h);
       else if(a==="pguild"){const m=NPCs.fromPatron(h,true);if(NPCs.isMember(m)){toast(`${m.name} is already in the guild`);return}NPCs.addToGuild(m);return}
       else if(a==="usenpc"){const row=ev.target.parentElement;if(row.querySelector("select"))return;const L=NPCs.all();if(!L.length){toast("No saved NPCs yet");return}
@@ -307,6 +307,19 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
     return s}
   function acceptedHTML(){const f=C.jobs.filter(h=>h.final&&!h.done&&h.accepted);if(!f.length)return "";
     return `<h2 class="pv-h">Our guild's quests</h2><div class="pr-notices">${f.map(h=>`<div class="pr-notice accepted" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
+  /* Player View (newest first, unseen on top): a compact list (tap a row for the full notice) or the full notices; "New" until this device has seen the board once */
+  let seenNow=null;
+  function playerBoardHTML(){const f=C.jobs.filter(onBoard);if(!f.length)return "";
+    const mode=UI.pBoard||"list",idx=new Map(C.jobs.map((h,i)=>[h.id,i]));
+    const seen=new Set(lsGet("ygh.seenJobs",[]));seenNow=seenNow||new Set();f.forEach(h=>{if(!seen.has(h.id))seenNow.add(h.id)});
+    lsSet("ygh.seenJobs",[...new Set([...seen,...f.map(h=>h.id)])].slice(-300));
+    const L=f.slice().sort((a,b)=>(seenNow.has(b.id)-seenNow.has(a.id))||((b.finalAt||0)-(a.finalAt||0))||(idx.get(b.id)-idx.get(a.id)));
+    const seg=(k,v,l,cur)=>`<button class="btn small${cur===v?" on":""}" data-${k}="${v}">${l}</button>`;
+    const bar=`<div class="pq-bar"><div class="seg">${seg("pboard","list","List",mode)}${seg("pboard","notices","Notices",mode)}</div></div>`;
+    if(mode==="notices")return bar+`<div class="pr-notices">${L.map(h=>`<div class="pr-notice" data-job="${h.id}">${seenNow.has(h.id)?'<span class="pq-new">New</span>':""}${noticeHTML(h,0)}</div>`).join("")}</div>`;
+    return bar+`<div class="pq-list">${L.map(h=>{const n=noticeData(h);return `<details class="pq" data-job="${h.id}"${UI.pJobOpen===h.id?" open":""}><summary>
+      <span class="pq-t">${esc(n.title)}${seenNow.has(h.id)?'<span class="pq-new">New</span>':""}</span>
+      <span class="pq-r">${esc(n.reward)}</span><span class="pq-p muted">From ${esc(h.patron.name)}</span></summary><div class="pr-notice">${noticeHTML(h,0)}</div></details>`}).join("")}</div>`}
   function noticesPrintHTML(){const f=C.jobs.filter(onBoard);if(!f.length)return "";
     return `<div class="pr-notices">${f.map(h=>`<div class="pr-notice" data-job="${h.id}">${noticeHTML(h,0)}</div>`).join("")}</div>`}
   const PRINT_CSS=NOTICE_CSS+`.pr-notices{display:grid;grid-template-columns:1fr;gap:24px;max-width:640px;margin:0 auto}.pr-notice{break-inside:avoid;page-break-inside:avoid;padding-top:12px}.notice{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
@@ -326,5 +339,5 @@ Reward: ${fmt(h.gold)} gp + ${h.incentive.item} (${h.incentive.rarity})${h.bonus
     $("#vDM").onclick=()=>{UI.jobView="dm";saveUI();initControls();render()};
     $("#vNotice").onclick=()=>{UI.jobView="notice";saveUI();initControls();render()};
   }
-  return {reloadTables,render,initControls,bind,dmCard,hookTitle,playerTitle,setOpen,budget,noticesPrintHTML,acceptedHTML,isOpenJob,PRINT_CSS,genName,rollGenre,tables:()=>T};
+  return {playerBoardHTML,reloadTables,render,initControls,bind,dmCard,hookTitle,playerTitle,setOpen,budget,noticesPrintHTML,acceptedHTML,isOpenJob,PRINT_CSS,genName,rollGenre,tables:()=>T};
 })();

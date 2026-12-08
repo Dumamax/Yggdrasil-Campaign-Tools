@@ -288,14 +288,35 @@ const Combat=(()=>{
     return `<details class="cb-box cb-inv" data-inv${o.inv?" open":""}><summary><h3>Inventory &amp; coins</h3><span class="muted">${I.length} item${I.length===1?"":"s"} · ${fmt(Math.round(tot*100)/100)} gp in coins</span></summary>
       <div class="cb-coins">${COINS.map(k=>`<label class="cb-coin cb-c-${k}"><span>${COINN[k]}</span><input type="number" inputmode="numeric" min="0" data-c="coin" data-v="${k}" value="${c[k]}" aria-label="${COINN[k]} pieces"></label>`).join("")}</div>
       <div class="cb-items">${I.map((x,i)=>`<div class="cb-item"><button class="btn small" data-c="iq" data-v="${i}:-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0" class="cb-iq" data-c="iqty" data-v="${i}" value="${+x.q||0}" aria-label="How many"><button class="btn small" data-c="iq" data-v="${i}:1" aria-label="One more">+</button>
-        <input class="cb-iname" data-c="iname" data-v="${i}" value="${esc(x.n||"")}" aria-label="Item"><button class="btn small ghost" data-c="irm" data-v="${i}" aria-label="Remove ${esc(x.n||"item")}">✕</button></div>`).join("")||'<p class="muted">Nothing yet. Add what you carry below.</p>'}</div>
-      <div class="cb-additem"><input data-c="inew" placeholder="Add an item (e.g. Rope, 50 ft)" aria-label="New item"><input type="number" inputmode="numeric" min="1" data-c="inewq" value="1" aria-label="How many"><button class="btn small primary" data-c="iadd">＋ Add</button></div></details>`}
+        <input class="cb-iname" data-c="iname" data-v="${i}" value="${esc(x.n||"")}" aria-label="Item"><button class="btn small ghost" data-c="irm" data-v="${i}" aria-label="Remove ${esc(x.n||"item")}">✕</button></div>`).join("")||'<p class="muted">Nothing yet. Add what you carry below, or paste the Equipment list from your character sheet.</p>'}</div>
+      <div class="cb-additem"><input data-c="inew" placeholder="Add an item (e.g. Rope, 50 ft)" aria-label="New item"><input type="number" inputmode="numeric" min="1" data-c="inewq" value="1" aria-label="How many"><button class="btn small primary" data-c="iadd">＋ Add</button></div>
+      <div class="cb-invtools">${weaponsToAdd(m).length?`<button class="btn small" data-c="iweap">Add my weapons (${esc(weaponsToAdd(m).join(", "))})</button>`:""}<button class="btn small" data-c="ipaste">Paste a list</button></div></details>`}
+  const norm=x=>String(x||"").toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+  /* weapons named in the character's attacks that aren't in the inventory yet */
+  function weaponsToAdd(m){const have=new Set(invList(m).map(x=>norm(x.n||"").replace(/s$/,"")));
+    return [...new Set(PCs.calc.attacks(m).map(a=>Sheet.weaponOf(a.n)?.n).filter(Boolean))].filter(n=>!have.has(norm(n).replace(/s$/,"")))}
+  /* "Greataxe, 2 Handaxes, Explorer's Pack, 15 gp" → items with counts + coins */
+  function parseGear(t){const items=[],coins={};const ep=x=>x.replace(/^(?:a|an|some)\s+/i,"").trim();
+    String(t||"").split(/\n|;|,(?![^(]*\))/).map(x=>x.replace(/^[-•*\s]+/,"").trim()).filter(Boolean).forEach(x=>{
+      const c=x.match(/^(\d[\d,]*)\s*(cp|sp|ep|gp|pp)\b\.?$/i)||x.match(/^(\d[\d,]*)\s*(copper|silver|electrum|gold|platinum)(?:\s+pieces?)?$/i);
+      if(c){const n=+c[1].replace(/,/g,""),k={copper:"cp",silver:"sp",electrum:"ep",gold:"gp",platinum:"pp"}[c[2].toLowerCase()]||c[2].toLowerCase();
+        if(k==="ep")coins.sp=(coins.sp||0)+n*5;else coins[k]=(coins[k]||0)+n;return}
+      let q=1,n=x,r;if(r=n.match(/^(\d+)\s*[x×]?\s+(.+)$/i)){q=+r[1];n=r[2]}else if(r=n.match(/^(.+?)\s*(?:[x×]\s*(\d+)|\((\d+)\))$/i)){n=r[1];q=+(r[2]||r[3])}
+      n=ep(n);if(n)items.push({n:n.charAt(0).toUpperCase()+n.slice(1),q:Math.max(1,q)})});return {items,coins}}
+  function addGear(m,list){const I=invList(m).map(x=>Object.assign({},x));list.forEach(g=>{const ex=I.find(x=>norm(x.n||"").replace(/s$/,"")===norm(g.n).replace(/s$/,""));if(ex)ex.q=(+ex.q||0)+g.q;else I.push({id:uid(),n:g.n,q:g.q})});return I}
   function setInv(m,inv){setSheet(m,{inv})}
   function invAct(m,a,v,host){const I=invList(m).map(x=>Object.assign({},x));
     if(a==="iadd"){const n=host.querySelector('[data-c="inew"]'),q=host.querySelector('[data-c="inewq"]'),name=n.value.trim();if(!name){toast("Type the item first");n.focus();return}
       const ex=I.find(x=>(x.n||"").toLowerCase()===name.toLowerCase()),k=Math.max(1,Math.floor(+q.value)||1);if(ex)ex.q=(+ex.q||0)+k;else I.push({id:uid(),n:name,q:k});n.value="";q.value=1;setInv(m,I);setTimeout(()=>host.querySelector('[data-c="inew"]')?.focus(),0);return}
     if(a==="iq"){const [i,d]=v.split(":").map(Number);if(!I[i])return;I[i].q=Math.max(0,(+I[i].q||0)+d);setInv(m,I);return}
-    if(a==="irm"){I.splice(+v,1);setInv(m,I)}}
+    if(a==="irm"){I.splice(+v,1);setInv(m,I);return}
+    if(a==="iweap"){const L=weaponsToAdd(m);if(!L.length)return;setInv(m,addGear(m,L.map(n=>({n,q:1}))));toast(`Added ${L.join(", ")}`);return}
+    if(a==="ipaste"){const w=modal(`<h2>Paste your gear</h2><p class="muted">Copy the Equipment box from your character sheet (or type a list). One item per line or separated by commas. Counts like "2 Handaxes" and coins like "15 gp" are understood.</p>
+        <textarea data-g rows="7" style="width:100%" placeholder="Greataxe, 2 Handaxes, Explorer's Pack, 15 gp"></textarea><div class="cb-row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-x>Cancel</button><button class="btn primary" data-ok>Add to my gear</button></div>`,"cb-modal");
+      const ta=w.el.querySelector("[data-g]");setTimeout(()=>ta.focus(),0);w.el.querySelector("[data-x]").onclick=w.close;
+      w.el.querySelector("[data-ok]").onclick=()=>{const g=parseGear(ta.value);if(!g.items.length&&!Object.keys(g.coins).length){toast("Nothing to add yet");return}
+        const c=coinsOf(m);for(const k in g.coins)c[k]=(c[k]||0)+g.coins[k];setSheet(m,{inv:addGear(m,g.items),coins:c});w.close();
+        toast(`Added ${g.items.length} item${g.items.length===1?"":"s"}${Object.keys(g.coins).length?" and coins":""}`)}}}
   function invChange(m,t){const c=t.dataset.c,v=t.dataset.v;
     if(c==="coin"){const k=coinsOf(m);k[v]=Math.max(0,Math.floor(+t.value)||0);setSheet(m,{coins:k});return true}
     if(c==="iqty"||c==="iname"){const I=invList(m).map(x=>Object.assign({},x)),x=I[+v];if(!x)return true;if(c==="iqty")x.q=Math.max(0,Math.floor(+t.value)||0);else{const n=t.value.trim();if(!n){I.splice(+v,1)}else x.n=n}setInv(m,I);return true}
@@ -345,7 +366,7 @@ const Combat=(()=>{
     host.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,v=b.dataset.v,mm=byId(h.id);if(!mm)return;if(h.o.char&&Sheet.act(mm,a,v,b,h))return;const s=st(mm);
       const amt=()=>{const i=host.querySelector('[data-c="amt"]'),n=Math.floor(+i.value);if(!(n>0)){toast("Type an amount first");i.focus();return 0}i.value="";return n};
       if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}else if(a==="maxadj")maxAdj(mm)
-      else if(/^(iadd|iq|irm)$/.test(a))invAct(mm,a,v,host)
+      else if(/^(iadd|iq|irm|iweap|ipaste)$/.test(a))invAct(mm,a,v,host)
       else if(a==="mp")save(mm,{mp:Math.max(0,Math.min(manaMax(mm),s.mp+ +v))})
       else if(a==="ds"){const [k,i]=v.split(":").map(Number),d=[...s.ds];d[k]=d[k]>i?i:i+1;save(mm,{ds:d})}
       else if(a==="endconc")save(mm,{conc:null,chk:null});else if(a==="kept")save(mm,{chk:null});else if(a==="lost"){toast(`Concentration on ${s.conc} ends`);save(mm,{conc:null,chk:null})}

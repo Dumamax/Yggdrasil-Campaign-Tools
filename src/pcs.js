@@ -23,6 +23,26 @@ const PCs=(()=>{
   const walk=m=>{const s=String(P(m).speed||"30"),n=s.match(/\d+/);return n?n[0]:s};
   const moves=m=>{const s=String(P(m).speed||""),i=s.search(/[,;]/);return i<0?"":s.slice(i+1).trim()};
   const lines=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  /* plain wording for players: spell out the shorthand used on imported sheets (display only; the stored text is untouched) */
+  const ABF={Str:"Strength",Dex:"Dexterity",Con:"Constitution",Int:"Intelligence",Wis:"Wisdom",Cha:"Charisma"};
+  function plain(t){return String(t||"")
+    .replace(/\bB\/P\/S\b/g,"bludgeoning, piercing and slashing damage")
+    .replace(/\bchecks\/saves\b/g,"checks and saving throws")
+    .replace(/\(?\b(\d+)\/(\d+)\s*ft\b\)?/g,"(range $1 feet, $2 with disadvantage)")
+    .replace(/\bthrown (\d+)\/(\d+)\b/g,"thrown (range $1 feet, $2 with disadvantage)")
+    .replace(/\bDC\s*(\d+)\s+(Str|Dex|Con|Int|Wis|Cha)\b(?:\s+save)?/g,(x,n,a)=>`${ABF[a]} saving throw, difficulty ${n}`)
+    .replace(/\b(Str|Dex|Con|Int|Wis|Cha)\b/g,a=>ABF[a])
+    .replace(/\bDisadv\b\.?/g,"disadvantage").replace(/\bAdv\b\.?/g,"advantage")
+    .replace(/\bsaves\b/g,"saving throws").replace(/\bsave\b/g,"saving throw")
+    .replace(/\bvs\.?(?=\s)/g,"against").replace(/\bDC\s*(\d+)/g,"difficulty $1")
+    .replace(/\btemp HP\b/gi,"temporary hit points").replace(/\bHP\b/g,"hit points").replace(/\bAC\b/g,"Armor Class")
+    .replace(/\b1 FP\b/g,"1 Focus Point").replace(/\bFP\b/g,"Focus Points").replace(/\bPB\b/g,"proficiency bonus")
+    .replace(/\b(\d+)\s*\/\s*(long|short)\s*rest\b/gi,(x,n,r)=>`${n} per ${r.toLowerCase()} rest`)
+    .replace(/\b(\d+)\s*\/\s*short or long rest\b/gi,"$1 per short or long rest")
+    .replace(/\b(\d+)\s*ft\b/g,"$1 feet").replace(/\bft\b/g,"feet")
+    .replace(/\bLong Rest\b/g,"long rest").replace(/\bShort Rest\b/g,"short rest")}
+  /* "+5" → "+5 to hit"; "DC 13 Dex" → "Dexterity saving throw, difficulty 13" */
+  const hitLabel=h=>/^[+-]?\d+$/.test(String(h).trim())?`${/^[+-]/.test(h.trim())?"":"+"}${h.trim()} to hit`:plain(h);
   const attacks=m=>lines(P(m).attacks).map(l=>{const [n,h,d]=l.split("|").map(x=>x.trim());return {n,h:h||"",d:d||""}});
   const tools=m=>(m.skills||[]).filter(s=>!SK[String(s.s).toLowerCase()]).map(s=>s.s+(/^(exp|expert|master)$/i.test(s.g)?" (expertise)":""));
   const initials=n=>String(n||"?").replace(/[^\p{L}\s]/gu,"").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
@@ -49,8 +69,8 @@ const PCs=(()=>{
       <div class="pc-grid">
         ${p.body?ABIL.replace("<section>",'<section class="mob-only">'):ABIL}
         <section class="pc-sk"><h3>Skills</h3><div class="pc-skills">${SKILLS.map(([n,a])=>{const pr=prof(m,n);return `<span class="${pr?"on":""}${pr===2?" exp":""}">${n} <i>${ABN[a]}</i><em class="lead"></em><b>${sg(skill(m,n))}</b></span>`}).join("")}</div></section>
-        ${at.length?`<section><h3>Attacks</h3><table class="pc-tab">${at.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(x.h)}</td><td>${esc(x.d)}</td></tr>`).join("")}</table></section>`:""}
-        ${ft.length?`<section><h3>Features &amp; abilities</h3><ul class="pc-feat">${ft.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></section>`:""}
+        ${at.length?`<section><h3>Attacks</h3><table class="pc-tab">${at.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(hitLabel(x.h))}</td><td>${esc(plain(x.d))}</td></tr>`).join("")}</table></section>`:""}
+        ${ft.length?`<section><h3>Features &amp; abilities</h3><ul class="pc-feat">${ft.map(f=>`<li>${esc(plain(f))}</li>`).join("")}</ul></section>`:""}
         ${Combat.listHTML(m)}
         ${isDM()?dmPrivate(m):""}
         ${p.body?OTH.replace("<section>",'<section class="mob-only">'):OTH}
@@ -176,5 +196,5 @@ const PCs=(()=>{
     return Object.keys(o).length?o:null}
 
   const calc={AB,ABN,SKILLS,SK,score,mod,pb,prof,skill,save,passive,init,spell,walk,moves,tools,attacks,lines,pic,has};
-  return {calc,changeLog,editStats,init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
+  return {plain,hitLabel,calc,changeLog,editStats,init,crop,cropShrink,openBig,shrink,tableSection,editorHTML,bindEditor,fromImport,list};
 })();
