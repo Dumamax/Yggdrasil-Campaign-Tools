@@ -87,14 +87,39 @@ const Roster=(()=>{
       level:+x.level||null,ancestry:anc,player:x.player||"",role:x.role||"",assign:"",notes:x.notes||"",
       skills:(x.skills||[]).map(k=>typeof k==="string"?{s:k,g:"Prof"}:{s:k.s||k.name||k.skill||"",g:mapG(k.g||k.grade||k.proficiency)}).filter(k=>k.s),...(PCs.fromImport(x)?{pc:PCs.fromImport(x)}:{})}}
   function candidates(o){if(Array.isArray(o))return o;if(o&&Array.isArray(o.members))return o.members;if(o&&Array.isArray(o.characters))return o.characters;return [o]}
+  /* re-importing an existing character: take what the import says, keep what it leaves out (blank player/role/notes, skills, pictures, table state) */
+  function merged(ex,m){const o=clone(ex);["name","level","ancestry","player","role","notes"].forEach(k=>{if(m[k]!==""&&m[k]!=null)o[k]=m[k]});
+    if(m.skills&&m.skills.length)o.skills=m.skills;
+    if(m.pc){o.pc=Object.assign({},ex.pc||{},m.pc);if(!m.pc.portrait)o.pc.portrait=ex.pc?.portrait||null;if(!m.pc.body&&ex.pc?.body)o.pc.body=ex.pc.body}
+    return o}
+  function changes(a,b){const L=[],A=a.pc||{},B=b.pc||{},f=(k,x,y)=>{x=x==null?"":String(x);y=y==null?"":String(y);if(x!==y)L.push([k,x,y])};
+    const AN={str:"Strength",dex:"Dexterity",con:"Constitution",int:"Intelligence",wis:"Wisdom",cha:"Charisma"};
+    f("Level",a.level,b.level);f("Species & class",a.ancestry,b.ancestry);f("Player",a.player,b.player);
+    Object.keys(AN).forEach(k=>f(AN[k],A.stats?.[k],B.stats?.[k]));
+    f("Armor Class",A.ac,B.ac);f("Max HP",A.hp,B.hp);f("Initiative bonus",A.init,B.init);f("Speed",A.speed,B.speed);
+    f("Saving throws",(A.saves||[]).map(s=>AN[s]).join(", "),(B.saves||[]).map(s=>AN[s]).join(", "));
+    const sk=m=>(m.skills||[]).map(s=>s.s+(s.g&&s.g!=="Prof"?` (${s.g})`:"")).sort().join(", ");f("Skills & tools",sk(a),sk(b));
+    f("Senses",A.senses,B.senses);f("Resistances",A.resist,B.resist);f("Languages",A.langs,B.langs);
+    const sp=s=>s&&s.ab?`${AN[s.ab]||s.ab}${s.dc?`, DC ${s.dc}`:""}${s.atk!=null?`, attack +${s.atk}`:""}`:"";f("Spellcasting",sp(A.spell),sp(B.spell));
+    const ln=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+    [["Attacks","attacks"],["Features","features"]].forEach(([k,p])=>{const x=ln(A[p]),y=ln(B[p]),gone=x.filter(l=>!y.includes(l)),add=y.filter(l=>!x.includes(l));if(gone.length||add.length)L.push([k,gone.join("\n").replace(/\s*\|\s*/g," · "),add.join("\n").replace(/\s*\|\s*/g," · ")])});
+    return L}
   function accept(o){
     const list=candidates(o).filter(x=>x&&x.name).map(mapMember);
     if(!list.length){msg("That didn't contain a character with a name.");return false}
     const match=m=>C.roster.find(x=>x.name.toLowerCase()===m.name.toLowerCase());
     if(list.length===1){const m=list[0],ex=match(m);
-      editing=ex?Object.assign(clone(ex),m,{id:ex.id,assign:ex.assign,kind:ex.kind==="Active PC"?m.kind:ex.kind,pc:m.pc?Object.assign({},ex.pc||{},m.pc,{portrait:m.pc.portrait||ex.pc?.portrait||null}):ex.pc}):m;
-      importing=false;render();toast(ex?`Updating ${m.name}: review and save`:`Review ${m.name}, then save`);$("#editorHost").scrollIntoView({behavior:"smooth"});return true}
-    list.forEach(m=>{const ex=match(m);if(ex)Object.assign(ex,m,{id:ex.id,assign:ex.assign});else C.roster.push(m)});
+      if(ex){const nx=merged(ex,m),ch=changes(ex,nx);importing=false;render();
+        if(!ch.length){toast(`${ex.name} is already up to date`);return true}
+        const w=modal(`<h2>Update ${esc(ex.name)}?</h2><p class="muted">This import changes:</p><table class="upd-tab">${ch.map(([k,a,b])=>`<tr><th>${esc(k)}</th><td class="upd-old">${esc(a===""?"—":a).replace(/\n/g,"<br>")}</td><td>→</td><td class="upd-new">${esc(b===""?"—":b).replace(/\n/g,"<br>")}</td></tr>`).join("")}</table>
+          <p class="muted">Everything else stays as it is: pictures, notes, guild job, spells, inventory and coins, and HP and resources at the table. Modifiers, saves and skill bonuses recalculate from the new scores.</p>
+          <div class="actions"><button class="btn primary" data-ok>Apply update</button><button class="btn" data-rev>Review in the editor</button><button class="btn ghost" data-x>Cancel</button></div>`,"upd-modal");
+        w.el.querySelector("[data-x]").onclick=w.close;
+        w.el.querySelector("[data-rev]").onclick=()=>{w.close();editing=nx;render();$("#editorHost").scrollIntoView({behavior:"smooth"})};
+        w.el.querySelector("[data-ok]").onclick=()=>{w.close();Object.keys(ex).forEach(k=>{if(!(k in nx))delete ex[k]});Object.assign(ex,nx);commit();Sync.soon();render();toast(`${ex.name} updated`)};
+        return true}
+      editing=m;importing=false;render();toast(`Review ${m.name}, then save`);$("#editorHost").scrollIntoView({behavior:"smooth"});return true}
+    list.forEach(m=>{const ex=match(m);if(ex)Object.assign(ex,merged(ex,m));else C.roster.push(m)});
     commit();importing=false;render();toast(`Imported ${list.length} characters`);return true}
   const sheetPrompt=t=>`Convert this D&D 5e character into Guild Hall roster JSON. Return ONLY JSON:
 {"guildHall":"character","name":string,"kind":"Active PC","level":number,"ancestry":"Species Class (Subclass)","player":"" or the player's name if given,"role":"" or a guild job they'd suit (e.g. Alchemist),"skills":[{"s":"skill or tool name","g":"Prof" or "Exp"}],"stats":{"str":n,"dex":n,"con":n,"int":n,"wis":n,"cha":n},"ac":n,"hp":max HP,"speed":"30 ft","saves":["str","con"],"senses":"" or e.g. "Darkvision 60 ft","resistances":"","languages":"","spellcasting":{"ability":"wis"} or null,"spells":["every spell and cantrip they know or have prepared, by its official name"],"attacks":[{"name":"Longsword","hit":"+5","damage":"1d8+3 slashing"}],"features":["short rules reminders the DM needs at the table (uses per rest), no backstory"],"notes":"one line: personality or look"}
