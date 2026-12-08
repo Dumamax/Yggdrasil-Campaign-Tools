@@ -1053,6 +1053,13 @@ body.mobile #tab-p .ch-host *{min-width:0}
 body.mobile #tab-p .ch-host :is(button,.btn,.ch-mode,.ch-gear,.ch-pic,.pip,input[type=number]){min-width:revert}
 html:has(body.mobile),body.mobile{overflow-x:clip}
 body.mobile .ch-name{font-size:17px}
+/* phone, DM side too: nothing wider than the screen; wide grids scroll inside their own box */
+body.mobile main,body.mobile .qs-box{overflow-wrap:anywhere}
+body.mobile main :is(img,input,textarea,select),body.mobile .qs-box :is(img,input,textarea,select){max-width:100%}
+body.mobile .te-body,body.mobile .te-sec,body.mobile .te-row,body.mobile .te-li,body.mobile .te-row>*{min-width:0}
+body.mobile .te-row>span{flex-basis:100%}body.mobile .te-txt{min-width:0}
+body.mobile table.te-matrix,body.mobile .qs-box table:not(.upd-tab){display:block;max-width:100%;overflow-x:auto}
+body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1fr) 80px;align-items:center}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1575,7 +1582,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 07 22:16";
+const BUILD="Dec 07 22:28";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
