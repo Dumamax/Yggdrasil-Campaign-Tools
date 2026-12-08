@@ -1010,3 +1010,13 @@ details.pq>.pr-notice{padding:12px 8px}
 .cb-invtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 /* never show the Me tab's picker underneath the pop-up picker */
 body:has(.ch-whom) #tab-p .ch-host>.cb-who{visibility:hidden}
+/* pop-up close button that stays in the corner while the pop-up scrolls */
+.qs-xw{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:flex-end;flex:none;overflow:visible}
+.qs-x{margin:-8px -10px 0 0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2,#2c261f);color:var(--ink,#e8dcc4);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.qs-x:hover{border-color:var(--gold)}
+.qs-box.has-x>h2{padding-right:40px}
+body.mobile .qs:not(:has(.pc-modal,.map-modal)){background:rgba(10,8,6,.85)}
+body.mobile .qs-box.modal{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding-top:calc(14px + env(safe-area-inset-top))}
+body.mobile .qs-x{margin:-4px -8px 0 0}
+.pv>.ch-host,.ch-host>.cb{min-width:0;max-width:100%}.ch-strip>*{min-width:0}
+.cb-items{grid-template-columns:minmax(0,1fr)}.cb-item{min-width:0}.cb-item .cb-iname{width:0}

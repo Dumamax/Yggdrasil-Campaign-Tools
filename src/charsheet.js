@@ -209,7 +209,7 @@ const Sheet=(()=>{
     return L.map(x=>({x,sc:(x.src===want?8:0)+(x.of&&x.of.split(", ").some(o=>who.includes(o.toLowerCase()))?4:0)+(x.sub&&who.includes(x.sub.toLowerCase())?2:0)})).sort((a,b)=>b.sc-a.sc)[0].x}
   const mdx=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
   function featInfo(m,name){const line=PC().lines(K().P(m).features).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
-    const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(line)}</div>`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(PCs.plain(line))}</div>`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-frules");
     if(isDM()){const acts=w.el.querySelector(".actions");acts.insertAdjacentHTML("afterbegin",`<button class="btn" data-bkadd>${Book.get(name,m)?"Edit":"Paste"} book text</button>`);

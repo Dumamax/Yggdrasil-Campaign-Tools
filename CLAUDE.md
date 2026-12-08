@@ -128,3 +128,4 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 - Gear: `Combat` inventory has "Add my weapons" (attack names matched via `Sheet.weaponOf`) and "Paste a list" (`parseGear`: counts like "2 Handaxes"/"x2"/"(2)", coins like "15 gp"; ep → 5 sp).
 - The "Who are you playing?" pop-up isn't opened over the Me tab (which has its own picker).
 - `renderPlayer` → `keepPlace(el)`: when the same player view re-renders (save arrives, live update), it keeps scroll position, open `details` (quest rows, inventory) and the focused field (value + caret); tab/sub-tab changes skip this so they still start at the top.
+- `modal()` adds a sticky ✕ (`.qs-xw`/`.qs-x`, box gets `.has-x`) to every pop-up except pc-/map-/crop-modal (they have their own). Phone pop-ups use a darker backdrop and nearly full height. Player sheet must never be wider than the phone: `.pv>.ch-host` and `.cb-item` need `min-width:0` (grid/flex items).
