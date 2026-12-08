@@ -284,11 +284,16 @@ const Combat=(()=>{
   const sg=n=>(n>=0?"+":"")+n;
   /* ---------- inventory & coins (travel with the spell list in pcspells/<id>; DM devices keep them in m.pc.inv / m.pc.coins) ---------- */
   const COINS=["cp","sp","gp","pp"],COINN={cp:"Copper",sp:"Silver",gp:"Gold",pp:"Platinum"},GPV={cp:.01,sp:.1,gp:1,pp:10}; /* no electrum in this campaign */
-  function invBlock(m,o){const I=invList(m),c=coinsOf(m),tot=COINS.reduce((a,k)=>a+c[k]*GPV[k],0);
-    return `<details class="cb-box cb-inv" data-inv${o.inv?" open":""}><summary><h3>Inventory &amp; coins</h3><span class="muted">${I.length} item${I.length===1?"":"s"} · ${fmt(Math.round(tot*100)/100)} gp in coins</span></summary>
-      <div class="cb-coins">${COINS.map(k=>`<label class="cb-coin cb-c-${k}"><span>${COINN[k]}</span><input type="number" inputmode="numeric" min="0" data-c="coin" data-v="${k}" value="${c[k]}" aria-label="${COINN[k]} pieces"></label>`).join("")}</div>
-      <div class="cb-items">${I.map((x,i)=>`<div class="cb-item"><button class="btn small" data-c="iq" data-v="${i}:-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0" class="cb-iq" data-c="iqty" data-v="${i}" value="${+x.q||0}" aria-label="How many"><button class="btn small" data-c="iq" data-v="${i}:1" aria-label="One more">+</button>
-        <input class="cb-iname" data-c="iname" data-v="${i}" value="${esc(x.n||"")}" aria-label="Item"><button class="btn small ghost" data-c="irm" data-v="${i}" aria-label="Remove ${esc(x.n||"item")}">✕</button></div>`).join("")||'<p class="muted">Nothing yet. Add what you carry below, or paste the Equipment list from your character sheet.</p>'}</div>
+  /* inventory reads as a list (tap an item for its rules and notes); ✎ Edit turns on quantities, renaming, removing and coin fields */
+  const invEditing=new Set();
+  function invBlock(m,o){const I=invList(m),c=coinsOf(m),tot=COINS.reduce((a,k)=>a+c[k]*GPV[k],0),ed=invEditing.has(m.id);
+    const coinTxt=COINS.filter(k=>c[k]).map(k=>`<span class="cb-c-${k}">${fmt(c[k])} ${k}</span>`).join(" · ")||'<span class="muted">No coins</span>';
+    return `<details class="cb-box cb-inv${ed?" editing":""}" data-inv${o.inv?" open":""}><summary><h3>Inventory &amp; coins</h3><span class="muted">${I.length} item${I.length===1?"":"s"} · ${fmt(Math.round(tot*100)/100)} gp in coins</span></summary>
+      <div class="cb-invbar">${ed?'<span class="muted">Editing: change amounts, rename or remove</span><button class="btn small primary" data-c="iedit">Done</button>':`<div class="cb-coinline">${coinTxt}</div><button class="btn small" data-c="iedit">✎ Edit</button>`}</div>
+      ${ed?`<div class="cb-coins">${COINS.map(k=>`<label class="cb-coin cb-c-${k}"><span>${COINN[k]}</span><input type="number" inputmode="numeric" min="0" data-c="coin" data-v="${k}" value="${c[k]}" aria-label="${COINN[k]} pieces"></label>`).join("")}</div>`:""}
+      <div class="cb-items">${ed?I.map((x,i)=>`<div class="cb-item"><button class="btn small" data-c="iq" data-v="${i}:-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0" class="cb-iq" data-c="iqty" data-v="${i}" value="${+x.q||0}" aria-label="How many"><button class="btn small" data-c="iq" data-v="${i}:1" aria-label="One more">+</button>
+        <input class="cb-iname" data-c="iname" data-v="${i}" value="${esc(x.n||"")}" aria-label="Item"><button class="btn small ghost" data-c="irm" data-v="${i}" aria-label="Remove ${esc(x.n||"item")}">✕</button></div>`).join("")
+        :I.map((x,i)=>`<button class="cb-ivrow${+x.q?"":" none"}" data-c="iinfo" data-v="${i}"><span class="cb-ivn">${esc(x.n||"Item")}</span>${x.note?'<span class="cb-ivnote muted">notes</span>':""}<span class="cb-ivq">${+x.q===1?"":"× "+(+x.q||0)}</span></button>`).join("")}${I.length?"":'<p class="muted">Nothing yet. Add what you carry below, or paste the Equipment list from your character sheet.</p>'}</div>
       <div class="cb-additem"><input data-c="inew" placeholder="Add an item (e.g. Rope, 50 ft)" aria-label="New item"><input type="number" inputmode="numeric" min="1" data-c="inewq" value="1" aria-label="How many"><button class="btn small primary" data-c="iadd">＋ Add</button></div>
       <div class="cb-invtools">${weaponsToAdd(m).length?`<button class="btn small" data-c="iweap">Add my weapons (${esc(weaponsToAdd(m).join(", "))})</button>`:""}<button class="btn small" data-c="ipaste">Paste a list</button></div></details>`}
   const norm=x=>String(x||"").toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
@@ -366,7 +371,7 @@ const Combat=(()=>{
     host.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,v=b.dataset.v,mm=byId(h.id);if(!mm)return;if(h.o.char&&Sheet.act(mm,a,v,b,h))return;const s=st(mm);
       const amt=()=>{const i=host.querySelector('[data-c="amt"]'),n=Math.floor(+i.value);if(!(n>0)){toast("Type an amount first");i.focus();return 0}i.value="";return n};
       if(a==="hp1"){+v<0?damage(mm,1):heal(mm,1)}else if(a==="dmg"){const n=amt();if(n)damage(mm,n)}else if(a==="heal"){const n=amt();if(n)heal(mm,n)}else if(a==="tmp"){const n=amt();if(n)temp(mm,n)}else if(a==="maxadj")maxAdj(mm)
-      else if(/^(iadd|iq|irm|iweap|ipaste)$/.test(a))invAct(mm,a,v,host)
+      else if(a==="iedit"){invEditing.has(mm.id)?invEditing.delete(mm.id):invEditing.add(mm.id);refresh()}else if(a==="iinfo")Sheet.itemInfo(mm,+v);else if(/^(iadd|iq|irm|iweap|ipaste)$/.test(a))invAct(mm,a,v,host)
       else if(a==="mp")save(mm,{mp:Math.max(0,Math.min(manaMax(mm),s.mp+ +v))})
       else if(a==="ds"){const [k,i]=v.split(":").map(Number),d=[...s.ds];d[k]=d[k]>i?i:i+1;save(mm,{ds:d})}
       else if(a==="endconc")save(mm,{conc:null,chk:null});else if(a==="kept")save(mm,{chk:null});else if(a==="lost"){toast(`Concentration on ${s.conc} ends`);save(mm,{conc:null,chk:null})}
@@ -482,6 +487,6 @@ const Combat=(()=>{
       :'<p class="muted">Add the party in Guild → Members (type Active PC).</p>'}
 
   /* internals for the player character screen (charsheet.js) */
-  const K={actsOf,edOf,swapEd,spellEd,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
+  const K={invList,coinsOf,actsOf,edOf,swapEd,spellEd,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
   return {bookSpells,K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
 })();

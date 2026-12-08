@@ -190,6 +190,47 @@ const Sheet=(()=>{
       if(!t)for(const u of ["../data/srd-features.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-features.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){t=await r.text();break}}catch(e){}}
       if(!t)throw new Error("Couldn't load the rules text (offline?)");try{IDB.set("feats:1",t)}catch(e){}const d=JSON.parse(t);FLIC=d.license;FT=d.features;return FT})().catch(e=>{ftLoad=null;throw e});return ftLoad}
   const norm=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+  /* ---------- item info (inventory): SRD weapons, armor, gear, tools, packs and magic items, lazy-loaded like the features ---------- */
+  let IT=null,itLoad=null,ILIC="",IMAP=null;
+  function loadIT(){if(IT)return Promise.resolve(IT);if(itLoad)return itLoad;
+    itLoad=(async()=>{let t=null;try{t=await IDB.get("items:1")}catch(e){}
+      if(!t)for(const u of ["../data/srd-items.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-items.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){t=await r.text();break}}catch(e){}}
+      if(!t)throw new Error("Couldn't load the item list (offline?)");try{IDB.set("items:1",t)}catch(e){}const d=JSON.parse(t);ILIC=d.license;IT=d.items;
+      IMAP=new Map();IT.forEach(x=>{const k=ikey(x.n);if(!IMAP.has(k))IMAP.set(k,[]);IMAP.get(k).push(x)});return IT})().catch(e=>{itLoad=null;throw e});return itLoad}
+  const ikey=s=>norm(s).replace(/\([^)]*\)/g,"").replace(/[^a-z0-9+' ]/g," ").replace(/\s+/g," ").trim();
+  function itemFind(name,ed){if(!IMAP)return null;const n=ikey(name).replace(/^(a|an|some|\d+)\s+/,"");
+    const tries=[n,n.replace(/ies$/,"y"),n.replace(/es$/,""),n.replace(/s$/,""),n.replace(/^potion of/,"potions of"),n.replace(/^(\w+) (\w+)$/,"$2 $1")];
+    const c=n.match(/^(.+?) (light|heavy|hand)$/);if(c)tries.push(`${c[2]} ${c[1]}`);
+    for(const t of tries){const L=IMAP.get(t);if(L)return L.find(x=>x.src===ed)||L[0]}return null}
+  /* "+1 Longsword" / "Longsword +1": the generic magic entry plus the base item */
+  function itemLookup(name,ed){const n=String(name).trim(),pm=n.match(/^\+(\d)\s+(.+)$/)||n.match(/^(.+?)\s*,?\s*\+(\d)$/);
+    if(pm){const [b,base]=/^\+/.test(n)?[pm[1],pm[2]]:[pm[2],pm[1]],bi=itemFind(base,ed);
+      if(bi){const g=itemFind(bi.k==="armor"?(bi.c==="Shield"?`Shield +${b}`:`Armor +${b}`):/arrow|bolt|bullet|needle|ammunition/i.test(base)?`Ammunition, +${b}`:`Weapon +${b}`,ed)||itemFind(bi.k==="weapon"?`Weapon, +${b}`:`Armor, +${b}`,ed);return {it:g,base:bi}}}
+    const it=itemFind(n,ed);return it?{it}:null}
+  function itemFacts(x){const r=[];const row=(k,v)=>{if(v)r.push(`<div class="row"><b>${k}:</b> ${v}</div>`)};
+    if(x.k==="weapon"){row("Damage",esc(x.dmg+(x.dmg2?` (${x.dmg2} two-handed)`:"")));
+      if(x.p&&x.p.length)row("Properties",x.p.map(p=>`${esc(p)}${p==="Thrown"&&x.rng||p==="Ammunition"&&x.rng?` (${esc(x.rng)})`:""}`).join(", ")+`<div class="it-props">${x.p.map(p=>PROP[p]?`<div><b>${esc(p)}.</b> ${esc(PROP[p])}</div>`:"").join("")}</div>`);
+      if(x.ms)row("Mastery",`<button class="ch-mast" data-itm="${esc(x.ms)}">${esc(x.ms)}</button>`)}
+    if(x.k==="armor"){row("Armor Class",esc(x.ac));if(x.str)row("Strength needed",esc(x.str)+" (otherwise your speed drops by 10 feet)");if(x.st)row("Stealth","Disadvantage on Dexterity (Stealth) checks");row("Wearing",esc(x.don||""))}
+    if(x.k==="tool"){row("Ability",esc({STR:"Strength",DEX:"Dexterity",CON:"Constitution",INT:"Intelligence",WIS:"Wisdom",CHA:"Charisma"}[x.ab]||x.ab||""));if(x.use)row("Use it to",esc(x.use.join("; ")));if(x.craft)row("Craft",esc(x.craft.join(", ")))}
+    row("Cost",esc(x.cost||""));row("Weight",esc(x.wt||""));return r.join("")}
+  function itemInfo(m,i){const item=K().invList(m)[i];if(!item)return;const ed=K().edOf(m);
+    const w=modal(`<h2>${esc(item.n||"Item")}${+item.q>1?` <span class="muted">× ${+item.q}</span>`:""}</h2><div class="it-body"><p class="muted">Looking it up…</p></div>
+      <label class="it-note">Notes <span class="muted">(what it is, where you got it, charges…)</span><textarea rows="3" data-inote>${esc(item.note||"")}</textarea></label>
+      <p class="cb-lic muted it-lic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal it-modal");
+    const body=w.el.querySelector(".it-body"),ta=w.el.querySelector("[data-inote]");let t=null;
+    const saveNote=()=>{clearTimeout(t);const I=K().invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;const v=ta.value.trim();if((I[j].note||"")===v)return;if(v)I[j].note=v;else delete I[j].note;K().setSheet(m,{inv:I})};
+    ta.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(saveNote,800)});ta.addEventListener("blur",saveNote);
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close],.qs-x")){saveNote();w.close();return}const b=e.target.closest("[data-itm]");if(b)featInfo(m,b.dataset.itm)});
+    const show=()=>{const r=itemLookup(item.n,ed),bk=!r&&typeof Book!=="undefined"?Book.get(item.n,m):null;
+      if(r){const x=r.it||r.base,parts=[];
+        if(r.it)parts.push(`<div class="muted ch-fsrc">${esc(r.it.c||"")}${r.it.src?` · ${r.it.src} rules`:""}</div>${itemFacts(r.it)}${r.it.d?`<div class="cb-rules">${mdx(r.it.d)}</div>`:""}`);
+        if(r.base&&r.it)parts.push(`<h3 class="it-base">${esc(r.base.n)}</h3><div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base)}${r.base.d?`<div class="cb-rules">${mdx(r.base.d)}</div>`:""}`);
+        else if(r.base)parts.push(`<div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base)}`);
+        body.innerHTML=parts.join("");w.el.querySelector(".it-lic").textContent=ILIC}
+      else if(bk){body.innerHTML=`<div class="muted ch-fsrc">${esc(Book.label?Book.label(bk):"From your book")}</div><div class="cb-rules">${mdx(bk.t||"")}</div>`}
+      else body.innerHTML=`<p class="muted">This item isn't in the free rules list${item.note?"":`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`}.</p>`};
+    loadIT().then(show).catch(e=>{body.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   /* 2024 Metamagic options (the free 2024 data has the Metamagic feature but not its options): summarised in our own words */
   const MM24={"Careful Spell":[1,"When you cast a spell that forces a saving throw, choose up to your Charisma modifier (minimum one) of the creatures it affects. They automatically succeed on the save, and take no damage if they would normally take half damage on a success."],
     "Distant Spell":[1,"A spell with a range of 5 feet or more has its range doubled. A spell with a range of Touch gets a range of 30 feet instead."],
@@ -320,4 +361,4 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
-  return {weaponOf,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
+  return {itemInfo,loadIT,weaponOf,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
