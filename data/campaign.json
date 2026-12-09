@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-09T05:53:00.631Z",
+ "savedAt": "2026-12-09T06:30:10.717Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1164,38 +1164,38 @@
    "notes": "Blue-skinned skyship deckhand with wind-blown white hair; calm in a storm, loud in a tavern.",
    "skills": [
     {
-     "s": "Arcana",
-     "g": "Prof"
+     "g": "Prof",
+     "s": "Arcana"
     },
     {
-     "s": "Athletics",
-     "g": "Prof"
+     "g": "Prof",
+     "s": "Athletics"
     },
     {
-     "s": "Perception",
-     "g": "Prof"
+     "g": "Prof",
+     "s": "Perception"
     },
     {
-     "s": "Persuasion",
-     "g": "Prof"
+     "g": "Prof",
+     "s": "Persuasion"
     },
     {
-     "s": "Navigator's Tools",
-     "g": "Prof"
+     "g": "Prof",
+     "s": "Navigator's Tools"
     },
     {
-     "s": "Vehicles (Water)",
-     "g": "Prof"
+     "g": "Prof",
+     "s": "Vehicles (Water)"
     }
    ],
    "pc": {
     "stats": {
-     "str": 10,
-     "dex": 14,
+     "cha": 17,
      "con": 14,
+     "dex": 14,
      "int": 10,
-     "wis": 10,
-     "cha": 17
+     "str": 10,
+     "wis": 10
     },
     "ac": 12,
     "hp": 20,
@@ -1208,12 +1208,10 @@
     "resist": "Lightning",
     "langs": "Common, Primordial (Auran), Sylvan",
     "spell": {
-     "ab": "cha",
-     "dc": null,
-     "atk": null
+     "ab": "cha"
     },
     "attacks": "Fire Bolt | +5 | 1d10 fire (120 ft)\nShocking Grasp | +5 | 1d8 lightning, no reactions\nLight Crossbow | +4 | 1d8+2 piercing (80/320 ft)\nDagger | +4 | 1d4+2 piercing",
-    "features": "Tempestuous Magic: bonus action before/after casting a 1st-level+ spell, fly 10 ft without provoking opportunity attacks\nSorcery Points 3/long rest; Metamagic: Careful Spell (1), Quickened Spell (2)\nFeather Fall 1/long rest, no material component\nUnending Breath: can hold breath indefinitely\nShip's Passage: free passage on ships/skyships for the party in exchange for helping the crew",
+    "features": "Tempestuous Magic: bonus action before/after casting a 1st-level+ spell, fly 10 ft without provoking opportunity attacks\nSorcery Points: 3/long rest\nMetamagic: Careful Spell (1), Quickened Spell (2)\nFeather Fall: 1/long rest, no material component\nUnending Breath: can hold breath indefinitely\nShip's Passage: free passage on ships/skyships for the party in exchange for helping the crew",
     "portrait": "ghimg:c090644d84ac10875ab9ba16.jpg",
     "body": "ghimg:dd8550b4d6f42c384daaabca.webp",
     "spells": [
@@ -1250,9 +1248,16 @@
       }
      }
     ],
-    "spellsAt": 1796595154164,
-    "editAt": 1796595154163,
-    "res": [],
+    "spellsAt": 1796796040195,
+    "editAt": 1796795987844,
+    "res": [
+     {
+      "id": "r:llyxhxbp",
+      "max": "3",
+      "name": "Sorcery Points",
+      "rest": "long"
+     }
+    ],
     "inv": [],
     "coins": {
      "cp": 0,
@@ -1261,7 +1266,12 @@
      "sp": 0
     },
     "notes": "",
-    "resHide": []
+    "resHide": [
+     "sorcery points"
+    ],
+    "acts": {
+     "ed": "2024"
+    }
    }
   },
   {
@@ -2802,10 +2812,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796795580631,
+   "at": 1796797810717,
    "since": 1794728609411,
    "tabs": {
-    "home": 49,
+    "home": 51,
     "npcs": 30,
     "council": 10,
     "bestiary": 38,
@@ -2834,12 +2844,12 @@
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
-    "menu:settings": 5,
+    "menu:settings": 6,
     "menu:load": 2,
     "menu:sync": 3,
     "init:start": 5,
     "monster:paste": 10,
-    "menu:preview": 10,
+    "menu:preview": 11,
     "menu:print": 2
    },
    "search": []
@@ -11602,5 +11612,17 @@
    "text": "Head-and-shoulders portrait of a giff, a bipedal hippopotamus-headed humanoid, shown here as a broad barrel-chested male with smooth gray skin, a heavy blunt hippo head, small round ears, wide flat snout, drooping jowls, and small bright eyes. He wears a leather apron stained in a dozen colors and holds a battered brown felt hat in both huge hands, tilted toward his face as if confiding in it. His whole face creases into a warm, friendly grin. Behind him, shelves of corked bottles glow softly in amber and a shifting green, lit by gentle root-light among twisting tree roots.",
    "descAt": 1796509739587
   }
- }
+ },
+ "charLog": [
+  {
+   "at": 1796795987844,
+   "id": "dvj13wpo",
+   "name": "Dante Oscura",
+   "what": [
+    "Features: Tempestuous Magic: bonus action before/after casting a 1s… → Tempestuous Magic: bonus action before/after casting a 1s…",
+    "Spellcasting ability: {\"ab\":\"cha\",\"dc\":null,\"atk\":null} → {\"ab\":\"cha\"}",
+    "Skills & proficiencies: Arcana, Athletics, Perception, Persuasion, Navigator's To… → Arcana, Athletics, Perception, Persuasion, Navigator's To…"
+   ]
+  }
+ ]
 }
