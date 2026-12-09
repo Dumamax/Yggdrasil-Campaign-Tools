@@ -31,6 +31,7 @@ python3 mont.py sheets <name> out/<label>/*.png        # contact sheets (3 phone
 node verify.js v 412 915 1 dm '[{"js":"PCs.openBig(C.roster[6])","shot":"pc"}]'   # one-off screenshot after a fix
 ```
 Automatic checks: page wider than the screen, elements off the screen edge, text cut off or spilling, overlapping controls, tap targets under 28px (touch runs), text under 11.5px, broken pictures, "undefined/NaN/null" text, empty buttons, pop-ups wider/taller than the screen with no scroll, page errors and console errors.
+Known noise: the runbatch parallel count counts each crawl twice (timeout + node), so `3` runs about two at once.
 Known noise: `ellipsis` on the header title while the save pill says "Unsaved"; `small-tap` for 27px spell rows; tiny fonts on parchment stamps.
 
 ## Look-for checklist (the eye pass)
@@ -49,3 +50,4 @@ The script finds the measurable problems; these are what to look for in the scre
 
 ## History
 - Dec 9 2026, phone pass: character name squeezed out of the DM pop-up strip, map viewer bar, pop-up titles under ✕, toasts over titles, header title cut off, tap sizes, NPC card buttons → ⋯ menu, Builder's Ledger stacked rows, "the The", trait label, Council notice quotes.
+- Dec 9 2026, tablet pass (800×1280, 1280×800, touch): Home tiles arranged on the PC overlapped on narrower screens (now shown flowed, saved layout untouched; first drag adopts the flowed layout), Party tile column choice drops columns when too narrow, touch-sized buttons/inputs for tablets (`@media (pointer:coarse)`, desktop layout only), maps showed "0 KB" for pictures loaded from GitHub, NPC ⋯ button given a border.

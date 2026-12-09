@@ -1111,3 +1111,14 @@ details.more .menu.flip{right:auto;left:0}
 .pr-sheet details.ad-more>summary::-webkit-details-marker{display:none}
 .pr-sheet details.ad-more>summary::before{content:"▸ "}.pr-sheet details.ad-more[open]>summary::before{content:"▾ "}
 .pr-sheet tr:has(details.ad-more)>td{padding-top:0;padding-bottom:5px}
+/* touch tablets get the desktop layout (wider than 760px) but are tapped with a finger: bigger targets there */
+@media (pointer:coarse){
+  body:not(.mobile) .btn{min-height:36px}
+  body:not(.mobile) .btn.small,body:not(.mobile) details.more>summary.btn{min-height:32px;min-width:32px}
+  body:not(.mobile) :is(select,input:not([type=checkbox]):not([type=radio]):not([type=color])){min-height:32px}
+  body:not(.mobile) :is(main,.qs-box) details>summary:not(.btn){padding-top:5px;padding-bottom:5px}
+  body:not(.mobile) .hint-q:not(.tip){width:28px;height:28px}
+  body:not(.mobile) .hint-q.tip{padding:4px 11px}
+  body:not(.mobile) .cb-rpip{width:30px;height:30px}
+  body:not(.mobile) :is(.ch-stdb,.cb-rn,.ch-mast,.cb-pname){padding-top:6px;padding-bottom:6px}
+}

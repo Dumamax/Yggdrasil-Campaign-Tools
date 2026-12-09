@@ -74,6 +74,14 @@ const Home=(()=>{
   let ro=null;
   function layout(g,all){const bw=BW(g),L=items(),byId=id=>g.querySelector(`.tile[data-id="${id}"]`);let ch=false;
     L.forEach(it=>{if(!it.w){it.w=W0[it.size||"m"];ch=true}if(all||it.x==null||it.y==null){if(!it.auto)ch=true;it.auto=true}});
+    /* a layout arranged on a wider screen (the PC) doesn't fit this board (the tablet): show it flowed in reading order instead
+       of squeezing tiles on top of each other; display only, the saved positions stay for the wide screen */
+    if(!all&&L.some(it=>!it.auto&&it.x!=null&&it.x+(it.w||0)>bw+2)){const O=L.slice().sort((a,b)=>(a.y||0)-(b.y||0)||(a.x||0)-(b.x||0));
+      const nflow=()=>{const R=[];O.forEach(it=>{const d=byId(it.id);if(!d)return;const w=Math.min(it.w||W0[it.size||"m"],bw);d.style.width=w+"px";d.style.height=it.h&&!AUTOH.has(it.type)?it.h+"px":"";
+        const p=spot(R,w,bw);d.style.left=p.x+"px";d.style.top=p.y+"px";d.style.zIndex=it.z||0;R.push({x:p.x,y:p.y,w,h:d.offsetHeight})});grow(g)};
+      nflow();try{ro&&ro.disconnect()}catch(e){}
+      if(window.ResizeObserver){let t=0;ro=new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>{if(!g.isConnected){ro.disconnect();return}nflow()})});[...g.children].forEach(d=>ro.observe(d))}
+      if(ch)commit();return}
     L.filter(it=>!it.auto).forEach(it=>place(g,it,byId(it.id)));
     const flow=()=>{const R=L.filter(it=>!it.auto).map(it=>byId(it.id)).filter(Boolean).map(d=>({x:d.offsetLeft,y:d.offsetTop,w:d.offsetWidth,h:d.offsetHeight}));let c=false;
       L.filter(it=>it.auto).forEach(it=>{const d=byId(it.id);if(!d)return;const w=Math.min(it.w,bw);d.style.width=w+"px";d.style.height=it.h&&!AUTOH.has(it.type)?it.h+"px":"";
@@ -98,7 +106,7 @@ const Home=(()=>{
     const sy0=window.scrollY;
     if(!rs)scrollT=setInterval(()=>{if(lastY>innerHeight-50)window.scrollBy(0,14);else if(lastY<90&&window.scrollY>0)window.scrollBy(0,-14)},30);
     const up=()=>{clearInterval(scrollT);t.removeEventListener("pointermove",move);t.removeEventListener("pointerup",up);t.removeEventListener("pointercancel",up);t.classList.remove("moving");
-      if(moved){items().forEach(i=>i.auto=false);it.x=t.offsetLeft;it.y=t.offsetTop;if(rs){it.w=t.offsetWidth;it.h=AUTOH.has(it.type)?null:t.offsetHeight}Usage.event(rs?"home:resize":"home:move")}
+      if(moved){/* freeze every tile where it shows now (on a narrower screen that adopts the flowed layout) */items().forEach(i=>{i.auto=false;const d=i!==it&&g.querySelector(`.tile[data-id="${i.id}"]`);if(d){i.x=d.offsetLeft;i.y=d.offsetTop;i.w=d.offsetWidth}});it.x=t.offsetLeft;it.y=t.offsetTop;if(rs){it.w=t.offsetWidth;it.h=AUTOH.has(it.type)?null:t.offsetHeight}Usage.event(rs?"home:resize":"home:move")}
       grow(g);commit()};
     t.addEventListener("pointermove",move);t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up)}
   function title(it){if(!it.ref)return WIDGETS[it.type]?.n||it.type;
@@ -121,7 +129,7 @@ const Home=(()=>{
   function colSel(it){const n=Math.max(1,PCs.list().length),cur=it.cols||0,max=Math.min(n,6);
     return `<select class="tile-cols" data-t="cols" title="Layout: columns × rows" aria-label="Layout"><option value="0"${cur?"":" selected"}>Auto</option>${Array.from({length:max},(_,i)=>i+1).map(c=>`<option value="${c}"${c===cur?" selected":""}>${c} × ${Math.ceil(n/c)}</option>`).join("")}</select>`}
   function setCols(it,c){it.cols=c||0;const g=$(".home-board"),bw=g?BW(g):innerWidth;if(c){it.w=Math.min(bw,c*COLS[it.type]+(c-1)*12+26);it.h=null}commit();render()}
-  function applyCols(it,el){if(!it.cols||phone()||!el)return el;const grid=typeof el==="string"?null:el.matches(".cb-party")?el:el.querySelector(".pc-cards");if(grid)grid.style.gridTemplateColumns=`repeat(${it.cols},minmax(0,1fr))`;return el}
+  function applyCols(it,el){if(!it.cols||phone()||!el)return el;const grid=typeof el==="string"?null:el.matches(".cb-party")?el:el.querySelector(".pc-cards");if(grid)grid.style.gridTemplateColumns=`repeat(auto-fill,minmax(max(${(100/it.cols).toFixed(3)}% - 14px,min(100%,250px)),1fr))`/* the chosen columns, fewer when the tile is too narrow for them (a tablet showing a PC layout) */;return el}
   /* auto arrange: equal columns that fit the screen, wide widgets span two, tallest placed first into the shortest column */
   function arrange(){const g=$(".home-board");if(!g||phone())return;const bw=BW(g),cols=Math.max(1,Math.floor((bw+GAP)/(300+GAP))),cw=Math.floor((bw-GAP*(cols-1))/cols),cap=Math.max(260,Math.round(innerHeight*.8));
     const WIDE=new Set(["combat","party","enc","job","shop","gen-npc","gen-shop","npcsplay","quests"]);

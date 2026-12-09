@@ -1121,6 +1121,17 @@ details.more .menu.flip{right:auto;left:0}
 .pr-sheet details.ad-more>summary::-webkit-details-marker{display:none}
 .pr-sheet details.ad-more>summary::before{content:"▸ "}.pr-sheet details.ad-more[open]>summary::before{content:"▾ "}
 .pr-sheet tr:has(details.ad-more)>td{padding-top:0;padding-bottom:5px}
+/* touch tablets get the desktop layout (wider than 760px) but are tapped with a finger: bigger targets there */
+@media (pointer:coarse){
+  body:not(.mobile) .btn{min-height:36px}
+  body:not(.mobile) .btn.small,body:not(.mobile) details.more>summary.btn{min-height:32px;min-width:32px}
+  body:not(.mobile) :is(select,input:not([type=checkbox]):not([type=radio]):not([type=color])){min-height:32px}
+  body:not(.mobile) :is(main,.qs-box) details>summary:not(.btn){padding-top:5px;padding-bottom:5px}
+  body:not(.mobile) .hint-q:not(.tip){width:28px;height:28px}
+  body:not(.mobile) .hint-q.tip{padding:4px 11px}
+  body:not(.mobile) .cb-rpip{width:30px;height:30px}
+  body:not(.mobile) :is(.ch-stdb,.cb-rn,.ch-mast,.cb-pname){padding-top:6px;padding-bottom:6px}
+}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1654,7 +1665,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 09 12:42";
+const BUILD="Dec 09 13:03";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8292,7 +8303,7 @@ Return ONLY JSON:
       ${m.notes?`<div class="row muted">${esc(m.notes)}</div>`:""}
       <div class="actions">${candidate?`<button class="btn small primary" data-a="keep">Save NPC</button><button class="btn small" data-a="reroll">Reroll</button>`:
       `<button class="btn small" data-a="edit">Edit</button>${attSel(m)}<button class="btn small" data-a="ra" title="Read-aloud description for the players">📜 Describe</button><button class="btn small" data-a="view">Full view</button><button class="btn small" data-a="shown">${m.shown?"Hide from players":"👁 Players can see"}</button><button class="btn small" data-a="present" title="Open this NPC on every player's screen">📺 Show players</button><button class="btn small primary" data-a="write">${m.x?.ai?"Rewrite":"Write up"}</button>
-      <details class="more"><summary class="btn small ghost" title="More actions" aria-label="More actions">⋯</summary><div class="menu"><button class="btn small ghost" data-a="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-a="art" title="Make a portrait prompt for Gemini">🎨 Image prompt</button><button class="btn small ghost" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small ghost" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small ghost" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button><button class="btn small ghost" data-a="join">Add to Guild</button><button class="btn small ghost danger" data-a="del">Delete</button></div></details>`}</div>`;
+      <details class="more"><summary class="btn small" title="More actions" aria-label="More actions">⋯</summary><div class="menu"><button class="btn small ghost" data-a="aiedit">✎ Suggest edits</button><button class="btn small ghost" data-a="art" title="Make a portrait prompt for Gemini">🎨 Image prompt</button><button class="btn small ghost" data-a="sb">${m.sb?"Re-roll stat block":"Roll stat block"}</button><button class="btn small ghost" data-a="pin">${m.pinned?"📌 Unpin from Home":"📌 Pin to Home"}</button><button class="btn small ghost" data-a="rival">${m.rival?"Not a rival":"Mark rival"}</button><button class="btn small ghost" data-a="join">Add to Guild</button><button class="btn small ghost danger" data-a="del">Delete</button></div></details>`}</div>`;
     if(!candidate){const acts=d.querySelector(".actions");if(m.x&&m.x.prompt)acts.appendChild(aiButtons(m.x,r=>{merge(m,r);commit();App.render()}));
       if(m.sb&&m.sb.prompt){const w=aiButtons(m.sb,r=>{m.sb=r;commit();App.render()});w.querySelectorAll("button").forEach(b=>b.textContent=b.textContent.replace("Claude prompt","stat block prompt").replace("Paste result","Paste stat block"));acts.appendChild(w)}}
     d.addEventListener("click",ev=>{const a=ev.target.dataset.a;if(!a)return;const mo=ev.target.closest("details.more");if(mo)mo.open=false;
@@ -10511,6 +10522,14 @@ const Home=(()=>{
   let ro=null;
   function layout(g,all){const bw=BW(g),L=items(),byId=id=>g.querySelector(`.tile[data-id="${id}"]`);let ch=false;
     L.forEach(it=>{if(!it.w){it.w=W0[it.size||"m"];ch=true}if(all||it.x==null||it.y==null){if(!it.auto)ch=true;it.auto=true}});
+    /* a layout arranged on a wider screen (the PC) doesn't fit this board (the tablet): show it flowed in reading order instead
+       of squeezing tiles on top of each other; display only, the saved positions stay for the wide screen */
+    if(!all&&L.some(it=>!it.auto&&it.x!=null&&it.x+(it.w||0)>bw+2)){const O=L.slice().sort((a,b)=>(a.y||0)-(b.y||0)||(a.x||0)-(b.x||0));
+      const nflow=()=>{const R=[];O.forEach(it=>{const d=byId(it.id);if(!d)return;const w=Math.min(it.w||W0[it.size||"m"],bw);d.style.width=w+"px";d.style.height=it.h&&!AUTOH.has(it.type)?it.h+"px":"";
+        const p=spot(R,w,bw);d.style.left=p.x+"px";d.style.top=p.y+"px";d.style.zIndex=it.z||0;R.push({x:p.x,y:p.y,w,h:d.offsetHeight})});grow(g)};
+      nflow();try{ro&&ro.disconnect()}catch(e){}
+      if(window.ResizeObserver){let t=0;ro=new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>{if(!g.isConnected){ro.disconnect();return}nflow()})});[...g.children].forEach(d=>ro.observe(d))}
+      if(ch)commit();return}
     L.filter(it=>!it.auto).forEach(it=>place(g,it,byId(it.id)));
     const flow=()=>{const R=L.filter(it=>!it.auto).map(it=>byId(it.id)).filter(Boolean).map(d=>({x:d.offsetLeft,y:d.offsetTop,w:d.offsetWidth,h:d.offsetHeight}));let c=false;
       L.filter(it=>it.auto).forEach(it=>{const d=byId(it.id);if(!d)return;const w=Math.min(it.w,bw);d.style.width=w+"px";d.style.height=it.h&&!AUTOH.has(it.type)?it.h+"px":"";
@@ -10535,7 +10554,7 @@ const Home=(()=>{
     const sy0=window.scrollY;
     if(!rs)scrollT=setInterval(()=>{if(lastY>innerHeight-50)window.scrollBy(0,14);else if(lastY<90&&window.scrollY>0)window.scrollBy(0,-14)},30);
     const up=()=>{clearInterval(scrollT);t.removeEventListener("pointermove",move);t.removeEventListener("pointerup",up);t.removeEventListener("pointercancel",up);t.classList.remove("moving");
-      if(moved){items().forEach(i=>i.auto=false);it.x=t.offsetLeft;it.y=t.offsetTop;if(rs){it.w=t.offsetWidth;it.h=AUTOH.has(it.type)?null:t.offsetHeight}Usage.event(rs?"home:resize":"home:move")}
+      if(moved){/* freeze every tile where it shows now (on a narrower screen that adopts the flowed layout) */items().forEach(i=>{i.auto=false;const d=i!==it&&g.querySelector(`.tile[data-id="${i.id}"]`);if(d){i.x=d.offsetLeft;i.y=d.offsetTop;i.w=d.offsetWidth}});it.x=t.offsetLeft;it.y=t.offsetTop;if(rs){it.w=t.offsetWidth;it.h=AUTOH.has(it.type)?null:t.offsetHeight}Usage.event(rs?"home:resize":"home:move")}
       grow(g);commit()};
     t.addEventListener("pointermove",move);t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up)}
   function title(it){if(!it.ref)return WIDGETS[it.type]?.n||it.type;
@@ -10558,7 +10577,7 @@ const Home=(()=>{
   function colSel(it){const n=Math.max(1,PCs.list().length),cur=it.cols||0,max=Math.min(n,6);
     return `<select class="tile-cols" data-t="cols" title="Layout: columns × rows" aria-label="Layout"><option value="0"${cur?"":" selected"}>Auto</option>${Array.from({length:max},(_,i)=>i+1).map(c=>`<option value="${c}"${c===cur?" selected":""}>${c} × ${Math.ceil(n/c)}</option>`).join("")}</select>`}
   function setCols(it,c){it.cols=c||0;const g=$(".home-board"),bw=g?BW(g):innerWidth;if(c){it.w=Math.min(bw,c*COLS[it.type]+(c-1)*12+26);it.h=null}commit();render()}
-  function applyCols(it,el){if(!it.cols||phone()||!el)return el;const grid=typeof el==="string"?null:el.matches(".cb-party")?el:el.querySelector(".pc-cards");if(grid)grid.style.gridTemplateColumns=`repeat(${it.cols},minmax(0,1fr))`;return el}
+  function applyCols(it,el){if(!it.cols||phone()||!el)return el;const grid=typeof el==="string"?null:el.matches(".cb-party")?el:el.querySelector(".pc-cards");if(grid)grid.style.gridTemplateColumns=`repeat(auto-fill,minmax(max(${(100/it.cols).toFixed(3)}% - 14px,min(100%,250px)),1fr))`/* the chosen columns, fewer when the tile is too narrow for them (a tablet showing a PC layout) */;return el}
   /* auto arrange: equal columns that fit the screen, wide widgets span two, tallest placed first into the shortest column */
   function arrange(){const g=$(".home-board");if(!g||phone())return;const bw=BW(g),cols=Math.max(1,Math.floor((bw+GAP)/(300+GAP))),cw=Math.floor((bw-GAP*(cols-1))/cols),cap=Math.max(260,Math.round(innerHeight*.8));
     const WIDE=new Set(["combat","party","enc","job","shop","gen-npc","gen-shop","npcsplay","quests"]);
@@ -10834,7 +10853,7 @@ const App=(()=>{
         <label class="inline map-vis${m.hidden?" off":""}"><input type="checkbox" data-mapvis${m.hidden?"":" checked"}> ${m.hidden?"Hidden from players":"Players can see"}</label>
         <label class="map-world">World <select data-mapworld><option value="">— none (the Tree) —</option>${W.map(x=>`<option value="${x.id}"${m.worldId===x.id?" selected":""}>${esc(x.name)} · ${esc(x.gate)}</option>`).join("")}</select></label>
         ${w?`<a href="#" class="muted" data-goworld="${w.id}">→ ${esc(w.name)} in Worlds</a>`:""}
-        <div class="actions"><button class="btn small ghost" data-mapup ${i?"":"disabled"} title="Move earlier">↑</button><button class="btn small" data-mappresent title="Open this map on every player's screen">📺 Show players</button><span class="muted">${Math.round(m.img.length*0.75/1024)} KB</span><button class="btn small ghost danger" data-mapdel>Remove</button></div></div>`}).join("")}</div>`:'<p class="muted">No maps yet. Upload a map image to get started.</p>'}`;
+        <div class="actions"><button class="btn small ghost" data-mapup ${i?"":"disabled"} title="Move earlier">↑</button><button class="btn small" data-mappresent title="Open this map on every player's screen">📺 Show players</button>${/^data:/.test(m.img||"")?`<span class="muted">${Math.round(m.img.length*0.75/1024)} KB</span>`:""}<button class="btn small ghost danger" data-mapdel>Remove</button></div></div>`}).join("")}</div>`:'<p class="muted">No maps yet. Upload a map image to get started.</p>'}`;
     h.onchange=async e=>{const t=e.target;
       if(t.id==="mapAdd"&&t.files.length){toast("Preparing map…");let n=0;for(const f of t.files){try{C.maps.push({id:uid(),hidden:true,name:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),img:await PCs.shrink(f,2400,0.8,true)});n++}catch(err){toast(`Couldn't read ${f.name}`)}}
         if(n){commit();renderMaps();toast(`${n} map${n>1?"s":""} added, hidden from players until you tick "Players can see"`)}return}
