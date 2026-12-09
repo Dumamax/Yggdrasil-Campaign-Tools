@@ -1602,7 +1602,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 08 23:27";
+const BUILD="Dec 08 23:36";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9755,6 +9755,10 @@ const Sheet=(()=>{
   /* one pop-up for gear and weapons, whether opened from Attacks or Inventory: the sheet's attack line (if any),
      the item (DM's book text first, else SRD), each weapon property and mastery explained, and the inventory note */
   function itemInfo(m,i){gearInfo(m,{idx:i})}
+  /* book item text: "**Damage:** 1d12 Slashing" lines become the same compact rows as the free-rules facts; other paragraphs stay rules text */
+  function bookItemHTML(t){const rows=[],rest=[];String(t||"").split(/\n\s*\n/).forEach(par=>{const L=par.split("\n"),fact=L.every(l=>/^\*\*[^*]+?:\*\*/.test(l.trim()));
+      if(fact)L.forEach(l=>{const m=l.trim().match(/^\*\*([^*]+?):\*\*\s*(.*)$/);rows.push(`<div class="row"><b>${esc(m[1])}:</b> ${mdx(m[2])}</div>`)});else rest.push(par)});
+    return rows.join("")+(rest.length?`<div class="cb-rules">${mdx(rest.join("\n\n"))}</div>`:"")}
   function gearInfo(m,o){const k=K(),ed=k.edOf(m),inv=k.invList(m),att=PC().attacks(m);let a=o.a||null,idx=o.idx!=null?o.idx:-1;
     const base=n=>{const w=weaponOf(n);return w?w.n:null};
     if(idx<0&&a){const bn=base(a.n);idx=inv.findIndex(x=>norm(x.n)===norm(a.n));if(idx<0&&bn)idx=inv.findIndex(x=>base(x.n)===bn)}
@@ -9775,7 +9779,7 @@ const Sheet=(()=>{
       const r=itemLookup(look,ed)||(wp?itemLookup(wp.n,ed):null),sx=r?(r.base||r.it):null,isW=!!wp||!!(sx&&sx.k==="weapon"),lic=[];
       const kw=bk&&bk.kind!=="item"&&bk.kind!=="rule"?null:bk; /* only an item (or old rule-type) entry describes the gear itself */
       const parts=[];
-      if(kw){parts.push(`<div class="muted ch-fsrc">${esc(Book.label?Book.label(kw):"From your book")}${kw.type?` · ${esc(kw.type)}`:""}</div><div class="cb-rules">${mdx(kw.t||"")}</div>`);
+      if(kw){parts.push(`<div class="muted ch-fsrc">${esc(Book.label?Book.label(kw):"From your book")}${kw.type?` · ${esc(kw.type)}`:""}</div>${bookItemHTML(kw.t)}`);
         const cw=x=>x?`${x.cost?`<div class="row"><b>Cost:</b> ${esc(x.cost)}</div>`:""}${x.wt||x.weight?`<div class="row"><b>Weight:</b> ${esc(x.wt||x.weight)}</div>`:""}`:"";
         parts.push(kw.cost||kw.weight?cw(kw):(sx?cw(sx):""));
         if(r&&r.it&&r.base)parts.push(`<h3 class="it-base">${esc(r.it.n)}</h3><div class="muted ch-fsrc">${esc(r.it.c||"")}${r.it.src?` · ${r.it.src} rules`:""}</div>${itemFacts(r.it,isW)}${r.it.d?`<div class="cb-rules">${mdx(r.it.d)}</div>`:""}`)}
