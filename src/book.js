@@ -156,11 +156,13 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   let lastOutline="";
   /* ---------- paste one section ---------- */
   function importer(){if(!PATH)return toast("Set a table password first");const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let text="";
-    const step1=()=>{box.innerHTML=`<h2>Paste a section</h2><p class="muted">For a book that isn't a PDF. Copy a section and paste it; each heading on its own line becomes an entry.</p>
+    const step1=()=>{box.innerHTML=`<h2>Paste a section</h2><p class="muted">For a book that isn't a PDF. Copy a section and paste it; each heading on its own line becomes an entry. To group class features, mark headings with # Class, ## Subclass, ### Level 3: Feature.</p>
       <label>Book name <input data-bn value="Pasted"></label><textarea class="bk-paste" rows="14" placeholder="Paste here">${esc(text)}</textarea>
       <div class="actions"><button class="btn primary" data-bkgo>Find entries</button><button class="btn" data-close>Cancel</button></div>`;
       box.onclick=e=>{if(e.target.closest("[data-close]"))return w.close();if(!e.target.closest("[data-bkgo]"))return;text=box.querySelector(".bk-paste").value;const book=box.querySelector("[data-bn]").value.trim()||"Pasted";
-        const L=text.replace(/\r/g,"").split("\n").map(s=>s.trim()).filter(Boolean).map((s,i,a)=>({p:0,text:s,sz:/^[A-Z][^.!?]{0,46}$/.test(s)&&s.split(" ").length<=7&&!/:/.test(s.replace(/^level \d+:/i,""))?13:10,b:false,lead:(s.match(/^([A-Z][\w'’ -]{1,45}\.)\s/)||[])[1]||"",br:false,table:false}));
+        const raw=text.replace(/\r/g,"").split("\n").map(s=>s.trim()).filter(Boolean),md=raw.some(s=>/^#{1,4}\s/.test(s));
+        /* "# Class", "## Subclass", "### Level 3: Feature" set heading levels (so features get their class/subclass); without them, short capitalised lines are headings */
+        const L=raw.map(s=>{const h=md&&s.match(/^(#{1,4})\s+(.+)$/),t=h?h[2].trim():s;return {p:0,text:t,sz:h?[19,17,15,13][h[1].length-1]:!md&&/^[A-Z][^.!?]{0,46}$/.test(s)&&s.split(" ").length<=7&&!/:/.test(s.replace(/^level \d+:/i,""))?13:10,b:false,lead:(t.match(/^([A-Z][\w'’ -]{1,45}\.)\s/)||[])[1]||"",br:false,table:false}});
         const E=structure(L);if(!E.length)return toast("No headings found: put each name on its own line");review(w,E,book,"2024",step1)}};
     step1()}
   /* one entry, from a pop-up (DM) */
