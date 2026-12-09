@@ -16,7 +16,7 @@ const BookFiles=(()=>{
       const f={};fl.split("|").forEach(p=>{const m=p.match(/^\s*(\w+):\s*(.*?)\s*$/);if(m)f[m[1]]=m[2]});
       if(!f.kind||!n)return;
       if(f.kind==="monster"){mons.push({n,f,t});return}
-      const e={n,t,kind:f.kind};["cls","sub","sp","opt","pre","cat","school","time","range","comp","dur","ed"].forEach(k=>{if(f[k])e[k]=f[k]});
+      const e={n,t,kind:f.kind};["cls","sub","sp","opt","pre","cat","school","time","range","comp","dur","ed","type","cost","weight","rarity","attune"].forEach(k=>{if(f[k])e[k]=f[k]});
       if(f.lvl!=null&&f.lvl!=="")e.lvl=+f.lvl||0;if(f.p)e.p=+f.p||f.p;if(f.rit)e.rit=/^(yes|true|1)$/i.test(f.rit);if(f.cl)e.cl=f.cl.split(/,\s*/).filter(Boolean);
       rules.push(e)});
     return {file:fname,book,ed,rules,mons,on:true}}

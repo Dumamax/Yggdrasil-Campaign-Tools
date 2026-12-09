@@ -53,7 +53,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     else if(a==="files")BookFiles.open();else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
     else if(a==="copyrules")navigator.clipboard?.writeText(Live.dbRules()).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))}
   /* ---------- saving ---------- */
-  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
+  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl","type","cost","weight","rarity","attune"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
   async function saveEntries(list,book,ed,replace,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
     const upd={};if(replace)for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
     list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${key(e.n)}|${book}`);upd[id]=clean(Object.assign({},e,{book,ed:e.ed||ed}))});

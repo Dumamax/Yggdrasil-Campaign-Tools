@@ -1588,7 +1588,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 08 22:47";
+const BUILD="Dec 08 23:04";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9521,14 +9521,7 @@ const Sheet=(()=>{
     const si=k.spells(m).findIndex(e=>norm(k.spellOf(e)?.name||e.name)===norm(name.replace(/\s*\(.*$/,"")));
     if(si>=0&&k.spellOf(k.spells(m)[si])){Combat.spellView(m,si);return}
     if(/unarmed/i.test(name)){stdInfo("Unarmed Strike");return}
-    const wp=weaponOf(name),props=wp?wp.p.split(/,\s*(?![^(]*\))/).filter(Boolean):[],mast=(String(a.d).match(/\(([A-Z][a-z]+)\)/)||[])[1]||(wp&&wp.ms);
-    const md=modal(`<h2>${esc(a.n)}</h2><div class="ch-fline"><b>${esc(PCs.hitLabel(a.h))}</b> · ${esc(PCs.plain(a.d))}</div>
-      ${wp?`<div class="muted ch-fsrc">${{S:"Simple melee",SR:"Simple ranged",M:"Martial melee",MR:"Martial ranged"}[wp.c]} weapon · ${esc(wp.d)}${wp.p?` · ${esc(wp.p)}`:""}${wp.ms?` · Mastery: ${esc(wp.ms)}`:""}</div>`:'<p class="muted">Not a weapon from the free rules, so only the sheet\'s line is shown.</p>'}
-      <div class="cb-rules ch-frules"></div><p class="cb-lic muted">Weapon table and rules: SRD 5.2 (CC BY 4.0), properties summarised.</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
-    md.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))md.close()});
-    const box=md.el.querySelector(".ch-frules"),names=[...props.map(p=>p.replace(/\s*\(.*$/,"")),...(mast?[mast]:[])];if(!names.length)return;
-    box.innerHTML='<p class="muted">Looking up the rules…</p>';
-    loadFT().then(()=>{box.innerHTML=names.map(n=>{const bk=Book.get(n);if(bk)return `<div class="rb-sec"><div class="rb-h">${esc(n)}${n===mast?" (mastery)":""}</div>${rulesHTML(bk.t,{nolead:1})}</div>`;if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const r=rulesFor(m,n);return r?`<p><b>${esc(n)}${n===mast?" (mastery)":""}.</b> ${mdx(r.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{box.innerHTML=""})}
+    gearInfo(m,{a})}
   let shown=null,lastAuto=null,noteT=null;
   const wide=()=>!document.body.classList.contains("mobile");
   const sg=n=>(n>=0?"+":"")+n;
@@ -9681,29 +9674,55 @@ const Sheet=(()=>{
     if(pm){const [b,base]=/^\+/.test(n)?[pm[1],pm[2]]:[pm[2],pm[1]],bi=itemFind(base,ed);
       if(bi){const g=itemFind(bi.k==="armor"?(bi.c==="Shield"?`Shield +${b}`:`Armor +${b}`):/arrow|bolt|bullet|needle|ammunition/i.test(base)?`Ammunition, +${b}`:`Weapon +${b}`,ed)||itemFind(bi.k==="weapon"?`Weapon, +${b}`:`Armor, +${b}`,ed);return {it:g,base:bi}}}
     const it=itemFind(n,ed);return it?{it}:null}
-  function itemFacts(x){const r=[];const row=(k,v)=>{if(v)r.push(`<div class="row"><b>${k}:</b> ${v}</div>`)};
+  function itemFacts(x,brief){const r=[];const row=(k,v)=>{if(v)r.push(`<div class="row"><b>${k}:</b> ${v}</div>`)};
     if(x.k==="weapon"){row("Damage",esc(x.dmg+(x.dmg2?` (${x.dmg2} two-handed)`:"")));
-      if(x.p&&x.p.length)row("Properties",x.p.map(p=>`${esc(p)}${p==="Thrown"&&x.rng||p==="Ammunition"&&x.rng?` (${esc(x.rng)})`:""}`).join(", ")+`<div class="it-props">${x.p.map(p=>PROP[p]?`<div><b>${esc(p)}.</b> ${esc(PROP[p])}</div>`:"").join("")}</div>`);
-      if(x.ms)row("Mastery",`<button class="ch-mast" data-itm="${esc(x.ms)}">${esc(x.ms)}</button>`)}
+      if(x.p&&x.p.length)row("Properties",x.p.map(p=>`${esc(p)}${p==="Thrown"&&x.rng||p==="Ammunition"&&x.rng?` (${esc(x.rng)})`:""}`).join(", ")+(brief?"":`<div class="it-props">${x.p.map(p=>PROP[p]?`<div><b>${esc(p)}.</b> ${esc(PROP[p])}</div>`:"").join("")}</div>`));
+      if(x.ms)row("Mastery",brief?esc(x.ms):`<button class="ch-mast" data-itm="${esc(x.ms)}">${esc(x.ms)}</button>`)}
     if(x.k==="armor"){row("Armor Class",esc(x.ac));if(x.str)row("Strength needed",esc(x.str)+" (otherwise your speed drops by 10 feet)");if(x.st)row("Stealth","Disadvantage on Dexterity (Stealth) checks");row("Wearing",esc(x.don||""))}
     if(x.k==="tool"){row("Ability",esc({STR:"Strength",DEX:"Dexterity",CON:"Constitution",INT:"Intelligence",WIS:"Wisdom",CHA:"Charisma"}[x.ab]||x.ab||""));if(x.use)row("Use it to",esc(x.use.join("; ")));if(x.craft)row("Craft",esc(x.craft.join(", ")))}
     row("Cost",esc(x.cost||""));row("Weight",esc(x.wt||""));return r.join("")}
-  function itemInfo(m,i){const item=K().invList(m)[i];if(!item)return;const ed=K().edOf(m);
-    const w=modal(`<h2>${esc(item.n||"Item")}${+item.q>1?` <span class="muted">× ${+item.q}</span>`:""}</h2><div class="it-body"><p class="muted">Looking it up…</p></div>
-      <label class="it-note">Notes <span class="muted">(what it is, where you got it, charges…)</span><textarea rows="3" data-inote>${esc(item.note||"")}</textarea></label>
+  /* one pop-up for gear and weapons, whether opened from Attacks or Inventory: the sheet's attack line (if any),
+     the item (DM's book text first, else SRD), each weapon property and mastery explained, and the inventory note */
+  function itemInfo(m,i){gearInfo(m,{idx:i})}
+  function gearInfo(m,o){const k=K(),ed=k.edOf(m),inv=k.invList(m),att=PC().attacks(m);let a=o.a||null,idx=o.idx!=null?o.idx:-1;
+    const base=n=>{const w=weaponOf(n);return w?w.n:null};
+    if(idx<0&&a){const bn=base(a.n);idx=inv.findIndex(x=>norm(x.n)===norm(a.n));if(idx<0&&bn)idx=inv.findIndex(x=>base(x.n)===bn)}
+    const item=idx>=0?inv[idx]:null,name=item?item.n:a.n;
+    if(!a&&item){const bn=base(item.n);a=att.find(x=>norm(x.n)===norm(item.n))||(bn?att.find(x=>base(x.n)===bn):null)||null}
+    const wp=weaponOf(name)||(a&&weaponOf(a.n));
+    const w=modal(`<h2>${esc(name||"Item")}${item&&+item.q>1?` <span class="muted">× ${+item.q}</span>`:""}</h2>
+      ${a?`<div class="ch-fline">${a.h?`<b>${esc(PCs.hitLabel(a.h))}</b> · `:""}${esc(PCs.plain(a.d))}${item&&norm(a.n)!==norm(item.n)?` <span class="muted">(${esc(a.n)} on your sheet)</span>`:""}</div>`:""}
+      <div class="it-body"><p class="muted">Looking it up…</p></div><div class="cb-rules ch-frules"></div>
+      ${item?`<label class="it-note">Notes <span class="muted">(what it is, where you got it, charges…)</span><textarea rows="3" data-inote>${esc(item.note||"")}</textarea></label>`:""}
       <p class="cb-lic muted it-lic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal it-modal");
-    const body=w.el.querySelector(".it-body"),ta=w.el.querySelector("[data-inote]");let t=null;
-    const saveNote=()=>{clearTimeout(t);const I=K().invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;const v=ta.value.trim();if((I[j].note||"")===v)return;if(v)I[j].note=v;else delete I[j].note;K().setSheet(m,{inv:I})};
-    ta.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(saveNote,800)});ta.addEventListener("blur",saveNote);
+    const body=w.el.querySelector(".it-body"),rbox=w.el.querySelector(".ch-frules"),ta=w.el.querySelector("[data-inote]");let t=null;
+    const saveNote=()=>{if(!ta||!item)return;clearTimeout(t);const I=k.invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;const v=ta.value.trim();if((I[j].note||"")===v)return;if(v)I[j].note=v;else delete I[j].note;k.setSheet(m,{inv:I})};
+    if(ta){ta.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(saveNote,800)});ta.addEventListener("blur",saveNote)}
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close],.qs-x")){saveNote();w.close();return}const b=e.target.closest("[data-itm]");if(b)featInfo(m,b.dataset.itm)});
-    const show=()=>{const bk=typeof Book!=="undefined"?Book.get(item.n,m):null,r=bk?null:itemLookup(item.n,ed);
-      if(r){const x=r.it||r.base,parts=[];
-        if(r.it)parts.push(`<div class="muted ch-fsrc">${esc(r.it.c||"")}${r.it.src?` · ${r.it.src} rules`:""}</div>${itemFacts(r.it)}${r.it.d?`<div class="cb-rules">${mdx(r.it.d)}</div>`:""}`);
-        if(r.base&&r.it)parts.push(`<h3 class="it-base">${esc(r.base.n)}</h3><div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base)}${r.base.d?`<div class="cb-rules">${mdx(r.base.d)}</div>`:""}`);
-        else if(r.base)parts.push(`<div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base)}`);
-        body.innerHTML=parts.join("");w.el.querySelector(".it-lic").textContent=ILIC}
-      else if(bk){body.innerHTML=`<div class="muted ch-fsrc">${esc(Book.label?Book.label(bk):"From your book")}</div><div class="cb-rules">${mdx(bk.t||"")}</div>`}
-      else body.innerHTML=`<p class="muted">This item isn't in the free rules list${item.note?"":`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`}.</p>`};
+    const look=item?item.n:(wp?wp.n:name);
+    const show=()=>{const bk=typeof Book!=="undefined"?(Book.get(look,m,"item")||(wp&&norm(wp.n)!==norm(look)?Book.get(wp.n,m,"item"):null)):null;
+      const r=itemLookup(look,ed)||(wp?itemLookup(wp.n,ed):null),sx=r?(r.base||r.it):null,isW=!!wp||!!(sx&&sx.k==="weapon"),lic=[];
+      const kw=bk&&bk.kind!=="item"&&bk.kind!=="rule"?null:bk; /* only an item (or old rule-type) entry describes the gear itself */
+      const parts=[];
+      if(kw){parts.push(`<div class="muted ch-fsrc">${esc(Book.label?Book.label(kw):"From your book")}${kw.type?` · ${esc(kw.type)}`:""}</div><div class="cb-rules">${mdx(kw.t||"")}</div>`);
+        const cw=x=>x?`${x.cost?`<div class="row"><b>Cost:</b> ${esc(x.cost)}</div>`:""}${x.wt||x.weight?`<div class="row"><b>Weight:</b> ${esc(x.wt||x.weight)}</div>`:""}`:"";
+        parts.push(kw.cost||kw.weight?cw(kw):(sx?cw(sx):""));
+        if(r&&r.it&&r.base)parts.push(`<h3 class="it-base">${esc(r.it.n)}</h3><div class="muted ch-fsrc">${esc(r.it.c||"")}${r.it.src?` · ${r.it.src} rules`:""}</div>${itemFacts(r.it,isW)}${r.it.d?`<div class="cb-rules">${mdx(r.it.d)}</div>`:""}`)}
+      else if(r){
+        if(r.it)parts.push(`<div class="muted ch-fsrc">${esc(r.it.c||"")}${r.it.src?` · ${r.it.src} rules`:""}</div>${itemFacts(r.it,isW)}${r.it.d?`<div class="cb-rules">${mdx(r.it.d)}</div>`:""}`);
+        if(r.base&&r.it)parts.push(`<h3 class="it-base">${esc(r.base.n)}</h3><div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base,isW)}${r.base.d?`<div class="cb-rules">${mdx(r.base.d)}</div>`:""}`);
+        else if(r.base)parts.push(`<div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base,isW)}`)}
+      else if(wp)parts.push(`<div class="muted ch-fsrc">${{S:"Simple melee",SR:"Simple ranged",M:"Martial melee",MR:"Martial ranged"}[wp.c]} weapon · ${esc(wp.d)}${wp.p?` · ${esc(wp.p)}`:""}${wp.ms?` · Mastery: ${esc(wp.ms)}`:""}</div>`);
+      else parts.push(`<p class="muted">This ${a&&!item?"attack":"item"} isn't in the free rules list${item&&!item.note?`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`:""}.</p>`);
+      body.innerHTML=parts.join("");if(r)lic.push(ILIC);
+      if(!isW){w.el.querySelector(".it-lic").textContent=lic.join(" ");return}
+      /* every property and the mastery, explained the same way wherever the weapon was tapped */
+      const props=sx&&sx.k==="weapon"&&sx.p?sx.p.slice():(wp&&wp.p?wp.p.split(/,\s*(?![^(]*\))/).filter(Boolean):[]);
+      const mast=(a&&(String(a.d).match(/\(([A-Z][a-z]+)\)/)||[])[1])||(sx&&sx.ms)||(wp&&wp.ms);
+      const names=[...new Set([...props.map(p=>p.replace(/\s*\(.*$/,"")),...(mast?[mast]:[])])];
+      lic.push("Weapon properties and mastery: SRD 5.2 (CC BY 4.0), summarised unless your book has them.");w.el.querySelector(".it-lic").textContent=lic.join(" ");
+      if(!names.length)return;rbox.innerHTML='<p class="muted">Looking up the rules…</p>';
+      loadFT().then(()=>{rbox.innerHTML=`<h3 class="it-base">Properties${mast?" & mastery":""}</h3>`+names.map(n=>{const tag=n===mast?" (mastery)":"",b=Book.get(n,null,"rule");if(b)return `<div class="rb-sec"><div class="rb-h">${esc(n)}${tag}</div>${rulesHTML(b.t,{nolead:1})}</div>`;if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const rr=rulesFor(m,n);return rr?`<p><b>${esc(n)}${tag}.</b> ${mdx(rr.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{rbox.innerHTML=""})};
     loadIT().then(show).catch(e=>{body.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   /* 2024 Metamagic options (the free 2024 data has the Metamagic feature but not its options): summarised in our own words */
   const MM24={"Careful Spell":[1,"When you cast a spell that forces a saving throw, choose up to your Charisma modifier (minimum one) of the creatures it affects. They automatically succeed on the save, and take no damage if they would normally take half damage on a success."],
@@ -9892,7 +9911,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     else if(a==="files")BookFiles.open();else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
     else if(a==="copyrules")navigator.clipboard?.writeText(Live.dbRules()).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))}
   /* ---------- saving ---------- */
-  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
+  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl","type","cost","weight","rarity","attune"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
   async function saveEntries(list,book,ed,replace,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
     const upd={};if(replace)for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
     list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${key(e.n)}|${book}`);upd[id]=clean(Object.assign({},e,{book,ed:e.ed||ed}))});
@@ -10052,7 +10071,7 @@ const BookFiles=(()=>{
       const f={};fl.split("|").forEach(p=>{const m=p.match(/^\s*(\w+):\s*(.*?)\s*$/);if(m)f[m[1]]=m[2]});
       if(!f.kind||!n)return;
       if(f.kind==="monster"){mons.push({n,f,t});return}
-      const e={n,t,kind:f.kind};["cls","sub","sp","opt","pre","cat","school","time","range","comp","dur","ed"].forEach(k=>{if(f[k])e[k]=f[k]});
+      const e={n,t,kind:f.kind};["cls","sub","sp","opt","pre","cat","school","time","range","comp","dur","ed","type","cost","weight","rarity","attune"].forEach(k=>{if(f[k])e[k]=f[k]});
       if(f.lvl!=null&&f.lvl!=="")e.lvl=+f.lvl||0;if(f.p)e.p=+f.p||f.p;if(f.rit)e.rit=/^(yes|true|1)$/i.test(f.rit);if(f.cl)e.cl=f.cl.split(/,\s*/).filter(Boolean);
       rules.push(e)});
     return {file:fname,book,ed,rules,mons,on:true}}
