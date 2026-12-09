@@ -1064,3 +1064,6 @@ body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1f
 
 /* Theme swatches (⚙ on the Character tab) */
 .th-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.th-sw{width:34px;height:34px;border-radius:50%;background:var(--c);border:2px solid var(--line);cursor:pointer;padding:0}.th-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--c)}.th-own{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer}.th-own input{width:38px;height:34px;padding:0;border-radius:50%;cursor:pointer;background:none}
+/* phone pop-ups are flex columns: sideways-scrolling button rows must not be squashed to 0 height */
+body.mobile .qs-box .seg{flex-shrink:0}
+.th-own input{border:2px solid var(--line);overflow:hidden}.th-own input::-webkit-color-swatch-wrapper{padding:0}.th-own input::-webkit-color-swatch{border:0;border-radius:50%}.th-own input::-moz-color-swatch{border:0;border-radius:50%}

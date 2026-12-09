@@ -1074,6 +1074,9 @@ body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1f
 
 /* Theme swatches (⚙ on the Character tab) */
 .th-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.th-sw{width:34px;height:34px;border-radius:50%;background:var(--c);border:2px solid var(--line);cursor:pointer;padding:0}.th-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--c)}.th-own{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer}.th-own input{width:38px;height:34px;padding:0;border-radius:50%;cursor:pointer;background:none}
+/* phone pop-ups are flex columns: sideways-scrolling button rows must not be squashed to 0 height */
+body.mobile .qs-box .seg{flex-shrink:0}
+.th-own input{border:2px solid var(--line);overflow:hidden}.th-own input::-webkit-color-swatch-wrapper{padding:0}.th-own input::-webkit-color-swatch{border:0;border-radius:50%}.th-own input::-moz-color-swatch{border:0;border-radius:50%}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1605,7 +1608,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 09 00:07";
+const BUILD="Dec 09 00:15";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
