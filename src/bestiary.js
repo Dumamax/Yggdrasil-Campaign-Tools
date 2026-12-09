@@ -15,10 +15,10 @@ const Bestiary=(()=>{
   const mine=()=>C.monsters,encs=()=>C.encounters;
   /* ---------- data ---------- */
   function load(){if(SRD)return Promise.resolve(SRD);if(loading)return loading;
-    loading=(async()=>{let txt=null;try{txt=await IDB.get("srd:1")}catch(e){}
+    loading=(async()=>{let txt=null;try{txt=await IDB.get("srd:2")}catch(e){}
       if(!txt)for(const u of SRD_URL){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){txt=await r.text();break}}catch(e){}}
       if(!txt)throw new Error("Couldn't load the free monster list (are you offline?)");
-      const d=JSON.parse(txt);try{IDB.set("srd:1",txt)}catch(e){}
+      const d=JSON.parse(txt);try{IDB.set("srd:2",txt)}catch(e){}
       SRD=d.monsters;LICENSE=d.license;SRDI={};SRD.forEach(m=>SRDI[m.id]=m);return SRD})().catch(e=>{loading=null;throw e});
     return loading}
   /* Book monsters can have a full stat block kept in the DM-only Firebase area (Live.priv "monsters/<id>"), never in C:

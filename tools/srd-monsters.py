@@ -46,6 +46,7 @@ a=json.load(open(B+"2024/en/5e-SRD-Monsters.json"));b=json.load(open(B+"2014/en/
 L=[conv(x,"2024") for x in a];names={x["name"].lower() for x in a}|{x["index"] for x in a}
 L+= [conv(x,"2014") for x in b if x["name"].lower() not in names and x["index"] not in names]
 L.sort(key=lambda m:m["name"])
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from srd_fixes import fix_monsters;fix_monsters(L)  # upstream 2024 data errors
 out={"version":1,"license":"Includes material from the System Reference Document 5.2 (2024) and 5.1 (2014) by Wizards of the Coast LLC, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Data via the 5e-bits/5e-database project (MIT).","monsters":L}
 s=json.dumps(out,separators=(",",":"),ensure_ascii=False)
 open("/home/claude/repo/data/srd-monsters.json","w").write(s)

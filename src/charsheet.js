@@ -193,9 +193,9 @@ const Sheet=(()=>{
   /* ---------- item info (inventory): SRD weapons, armor, gear, tools, packs and magic items, lazy-loaded like the features ---------- */
   let IT=null,itLoad=null,ILIC="",IMAP=null;
   function loadIT(){if(IT)return Promise.resolve(IT);if(itLoad)return itLoad;
-    itLoad=(async()=>{let t=null;try{t=await IDB.get("items:1")}catch(e){}
+    itLoad=(async()=>{let t=null;try{t=await IDB.get("items:2")}catch(e){}
       if(!t)for(const u of ["../data/srd-items.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-items.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){t=await r.text();break}}catch(e){}}
-      if(!t)throw new Error("Couldn't load the item list (offline?)");try{IDB.set("items:1",t)}catch(e){}const d=JSON.parse(t);ILIC=d.license;IT=d.items;
+      if(!t)throw new Error("Couldn't load the item list (offline?)");try{IDB.set("items:2",t)}catch(e){}const d=JSON.parse(t);ILIC=d.license;IT=d.items;
       IMAP=new Map();IT.forEach(x=>{const k=ikey(x.n);if(!IMAP.has(k))IMAP.set(k,[]);IMAP.get(k).push(x)});return IT})().catch(e=>{itLoad=null;throw e});return itLoad}
   const ikey=s=>norm(s).replace(/\([^)]*\)/g,"").replace(/[^a-z0-9+' ]/g," ").replace(/\s+/g," ").trim();
   function itemFind(name,ed){if(!IMAP)return null;const n=ikey(name).replace(/^(a|an|some|\d+)\s+/,"");

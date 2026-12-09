@@ -55,6 +55,7 @@ for ed in ["2024","2014"]:
     if ed=="2024" and att and "attunement" not in e["c"].lower():e["c"]+=" (requires attunement)"
     L.append(e)
 L=[{k:v for k,v in x.items() if v not in ("",0,None,[])} for x in L]
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from srd_fixes import fix_items;fix_items(L)  # upstream 2024 data errors
 out={"version":1,"license":"Includes material from the System Reference Document 5.2 (2024) and 5.1 (2014) by Wizards of the Coast LLC, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).","items":L}
 s=json.dumps(out,separators=(",",":"),ensure_ascii=False)
 open(sys.argv[2] if len(sys.argv)>2 else "data/srd-items.json","w",encoding="utf-8").write(s)

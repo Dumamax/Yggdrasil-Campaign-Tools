@@ -1582,7 +1582,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 08 09:06";
+const BUILD="Dec 08 17:36";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8628,10 +8628,10 @@ const Bestiary=(()=>{
   const mine=()=>C.monsters,encs=()=>C.encounters;
   /* ---------- data ---------- */
   function load(){if(SRD)return Promise.resolve(SRD);if(loading)return loading;
-    loading=(async()=>{let txt=null;try{txt=await IDB.get("srd:1")}catch(e){}
+    loading=(async()=>{let txt=null;try{txt=await IDB.get("srd:2")}catch(e){}
       if(!txt)for(const u of SRD_URL){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){txt=await r.text();break}}catch(e){}}
       if(!txt)throw new Error("Couldn't load the free monster list (are you offline?)");
-      const d=JSON.parse(txt);try{IDB.set("srd:1",txt)}catch(e){}
+      const d=JSON.parse(txt);try{IDB.set("srd:2",txt)}catch(e){}
       SRD=d.monsters;LICENSE=d.license;SRDI={};SRD.forEach(m=>SRDI[m.id]=m);return SRD})().catch(e=>{loading=null;throw e});
     return loading}
   /* Book monsters can have a full stat block kept in the DM-only Firebase area (Live.priv "monsters/<id>"), never in C:
@@ -9660,9 +9660,9 @@ const Sheet=(()=>{
   /* ---------- item info (inventory): SRD weapons, armor, gear, tools, packs and magic items, lazy-loaded like the features ---------- */
   let IT=null,itLoad=null,ILIC="",IMAP=null;
   function loadIT(){if(IT)return Promise.resolve(IT);if(itLoad)return itLoad;
-    itLoad=(async()=>{let t=null;try{t=await IDB.get("items:1")}catch(e){}
+    itLoad=(async()=>{let t=null;try{t=await IDB.get("items:2")}catch(e){}
       if(!t)for(const u of ["../data/srd-items.json","https://raw.githubusercontent.com/Dumamax/Yggdrasil-Campaign-Tools/main/data/srd-items.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){t=await r.text();break}}catch(e){}}
-      if(!t)throw new Error("Couldn't load the item list (offline?)");try{IDB.set("items:1",t)}catch(e){}const d=JSON.parse(t);ILIC=d.license;IT=d.items;
+      if(!t)throw new Error("Couldn't load the item list (offline?)");try{IDB.set("items:2",t)}catch(e){}const d=JSON.parse(t);ILIC=d.license;IT=d.items;
       IMAP=new Map();IT.forEach(x=>{const k=ikey(x.n);if(!IMAP.has(k))IMAP.set(k,[]);IMAP.get(k).push(x)});return IT})().catch(e=>{itLoad=null;throw e});return itLoad}
   const ikey=s=>norm(s).replace(/\([^)]*\)/g,"").replace(/[^a-z0-9+' ]/g," ").replace(/\s+/g," ").trim();
   function itemFind(name,ed){if(!IMAP)return null;const n=ikey(name).replace(/^(a|an|some|\d+)\s+/,"");
