@@ -972,6 +972,7 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .cb-rules .rb-h{font:600 12.5px/1.3 Cinzel,serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
 .cb-rules .rb-sec p{margin-bottom:.4em}
 .cb-rules .rb-ul{margin:.2em 0 .8em;padding-left:1.3em}.cb-rules .rb-ul li{margin:.2em 0}.cb-rules .rb-ul li::marker{color:var(--gold)}
+.cb-rules .rb-tw{overflow-x:auto;margin:.4em 0 .9em}.cb-rules .rb-t{border-collapse:collapse;font-size:.92em}.cb-rules .rb-t th,.cb-rules .rb-t td{border-bottom:1px solid rgba(214,168,74,.22);padding:3px 10px 3px 0;text-align:left;vertical-align:top}.cb-rules .rb-t th{color:var(--gold);font-weight:600}.cb-rules .rb-hh{margin:.9em 0 .3em}
 .cb-rules .rb-dice{font-weight:700;color:var(--ink);white-space:nowrap}
 .cb-rules b{color:var(--ink)}
 
@@ -1289,11 +1290,16 @@ function rulesHTML(t,o={}){const inl=s=>esc(String(s).replace(/([a-z])-(?=(?:wit
   const SPLIT=/\s(?=(?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels)\.\s)/g;
   const lines=String(t||"").replace(SPLIT,"\n").split(/\n+/).map(x=>x.trim()).filter(Boolean);let out="",ul=[],first=true;
   const flush=()=>{if(ul.length){out+=`<ul class="rb-ul">${ul.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`;ul=[]}};
-  for(const l of lines){const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);continue}flush();
+  /* markdown tables ("| a | b |" rows) and "#### Heading" lines, as written by the book import files */
+  let tb=[];const flushT=()=>{if(!tb.length)return;const rows=tb.filter(r=>!/^\|?\s*:?-{3}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    out+=`<div class="rb-tw"><table class="rb-t">${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")}</tr>`).join("")}</table></div>`;tb=[];first=false};
+  for(const l of lines){if(/^\|.*\|$/.test(l)){flush();tb.push(l);continue}flushT();
+    const hd=l.match(/^#{3,4}\s+(.+)$/);if(hd){flush();out+=`<div class="rb-h rb-hh">${esc(hd[1])}</div>`;first=false;continue}
+    const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);continue}flush();
     const h=l.match(/^\*{2,3}([^*]{2,60}?)\.?\*{2,3}\.?\s*(.*)$/)||l.match(/^((?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels))\.\s*(.*)$/);
     if(h){out+=`<div class="rb-sec"><div class="rb-h">${esc(h[1].replace(/\.$/,""))}</div>${h[2]?`<p>${inl(h[2])}</p>`:""}</div>`;first=false;continue}
     out+=`<p${first&&!o.nolead?' class="rb-lead"':""}>${inl(l)}</p>`;first=false}
-  flush();return out}
+  flush();flushT();return out}
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const fmt=n=>Number(n||0).toLocaleString();
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1582,7 +1588,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 08 17:46";
+const BUILD="Dec 08 22:47";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -8661,7 +8667,8 @@ const Bestiary=(()=>{
       ${m.notes?`<hr><div class="sb-notes">${esc(m.notes).replace(/\n/g,"<br>")}</div>`:""}<div class="sb-src">Full stat block: see the book. Only table numbers are saved here.</div></div>`;
     const sv={};String(m.saves||"").split(/,\s*/).forEach(s=>{const x=s.match(/^(\w{3})\w*\s*([+−-]\s*\d+)/);if(x)sv[x[1].toUpperCase()]=x[2].replace(/\s/g,"").replace("−","-")});
     const ab=(m.ab||[10,10,10,10,10,10]).map((s,i)=>{const md=mod(s),k=ABN[i],save=sv[k]!=null?+sv[k]:md;return `<td class="sb-k">${k}</td><td>${s}</td><td>${sg(md)}</td><td${sv[k]!=null?' class="sb-p"':""}>${sg(save)}</td>`});
-    const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${condLinks(d)}</p>`).join("")}`:"";
+    const fmtE=d=>condLinks(d).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*([^*\n]+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
+    const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${fmtE(d)}</p>`).join("")}`:"";
     const im=C.monsterImg&&C.monsterImg[m.id];
     return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div>${m.reskinOf||m.look?`<div class="sb-skin">${m.look?esc(m.look)+" ":""}${m.reskinOf?`<span class="sb-dim">(reskinned ${esc(m.reskinOf)}: same stats)</span>`:""}</div>`:""}<hr>
       <div class="sb-line"><b>AC</b> ${esc(m.ac)}${m.acn?` <span class="sb-dim">(${esc(m.acn)})</span>`:""} <b class="sb-gap">Initiative</b> ${sg(initOf(m))} (${10+initOf(m)})</div>
@@ -8970,7 +8977,7 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {resolveMissing,groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {PRIV:()=>PRIV,XP,resolveMissing,groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
 
 /* ===== COMBAT: the player combat sheet (HP, mana, concentration, conditions, spells) + the DM's live Party status =====
    Mana = the DMG "Spell Points" variant: cost by spell level, max by caster level, spells of 6th level+ once each per long rest.
@@ -9873,7 +9880,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     return `<h3>Book text</h3><p class="hint">Rules from your own books, read from the PDF in this browser and kept only in the private part of the live table (never in the GitHub save). Players see them after typing the table password once.</p>
       <div class="bk-pw"><label>Table password <input data-bkpw value="${esc(dmPw)}" placeholder="At least 8 characters"></label><button class="btn small" data-bk="setpw">${dmPw?"Change":"Set"} password</button></div>
       ${PATH?`<p><b>${count()}</b> entries${books.length?` from ${books.map(b=>esc(b.n)).join(", ")}`:""}.</p>
-      <div class="actions"><button class="btn small primary" data-bk="pdf">Load a book (PDF)</button><button class="btn small" data-bk="import">Paste a section</button><button class="btn small" data-bk="manage">Browse and fix</button></div>`:'<p class="muted">Set a table password to start.</p>'}
+      <div class="actions"><button class="btn small primary" data-bk="files">Import prepared files</button><button class="btn small" data-bk="pdf">Load a book (PDF)</button><button class="btn small" data-bk="import">Paste a section</button><button class="btn small" data-bk="manage">Browse and fix</button></div>`:'<p class="muted">Set a table password to start.</p>'}
       <details><summary>Database rules (paste into Firebase once)</summary><p class="hint">Firebase console → Realtime Database → Rules: replace everything with this and Publish.</p><textarea rows="12" readonly class="bk-rules">${esc(Live.dbRules())}</textarea><button class="btn small" data-bk="copyrules">Copy</button></details>`}
   async function setPassword(pw){pw=String(pw||"").trim();if(pw.length<8)return toast("Use at least 8 characters (a short phrase works well)");
     const h=await sha(pw),old=PATH;try{
@@ -9882,16 +9889,24 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
       await Live.privSet("bookPath",{h,pw,at:Date.now()});dmPw=pw;PATH=h;lsSet("ygh.bookKey",h);watch();toast("Table password saved. Tell your players.")}catch(e){toast("Couldn't save: "+e.message)}}
   function dmClick(e){const b=e.target.closest("[data-bk]");if(!b)return;const a=b.dataset.bk;
     if(a==="setpw")setPassword(e.target.closest("#liveSettings,.qs-box,body").querySelector("[data-bkpw]")?.value);
-    else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
+    else if(a==="files")BookFiles.open();else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
     else if(a==="copyrules")navigator.clipboard?.writeText(Live.dbRules()).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))}
   /* ---------- saving ---------- */
-  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","lvl","p","book","ed","school","time","range","comp","dur","rit","cl"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
+  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
   async function saveEntries(list,book,ed,replace,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
     const upd={};if(replace)for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
     list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${key(e.n)}|${book}`);upd[id]=clean(Object.assign({},e,{book,ed:e.ed||ed}))});
     const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part);prog&&prog(Math.min(ks.length,i+250),ks.length)}
     const books=Object.assign({},META&&META.books||{});const n=Object.values(DATA).filter(x=>x.book===book).length*(replace?0:1)+list.length;
     books[fbKey(book)]={n:book,count:n,ed,at:Date.now()};await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
+  /* several books at once (prepared .import.md files): each book's old entries are replaced; one meta write at the end */
+  async function saveBooks(groups,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
+    const upd={},books=Object.assign({},META&&META.books||{});
+    groups.forEach(g=>{for(const id in DATA)if(DATA[id].book===g.book)upd[id]=null;const ids=new Set();
+      g.list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${e.opt||""}|${key(e.n)}|${g.book}`);ids.add(id);upd[id]=clean(Object.assign({},e,{book:g.book,ed:e.ed||g.ed}))});
+      books[fbKey(g.book)]={n:g.book,count:ids.size,ed:g.ed,at:Date.now()}});
+    const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part);prog&&prog(Math.min(ks.length,i+250),ks.length)}
+    await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
   async function removeBook(book){const upd={};for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
     const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part)}
     const books=Object.assign({},META&&META.books||{});delete books[fbKey(book)];await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
@@ -10017,7 +10032,103 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     draw();box.onchange=e=>{if(e.target.dataset.bf!=null){bk=e.target.value;draw()}};
     box.onclick=e=>{if(e.target.closest("[data-close]"))return w.close();const ed=e.target.closest("[data-ed]");if(ed){const x=DATA[ed.dataset.ed];if(x)addOne(x.n,draw);return}
       const rb=e.target.closest("[data-rmb]");if(rb){if(!rb.dataset.sure){rb.dataset.sure=1;rb.textContent="Remove all its entries?";return}removeBook(rb.dataset.rmb).then(()=>{toast("Removed");draw()}).catch(er=>toast(er.message))}}}
-  return {get,label,count,key,connect,playerHTML,playerClick,dmHTML,dmClick,addOne,importer,pdfImport,manage,structure,readPdf,outline,_set:v=>setData(v)}})();
+  return {get,label,count,key,connect,saveBooks,hasPath:()=>!!PATH,books:()=>Object.values(META&&META.books||{}),playerHTML,playerClick,dmHTML,dmClick,addOne,importer,pdfImport,manage,structure,readPdf,outline,_set:v=>setData(v)}})();
+
+/* Prepared book files (Dec 2026): reads the cleaned-up ".import.md" files (format: Books/marker/import/_Import_Format.md:
+   "---\nbook: X\ned: 2014|2024\n---", then "## Name" + one "kind: … | p: N" field line + text per entry).
+   Rules entries go to the private book store (Book.saveBooks); monsters are turned into Bestiary stat blocks here (no Claude)
+   and stored in the DM-only private area (Live "monsters/<id>"), with only a page reference + table numbers in C.monsters,
+   the same as a hand-made Book monster. Book text never goes into C or GitHub. */
+const BookFiles=(()=>{
+  const ABN=["STR","DEX","CON","INT","WIS","CHA"];
+  const SEC={traits:"traits",actions:"actions","bonus actions":"bonus",reactions:"reactions","legendary actions":"legendary"};
+  const SECN={traits:"Traits",actions:"Actions",bonus:"Bonus Actions",reactions:"Reactions",legendary:"Legendary Actions"};
+  const LABEL={species:"species",trait:"species traits",feature:"class features",spell:"spells",feat:"feats",background:"backgrounds",item:"items",rule:"other rules",monster:"monsters"};
+  function parse(text,fname){text=String(text).replace(/\r/g,"").replace(/^﻿/,"");let book=fname.replace(/\.import\.md$|\.md$/i,""),ed="2024";
+    const fm=text.match(/^---\n([\s\S]*?)\n---\n/);
+    if(fm){fm[1].split("\n").forEach(l=>{const m=l.match(/^(\w+):\s*(.+)$/);if(m&&m[1]==="book")book=m[2].trim();if(m&&m[1]==="ed")ed=m[2].trim()});text=text.slice(fm[0].length)}
+    const rules=[],mons=[];
+    ("\n"+text).split(/\n## /).slice(1).forEach(ch=>{const a=ch.indexOf("\n"),n=(a<0?ch:ch.slice(0,a)).trim(),rest=a<0?"":ch.slice(a+1),b=rest.indexOf("\n"),fl=b<0?rest:rest.slice(0,b),t=(b<0?"":rest.slice(b+1)).trim();
+      const f={};fl.split("|").forEach(p=>{const m=p.match(/^\s*(\w+):\s*(.*?)\s*$/);if(m)f[m[1]]=m[2]});
+      if(!f.kind||!n)return;
+      if(f.kind==="monster"){mons.push({n,f,t});return}
+      const e={n,t,kind:f.kind};["cls","sub","sp","opt","pre","cat","school","time","range","comp","dur","ed"].forEach(k=>{if(f[k])e[k]=f[k]});
+      if(f.lvl!=null&&f.lvl!=="")e.lvl=+f.lvl||0;if(f.p)e.p=+f.p||f.p;if(f.rit)e.rit=/^(yes|true|1)$/i.test(f.rit);if(f.cl)e.cl=f.cl.split(/,\s*/).filter(Boolean);
+      rules.push(e)});
+    return {file:fname,book,ed,rules,mons,on:true}}
+  /* one stat block (2024 "AC / Initiative / HP" layout or 2014 "Armor Class / Hit Points / Challenge") → Bestiary shape */
+  const pbOf=cr=>{const c=String(cr).includes("/")?0:+cr||0;return c<5?2:c<9?3:c<13?4:c<17?5:c<21?6:c<25?7:c<29?8:9};
+  const num=s=>{const m=String(s||"").replace(/,/g,"").match(/[+−-]?\d+/);return m?+m[0].replace("−","-"):null};
+  function monster(o){const {n,f,t}=o,m={name:n,cr:String(f.cr||"0").trim(),ab:[10,10,10,10,10,10],traits:[],actions:[],bonus:[],reactions:[],legendary:[]};
+    const ty=String(f.type||""),ci=ty.lastIndexOf(", "),st=ci>0?ty.slice(0,ci):ty;if(ci>0)m.align=ty.slice(ci+2);
+    const sm=st.match(/^((?:Tiny|Small|Medium|Large|Huge|Gargantuan)(?:(?:,? or |, | and )(?:Tiny|Small|Medium|Large|Huge|Gargantuan))*)\s+(.+)$/i);if(sm){m.size=sm[1];m.type=sm[2]}else if(st)m.type=st;
+    let sec=null;const tbl=[],extra=[];
+    const head=(k,v)=>{switch(k){
+      case "AC":case "Armor Class":{m.ac=num(v)||10;const p=v.match(/\((.+)\)/);if(p)m.acn=p[1];return 1}
+      case "Initiative":{const x=num(v);if(x!=null)m.init=x;return 1}
+      case "HP":case "Hit Points":{m.hp=num(v)||1;const p=v.match(/\((.+)\)/);if(p)m.hd=p[1];return 1}
+      case "Speed":m.speed=v;return 1;case "Skills":m.skills=v;return 1;case "Saving Throws":m.saves=v;return 1;
+      case "Vulnerabilities":case "Damage Vulnerabilities":m.vuln=v;return 1;
+      case "Resistances":case "Damage Resistances":m.resist=v;return 1;
+      case "Immunities":case "Damage Immunities":m.immune=v;return 1;case "Condition Immunities":m.cimm=v;return 1;
+      case "Gear":m.gear=v;return 1;case "Senses":m.senses=v;return 1;case "Languages":m.langs=v;return 1;
+      case "CR":case "Challenge":{const x=v.replace(/,/g,"").match(/XP\s*(\d+)|(\d+)\s*XP/);if(x)m.xp=+(x[1]||x[2]);const p=v.match(/PB\s*\+?(\d+)/);if(p)m.pb=+p[1];return 1}
+      case "Proficiency Bonus":m.pb=num(v)||m.pb;return 1}return 0};
+    for(const b0 of t.split(/\n\s*\n/)){const b=b0.trim();if(!b)continue;
+      const h=b.match(/^#{3,4}\s+(.+)$/);if(h){sec=SEC[h[1].trim().toLowerCase()]||"traits";continue}
+      if(sec===null){if(/^\|/.test(b)){tbl.push(...b.split("\n"));continue}
+        const kv=b.match(/^\*\*([^*]+)\*\*\s*([\s\S]*)$/);if(kv&&head(kv[1].trim(),kv[2].trim()))continue;
+        if(kv&&!/^\*\*\*/.test(b)){extra.push([kv[1].trim(),kv[2].trim()]);continue}sec="traits"}
+      const arr=m[sec],L=b.match(/^\*\*\*(.+?)\*\*\*\s*([\s\S]*)$/);
+      if(L)arr.push([L[1].trim().replace(/\.$/,""),L[2].trim()]);
+      else if(arr.length)arr[arr.length-1][1]+="\n"+b;
+      else{const c=b.match(/^([A-Z][^.:\n]{2,40}):\s+([\s\S]*)$/);arr.push(c?[c[1],c[2]]:[SECN[sec],b])}}
+    if(extra.length)m.traits.unshift(...extra);
+    /* ability scores: 2024 rows "| STR | 10 | +0 | +0 |" (save differs from mod = proficient) or a 2014 header row + "14 (+2)" row */
+    const rows=tbl.filter(l=>!/^\|?\s*:?-{3}/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));const sv=[];
+    rows.forEach(r=>{const i=ABN.indexOf(String(r[0]).toUpperCase());if(i>=0&&/^\d+$/.test(r[1]||"")){m.ab[i]=+r[1];if(r[3]&&r[2]&&r[3].replace("−","-")!==r[2].replace("−","-"))sv.push(`${r[0][0]}${r[0].slice(1).toLowerCase()} ${r[3]}`)}});
+    const hi=rows.findIndex(r=>r.filter(c=>ABN.includes(c.toUpperCase())).length>=3);
+    if(hi>=0){const hd=rows[hi].map(c=>c.toUpperCase()),dat=rows.slice(hi+1).find(r=>r.some(c=>/^\d+/.test(c)));if(dat)hd.forEach((c,j)=>{const i=ABN.indexOf(c),x=parseInt(dat[j]);if(i>=0&&!isNaN(x))m.ab[i]=x})}
+    if(!m.saves&&sv.length)m.saves=sv.join(", ");
+    if(!m.xp)m.xp=(Bestiary.XP||{})[m.cr]||0;if(!m.pb)m.pb=pbOf(m.cr);
+    Object.keys(SECN).forEach(k=>{if(!m[k].length)delete m[k]});return m}
+  /* save monsters: page reference in C (reuses an existing Book entry of the same name, so encounters keep working) + full block private */
+  async function saveMonsters(groups,prog){const mine=Bestiary.mine(),done=new Set(),upd={};let n=0;
+    groups.forEach(g=>g.mons.forEach(o=>{const sb=monster(o),nm=sb.name.toLowerCase(),books=groups.map(x=>x.book);
+      let ref=mine.find(x=>x.src==="Book"&&!done.has(x.id)&&String(x.name).toLowerCase()===nm&&x.book===g.book)||mine.find(x=>x.src==="Book"&&!done.has(x.id)&&String(x.name).toLowerCase()===nm&&!books.includes(x.book));
+      if(!ref){ref={id:uid(),src:"Book"};mine.unshift(ref)}done.add(ref.id);
+      Object.assign(ref,{name:sb.name,cr:sb.cr,book:g.book,page:o.f.p?String(o.f.p):"",ac:sb.ac||"",hp:sb.hp||"",hd:sb.hd||"",speed:sb.speed||"",init:sb.init!=null?sb.init:Math.floor(((sb.ab||[])[1]-10)/2)||0,xp:sb.xp||0});
+      upd[ref.id]=JSON.parse(JSON.stringify(sb));n++}));
+    commit();const ks=Object.keys(upd);
+    for(let i=0;i<ks.length;i+=100){const part={};ks.slice(i,i+100).forEach(k=>part[k]=upd[k]);await Live.privUpdate("monsters",part);prog&&prog(Math.min(ks.length,i+100),ks.length)}
+    return n}
+  function open(){if(!Live.ready())return toast("Sign in with a DM Google account first (Settings → Live table)");
+    if(!Book.hasPath())return toast("Set a table password first (Settings → Live table)");
+    const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let G=[];
+    const had=new Set(Book.books().map(b=>b.n));
+    const draw=()=>{const on=G.filter(g=>g.on),nr=on.reduce((a,g)=>a+g.rules.length,0),nm=on.reduce((a,g)=>a+g.mons.length,0);
+      box.innerHTML=`<h2>Import prepared files</h2><p class="muted">Pick the cleaned-up <b>.import.md</b> files (you can pick several at once). Rules go to the private part of the live table; monsters get a private stat block in the Bestiary. Nothing goes to GitHub except each monster's name, page and table numbers. Importing a book again replaces its earlier entries.</p>
+        <label class="btn">Choose files<input type="file" accept=".md,text/markdown,text/plain" multiple data-files hidden></label>
+        ${G.length?`<div class="bk-list">${G.map((g,i)=>{const c={};g.rules.forEach(e=>c[e.kind]=(c[e.kind]||0)+1);if(g.mons.length)c.monster=g.mons.length;
+          return `<div class="bk-it${g.on?"":" off"}"><div class="bk-top"><input type="checkbox" data-on="${i}"${g.on?" checked":""}><input class="bk-n" data-bn="${i}" value="${esc(g.book)}"><select data-ed="${i}">${["2024","2014"].map(v=>`<option${g.ed===v?" selected":""}>${v}</option>`).join("")}</select></div>
+            <div class="muted bk-sc">${esc(g.file)} · ${Object.entries(c).map(([k,v])=>`${v} ${LABEL[k]||k}`).join(" · ")||"no entries found"}${had.has(g.book)?" · <b>replaces the copy already loaded</b>":""}</div></div>`}).join("")}</div>
+          <div class="actions"><button class="btn primary" data-go${nr+nm?"":" disabled"}>Import ${nr} rules${nm?` and ${nm} monsters`:""}</button><button class="btn" data-close>Cancel</button></div><p class="muted bk-prog"></p>`
+        :'<div class="actions"><button class="btn" data-close>Cancel</button></div>'}`};
+    draw();
+    box.onchange=async e=>{const t=e.target;
+      if(t.dataset.files!=null){const fs=[...t.files];const got=await Promise.all(fs.map(f=>f.text().then(x=>parse(x,f.name))));
+        got.forEach(g=>{const i=G.findIndex(x=>x.file===g.file);if(i>=0)G[i]=g;else G.push(g)});draw();return}
+      if(t.dataset.on!=null){G[+t.dataset.on].on=t.checked;draw()}
+      if(t.dataset.bn!=null){G[+t.dataset.bn].book=t.value.trim()||G[+t.dataset.bn].book;draw()}
+      if(t.dataset.ed!=null){G[+t.dataset.ed].ed=t.value;draw()}};
+    box.onclick=async e=>{if(e.target.closest("[data-close]"))return w.close();const go=e.target.closest("[data-go]");if(!go)return;
+      const on=G.filter(g=>g.on),pr=box.querySelector(".bk-prog");go.disabled=true;
+      try{const rg=on.filter(g=>g.rules.length).map(g=>({book:g.book,ed:g.ed,list:g.rules}));
+        if(rg.length)await Book.saveBooks(rg,(a,b)=>pr.textContent=`Saving rules ${a} of ${b}…`);
+        let nm=0;if(on.some(g=>g.mons.length))nm=await saveMonsters(on.filter(g=>g.mons.length),(a,b)=>pr.textContent=`Saving monsters ${a} of ${b}…`);
+        const nr=rg.reduce((a,g)=>a+g.list.length,0);toast(`Imported ${nr} rules${nm?` and ${nm} monsters`:""}`);w.close()}
+      catch(er){go.disabled=false;pr.textContent="";toast("Couldn't import: "+er.message)}}}
+  return {open,parse,monster}})();
 
 /* ===== LINKS: names in quests, notices and cards become tappable (NPCs, party members, worlds, places, maps, monsters) =====
    Works on rendered text, so every view gets it without changes: a MutationObserver walks new text inside SCOPE and wraps

@@ -962,6 +962,7 @@ body.mobile .skillrow select{width:auto;flex:0 0 auto;max-width:45%}.skillrow in
 .cb-rules .rb-h{font:600 12.5px/1.3 Cinzel,serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
 .cb-rules .rb-sec p{margin-bottom:.4em}
 .cb-rules .rb-ul{margin:.2em 0 .8em;padding-left:1.3em}.cb-rules .rb-ul li{margin:.2em 0}.cb-rules .rb-ul li::marker{color:var(--gold)}
+.cb-rules .rb-tw{overflow-x:auto;margin:.4em 0 .9em}.cb-rules .rb-t{border-collapse:collapse;font-size:.92em}.cb-rules .rb-t th,.cb-rules .rb-t td{border-bottom:1px solid rgba(214,168,74,.22);padding:3px 10px 3px 0;text-align:left;vertical-align:top}.cb-rules .rb-t th{color:var(--gold);font-weight:600}.cb-rules .rb-hh{margin:.9em 0 .3em}
 .cb-rules .rb-dice{font-weight:700;color:var(--ink);white-space:nowrap}
 .cb-rules b{color:var(--ink)}
 

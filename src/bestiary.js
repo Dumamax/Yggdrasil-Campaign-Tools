@@ -48,7 +48,8 @@ const Bestiary=(()=>{
       ${m.notes?`<hr><div class="sb-notes">${esc(m.notes).replace(/\n/g,"<br>")}</div>`:""}<div class="sb-src">Full stat block: see the book. Only table numbers are saved here.</div></div>`;
     const sv={};String(m.saves||"").split(/,\s*/).forEach(s=>{const x=s.match(/^(\w{3})\w*\s*([+−-]\s*\d+)/);if(x)sv[x[1].toUpperCase()]=x[2].replace(/\s/g,"").replace("−","-")});
     const ab=(m.ab||[10,10,10,10,10,10]).map((s,i)=>{const md=mod(s),k=ABN[i],save=sv[k]!=null?+sv[k]:md;return `<td class="sb-k">${k}</td><td>${s}</td><td>${sg(md)}</td><td${sv[k]!=null?' class="sb-p"':""}>${sg(save)}</td>`});
-    const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${condLinks(d)}</p>`).join("")}`:"";
+    const fmtE=d=>condLinks(d).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*([^*\n]+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
+    const sect=(k,t)=>(m[k]||[]).length?`<h4>${t}</h4>${(m[k]||[]).map(([n,d])=>`<p><b><i>${esc(n)}.</i></b> ${fmtE(d)}</p>`).join("")}`:"";
     const im=C.monsterImg&&C.monsterImg[m.id];
     return `<div class="sb-block${o.compact?" compact":""}">${im?`<img class="sb-img" src="${esc(im)}" alt="" data-sbimg="${esc(m.id)}" title="Full view">`:""}<h3 class="sb-name">${esc(m.name)}</h3><div class="sb-meta">${esc([m.size,m.type].filter(Boolean).join(" "))}${m.align?", "+esc(m.align):""}</div>${m.reskinOf||m.look?`<div class="sb-skin">${m.look?esc(m.look)+" ":""}${m.reskinOf?`<span class="sb-dim">(reskinned ${esc(m.reskinOf)}: same stats)</span>`:""}</div>`:""}<hr>
       <div class="sb-line"><b>AC</b> ${esc(m.ac)}${m.acn?` <span class="sb-dim">(${esc(m.acn)})</span>`:""} <b class="sb-gap">Initiative</b> ${sg(initOf(m))} (${10+initOf(m)})</div>
@@ -357,4 +358,4 @@ Return ONLY JSON: {"skins":[{"mid": same mid, "name": new creature name (singula
 .pr-sb .sb-block{break-inside:avoid;page-break-inside:avoid}`;
   document.head.insertAdjacentHTML("beforeend",`<style>${SB_CSS}</style>`);
   document.addEventListener("click",e=>{const i=e.target.closest("[data-sbimg]");if(i){e.stopPropagation();App.openMap(i.src,get(i.dataset.sbimg)?.name||"Monster")}},true);
-  return {resolveMissing,groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();
+  return {PRIV:()=>PRIV,XP,resolveMissing,groupsOf,skinOf,rollInto,fromText,summary,difficulty,initOf,load,get,all,isSRD,statHTML,render,open,encTile,encAct,encCond,syncLive,printHTML,PRINT_CSS:SB_CSS,loaded:()=>!!SRD,mine}})();

@@ -13,11 +13,16 @@ function rulesHTML(t,o={}){const inl=s=>esc(String(s).replace(/([a-z])-(?=(?:wit
   const SPLIT=/\s(?=(?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels)\.\s)/g;
   const lines=String(t||"").replace(SPLIT,"\n").split(/\n+/).map(x=>x.trim()).filter(Boolean);let out="",ul=[],first=true;
   const flush=()=>{if(ul.length){out+=`<ul class="rb-ul">${ul.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`;ul=[]}};
-  for(const l of lines){const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);continue}flush();
+  /* markdown tables ("| a | b |" rows) and "#### Heading" lines, as written by the book import files */
+  let tb=[];const flushT=()=>{if(!tb.length)return;const rows=tb.filter(r=>!/^\|?\s*:?-{3}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    out+=`<div class="rb-tw"><table class="rb-t">${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")}</tr>`).join("")}</table></div>`;tb=[];first=false};
+  for(const l of lines){if(/^\|.*\|$/.test(l)){flush();tb.push(l);continue}flushT();
+    const hd=l.match(/^#{3,4}\s+(.+)$/);if(hd){flush();out+=`<div class="rb-h rb-hh">${esc(hd[1])}</div>`;first=false;continue}
+    const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);continue}flush();
     const h=l.match(/^\*{2,3}([^*]{2,60}?)\.?\*{2,3}\.?\s*(.*)$/)||l.match(/^((?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels))\.\s*(.*)$/);
     if(h){out+=`<div class="rb-sec"><div class="rb-h">${esc(h[1].replace(/\.$/,""))}</div>${h[2]?`<p>${inl(h[2])}</p>`:""}</div>`;first=false;continue}
     out+=`<p${first&&!o.nolead?' class="rb-lead"':""}>${inl(l)}</p>`;first=false}
-  flush();return out}
+  flush();flushT();return out}
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const fmt=n=>Number(n||0).toLocaleString();
 const uid=()=>Math.random().toString(36).slice(2,10);

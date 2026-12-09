@@ -41,7 +41,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     return `<h3>Book text</h3><p class="hint">Rules from your own books, read from the PDF in this browser and kept only in the private part of the live table (never in the GitHub save). Players see them after typing the table password once.</p>
       <div class="bk-pw"><label>Table password <input data-bkpw value="${esc(dmPw)}" placeholder="At least 8 characters"></label><button class="btn small" data-bk="setpw">${dmPw?"Change":"Set"} password</button></div>
       ${PATH?`<p><b>${count()}</b> entries${books.length?` from ${books.map(b=>esc(b.n)).join(", ")}`:""}.</p>
-      <div class="actions"><button class="btn small primary" data-bk="pdf">Load a book (PDF)</button><button class="btn small" data-bk="import">Paste a section</button><button class="btn small" data-bk="manage">Browse and fix</button></div>`:'<p class="muted">Set a table password to start.</p>'}
+      <div class="actions"><button class="btn small primary" data-bk="files">Import prepared files</button><button class="btn small" data-bk="pdf">Load a book (PDF)</button><button class="btn small" data-bk="import">Paste a section</button><button class="btn small" data-bk="manage">Browse and fix</button></div>`:'<p class="muted">Set a table password to start.</p>'}
       <details><summary>Database rules (paste into Firebase once)</summary><p class="hint">Firebase console → Realtime Database → Rules: replace everything with this and Publish.</p><textarea rows="12" readonly class="bk-rules">${esc(Live.dbRules())}</textarea><button class="btn small" data-bk="copyrules">Copy</button></details>`}
   async function setPassword(pw){pw=String(pw||"").trim();if(pw.length<8)return toast("Use at least 8 characters (a short phrase works well)");
     const h=await sha(pw),old=PATH;try{
@@ -50,16 +50,24 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
       await Live.privSet("bookPath",{h,pw,at:Date.now()});dmPw=pw;PATH=h;lsSet("ygh.bookKey",h);watch();toast("Table password saved. Tell your players.")}catch(e){toast("Couldn't save: "+e.message)}}
   function dmClick(e){const b=e.target.closest("[data-bk]");if(!b)return;const a=b.dataset.bk;
     if(a==="setpw")setPassword(e.target.closest("#liveSettings,.qs-box,body").querySelector("[data-bkpw]")?.value);
-    else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
+    else if(a==="files")BookFiles.open();else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
     else if(a==="copyrules")navigator.clipboard?.writeText(Live.dbRules()).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))}
   /* ---------- saving ---------- */
-  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","lvl","p","book","ed","school","time","range","comp","dur","rit","cl"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
+  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
   async function saveEntries(list,book,ed,replace,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
     const upd={};if(replace)for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
     list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${key(e.n)}|${book}`);upd[id]=clean(Object.assign({},e,{book,ed:e.ed||ed}))});
     const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part);prog&&prog(Math.min(ks.length,i+250),ks.length)}
     const books=Object.assign({},META&&META.books||{});const n=Object.values(DATA).filter(x=>x.book===book).length*(replace?0:1)+list.length;
     books[fbKey(book)]={n:book,count:n,ed,at:Date.now()};await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
+  /* several books at once (prepared .import.md files): each book's old entries are replaced; one meta write at the end */
+  async function saveBooks(groups,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
+    const upd={},books=Object.assign({},META&&META.books||{});
+    groups.forEach(g=>{for(const id in DATA)if(DATA[id].book===g.book)upd[id]=null;const ids=new Set();
+      g.list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${e.opt||""}|${key(e.n)}|${g.book}`);ids.add(id);upd[id]=clean(Object.assign({},e,{book:g.book,ed:e.ed||g.ed}))});
+      books[fbKey(g.book)]={n:g.book,count:ids.size,ed:g.ed,at:Date.now()}});
+    const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part);prog&&prog(Math.min(ks.length,i+250),ks.length)}
+    await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
   async function removeBook(book){const upd={};for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
     const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part)}
     const books=Object.assign({},META&&META.books||{});delete books[fbKey(book)];await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
@@ -185,4 +193,4 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     draw();box.onchange=e=>{if(e.target.dataset.bf!=null){bk=e.target.value;draw()}};
     box.onclick=e=>{if(e.target.closest("[data-close]"))return w.close();const ed=e.target.closest("[data-ed]");if(ed){const x=DATA[ed.dataset.ed];if(x)addOne(x.n,draw);return}
       const rb=e.target.closest("[data-rmb]");if(rb){if(!rb.dataset.sure){rb.dataset.sure=1;rb.textContent="Remove all its entries?";return}removeBook(rb.dataset.rmb).then(()=>{toast("Removed");draw()}).catch(er=>toast(er.message))}}}
-  return {get,label,count,key,connect,playerHTML,playerClick,dmHTML,dmClick,addOne,importer,pdfImport,manage,structure,readPdf,outline,_set:v=>setData(v)}})();
+  return {get,label,count,key,connect,saveBooks,hasPath:()=>!!PATH,books:()=>Object.values(META&&META.books||{}),playerHTML,playerClick,dmHTML,dmClick,addOne,importer,pdfImport,manage,structure,readPdf,outline,_set:v=>setData(v)}})();
