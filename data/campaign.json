@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-09T06:44:53.378Z",
+ "savedAt": "2026-12-09T19:41:58.517Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2856,27 +2856,27 @@
   },
   "a4pi8o": {
    "label": "Tablet / phone",
-   "at": 1796707258856,
+   "at": 1796845318518,
    "since": 1794731874461,
    "tabs": {
-    "home": 14,
+    "home": 18,
     "jobs": 9,
-    "npcs": 8,
+    "npcs": 10,
     "shop": 1,
-    "members": 8,
-    "market": 3,
+    "members": 9,
+    "market": 5,
     "maps": 3,
-    "bestiary": 3
+    "bestiary": 4
    },
    "events": {
-    "menu:preview": 7,
+    "menu:preview": 10,
     "widget:party": 2,
     "widget:gen-name": 1,
     "gen:gen-name": 4,
     "widget:init": 1,
     "pin:npc": 1,
     "menu:settings": 2,
-    "monster:open": 6,
+    "monster:open": 7,
     "monster:reskin": 1,
     "init:start": 1
    },
