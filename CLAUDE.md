@@ -143,3 +143,7 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 - Marks in `C.review = {key:{s:"good"|"bad",c,h,at,src,what,label,ctx}}` (public campaign file: comments only, never book text). `h` = `qhash(o.text)`; a mismatch shows "changed since you marked it: recheck" (only visible when the pop-up is opened). The text as it looked when marked is device-only (`ygh.reviewText`, 2000 chars) and goes into the export only.
 - When fixing from an export: fix the source (import `.md` in the Books folder, `tools/srd_fixes.py`, the PC's sheet, or `PROP`/`STD`/`MM24`/`WEAP` in charsheet.js), then the mark shows "recheck" for Max.
 - Not built yet (Phase 2 ideas): guided per-character queue with progress, jump-to-entry from the list, marks on conditions/monsters, an automatic first pass that pre-flags suspect book entries.
+
+## Character colors (Dec 9 2026, `theme.js` = `Theme`)
+- Player view accent follows the device's character (`ygh.myPc`): class colour from `m.ancestry` (`Theme.CLASS`), else gold; per-device override in `ygh.theme` `{pcId: "#hex"|"gold"}`, picked in ⚙ → Colors (swatches + own colour). DM screens (not preview) keep gold. `Theme.apply()` runs at the end of `App.render`.
+- Accent CSS vars set on `:root`: `--gold`, `--gold-rgb` (use `rgba(var(--gold-rgb),a)`, never hard-coded 214,168,74), `--glow` (page gradient), `--gold-dk`/`--gold-mid`/`--gold-lt` (dark fill / dim border / light text tints). New gold-ish colours in styles.css should use these vars.

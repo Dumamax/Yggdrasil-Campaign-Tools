@@ -347,11 +347,13 @@ const Sheet=(()=>{
     const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
       ${isDM()||m.id===lsGet("ygh.myPc","")?`<h3 class="ch-seth">Rules for ${esc(m.name)}</h3><div class="seg ch-seg">${["2024","2014"].map(v=>`<button class="btn${K().edOf(m)===v?" on":""}" data-ed="${v}">${v} rules</button>`).join("")}</div><p class="muted ch-segd">Which version rules pop-ups and new spells use. Older text only shows when the free rules have nothing newer.</p>${(()=>{const c=K().spellEd(m),o=K().edOf(m)==="2024"?c.s14:c.s24;return o?`<p><button class="btn" data-swaped>Switch ${o} spell${o>1?"s":""} to the ${K().edOf(m)} version</button></p>`:""})()}`:""}
       ${isDM()?"":`<h3 class="ch-seth">Book text</h3><div data-bookp>${Book.playerHTML()}</div>`}
-      <h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}<h3 class="ch-seth">Wording</h3>${seg("words")}
+      ${isDM()&&!UI.preview?"":Theme.settingsHTML(m)}<h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}<h3 class="ch-seth">Wording</h3>${seg("words")}
       <div class="actions"><button class="btn primary" data-close>Done</button></div>`;
     const w=modal(body(),"cb-modal ch-setm"),box=w.el.querySelector(".qs-box");
+    w.el.addEventListener("input",e=>{if(e.target.matches("[data-thc]"))Theme.choose(m,e.target.value)});w.el.addEventListener("change",e=>{if(e.target.matches("[data-thc]"))box.innerHTML=body()});
     w.el.addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){pref[p.dataset.pk]=p.dataset.pv;savePref();K().refresh();box.innerHTML=body();return}
       if(e.target.closest("[data-book]")){Book.playerClick(e);return}
+      const th=e.target.closest("[data-th]");if(th){Theme.choose(m,th.dataset.th);box.innerHTML=body();return}
       const eb=e.target.closest("[data-ed]");if(eb){K().setSheet(m,{acts:Object.assign(K().actsOf(m),{ed:eb.dataset.ed})});box.innerHTML=body();return}
       if(e.target.closest("[data-swaped]")){K().swapEd(m,K().edOf(m)).then(n=>{toast(n?`${n} spell${n>1?"s":""} switched`:"No matching versions found");box.innerHTML=body()});return}
       const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="full")PCs.editStats(m);else if(k.dataset.k==="switch")who()})}
