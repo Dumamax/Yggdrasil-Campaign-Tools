@@ -1,0 +1,124 @@
+// Guild Hall automated checks. Run: cd tests && npm i && npx playwright install chromium && node run.js
+// 1) save/load logic (normalize, image packing, reload)  2) every view in DM Mode and Player View,
+// phone + desktop: fails on page errors, console errors, or "undefined"/"NaN"/"[object" text on screen.
+// Uses a copy of data/campaign.json; GitHub is faked, Firebase/ntfy/raw images are blocked. Nothing is saved anywhere.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const REPO = path.resolve(__dirname, '..');
+if (!process.env.NO_BUILD) execSync('python3 build.py', { cwd: REPO, stdio: 'inherit' });
+const camp = fs.readFileSync(REPO + '/data/campaign.json', 'utf8');
+const CJ = JSON.parse(camp), dmHash = CJ.settings.dmHash;
+const myPc = ((CJ.roster || []).find(m => m.kind === 'Active PC') || {}).id || '';
+const fails = []; let passes = 0;
+const ok = (c, msg) => { if (c) passes++; else fails.push(msg); };
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
+const server = http.createServer((q, r) => { const f = path.join(REPO, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(REPO) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const IGNORE = /net::|Failed to load resource|firebase|gstatic|ERR_|ntfy|EventSource/i;
+
+async function newCtx(browser, mode, w, h, mob) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob });
+  await ctx.route(/api\.github\.com/, r => /contents\/data\/campaign\.json/.test(r.request().url())
+    ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ sha: 'qa', size: camp.length, encoding: 'base64', content: Buffer.from(camp).toString('base64') }) })
+    : r.fulfill({ contentType: 'application/json', body: '[]' }));
+  await ctx.route(/ntfy\.sh|gstatic\.com|fonts\.(googleapis|gstatic)|cdnjs|raw\.githubusercontent|github\.io/, r => r.abort());
+  await ctx.addInitScript(({ camp, dmHash, mode, myPc }) => {
+    if (sessionStorage.getItem('qa.keep')) return; sessionStorage.setItem('qa.keep', '1');
+    localStorage.clear(); localStorage.setItem('ygh.campaign', camp); localStorage.setItem('ygh.store', '"ls"');
+    localStorage.setItem('ygh.sha', '"qa"'); localStorage.setItem('ygh.shaAt', JSON.stringify(JSON.parse(camp).savedAt));
+    if (mode === 'dm') localStorage.setItem('ygh.dm', JSON.stringify(dmHash)); else localStorage.setItem('ygh.myPc', JSON.stringify(myPc));
+    window.print = () => { }; window.open = () => null;
+  }, { camp, dmHash, mode, myPc });
+  return ctx;
+}
+async function openPage(ctx, errs, label) {
+  const page = await ctx.newPage(); let where = label + ' boot';
+  page.on('pageerror', e => errs.push(`${where}: ${(e.stack || String(e)).slice(0, 400)}`));
+  page.on('console', m => { if (m.type() === 'error' && !IGNORE.test(m.text())) errs.push(`${where}: ${m.text().slice(0, 300)}`); });
+  page.on('dialog', d => d.dismiss());
+  await page.goto('http://localhost:8766/dist/Yggdrasil-Guild-Hall.html'); await page.waitForTimeout(1500);
+  return { page, at: w => { where = `${label} ${w}`; } };
+}
+
+// ---------- 1. save / load logic ----------
+async function logicTests(browser) {
+  const errs = []; const ctx = await newCtx(browser, 'dm', 1280, 800, false);
+  const { page } = await openPage(ctx, errs, 'logic');
+  const r = await page.evaluate(async () => {
+    const out = {}; const J = JSON.stringify;
+    // normalize keeps everything in the current save and is stable when run twice
+    const cur = JSON.parse(J(C)), once = normalize(JSON.parse(J(cur))), twice = normalize(JSON.parse(J(once)));
+    out.idempotent = J(once) === J(twice);
+    out.lost = ['roster', 'jobs', 'shops', 'maps', 'worlds', 'monsters', 'encounters'].filter(k => (cur[k] || []).length !== (once[k] || []).length);
+    out.schema = once.schema === SCHEMA;
+    // an old, minimal save upgrades without errors
+    try { const old = normalize({ app: APP_ID, schema: 1, roster: [{ id: 'x', name: ' Old  Hand ', kind: 'Active PC' }], jobs: [], settings: { cp: { stepJobs: { Iron: 4, Bronze: 5, Silver: 6, Gold: 7, Platinum: 8 } } }, notes: 'The Trunk' });
+      out.oldOk = old.schema === SCHEMA && Array.isArray(old.maps) && Array.isArray(old.encounters) && old.roster[0].name === 'Old Hand' && old.guild.cp.pts === 0 && old.notes === 'The Roots';
+    } catch (e) { out.oldOk = 'threw ' + e; }
+    // image packing: data URLs leave the JSON, big ones are split, custom spell text stays private
+    const px = 'data:image/png;base64,' + 'B'.repeat(1000), big = 'data:image/webp;base64,' + 'A'.repeat(450000);
+    const obj = { a: { img: px }, b: [big], s: [{ id: 'c:1', name: 'Secret', desc: 'private text' }, { id: 's24:fireball', desc: 'kept' }] };
+    const { json, imgs } = await Sync._t.pack(obj);
+    out.noDataUrls = !json.includes('data:image');
+    out.allImgs = imgs.size === 2 && [...imgs.values()].includes(px) && [...imgs.values()].includes(big);
+    out.privateSpell = !json.includes('private text') && json.includes('kept');
+    const p = JSON.parse(json); out.bigSplit = /^ghimg:.+#3$/.test(p.b[0]); out.smallRef = /^ghimg:[^#]+$/.test(p.a.img);
+    out.parts = { name: p.b[0].slice(6).split('#')[0], big };
+    return out;
+  });
+  ok(r.idempotent, 'normalize() changes a save when run twice'); ok(!r.lost.length, 'normalize() lost items in: ' + r.lost.join(', '));
+  ok(r.schema, 'normalize() did not set the current schema'); ok(r.oldOk === true, 'old save did not upgrade cleanly: ' + r.oldOk);
+  ok(r.noDataUrls, 'pack() left image data in the JSON'); ok(r.allImgs, 'pack() did not collect every image');
+  ok(r.privateSpell, "pack() leaked a custom spell's text or dropped an SRD one"); ok(r.bigSplit && r.smallRef, 'pack() image refs have the wrong shape');
+  // split map pieces download and rebuild into the original picture
+  const b64 = r.parts.big.slice(r.parts.big.indexOf(',') + 1);
+  await page.route(/raw\.githubusercontent/, rt => { const m = rt.request().url().match(/\.p(\d+)(\?|$)/); rt.fulfill({ body: m ? b64.slice(+m[1] * 200000, (+m[1] + 1) * 200000) : '' }); });
+  const back = await page.evaluate(async name => { await IDB.del('img:' + name).catch(() => { }); const d = await Sync._t.assemble(Sync._t.resolveImgs({ m: 'ghimg:' + name + '#3' })); return d.m; }, r.parts.name);
+  ok(back === r.parts.big, 'split map pieces did not rebuild into the original picture');
+  // a change survives a reload
+  await page.evaluate(() => { C.settings.qaMarker = 'kept'; persistNow(); });
+  await page.reload(); await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => C.settings.qaMarker === 'kept'), 'a saved change was gone after reloading');
+  errs.forEach(e => fails.push('logic page error: ' + e));
+  await ctx.close();
+}
+
+// ---------- 2. every view, both modes, phone + desktop ----------
+async function viewTests(browser, mode, w, h, mob) {
+  const label = `${mode} ${w}x${h}`, errs = []; const ctx = await newCtx(browser, mode, w, h, mob);
+  const { page, at } = await openPage(ctx, errs, label);
+  const tab = t => page.click(`#mainNav [data-tab="${t}"]`);
+  const views = mode === 'dm'
+    ? [['home'], ['jobs'], ['guild', 'shop'], ['guild', 'members'], ['npcs', 'npcs'], ['npcs', 'council'], ['npcs', 'bestiary'], ['market'], ['world', 'maps'], ['world', 'worlds'], ['menu', 'print'], ['menu', 'settings']]
+    : [['p-char'], ['p-party'], ['p-board'], ['p-guild'], ['p-guild', 'pguild=ledger'], ['p-council'], ['p-council', 'pnpc=council'], ['p-map'], ['p-map', 'pworld=shops']];
+  for (const [t, s] of views) {
+    at(t + (s ? '/' + s : ''));
+    try {
+      if (t === 'menu') { await page.click('#hdrMore summary'); await page.waitForTimeout(200); await page.click(`#hdrMore [data-go="${s}"]`); }
+      else { await tab(t); await page.waitForTimeout(300); if (s && s.includes('=')) { const [a, v] = s.split('='); await page.click(`[data-${a}="${v}"]`); } else if (s) await page.click(`#subNav [data-sub="${s}"]`); }
+      await page.waitForTimeout(500);
+      await page.evaluate(() => document.querySelectorAll('main details:not([open]), #tab-p details:not([open])').forEach(d => d.open = true));
+      await page.waitForTimeout(300);
+      const junk = await page.evaluate(() => { const out = [], tw = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT); let n;
+        while ((n = tw.nextNode())) { const el = n.parentElement; if (!el || el.closest('textarea,pre,code,script,style') || !el.checkVisibility()) continue; if (/\bundefined\b|\bNaN\b|\[object |\$\{/.test(n.textContent)) out.push(n.textContent.trim().slice(0, 80)); } return out; });
+      junk.forEach(j => errs.push(`${label} ${t}${s ? '/' + s : ''}: junk text "${j}"`));
+      await page.keyboard.press('Escape');
+    } catch (e) { errs.push(`${label} ${t}${s ? '/' + s : ''}: couldn't open (${String(e).split('\n')[0].slice(0, 150)})`); }
+  }
+  ok(!errs.length, ''); errs.forEach(e => fails.push(e));
+  await ctx.close();
+}
+
+(async () => {
+  await new Promise(r => server.listen(8766, r));
+  const browser = await chromium.launch(); const t0 = Date.now();
+  try {
+    await logicTests(browser);
+    await Promise.all([viewTests(browser, 'dm', 412, 915, true), viewTests(browser, 'player', 412, 915, true), viewTests(browser, 'dm', 1440, 900, false), viewTests(browser, 'player', 1440, 900, false)]);
+  } catch (e) { fails.push('test runner crashed: ' + e); }
+  await browser.close(); server.close();
+  const real = fails.filter(Boolean);
+  console.log(`\n${passes} checks passed, ${real.length} problems (${Math.round((Date.now() - t0) / 1000)} s)`);
+  real.forEach(f => console.log(' ✗ ' + f));
+  process.exit(real.length ? 1 : 0);
+})();

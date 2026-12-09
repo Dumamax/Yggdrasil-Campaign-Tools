@@ -1,0 +1,2 @@
+{ "name": "guild-hall-tests", "private": true, "scripts": { "test": "node run.js" },
+  "dependencies": { "playwright": "1.63.0" } }

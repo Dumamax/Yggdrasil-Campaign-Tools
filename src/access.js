@@ -248,5 +248,5 @@ const Sync=(()=>{
     else if(id==="ghCheck")check();
     else if(id==="ghForce")force();
     else if(id==="ghForget"){lsSet("ygh.ghtoken","");toast("Token removed from this browser");App.render()}}}
-  return {imagesSoon,syncImages,force,check,pull,push,start,soon,canPush,settingsHTML,bindSettings,status:()=>status,setStatus};
+  return {_t:{pack,assemble,resolveImgs},imagesSoon,syncImages,force,check,pull,push,start,soon,canPush,settingsHTML,bindSettings,status:()=>status,setStatus};
 })();
