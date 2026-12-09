@@ -1106,14 +1106,8 @@ body.mobile .init-in,body.mobile #homeView select{min-height:30px}
 .pc-abs i{font-size:11px}
 #tab-settings small{font-size:12px}
 .upc-perk span{font-size:11px}
-/* phone: Builder's Ledger rows stack (name + price on top, the benefit underneath) instead of three narrow columns */
-body.mobile .pr-sheet tr:has(>td.nm){display:grid;grid-template-columns:1fr auto;column-gap:12px}
-body.mobile .pr-sheet tr:has(>td.nm)>td.nm{grid-column:1;grid-row:1;width:auto}
-body.mobile .pr-sheet tr:has(>td.nm)>td.c{grid-column:2;grid-row:1;width:auto}
-body.mobile .pr-sheet tr:has(>td.nm)>td:nth-child(2){grid-column:1/-1;grid-row:2;padding-top:0}
-body.mobile .pr-sheet tr:has(>td.nm)>td.nm br{display:none}
-body.mobile .pr-sheet tr:has(>td.nm)>td.nm .lvl{margin-left:6px}
-body.mobile .pr-sheet tr:has(>td.ad){display:block}
-body.mobile .pr-sheet tr:has(>td.ad)>td:empty{display:none}
-body.mobile .pr-sheet tr:has(>td.ad)>td.ad{display:block}
 details.more .menu.flip{right:auto;left:0}
+.pr-sheet details.ad-more>summary{cursor:pointer;font-style:italic;font-size:13px;color:#6b5636;list-style:none}
+.pr-sheet details.ad-more>summary::-webkit-details-marker{display:none}
+.pr-sheet details.ad-more>summary::before{content:"▸ "}.pr-sheet details.ad-more[open]>summary::before{content:"▾ "}
+.pr-sheet tr:has(details.ad-more)>td{padding-top:0;padding-bottom:5px}

@@ -160,12 +160,12 @@ Don't change the perk's mechanics.`;
 .pr-card .fl{font-style:italic;color:#5a3e1e}
 .pr-break{break-before:page;page-break-before:always}
 .pr-roster td{font-size:14px}`;
-  function ledgerHTML(full,withOffers){const g=G();
+  function ledgerHTML(full,withOffers,screen){const g=G();
     const sec=cat=>`<h2>${cat}</h2><table>${T.catalog.filter(u=>u.cat===cat).map(u=>{const own=g.owned[u.id]||0;if(!full&&own>=3)return "";
       const idxs=full?[0,1,2]:[own];
       const lr=idxs.map(i=>{const L=u.levels[i];return `<tr><td class="nm">${i===idxs[0]?esc(u.name)+"<br>":""}<span class="lvl">${ROMAN[i]} · ${esc(L.name)}</span></td><td>${esc(L.perk)}${L.days?` <i>(${L.days} d)</i>`:""}</td><td class="c">${i<own?"✓ owned":fmt(priceOf(L))+" gp"}</td></tr>`}).join("");
       const ad=(u.addons||[]).filter(a=>!(g.addons[u.id]||[]).includes(a.name));
-      return `<tbody>${lr}${ad.length?`<tr><td></td><td colspan="2" class="ad">${cat==="Staff"?"Also":"Add-ons"}: ${ad.map(a=>`${esc(a.name)} (${fmt(a.gp)} gp)`).join(" · ")}</td></tr>`:""}</tbody>`}).join("")}</table>`;
+      return `<tbody>${lr}${ad.length?`<tr><td></td><td colspan="2" class="ad">${screen?`<details class="ad-more"><summary>${cat==="Staff"?"Also":"Add-ons"} (${ad.length})</summary>${ad.map(a=>`${esc(a.name)} (${fmt(a.gp)} gp)`).join(" · ")}</details>`:`${cat==="Staff"?"Also":"Add-ons"}: ${ad.map(a=>`${esc(a.name)} (${fmt(a.gp)} gp)`).join(" · ")}`}</td></tr>`:""}</tbody>`}).join("")}</table>`;
     const open=g.offers.filter(o=>!o.sold);
     const ped=withOffers&&open.length?`<div class="peddlers"><h2 style="margin-top:0">Today's Peddlers</h2><table>${open.map(o=>`<tr><td class="nm">${esc(o.name)}<br><span class="lvl">${{unique:"One of a kind",deal:`Deal: ${o.discount}% off`,hire:"Rare hire"}[o.type]}</span></td><td>${esc(o.perk)}${o.days?` <i>(${o.days} d)</i>`:""}</td><td class="c">${fmt(o.cost)} gp</td></tr>`).join("")}</table></div>`:"";
     return `<div class="pr pr-sheet"><h1>The Builder's Ledger</h1><div class="prsub">Upgrades for the guild hall · ${rankName(S.tierRank)}${g.treasury!=null?` · Treasury: ${fmt(g.treasury)} gp`:""}</div>${ped}${sec("Facilities")}${sec("Services")}${sec("Staff")}<div class="foot">Prices are final. Complaints may be addressed to Mordecai, who will ignore them.</div></div>`}
