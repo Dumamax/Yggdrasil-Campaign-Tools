@@ -212,6 +212,8 @@ function banner(){
   const s=$("#saveCamp");if(s)s.title=fileHandle?`Save to ${fileHandle.name} (Ctrl+S)`:"Save Campaign (Ctrl+S)";
 }
 document.addEventListener("click",e=>$$("details.more[open]").forEach(d=>{if(!d.contains(e.target))d.open=false}));
+/* ⋯ menus open to the left of their button; flip them when that would run off the screen (e.g. a ⋯ that wrapped to the start of a row) */
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details.more")||!d.open)return;const m=d.querySelector(".menu");if(!m)return;m.classList.remove("flip");const r=m.getBoundingClientRect();if(r.left<4)m.classList.add("flip")},true);
 window.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||!isDM())return;const k=e.key.toLowerCase();
   if(k==="s"){e.preventDefault();saveCampaign()}
   else if(k==="z"&&!e.shiftKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")){e.preventDefault();undo()}});

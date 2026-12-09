@@ -1,0 +1,2 @@
+{ "name": "ui-review", "private": true,
+  "dependencies": { "playwright": "1.63.0", "@fontsource/cinzel": "*", "@fontsource/crimson-pro": "*", "@fontsource/im-fell-english": "*", "@fontsource/im-fell-english-sc": "*" } }
