@@ -1051,3 +1051,13 @@ body.mobile .te-body,body.mobile .te-sec,body.mobile .te-row,body.mobile .te-li,
 body.mobile .te-row>span{flex-basis:100%}body.mobile .te-txt{min-width:0}
 body.mobile table.te-matrix,body.mobile .qs-box table:not(.upd-tab){display:block;max-width:100%;overflow-x:auto}
 body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1fr) 80px;align-items:center}
+
+/* Review mode (review.js) */
+.rv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;padding:4px 8px;border:1px dashed rgba(201,162,77,.35);border-radius:8px;font-size:.85em}
+.rv-what{color:var(--muted,#a99);margin-right:auto}
+.rv-b{background:transparent;border:1px solid rgba(201,162,77,.3);border-radius:6px;padding:2px 8px;cursor:pointer;opacity:.55;font-size:1em;line-height:1.4}
+.rv-b.on{opacity:1;border-color:#c9a24d;background:rgba(201,162,77,.18)}
+.rv-good{border-color:rgba(110,170,90,.6)}.rv-bad{border-color:rgba(200,80,70,.7)}
+.rv-ch{border-style:solid;border-color:#d9a03a}.rv-st{flex-basis:100%;color:#d9a03a}
+.rv textarea{flex-basis:100%;width:100%;min-height:2.6em;font:inherit}
+.rv-list{display:grid;gap:8px;margin:8px 0}.rv-row{padding:6px 8px;border:1px solid rgba(200,80,70,.4);border-radius:8px}.rv-row .btn{margin-top:4px}

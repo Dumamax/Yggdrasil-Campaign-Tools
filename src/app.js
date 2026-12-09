@@ -179,7 +179,7 @@ const App=(()=>{
     $("#lastSaved").textContent=C.savedAt?`Last saved to file: ${new Date(C.savedAt).toLocaleString()}`:"Not saved to a file yet.";
     $("#linkedFile").innerHTML=FS_OK?(fileHandle?`Linked file: <b>${esc(fileHandle.name)}</b>. Save and Ctrl+S overwrite it.`:'<span class="muted">No linked file yet: the next Save asks where to keep it, then updates that same file.</span>'):'<span class="muted">This browser downloads a new dated file on each save (Chrome or Edge can update one file in place).</span>';
     const ss=$("#syncSettings");ss.innerHTML=Sync.settingsHTML();Sync.bindSettings(ss);const ls=$("#liveSettings");ls.innerHTML=Live.settingsHTML();Live.bindSettings(ls);
-    const fb=$("#fbSettings");fb.innerHTML=Feedback.settingsHTML();Feedback.bindSettings(fb);const cs=$("#cpSettings");cs.innerHTML=Standing.settingsHTML();Standing.bindSettings(cs);
+    const rv=$("#rvSettings");if(rv){rv.innerHTML=Review.settingsHTML();Review.bindSettings(rv)}const fb=$("#fbSettings");fb.innerHTML=Feedback.settingsHTML();Feedback.bindSettings(fb);const cs=$("#cpSettings");cs.innerHTML=Standing.settingsHTML();Standing.bindSettings(cs);
     $("#unlinkFile").hidden=!fileHandle;$("#saveAsNew").hidden=!FS_OK;renderBackups();
     loadTblEditor();
   }

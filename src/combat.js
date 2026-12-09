@@ -404,6 +404,7 @@ const Combat=(()=>{
             ${manaMax(m)&&sp.lvl?`<label class="inline"><input type="checkbox" data-h="mana"${u.mana?" checked":""}> can also use mana</label>`:""}</span>
           <button class="btn small primary" data-k="how">Save</button></div></details>
       <div class="actions"><button class="btn primary" data-k="cast">Cast</button><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    {const bk=Book.get(sp.name,null,"spell"),cr=w.el.querySelector(".cb-rules");if(cr)Review.add(cr,bk?{key:Review.bk(bk),src:"book",what:"Spell",label:Book.label(bk),ctx:"Spell: "+sp.name,text:bk.t}:sp.src==="2024"||sp.src==="2014"?{key:`srd:spell|${sp.name}|${sp.src}`,src:"srd",what:"Spell",label:sp.src+" free rules",ctx:"Spell: "+sp.name,text:[sp.time,sp.range,sp.comp,sp.dur,sp.desc,sp.hi].join("|")}:{key:`sheet:${m.id}|spell|${sp.name}`,src:"sheet",what:"Custom spell",label:m.name+"'s spell list",ctx:`${m.name}: ${sp.name}`,text:[sp.time,sp.range,sp.dur,sp.desc].join("|")},"afterend")}
     const q=k=>w.el.querySelector(`[data-h="${k}"]`);q("mode").onchange=()=>{q("usebox").hidden=q("mode").value!=="uses"};
     w.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))w.close();else if(ev.target.closest('[data-k="cast"]')){w.close();castPick(m,i)}
       else if(ev.target.closest('[data-k="how"]')){const L=spells(m).slice(),e=Object.assign({},L[i]),md0=q("mode").value;

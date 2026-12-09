@@ -1062,6 +1062,16 @@ body.mobile .te-row>span{flex-basis:100%}body.mobile .te-txt{min-width:0}
 body.mobile table.te-matrix,body.mobile .qs-box table:not(.upd-tab){display:block;max-width:100%;overflow-x:auto}
 body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1fr) 80px;align-items:center}
 
+/* Review mode (review.js) */
+.rv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;padding:4px 8px;border:1px dashed rgba(201,162,77,.35);border-radius:8px;font-size:.85em}
+.rv-what{color:var(--muted,#a99);margin-right:auto}
+.rv-b{background:transparent;border:1px solid rgba(201,162,77,.3);border-radius:6px;padding:2px 8px;cursor:pointer;opacity:.55;font-size:1em;line-height:1.4}
+.rv-b.on{opacity:1;border-color:#c9a24d;background:rgba(201,162,77,.18)}
+.rv-good{border-color:rgba(110,170,90,.6)}.rv-bad{border-color:rgba(200,80,70,.7)}
+.rv-ch{border-style:solid;border-color:#d9a03a}.rv-st{flex-basis:100%;color:#d9a03a}
+.rv textarea{flex-basis:100%;width:100%;min-height:2.6em;font:inherit}
+.rv-list{display:grid;gap:8px;margin:8px 0}.rv-row{padding:6px 8px;border:1px solid rgba(200,80,70,.4);border-radius:8px}.rv-row .btn{margin-top:4px}
+
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
   radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 60%),
@@ -1217,6 +1227,10 @@ body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1f
         <h2>Display</h2>
         <div class="actions"><span class="muted">Layout</span><div class="seg" id="layoutSeg"><button class="btn" data-l="auto">Auto</button><button class="btn" data-l="phone">Phone</button><button class="btn" data-l="desktop">Desktop</button></div><span class="muted" id="layoutNow"></span></div>
         <p class="hint">Auto uses the phone layout on narrow screens (under 760 px wide). This choice is saved in this browser only.</p>
+      </div>
+      <div class="panel">
+        <h2>Review rules</h2>
+        <div id="rvSettings"></div>
       </div>
       <details class="adv"><summary>Advanced settings <span class="muted">GitHub, Claude, standing rules, economy, tables, feedback</span></summary><div class="settings">
       <div class="panel">
@@ -1588,7 +1602,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 08 23:04";
+const BUILD="Dec 08 23:27";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -1835,6 +1849,62 @@ const Sync=(()=>{
     else if(id==="ghForget"){lsSet("ygh.ghtoken","");toast("Token removed from this browser");App.render()}}}
   return {imagesSoon,syncImages,force,check,pull,push,start,soon,canPush,settingsHTML,bindSettings,status:()=>status,setStatus};
 })();
+
+/* ---------- Review mode (Dec 8): the DM's 👍/👎 marks on rules pop-ups, exported for Claude to fix ----------
+   Device switch ygh.review (DM only). Marks live in C.review = {key:{s:"good"|"bad",c,h,at,src,what,label,ctx}}
+   (comments travel in the public campaign file; the text as it looked when marked stays on this device in ygh.reviewText
+   and only goes into the export). h = qhash of the source text: a mark whose text changed shows "changed: recheck". */
+const Review=(()=>{
+  const on=()=>{try{return localStorage.getItem("ygh.review")==="1"&&isDM()}catch(e){return false}};
+  const R=()=>C.review||(C.review={});
+  const TX=()=>{try{return JSON.parse(localStorage.getItem("ygh.reviewText")||"{}")}catch(e){return {}}};
+  const putTx=(k,t)=>{try{const o=TX();o[k]=String(t||"").slice(0,2000);localStorage.setItem("ygh.reviewText",JSON.stringify(o))}catch(e){}};
+  const WHERE={book:"Book import file",srd:"Free rules data (SRD)",sheet:"Character sheet",app:"App's own summary"};
+  const bk=b=>`book:${b.book||"?"}|${b.kind||""}|${b.n}`;
+  const live=new Map();
+  const hashOf=o=>qhash(String(o.text||""));
+  const changed=(k,o)=>{const r=R()[k];return !!(r&&o&&r.h!==hashOf(o))};
+  /* o = {key, src: book|srd|sheet|app, what, label, ctx, text} */
+  function bar(o){if(!on()||!o||!o.key)return "";live.set(o.key,o);const r=R()[o.key],ch=changed(o.key,o);
+    return `<div class="rv${r?" rv-"+r.s:""}${ch?" rv-ch":""}" data-rv="${esc(o.key)}" data-nolink><span class="rv-what">${esc(o.what||WHERE[o.src]||"")}</span>`
+      +`<button class="rv-b${r&&r.s==="good"&&!ch?" on":""}" data-rvs="good" title="Looks right">👍</button><button class="rv-b${r&&r.s==="bad"&&!ch?" on":""}" data-rvs="bad" title="Something's wrong">👎</button>`
+      +(ch?`<span class="rv-st">changed since you marked it ${r.s==="good"?"👍":"👎"}: recheck</span>`:"")
+      +(r&&r.s==="bad"?`<textarea rows="2" data-rvc placeholder="What's wrong, or what it should say (don't paste book text: this goes in the public campaign file)">${esc(r.c||"")}</textarea>`:"")+`</div>`}
+  function add(el,o,where="beforeend"){const h=bar(o);if(h&&el)el.insertAdjacentHTML(where,h)}
+  function redraw(k){const o=live.get(k);document.querySelectorAll(`[data-rv="${CSS.escape(k)}"]`).forEach(el=>{el.outerHTML=bar(o)})}
+  function mark(k,s){const o=live.get(k);if(!o)return;const M=R(),r=M[k];
+    if(r&&r.s===s&&!changed(k,o))delete M[k];
+    else{M[k]={s,h:hashOf(o),at:Date.now(),src:o.src,what:o.what||"",label:o.label||"",ctx:o.ctx||""};if(s==="bad"&&r&&r.c)M[k].c=r.c;putTx(k,o.text)}
+    commit();redraw(k);if(s==="bad"&&M[k])setTimeout(()=>{const t=document.querySelector(`[data-rv="${CSS.escape(k)}"] textarea`);if(t)t.focus()},30)}
+  let ct=null;
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-rvs]");if(!b)return;e.stopPropagation();mark(b.closest("[data-rv]").dataset.rv,b.dataset.rvs)},true);
+  document.addEventListener("input",e=>{const t=e.target.closest("[data-rvc]");if(!t)return;const k=t.closest("[data-rv]").dataset.rv;clearTimeout(ct);
+    ct=setTimeout(()=>{const r=R()[k];if(!r)return;const v=t.value.trim();if((r.c||"")===v)return;if(v)r.c=v;else delete r.c;commit()},600)});
+  /* ---------- Settings: switch, counts, the 👎 list, export ---------- */
+  const list=()=>Object.entries(C.review||{}).map(([k,r])=>Object.assign({k},r));
+  function settingsHTML(){const L=list(),bad=L.filter(x=>x.s==="bad").sort((a,b)=>b.at-a.at),good=L.length-bad.length,isOn=(()=>{try{return localStorage.getItem("ygh.review")==="1"}catch(e){return false}})();
+    return `<label class="inline"><input type="checkbox" data-rvon${isOn?" checked":""}> Review mode on this device: 👍 / 👎 on rules pop-ups (features, spells, weapons and gear, standard actions)</label>
+      <p class="hint">Each part of a pop-up gets its own buttons (sheet line, book or free-rules text, each weapon property). 👎 opens a comment box. Marks travel with the campaign, so don't paste book text into comments. When an entry changes after you marked it, its pop-up says "recheck".</p>
+      <p><b>${good}</b> marked right · <b>${bad.length}</b> marked wrong</p>
+      ${bad.length?`<div class="rv-list">${bad.map(x=>`<div class="rv-row"><b>${esc(x.ctx||x.k)}</b> <span class="muted">· ${esc(x.what||WHERE[x.src]||"")}${x.label?" · "+esc(x.label):""}</span>${x.c?`<div>${esc(x.c)}</div>`:'<div class="muted">No comment</div>'}<button class="btn small ghost" data-rvdel="${esc(x.k)}">Remove</button></div>`).join("")}</div>`:""}
+      <div class="actions"><button class="btn primary" data-rvexp${L.length?"":" disabled"}>Export for Claude</button><button class="btn" data-rvcopy${L.length?"":" disabled"}>Copy</button><button class="btn ghost" data-rvclear${L.length?"":" disabled"}>Clear all marks</button></div>`}
+  function bindSettings(el){const re=()=>{el.innerHTML=settingsHTML()};
+    el.onchange=e=>{if(e.target.matches("[data-rvon]")){try{localStorage.setItem("ygh.review",e.target.checked?"1":"0")}catch(x){}toast(e.target.checked?"Review mode on: open any rules pop-up":"Review mode off")}};
+    el.onclick=async e=>{const t=e.target;
+      if(t.closest("[data-rvdel]")){delete R()[t.closest("[data-rvdel]").dataset.rvdel];commit();re()}
+      else if(t.closest("[data-rvexp]"))saveFile(`guild-hall-review-${new Date().toISOString().slice(0,10)}.md`,md(),"text/markdown");
+      else if(t.closest("[data-rvcopy]"))copyText(md());
+      else if(t.closest("[data-rvclear]")){if(await ask("Clear all review marks?","Every 👍 and 👎 and its comment goes. Export first if you still need them.",["Clear","Cancel"])===0){C.review={};commit();re()}}}}
+  /* ---------- export: grouped by where the fix goes ---------- */
+  function md(){const L=list(),tx=TX(),ord=["book","srd","sheet","app"],d=new Date().toLocaleString();
+    const bad=L.filter(x=>x.s==="bad"),good=L.filter(x=>x.s==="good");
+    let s=`# Guild Hall review export\n\nExported ${d} · ${bad.length} marked wrong · ${good.length} marked right.\nKeys: \`book:<book>|<kind>|<name>\` = book import entry, \`srd:<kind>|<name>|<edition>\` = free rules data, \`sheet:<pc id>|<what>|<name>\` = a character's sheet, \`app:<what>|<name>\` = the app's own summaries.\n`;
+    s+=`\n## Needs fixing\n`;
+    ord.forEach(src=>{const G=bad.filter(x=>(x.src||"app")===src);if(!G.length)return;s+=`\n### ${WHERE[src]}\n`;
+      G.forEach(x=>{s+=`\n- **${x.ctx||x.k}**: ${x.what||""}${x.label?` (${x.label})`:""}\n  - Comment: ${x.c?x.c.replace(/\n/g," "):"(none)"}\n  - Key: \`${x.k}\` · marked ${new Date(x.at).toLocaleString()}\n`;
+        if(tx[x.k])s+=`  - Text when marked:\n\n${tx[x.k].split("\n").map(l=>"    > "+l).join("\n")}\n`})});
+    s+=`\n## Looks right\n\n`+(good.length?good.map(x=>`- ${x.ctx||x.k}: ${x.what||""} \`${x.k}\``).join("\n"):"(none yet)")+"\n";return s}
+  return {bar,add,bk,on,settingsHTML,bindSettings,md}})();
 
 /* ================= LIVE TABLE (Firebase Realtime Database) =================
    Instant player-visible changes on top of the GitHub save. Firebase holds only tiny table state, never campaign content:
@@ -9385,6 +9455,7 @@ const Combat=(()=>{
             ${manaMax(m)&&sp.lvl?`<label class="inline"><input type="checkbox" data-h="mana"${u.mana?" checked":""}> can also use mana</label>`:""}</span>
           <button class="btn small primary" data-k="how">Save</button></div></details>
       <div class="actions"><button class="btn primary" data-k="cast">Cast</button><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    {const bk=Book.get(sp.name,null,"spell"),cr=w.el.querySelector(".cb-rules");if(cr)Review.add(cr,bk?{key:Review.bk(bk),src:"book",what:"Spell",label:Book.label(bk),ctx:"Spell: "+sp.name,text:bk.t}:sp.src==="2024"||sp.src==="2014"?{key:`srd:spell|${sp.name}|${sp.src}`,src:"srd",what:"Spell",label:sp.src+" free rules",ctx:"Spell: "+sp.name,text:[sp.time,sp.range,sp.comp,sp.dur,sp.desc,sp.hi].join("|")}:{key:`sheet:${m.id}|spell|${sp.name}`,src:"sheet",what:"Custom spell",label:m.name+"'s spell list",ctx:`${m.name}: ${sp.name}`,text:[sp.time,sp.range,sp.dur,sp.desc].join("|")},"afterend")}
     const q=k=>w.el.querySelector(`[data-h="${k}"]`);q("mode").onchange=()=>{q("usebox").hidden=q("mode").value!=="uses"};
     w.el.addEventListener("click",ev=>{if(ev.target.closest("[data-close]"))w.close();else if(ev.target.closest('[data-k="cast"]')){w.close();castPick(m,i)}
       else if(ev.target.closest('[data-k="how"]')){const L=spells(m).slice(),e=Object.assign({},L[i]),md0=q("mode").value;
@@ -9514,7 +9585,7 @@ const Sheet=(()=>{
     Loading:"You fire only one piece of ammunition from it per action, bonus action or reaction, however many attacks you'd normally get.",Reach:"Adds 5 feet to your reach when you attack with it, and for Opportunity Attacks.",
     Thrown:"You can throw it to make a ranged attack, using the same ability as for a melee attack, and you can draw it as part of that attack. The range in brackets is normal/long.",Versatile:"Can be used one- or two-handed; the damage in brackets is for two hands.",
     "Two-Handed":"Needs two hands when you attack with it."};
-  function stdInfo(n){const bk=Book.get(n,null,"rule");const w=modal(`<h2>${esc(n)}</h2><div class="cb-rules">${bk?rulesHTML(bk.t):`<p>${esc(STD[n]||"")}</p>`}</div><p class="cb-lic muted">${bk?esc(Book.label(bk)):"Summary of the 2024 rules (SRD 5.2, CC BY 4.0)."}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+  function stdInfo(n){const bk=Book.get(n,null,"rule");const w=modal(`<h2>${esc(n)}</h2><div class="cb-rules">${bk?rulesHTML(bk.t):`<p>${esc(STD[n]||"")}</p>`}</div>${Review.bar(bk?{key:Review.bk(bk),src:"book",what:"Book text",label:Book.label(bk),ctx:"Standard action: "+n,text:bk.t}:{key:"app:std|"+n,src:"app",what:"Our summary",label:"2024 rules, summarised",ctx:"Standard action: "+n,text:STD[n]||""})}<p class="cb-lic muted">${bk?esc(Book.label(bk)):"Summary of the 2024 rules (SRD 5.2, CC BY 4.0)."}</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()})}
   /* tap an attack: spell attacks open the spell, weapons show their table row plus property and mastery rules */
   function attInfo(m,name){const k=K(),a=PC().attacks(m).find(x=>x.n===name)||{n:name,h:"",d:""};
@@ -9691,7 +9762,7 @@ const Sheet=(()=>{
     if(!a&&item){const bn=base(item.n);a=att.find(x=>norm(x.n)===norm(item.n))||(bn?att.find(x=>base(x.n)===bn):null)||null}
     const wp=weaponOf(name)||(a&&weaponOf(a.n));
     const w=modal(`<h2>${esc(name||"Item")}${item&&+item.q>1?` <span class="muted">× ${+item.q}</span>`:""}</h2>
-      ${a?`<div class="ch-fline">${a.h?`<b>${esc(PCs.hitLabel(a.h))}</b> · `:""}${esc(PCs.plain(a.d))}${item&&norm(a.n)!==norm(item.n)?` <span class="muted">(${esc(a.n)} on your sheet)</span>`:""}</div>`:""}
+      ${a?`<div class="ch-fline">${a.h?`<b>${esc(PCs.hitLabel(a.h))}</b> · `:""}${esc(PCs.plain(a.d))}${item&&norm(a.n)!==norm(item.n)?` <span class="muted">(${esc(a.n)} on your sheet)</span>`:""}</div>${Review.bar({key:`sheet:${m.id}|attack|${a.n}`,src:"sheet",what:"Attack line",label:m.name+"'s sheet",ctx:`${m.name}: ${a.n}`,text:[a.n,a.h,a.d].join(" | ")})}`:""}
       <div class="it-body"><p class="muted">Looking it up…</p></div><div class="cb-rules ch-frules"></div>
       ${item?`<label class="it-note">Notes <span class="muted">(what it is, where you got it, charges…)</span><textarea rows="3" data-inote>${esc(item.note||"")}</textarea></label>`:""}
       <p class="cb-lic muted it-lic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal it-modal");
@@ -9715,6 +9786,8 @@ const Sheet=(()=>{
       else if(wp)parts.push(`<div class="muted ch-fsrc">${{S:"Simple melee",SR:"Simple ranged",M:"Martial melee",MR:"Martial ranged"}[wp.c]} weapon · ${esc(wp.d)}${wp.p?` · ${esc(wp.p)}`:""}${wp.ms?` · Mastery: ${esc(wp.ms)}`:""}</div>`);
       else parts.push(`<p class="muted">This ${a&&!item?"attack":"item"} isn't in the free rules list${item&&!item.note?`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`:""}.</p>`);
       body.innerHTML=parts.join("");if(r)lic.push(ILIC);
+      {const ix=kw||(r&&(r.it||r.base));if(ix)Review.add(body,kw?{key:Review.bk(kw),src:"book",what:"Item",label:Book.label(kw),ctx:"Item: "+kw.n,text:kw.t+"|"+(kw.cost||"")+"|"+(kw.weight||"")}:{key:`srd:item|${ix.n}|${ix.src||""}`,src:"srd",what:"Item",label:(ix.src||"")+" free rules",ctx:"Item: "+ix.n,text:JSON.stringify(ix)});
+        else if(wp)Review.add(body,{key:"app:weapon|"+wp.n,src:"app",what:"Weapon table row",label:"App's weapon table",ctx:"Weapon: "+wp.n,text:[wp.c,wp.d,wp.p,wp.ms].join("|")})}
       if(!isW){w.el.querySelector(".it-lic").textContent=lic.join(" ");return}
       /* every property and the mastery, explained the same way wherever the weapon was tapped */
       const props=sx&&sx.k==="weapon"&&sx.p?sx.p.slice():(wp&&wp.p?wp.p.split(/,\s*(?![^(]*\))/).filter(Boolean):[]);
@@ -9722,7 +9795,7 @@ const Sheet=(()=>{
       const names=[...new Set([...props.map(p=>p.replace(/\s*\(.*$/,"")),...(mast?[mast]:[])])];
       lic.push("Weapon properties and mastery: SRD 5.2 (CC BY 4.0), summarised unless your book has them.");w.el.querySelector(".it-lic").textContent=lic.join(" ");
       if(!names.length)return;rbox.innerHTML='<p class="muted">Looking up the rules…</p>';
-      loadFT().then(()=>{rbox.innerHTML=`<h3 class="it-base">Properties${mast?" & mastery":""}</h3>`+names.map(n=>{const tag=n===mast?" (mastery)":"",b=Book.get(n,null,"rule");if(b)return `<div class="rb-sec"><div class="rb-h">${esc(n)}${tag}</div>${rulesHTML(b.t,{nolead:1})}</div>`;if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`;const rr=rulesFor(m,n);return rr?`<p><b>${esc(n)}${tag}.</b> ${mdx(rr.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`:""}).join("")}).catch(()=>{rbox.innerHTML=""})};
+      loadFT().then(()=>{rbox.innerHTML=`<h3 class="it-base">Properties${mast?" & mastery":""}</h3>`+names.map(n=>{const tag=n===mast?" (mastery)":"",kd=n===mast?"Weapon mastery":"Weapon property",b=Book.get(n,null,"rule");if(b)return `<div class="rb-sec"><div class="rb-h">${esc(n)}${tag}</div>${rulesHTML(b.t,{nolead:1})}</div>`+Review.bar({key:Review.bk(b),src:"book",what:kd,label:Book.label(b),ctx:kd+": "+n,text:b.t});if(PROP[n])return `<p><b>${esc(n)}.</b> ${esc(PROP[n])}</p>`+Review.bar({key:"app:prop|"+n,src:"app",what:kd,label:"2024 rules, summarised",ctx:kd+": "+n,text:PROP[n]});const rr=rulesFor(m,n);return rr?`<p><b>${esc(n)}${tag}.</b> ${mdx(rr.d).replace(/^<b>.*?<\/b>\s*/,"")}</p>`+Review.bar({key:rr.book?"book:"+(rr.lab||"")+"|"+n:`srd:${rr.k}|${rr.n}|${rr.src}`,src:rr.book?"book":"srd",what:kd,label:rr.book?rr.lab:rr.src+" free rules",ctx:kd+": "+n,text:rr.d}):""}).join("")}).catch(()=>{rbox.innerHTML=""})};
     loadIT().then(show).catch(e=>{body.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   /* 2024 Metamagic options (the free 2024 data has the Metamagic feature but not its options): summarised in our own words */
   const MM24={"Careful Spell":[1,"When you cast a spell that forces a saving throw, choose up to your Charisma modifier (minimum one) of the creatures it affects. They automatically succeed on the save, and take no damage if they would normally take half damage on a success."],
@@ -9745,13 +9818,13 @@ const Sheet=(()=>{
     return L.map(x=>({x,sc:(x.src===want?8:0)+(x.of&&x.of.split(", ").some(o=>who.includes(o.toLowerCase()))?4:0)+(x.sub&&who.includes(x.sub.toLowerCase())?2:0)})).sort((a,b)=>b.sc-a.sc)[0].x}
   const mdx=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
   function featInfo(m,name){const line=PC().lines(K().P(m).features).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
-    const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(PCs.plain(line))}</div>`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+    const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(PCs.plain(line))}</div>${Review.bar({key:`sheet:${m.id}|feature|${name}`,src:"sheet",what:"Sheet line",label:m.name+"'s sheet",ctx:`${m.name}: ${name}`,text:line})}`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-frules");
     if(isDM()){const acts=w.el.querySelector(".actions");acts.insertAdjacentHTML("afterbegin",`<button class="btn" data-bkadd>${Book.get(name,m)?"Edit":"Paste"} book text</button>`);
       acts.querySelector("[data-bkadd]").onclick=()=>{w.close();Book.addOne(name,()=>featInfo(m,name))}}
     loadFT().then(()=>{const r=rulesFor(m,name);if(!r){box.innerHTML=line?"":'<p class="muted">Nothing more on this one: it isn\'t in the free rules (it may come from a sourcebook or the DM).</p>';return}
-      box.innerHTML=`<div class="muted ch-fsrc">${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC})
+      box.innerHTML=`<div class="muted ch-fsrc">${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?`${r.of||"Species"} trait`:r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;Review.add(box,{key:r.book?Review.bk(Book.get(name,m)):r.own?`app:${r.k}|${r.n}`:`srd:${r.k}|${r.n}|${r.src}`,src:r.book?"book":r.own?"app":"srd",what:"Rules text",label:r.book?r.lab:r.own?"2024 rules, summarised":r.src+" free rules",ctx:`${m.name}: ${name}`,text:r.d});w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>
@@ -10770,7 +10843,7 @@ const App=(()=>{
     $("#lastSaved").textContent=C.savedAt?`Last saved to file: ${new Date(C.savedAt).toLocaleString()}`:"Not saved to a file yet.";
     $("#linkedFile").innerHTML=FS_OK?(fileHandle?`Linked file: <b>${esc(fileHandle.name)}</b>. Save and Ctrl+S overwrite it.`:'<span class="muted">No linked file yet: the next Save asks where to keep it, then updates that same file.</span>'):'<span class="muted">This browser downloads a new dated file on each save (Chrome or Edge can update one file in place).</span>';
     const ss=$("#syncSettings");ss.innerHTML=Sync.settingsHTML();Sync.bindSettings(ss);const ls=$("#liveSettings");ls.innerHTML=Live.settingsHTML();Live.bindSettings(ls);
-    const fb=$("#fbSettings");fb.innerHTML=Feedback.settingsHTML();Feedback.bindSettings(fb);const cs=$("#cpSettings");cs.innerHTML=Standing.settingsHTML();Standing.bindSettings(cs);
+    const rv=$("#rvSettings");if(rv){rv.innerHTML=Review.settingsHTML();Review.bindSettings(rv)}const fb=$("#fbSettings");fb.innerHTML=Feedback.settingsHTML();Feedback.bindSettings(fb);const cs=$("#cpSettings");cs.innerHTML=Standing.settingsHTML();Standing.bindSettings(cs);
     $("#unlinkFile").hidden=!fileHandle;$("#saveAsNew").hidden=!FS_OK;renderBackups();
     loadTblEditor();
   }
