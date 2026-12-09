@@ -128,7 +128,12 @@ const Home=(()=>{
   const COLS={party:320,combat:340};
   function colSel(it){const n=Math.max(1,PCs.list().length),cur=it.cols||0,max=Math.min(n,6);
     return `<select class="tile-cols" data-t="cols" title="Layout: columns × rows" aria-label="Layout"><option value="0"${cur?"":" selected"}>Auto</option>${Array.from({length:max},(_,i)=>i+1).map(c=>`<option value="${c}"${c===cur?" selected":""}>${c} × ${Math.ceil(n/c)}</option>`).join("")}</select>`}
-  function setCols(it,c){it.cols=c||0;const g=$(".home-board"),bw=g?BW(g):innerWidth;if(c){it.w=Math.min(bw,c*COLS[it.type]+(c-1)*12+26);it.h=null}commit();render()}
+  function setCols(it,c){it.cols=c||0;const g=$(".home-board"),bw=g?BW(g):innerWidth;if(c){it.w=Math.min(bw,c*COLS[it.type]+(c-1)*12+26);it.h=null}
+    /* a tile that grew over its neighbours: those neighbours drop back into the flow (next free spot) instead of being covered */
+    if(g&&!it.auto){const me=g.querySelector(`.tile[data-id="${it.id}"]`),h=me?me.offsetHeight:300,x0=Math.min(it.x||0,Math.max(0,bw-it.w));
+      items().forEach(o=>{if(o===it||o.auto)return;const d=g.querySelector(`.tile[data-id="${o.id}"]`);if(!d)return;
+        if(o.x<x0+it.w&&x0<o.x+d.offsetWidth&&o.y<(it.y||0)+h&&(it.y||0)<o.y+d.offsetHeight)o.auto=true})}
+    commit();render()}
   function applyCols(it,el){if(!it.cols||phone()||!el)return el;const grid=typeof el==="string"?null:el.matches(".cb-party")?el:el.querySelector(".pc-cards");if(grid)grid.style.gridTemplateColumns=`repeat(auto-fill,minmax(max(${(100/it.cols).toFixed(3)}% - 14px,min(100%,250px)),1fr))`/* the chosen columns, fewer when the tile is too narrow for them (a tablet showing a PC layout) */;return el}
   /* auto arrange: equal columns that fit the screen, wide widgets span two, tallest placed first into the shortest column */
   function arrange(){const g=$(".home-board");if(!g||phone())return;const bw=BW(g),cols=Math.max(1,Math.floor((bw+GAP)/(300+GAP))),cw=Math.floor((bw-GAP*(cols-1))/cols),cap=Math.max(260,Math.round(innerHeight*.8));

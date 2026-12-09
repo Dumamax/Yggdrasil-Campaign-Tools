@@ -1122,3 +1122,5 @@ details.more .menu.flip{right:auto;left:0}
   body:not(.mobile) .cb-rpip{width:30px;height:30px}
   body:not(.mobile) :is(.ch-stdb,.cb-rn,.ch-mast,.cb-pname){padding-top:6px;padding-bottom:6px}
 }
+.pv>.pc-section{max-width:1100px;justify-self:center}
+.pc-chips span{white-space:nowrap}

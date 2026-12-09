@@ -56,7 +56,7 @@ const Links=(()=>{
     if(t==="area"||t==="place"){const [aid,pi]=id.split("|"),a=Places.areas().find(x=>x.id===aid);if(!a)return;const p=pi!=null?a.places[+pi]:null;
       const map=(C.maps||[]).find(m=>(dm||!m.hidden)&&m.name&&a.name&&m.name.toLowerCase().includes(a.name.toLowerCase()));
       const x=modal(`<h2>${esc(cap(p?p.n:a.name))}</h2><div class="muted">${p?`${esc(a.name)} · `:""}${esc(a.group||"")}</div>${p?`<p>${esc(cap(p.b||""))}.</p>`:""}<p class="${p?"muted":""}">${esc(a.blurb||"")}</p>
-        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button>':""}${map?`<button class="btn small" data-map>View ${/^the /i.test(a.name)?"":"the "}${esc(a.name)} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
+        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button>':""}${map?`<button class="btn small" data-map>View the ${esc(a.name.replace(/^the /i,""))} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
       x.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.place(id));if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-map]")){x.close();App.openMap(map.img,map.name)}})}}
   function start(){new MutationObserver(R=>{R.forEach(r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;if(!el||el.closest(".elink,[data-timer]"))return;pend.add(el)});if(pend.size&&!t)t=setTimeout(flush,60)})
       .observe(document.body,{childList:true,subtree:true,characterData:true});
