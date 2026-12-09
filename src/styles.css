@@ -1067,3 +1067,6 @@ body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1f
 /* phone pop-ups are flex columns: sideways-scrolling button rows must not be squashed to 0 height */
 body.mobile .qs-box .seg{flex-shrink:0}
 .th-own input{border:2px solid var(--line);overflow:hidden}.th-own input::-webkit-color-swatch-wrapper{padding:0}.th-own input::-webkit-color-swatch{border:0;border-radius:50%}.th-own input::-moz-color-swatch{border:0;border-radius:50%}
+.ch-sech{flex-wrap:wrap;row-gap:2px}.ch-sech h2{flex:1 0 auto}
+/* character pop-up on phones: never wider than the screen (same guard as the Me tab) */
+.ch-modal>.cb{min-width:0;max-width:100%;flex:1 1 auto}.ch-modal .cb *{min-width:0}.ch-modal .cb :is(input,select,button,textarea){min-width:revert}
