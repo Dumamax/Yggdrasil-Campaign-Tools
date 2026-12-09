@@ -1070,3 +1070,39 @@ body.mobile .qs-box .seg{flex-shrink:0}
 .ch-sech{flex-wrap:wrap;row-gap:2px}.ch-sech h2{flex:1 0 auto}
 /* character pop-up on phones: never wider than the screen (same guard as the Me tab) */
 .ch-modal>.cb{min-width:0;max-width:100%;flex:1 1 auto}.ch-modal .cb *{min-width:0}.ch-modal .cb :is(input,select,button,textarea){min-width:revert}
+/* UI review (Dec 9 2026) */
+/* character strip: the name keeps room for itself; buttons drop to a second row on narrow screens instead of squeezing it to nothing */
+.ch-r1{flex-wrap:wrap;row-gap:4px}
+.ch-name{flex:1 1 7.5em}
+/* picture / map viewer bar: buttons never squeeze letter by letter; image centred */
+.mapv-bar b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.mapv-bar span{flex:none}
+.mapv-bar .btn{white-space:nowrap}
+.mapv-bar .mv-l{display:inline}
+body.mobile .mapv-bar .mv-l{display:none}
+.mapv-view{display:flex}
+.mapv-view img{flex:none}
+/* pop-up titles never run under the round close button */
+.qs-box.has-x h2:first-of-type{padding-right:44px}
+/* phone: toasts sit above the bottom tab bar, not over pop-up titles */
+body.mobile .toast{top:auto;bottom:calc(72px + env(safe-area-inset-bottom))}
+/* phone: bigger touch areas for small controls (inline ones get padding, which widens the tap area without moving text) */
+body.mobile .cb-rpip{width:30px;height:30px}
+body.mobile :is(.ch-stdb,.cb-rn,.ch-mast){padding-top:7px;padding-bottom:7px}
+body.mobile .ch-bars{padding:5px 0}
+body.mobile .ch-aedit{min-width:20px;min-height:30px;display:inline-flex;align-items:center;justify-content:center}
+body.mobile .hint-q:not(.tip){width:28px;height:28px}
+body.mobile .hint-q.tip{padding:4px 11px}
+body.mobile :is(main,.qs-box) details>summary:not(.btn){padding-top:5px;padding-bottom:5px}
+body.mobile :is(select.att,.w-status,.w-gate){min-height:32px}
+body.mobile .ch-aer input{flex:1 1 100%}
+body.mobile h1{font-size:17px;letter-spacing:.01em}
+body.mobile #saveState.ok .st-lbl{display:none}
+.qs-box.has-x .bx-modal>.sb-block:first-child .sb-name{padding-right:40px}
+body.mobile .ch-name{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.ch-modal .cb .ch-gear{min-width:34px}
+body.mobile .cb-pname{padding:6px 0}
+body.mobile .init-in,body.mobile #homeView select{min-height:30px}
+.pc-abs i{font-size:11px}
+#tab-settings small{font-size:12px}
+.upc-perk span{font-size:11px}

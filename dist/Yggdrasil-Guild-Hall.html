@@ -1080,6 +1080,42 @@ body.mobile .qs-box .seg{flex-shrink:0}
 .ch-sech{flex-wrap:wrap;row-gap:2px}.ch-sech h2{flex:1 0 auto}
 /* character pop-up on phones: never wider than the screen (same guard as the Me tab) */
 .ch-modal>.cb{min-width:0;max-width:100%;flex:1 1 auto}.ch-modal .cb *{min-width:0}.ch-modal .cb :is(input,select,button,textarea){min-width:revert}
+/* UI review (Dec 9 2026) */
+/* character strip: the name keeps room for itself; buttons drop to a second row on narrow screens instead of squeezing it to nothing */
+.ch-r1{flex-wrap:wrap;row-gap:4px}
+.ch-name{flex:1 1 7.5em}
+/* picture / map viewer bar: buttons never squeeze letter by letter; image centred */
+.mapv-bar b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.mapv-bar span{flex:none}
+.mapv-bar .btn{white-space:nowrap}
+.mapv-bar .mv-l{display:inline}
+body.mobile .mapv-bar .mv-l{display:none}
+.mapv-view{display:flex}
+.mapv-view img{flex:none}
+/* pop-up titles never run under the round close button */
+.qs-box.has-x h2:first-of-type{padding-right:44px}
+/* phone: toasts sit above the bottom tab bar, not over pop-up titles */
+body.mobile .toast{top:auto;bottom:calc(72px + env(safe-area-inset-bottom))}
+/* phone: bigger touch areas for small controls (inline ones get padding, which widens the tap area without moving text) */
+body.mobile .cb-rpip{width:30px;height:30px}
+body.mobile :is(.ch-stdb,.cb-rn,.ch-mast){padding-top:7px;padding-bottom:7px}
+body.mobile .ch-bars{padding:5px 0}
+body.mobile .ch-aedit{min-width:20px;min-height:30px;display:inline-flex;align-items:center;justify-content:center}
+body.mobile .hint-q:not(.tip){width:28px;height:28px}
+body.mobile .hint-q.tip{padding:4px 11px}
+body.mobile :is(main,.qs-box) details>summary:not(.btn){padding-top:5px;padding-bottom:5px}
+body.mobile :is(select.att,.w-status,.w-gate){min-height:32px}
+body.mobile .ch-aer input{flex:1 1 100%}
+body.mobile h1{font-size:17px;letter-spacing:.01em}
+body.mobile #saveState.ok .st-lbl{display:none}
+.qs-box.has-x .bx-modal>.sb-block:first-child .sb-name{padding-right:40px}
+body.mobile .ch-name{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.ch-modal .cb .ch-gear{min-width:34px}
+body.mobile .cb-pname{padding:6px 0}
+body.mobile .init-in,body.mobile #homeView select{min-height:30px}
+.pc-abs i{font-size:11px}
+#tab-settings small{font-size:12px}
+.upc-perk span{font-size:11px}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1611,7 +1647,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 09 10:54";
+const BUILD="Dec 09 12:20";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -10328,7 +10364,7 @@ const Links=(()=>{
     if(t==="area"||t==="place"){const [aid,pi]=id.split("|"),a=Places.areas().find(x=>x.id===aid);if(!a)return;const p=pi!=null?a.places[+pi]:null;
       const map=(C.maps||[]).find(m=>(dm||!m.hidden)&&m.name&&a.name&&m.name.toLowerCase().includes(a.name.toLowerCase()));
       const x=modal(`<h2>${esc(cap(p?p.n:a.name))}</h2><div class="muted">${p?`${esc(a.name)} · `:""}${esc(a.group||"")}</div>${p?`<p>${esc(cap(p.b||""))}.</p>`:""}<p class="${p?"muted":""}">${esc(a.blurb||"")}</p>
-        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button>':""}${map?`<button class="btn small" data-map>View the ${esc(a.name)} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
+        <div class="actions">${dm?'<button class="btn small" data-ra>📜 Describe</button>':""}${map?`<button class="btn small" data-map>View ${/^the /i.test(a.name)?"":"the "}${esc(a.name)} map</button>`:""}<button class="btn" data-close>Close</button></div>`,"el-modal");
       x.el.addEventListener("click",e=>{if(e.target.closest("[data-ra]"))return ReadAloud.open(ReadAloud.place(id));if(e.target.closest("[data-close]"))x.close();else if(e.target.closest("[data-map]")){x.close();App.openMap(map.img,map.name)}})}}
   function start(){new MutationObserver(R=>{R.forEach(r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;if(!el||el.closest(".elink,[data-timer]"))return;pend.add(el)});if(pend.size&&!t)t=setTimeout(flush,60)})
       .observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -10766,7 +10802,7 @@ const App=(()=>{
     restore();
     el.onclick=e=>{const pb=e.target.closest("[data-pboard]");if(pb){UI.pBoard=pb.dataset.pboard;saveUI();renderPlayer();return}const sb=e.target.closest("[data-pnpc]");if(sb){UI.pNpc=sb.dataset.pnpc;saveUI();renderPlayer();return}const gb=e.target.closest("[data-pguild]");if(gb){UI.pGuild=gb.dataset.pguild;saveUI();renderPlayer();return}const wb=e.target.closest("[data-pworld]");if(wb){UI.pWorld=wb.dataset.pworld;saveUI();renderPlayer();return}const i=e.target.closest("[data-map]");if(!i)return;const m=C.maps.find(x=>x.id===i.dataset.map);if(m)openMap(m.img,m.name||"Map")}}
   /* full-screen map viewer: wheel / pinch / buttons to zoom, drag to pan */
-  function openMap(src,name,gid){const md=modal(`<div class="mapv"><div class="mapv-bar"><b>${esc(name)}</b><span>${gid&&isDM()&&UI.tab!=="maps"?'<button class="btn small" data-go title="Open World → Maps at this map">↗ Go to page</button>':""}<button class="btn small" data-z="-" aria-label="Zoom out">−</button><button class="btn small" data-z="fit">Fit</button><button class="btn small" data-z="+" aria-label="Zoom in">+</button><button class="btn ghost" data-close aria-label="Close">✕</button></span></div><div class="mapv-view"><img src="${src}" alt="${esc(name)}" draggable="false"></div></div>`,"map-modal");
+  function openMap(src,name,gid){const md=modal(`<div class="mapv"><div class="mapv-bar"><b>${esc(name)}</b><span>${gid&&isDM()&&UI.tab!=="maps"?'<button class="btn small" data-go title="Open World → Maps at this map" aria-label="Go to page">↗<span class="mv-l"> Go to page</span></button>':""}<button class="btn small" data-z="-" aria-label="Zoom out">−</button><button class="btn small" data-z="fit">Fit</button><button class="btn small" data-z="+" aria-label="Zoom in">+</button><button class="btn ghost" data-close aria-label="Close">✕</button></span></div><div class="mapv-view"><img src="${src}" alt="${esc(name)}" draggable="false"></div></div>`,"map-modal");
     const v=md.el.querySelector(".mapv-view"),img=v.querySelector("img");let z=1;
     const set=(nz,cx,cy)=>{nz=Math.max(1,Math.min(8,nz));const r=v.getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;
       const px=(v.scrollLeft+cx)/img.offsetWidth,py=(v.scrollTop+cy)/img.offsetHeight;z=nz;img.style.width=`${z*100}%`;v.scrollLeft=px*img.offsetWidth-cx;v.scrollTop=py*img.offsetHeight-cy};
