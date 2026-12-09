@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-09T06:35:54.035Z",
+ "savedAt": "2026-12-09T06:44:53.378Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2812,10 +2812,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796798154035,
+   "at": 1796798693378,
    "since": 1794728609411,
    "tabs": {
-    "home": 52,
+    "home": 53,
     "npcs": 30,
     "council": 10,
     "bestiary": 38,
@@ -2844,7 +2844,7 @@
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
-    "menu:settings": 7,
+    "menu:settings": 8,
     "menu:load": 2,
     "menu:sync": 3,
     "init:start": 5,
@@ -11636,14 +11636,13 @@
    "ctx": "Birdy: Greataxe"
   },
   "book:Player's Handbook 2024|item|Greataxe": {
-   "s": "bad",
+   "s": "good",
    "h": "83:757142261",
-   "at": 1796797976276,
+   "at": 1796798318820,
    "src": "book",
    "what": "Item",
    "label": "From Player's Handbook 2024, PDF page 214",
-   "ctx": "Item: Greataxe",
-   "c": "The spacing between the three lines (Damage, Properties, Mastery) is too large"
+   "ctx": "Item: Greataxe"
   },
   "book:Player's Handbook 2024|rule|Two-Handed": {
    "s": "good",
@@ -11664,14 +11663,13 @@
    "ctx": "Weapon mastery: Cleave"
   },
   "book:Player's Handbook 2024|item|Handaxe": {
-   "s": "bad",
+   "s": "good",
    "h": "89:2107141544",
-   "at": 1796798069335,
+   "at": 1796798324190,
    "src": "book",
    "what": "Item",
    "label": "From Player's Handbook 2024, PDF page 214",
-   "ctx": "Item: Handaxe",
-   "c": "The spacing between the three lines (Damage, Properties, Mastery) is too large"
+   "ctx": "Item: Handaxe"
   },
   "sheet:yt80nrxq|attack|Handaxe": {
    "s": "good",
@@ -11690,6 +11688,107 @@
    "what": "Attack line",
    "label": "Birdy's sheet",
    "ctx": "Birdy: Talons"
+  },
+  "book:Dungeon Master's Guide 2024|item|Ring of Jumping": {
+   "s": "good",
+   "h": "100:982368167",
+   "at": 1796798336574,
+   "src": "book",
+   "what": "Item",
+   "label": "From Dungeon Master's Guide 2024, PDF page 297",
+   "ctx": "Item: Ring of Jumping"
+  },
+  "book:Player's Handbook 2024|spell|Gust of Wind": {
+   "s": "good",
+   "h": "752:2234454939",
+   "at": 1796798351848,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 281",
+   "ctx": "Spell: Gust of Wind"
+  },
+  "sheet:yt80nrxq|feature|Rage": {
+   "s": "good",
+   "h": "99:310343901",
+   "at": 1796798377632,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Birdy's sheet",
+   "ctx": "Birdy: Rage"
+  },
+  "book:Player's Handbook 2024|feature|Rage": {
+   "s": "bad",
+   "h": "1557:133709162",
+   "at": 1796798392760,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 50",
+   "ctx": "Birdy: Rage",
+   "c": "Under the Duration section, the three bullet points feel like they should be part of the section and not below it (extend the line further down)"
+  },
+  "sheet:yt80nrxq|feature|Reckless Attack": {
+   "s": "good",
+   "h": "85:3645365915",
+   "at": 1796798458380,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Birdy's sheet",
+   "ctx": "Birdy: Reckless Attack"
+  },
+  "book:Player's Handbook 2024|feature|Reckless Attack": {
+   "s": "good",
+   "h": "323:2340966790",
+   "at": 1796798471283,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 51",
+   "ctx": "Birdy: Reckless Attack"
+  },
+  "sheet:yt80nrxq|feature|Frenzy": {
+   "s": "good",
+   "h": "51:4042417042",
+   "at": 1796798478781,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Birdy's sheet",
+   "ctx": "Birdy: Frenzy"
+  },
+  "sheet:yt80nrxq|feature|Danger Sense": {
+   "s": "good",
+   "h": "30:1325180835",
+   "at": 1796798528406,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Birdy's sheet",
+   "ctx": "Birdy: Danger Sense"
+  },
+  "book:Player's Handbook 2024|feature|Danger Sense": {
+   "s": "good",
+   "h": "199:1417508188",
+   "at": 1796798538399,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 51",
+   "ctx": "Birdy: Danger Sense"
+  },
+  "sheet:yt80nrxq|feature|Wind Caller": {
+   "s": "bad",
+   "h": "62:919885805",
+   "at": 1796798558436,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Birdy's sheet",
+   "ctx": "Birdy: Wind Caller",
+   "c": "Wind Caller: Cast Gust of Wind once per long rest, DC 11, not while raging"
+  },
+  "book:Monsters of the Multiverse|trait|Wind Caller": {
+   "s": "good",
+   "h": "445:2856521617",
+   "at": 1796798652360,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Monsters of the Multiverse, PDF page 6",
+   "ctx": "Birdy: Wind Caller"
   }
  }
 }
