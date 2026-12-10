@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-09T19:41:58.517Z",
+ "savedAt": "2026-12-10T03:49:51.579Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -956,6 +956,20 @@
      }
     ],
     "spellsAt": 1796502471750
+   },
+   "build": {
+    "ed": "2024",
+    "cls": "Barbarian",
+    "sub": "Path of the World Tree",
+    "sp": "Human|Player's Handbook 2024",
+    "bg": "Guild Assistant (custom, Farmer skills)",
+    "feats": "Lucky, Magic Initiate (Druid)",
+    "ok": {
+     "skills": {
+      "note": "6 skills is right (Primal Knowledge)",
+      "at": 1796874265700
+     }
+    }
    }
   },
   {
@@ -1084,6 +1098,20 @@
       "rest": "short"
      }
     ]
+   },
+   "build": {
+    "ed": "2014",
+    "cls": "Cleric",
+    "sub": "Knowledge Domain",
+    "sp": "Goblin|Monsters of the Multiverse",
+    "bg": "",
+    "feats": "",
+    "ok": {
+     "ed-spells": {
+      "note": "2014 cleric with 2024 spells: intended",
+      "at": 1796874265700
+     }
+    }
    }
   },
   {
@@ -1149,6 +1177,15 @@
     "features": "Focus Points: 3, regained on a Short or Long Rest; Focus save DC 13\nMartial Arts: bonus-action Unarmed Strike after the Attack action\nFlurry of Blows (1 FP): 2 bonus-action Unarmed Strikes\nOpen Hand Technique: each Flurry hit can Push 15 ft (Str save), Topple to Prone (Dex save), or Addle (no opportunity attacks)\nPatient Defense: bonus-action Disengage; for 1 FP, Disengage + Dodge\nStep of the Wind: bonus-action Dash; for 1 FP, Disengage + Dash, jump distance doubled\nDeflect Attacks (reaction): reduce damage by 1d10+6; if it drops to 0, spend 1 FP to redirect 2d6+3 (Dex save)\nUncanny Metabolism (1/Long Rest): on initiative, regain all FP and heal 1d6+3\nFeline Agility: double speed for a turn; recharges after a turn without moving\nTavern Brawler: reroll 1s on Unarmed Strike damage; once per turn, push 5 ft on an Attack-action unarmed hit",
     "portrait": "ghimg:67cab1cef78679d9077b33b9.jpg",
     "body": "ghimg:2a039addadb418e2dcdab508.webp"
+   },
+   "build": {
+    "ed": "2024",
+    "cls": "Monk",
+    "sub": "Warrior of the Open Hand",
+    "sp": "Tabaxi|Monsters of the Multiverse",
+    "bg": "",
+    "feats": "Tavern Brawler",
+    "ok": {}
    }
   },
   {
@@ -1272,6 +1309,15 @@
     "acts": {
      "ed": "2024"
     }
+   },
+   "build": {
+    "ed": "2014",
+    "cls": "Sorcerer",
+    "sub": "Storm Sorcery",
+    "sp": "Air Genasi|Monsters of the Multiverse",
+    "bg": "Sailor|2014",
+    "feats": "",
+    "ok": {}
    }
   },
   {
@@ -1406,6 +1452,15 @@
     },
     "notes": "",
     "resHide": []
+   },
+   "build": {
+    "ed": "2024",
+    "cls": "Artificer",
+    "sub": "Armorer",
+    "sp": "Gnome|Player's Handbook 2024",
+    "bg": "",
+    "feats": "",
+    "ok": {}
    }
   },
   {
@@ -1570,6 +1625,15 @@
      "gp": 0,
      "pp": 0
     }
+   },
+   "build": {
+    "ed": "2024",
+    "cls": "Wizard",
+    "sub": "Abjurer",
+    "sp": "Human|Player's Handbook 2024",
+    "bg": "",
+    "feats": "Alert, Magic Initiate (Wizard)",
+    "ok": {}
    }
   },
   {
@@ -1786,6 +1850,20 @@
     ],
     "acts": {
      "ed": "2024"
+    }
+   },
+   "build": {
+    "ed": "2024",
+    "cls": "Barbarian",
+    "sub": "Path of the Berserker",
+    "sp": "Aarakocra|Monsters of the Multiverse",
+    "bg": "",
+    "feats": "Tough",
+    "ok": {
+     "speed": {
+      "note": "No fly speed: decided with the DM",
+      "at": 1796874265700
+     }
     }
    }
   },
@@ -2812,7 +2890,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796798693378,
+   "at": 1796874591579,
    "since": 1794728609411,
    "tabs": {
     "home": 53,
