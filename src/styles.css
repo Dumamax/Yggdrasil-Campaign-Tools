@@ -1133,3 +1133,7 @@ details.more .menu.flip{right:auto;left:0}
 .rc-more{margin:8px 0}.rc-more>summary{cursor:pointer;padding:4px 0}
 .rc-row{display:flex;gap:10px;align-items:center;padding:4px 0}.rc-row>span:first-child{flex:1}
 body.mobile .rc-item{flex-direction:column;align-items:stretch}
+
+/* rules/info pop-ups (cb-modal) on desktop: open near the top and always fit the window (were 12vh down + up to 90vh tall) */
+body:not(.mobile) .qs:has(>.qs-box.cb-modal){padding-top:max(16px,4vh)}
+body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)}
