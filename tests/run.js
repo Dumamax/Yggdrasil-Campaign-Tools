@@ -79,6 +79,11 @@ async function logicTests(browser) {
   await page.evaluate(() => { C.settings.qaMarker = 'kept'; persistNow(); });
   await page.reload(); await page.waitForTimeout(1200);
   ok(await page.evaluate(() => C.settings.qaMarker === 'kept'), 'a saved change was gone after reloading');
+  // a sheet line found under another name in a loaded book opens without errors (Sorcery Points → Font of Magic)
+  const pop = await page.evaluate(async () => { Book._set({ t1: { n: 'Font of Magic', t: 'Test book text about Sorcery Points.', kind: 'feature', cls: 'Sorcerer', book: 'Test Book', ed: '2024' } });
+    const m = C.roster.find(x => /PC$/.test(x.kind) && x.kind !== 'NPC'); Sheet.featInfo(m, 'Sorcery Points'); await new Promise(r => setTimeout(r, 1500));
+    const t = [...document.querySelectorAll('.cb-modal')].pop().innerText; document.querySelectorAll('.cb-modal').forEach(x => (x.closest('.qs') || x).remove()); Book._set({}); return t; });
+  ok(/Found under Font of Magic/.test(pop) && !/Cannot read|undefined/.test(pop), 'linked book rule pop-up failed: ' + pop.slice(0, 200));
   // rules check runs on every PC without errors
   const rc = await page.evaluate(async () => { const out = []; for (const m of C.roster.filter(m => /PC$/.test(m.kind) && m.kind !== 'NPC')) { try { const f = await RulesCheck.run(m); out.push([m.name, f.map(x => (x.ok ? '(ok) ' : '') + x.msg)]); } catch (e) { out.push([m.name, 'ERROR ' + e.message]); } } return out; });
   rc.forEach(([n, f]) => ok(Array.isArray(f), `rules check failed for ${n}: ${f}`));
