@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T21:58:33.273Z",
+ "savedAt": "2026-12-10T22:04:30.947Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1547,7 +1547,7 @@
      "atk": null
     },
     "attacks": "Fire Bolt | +5 | 1d10 fire (120 ft)\nRay of Frost | +5 | 1d8 cold, -10 ft speed (60 ft)\nDagger | +4 | 1d4+2 piercing",
-    "features": "Mage Armor: AC 15 (12 without)\nArcane Ward (1/long rest to create): 9 HP, absorbs damage first; Abjuration spell with a slot refills 2x slot level, or Bonus Action spend a slot to refill\nShield: reaction +5 AC, free 1/long rest\nArcane Recovery: regain 2 levels of slots on a short rest, 1/long rest\nAlert: can swap initiative with a willing ally\nHeroic Inspiration after every long rest",
+    "features": "Mage Armor: AC 15 (12 without)\nArcane Ward (1/long rest to create): 9 HP, absorbs damage first; Abjuration spell with a slot refills 2x slot level, or Bonus Action spend a slot to refill\nShield: reaction +5 AC, free 1/long rest\nArcane Recovery: regain 2 levels of slots on a short rest, 1/long rest\nAlert: can swap initiative with a willing ally\nResourceful: Heroic Inspiration after every long rest",
     "portrait": "ghimg:5468ae37bd24b05c3a4158f0.jpg",
     "body": "ghimg:2ac8f55477e3705673b35c72.webp",
     "spells": [
@@ -1650,7 +1650,7 @@
     },
     "senses": "",
     "resist": "",
-    "editAt": 1796939911769
+    "editAt": 1796940269441
    },
    "build": {
     "ed": "2024",
@@ -2928,7 +2928,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796939913273,
+   "at": 1796940270947,
    "since": 1794728609411,
    "tabs": {
     "home": 55,
@@ -12374,6 +12374,81 @@
    "what": "Rules text",
    "label": "From Player's Handbook 2024, PDF page 171",
    "ctx": "Silas Evermere: Arcane Ward"
+  },
+  "sheet:qe29c4gs|feature|Mage Armor": {
+   "s": "good",
+   "h": "30:916719830",
+   "at": 1796939923191,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Silas Evermere's sheet",
+   "ctx": "Silas Evermere: Mage Armor"
+  },
+  "book:Player's Handbook 2024|spell|Mage Armor": {
+   "s": "good",
+   "h": "184:2184340865",
+   "at": 1796939929528,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 292",
+   "ctx": "Silas Evermere: Mage Armor"
+  },
+  "book:Player's Handbook 2024|item|Shield": {
+   "s": "bad",
+   "h": "57:1878722714",
+   "at": 1796939948080,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 218",
+   "ctx": "Silas Evermere: Shield",
+   "c": "This seems to be pulling the rules for the physical Shield, not the Shield Spell"
+  },
+  "sheet:qe29c4gs|feature|Shield": {
+   "s": "bad",
+   "h": "40:3874054115",
+   "at": 1796939975532,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Silas Evermere's sheet",
+   "ctx": "Silas Evermere: Shield",
+   "c": "Shield: reaction +5 Armor Class until your next turn, free once per long rest"
+  },
+  "sheet:qe29c4gs|feature|Arcane Recovery": {
+   "s": "bad",
+   "h": "70:438150121",
+   "at": 1796940006758,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Silas Evermere's sheet",
+   "ctx": "Silas Evermere: Arcane Recovery",
+   "c": "Arcane Recovery: regain 2 levels of slots (3 mana) on a short rest, 1 per long rest"
+  },
+  "book:Player's Handbook 2024|feature|Arcane Recovery": {
+   "s": "good",
+   "h": "540:1730236757",
+   "at": 1796940083700,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 165",
+   "ctx": "Silas Evermere: Arcane Recovery"
+  },
+  "sheet:qe29c4gs|feature|Alert": {
+   "s": "good",
+   "h": "46:473319987",
+   "at": 1796940098090,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Silas Evermere's sheet",
+   "ctx": "Silas Evermere: Alert"
+  },
+  "book:Player's Handbook 2024|feat|Alert": {
+   "s": "good",
+   "h": "366:1205479327",
+   "at": 1796940104616,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 199",
+   "ctx": "Silas Evermere: Alert"
   }
  }
 }
