@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T04:32:34.969Z",
+ "savedAt": "2026-12-10T04:33:22.282Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1326,6 +1326,10 @@
       "note": "All spells should use the 2024 versions",
       "at": 1796877128970,
       "vary": 9
+     },
+     "feat:font of magic": {
+      "note": "This is just his sorcery points, which are 1-to-1 with mana points",
+      "at": 1796877200770
      }
     }
    }
@@ -2912,7 +2916,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796877154969,
+   "at": 1796877202282,
    "since": 1794728609411,
    "tabs": {
     "home": 53,
