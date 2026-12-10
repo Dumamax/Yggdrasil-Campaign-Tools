@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T22:20:08.674Z",
+ "savedAt": "2026-12-10T22:21:04.273Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2994,7 +2994,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796941208674,
+   "at": 1796941264273,
    "since": 1794728609411,
    "tabs": {
     "home": 55,
@@ -12968,6 +12968,60 @@
    "what": "Attack line",
    "label": "Vrekka Copperquill's sheet",
    "ctx": "Vrekka Copperquill: Spiritual Weapon"
+  },
+  "sheet:2f35mxvt|attack|Light crossbow": {
+   "s": "good",
+   "h": "36:11257393",
+   "at": 1796941211354,
+   "src": "sheet",
+   "what": "Attack line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Light crossbow"
+  },
+  "book:Player's Handbook 2024|spell|Bless": {
+   "s": "good",
+   "h": "286:1906126495",
+   "at": 1796941222921,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 246",
+   "ctx": "Spell: Bless"
+  },
+  "book:Player's Handbook 2024|spell|Guiding Bolt": {
+   "s": "good",
+   "h": "332:3342061427",
+   "at": 1796941229916,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 281",
+   "ctx": "Spell: Guiding Bolt"
+  },
+  "book:Player's Handbook 2024|spell|Healing Word": {
+   "s": "good",
+   "h": "228:648458850",
+   "at": 1796941236006,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 283",
+   "ctx": "Spell: Healing Word"
+  },
+  "book:Player's Handbook 2024|spell|Aid": {
+   "s": "good",
+   "h": "243:3343545797",
+   "at": 1796941242159,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 238",
+   "ctx": "Spell: Aid"
+  },
+  "book:Player's Handbook 2024|spell|Lesser Restoration": {
+   "s": "good",
+   "h": "92:3398451992",
+   "at": 1796941245755,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 290",
+   "ctx": "Spell: Lesser Restoration"
   }
  }
 }
