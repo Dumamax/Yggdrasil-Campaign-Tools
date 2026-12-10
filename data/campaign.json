@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T21:51:13.253Z",
+ "savedAt": "2026-12-10T21:53:28.018Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2925,7 +2925,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796939473253,
+   "at": 1796939608018,
    "since": 1794728609411,
    "tabs": {
     "home": 55,
@@ -12244,6 +12244,97 @@
    "what": "Rules text",
    "label": "From Eberron: Forge of the Artificer",
    "ctx": "Dirgen Ironmaul: Defensive Field"
+  },
+  "book:Eberron: Forge of the Artificer|feature|Replicate Magic Item": {
+   "s": "bad",
+   "h": "4618:605868394",
+   "at": 1796939494260,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Eberron: Forge of the Artificer",
+   "ctx": "Dirgen Ironmaul: Replicate Magic Item",
+   "c": "The level 6+ section seems to be formatted more narrow than the rest, this should be fixed"
+  },
+  "sheet:duy2mk35|feature|Gnomish Cunning": {
+   "s": "good",
+   "h": "46:1666611655",
+   "at": 1796939526634,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dirgen Ironmaul's sheet",
+   "ctx": "Dirgen Ironmaul: Gnomish Cunning"
+  },
+  "book:Player's Handbook 2024|trait|Gnomish Cunning": {
+   "s": "good",
+   "h": "71:1229386168",
+   "at": 1796939527772,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 190",
+   "ctx": "Dirgen Ironmaul: Gnomish Cunning"
+  },
+  "sheet:duy2mk35|attack|Thunder Pulse": {
+   "s": "good",
+   "h": "34:1817155615",
+   "at": 1796939547389,
+   "src": "sheet",
+   "what": "Attack line",
+   "label": "Dirgen Ironmaul's sheet",
+   "ctx": "Dirgen Ironmaul: Thunder Pulse"
+  },
+  "book:Player's Handbook 2024|spell|Guidance": {
+   "s": "good",
+   "h": "137:2874227544",
+   "at": 1796939557614,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 281",
+   "ctx": "Spell: Guidance"
+  },
+  "book:Player's Handbook 2024|spell|Mending": {
+   "s": "good",
+   "h": "377:1318541383",
+   "at": 1796939565333,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 296",
+   "ctx": "Spell: Mending"
+  },
+  "book:Player's Handbook 2024|spell|Cure Wounds": {
+   "s": "good",
+   "h": "207:3451461457",
+   "at": 1796939574380,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 258",
+   "ctx": "Spell: Cure Wounds"
+  },
+  "book:Player's Handbook 2024|spell|Detect Magic": {
+   "s": "good",
+   "h": "415:3506151526",
+   "at": 1796939582988,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 261",
+   "ctx": "Spell: Detect Magic"
+  },
+  "book:Player's Handbook 2024|spell|Grease": {
+   "s": "good",
+   "h": "380:1042388277",
+   "at": 1796939590267,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 279",
+   "ctx": "Spell: Grease"
+  },
+  "book:Player's Handbook 2024|spell|Identify": {
+   "s": "good",
+   "h": "495:1170270985",
+   "at": 1796939599922,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 286",
+   "ctx": "Spell: Identify"
   }
  }
 }
