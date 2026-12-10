@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T23:53:44.024Z",
+ "savedAt": "2026-12-10T23:56:57.504Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -3003,10 +3003,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796946824024,
+   "at": 1796947017504,
    "since": 1794728609411,
    "tabs": {
-    "home": 56,
+    "home": 57,
     "npcs": 30,
     "council": 10,
     "bestiary": 38,
@@ -3035,7 +3035,7 @@
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
-    "menu:settings": 11,
+    "menu:settings": 12,
     "menu:load": 2,
     "menu:sync": 3,
     "init:start": 5,
@@ -12631,8 +12631,8 @@
   },
   "book:Player's Handbook 2024|feature|Monk's Focus": {
    "s": "good",
-   "h": "266:1385288464",
-   "at": 1796940446632,
+   "h": "1279:2280319444",
+   "at": 1796947007103,
    "src": "book",
    "what": "Rules text",
    "label": "From Player's Handbook 2024, PDF page 100",
