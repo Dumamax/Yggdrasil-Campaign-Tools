@@ -63,7 +63,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     else if(a==="files")BookFiles.open();else if(a==="pdf")pdfImport();else if(a==="import")importer();else if(a==="manage")manage();
     else if(a==="copyrules")navigator.clipboard?.writeText(Live.dbRules()).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))}
   /* ---------- saving ---------- */
-  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl","type","cost","weight","rarity","attune"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
+  const clean=e=>{const o={};["n","t","kind","cls","sub","sp","opt","edited","pre","cat","lvl","p","book","ed","school","time","range","comp","dur","rit","cl","type","cost","weight","rarity","attune"].forEach(k=>{if(e[k]!=null&&e[k]!==""&&!(Array.isArray(e[k])&&!e[k].length))o[k]=e[k]});return o};
   async function saveEntries(list,book,ed,replace,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
     const upd={};if(replace)for(const id in DATA)if(DATA[id].book===book)upd[id]=null;
     list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${key(e.n)}|${book}`);upd[id]=clean(Object.assign({},e,{book,ed:e.ed||ed}))});
@@ -71,10 +71,22 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     const books=Object.assign({},META&&META.books||{});const n=Object.values(DATA).filter(x=>x.book===book).length*(replace?0:1)+list.length;
     books[fbKey(book)]={n:book,count:n,ed,at:Date.now()};await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
   /* several books at once (prepared .import.md files): each book's old entries are replaced; one meta write at the end */
+  const idOf=(e,book)=>fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${e.opt||""}|${key(e.n)}|${book}`),same=(a,b)=>String(a||"").replace(/\s+/g," ").trim()===String(b||"").replace(/\s+/g," ").trim();
+  /* re-loading a book: entries whose loaded text differs from the file (your in-app edits, or the file was corrected) are listed;
+     ticked ones keep the current version. Edits made with "Edit book text" are ticked by default. Resolves to the ids to keep. */
+  function reviewChanges(groups){const ch=[];groups.forEach(g=>{const cnt={};g.list.forEach(e=>{const id=idOf(e,g.book);cnt[id]=(cnt[id]||0)+1});
+      g.list.forEach(e=>{const id=idOf(e,g.book),old=DATA[id];if(cnt[id]===1&&old&&!same(old.t,e.t))ch.push({id,n:e.n,book:g.book,edited:old.edited})})}); /* same-name entries (e.g. two "Improved Brutal Strike") can't be told apart, so they're skipped */
+    if(!ch.length)return Promise.resolve(new Set());ch.sort((a,b)=>(b.edited?1:0)-(a.edited?1:0)||a.n.localeCompare(b.n));
+    return new Promise(res=>{const w=modal(`<h2>Changed entries</h2><p>${ch.length} entr${ch.length>1?"ies":"y"} in this file ${ch.length>1?"differ":"differs"} from what's loaded now. <b>Ticked</b> ones keep the current version; unticked ones take the file's text. Your edits from "Edit book text" are ticked.</p>
+      <div class="bk-chg">${ch.map((c,i)=>`<label class="bk-chrow"><input type="checkbox" data-i="${i}"${c.edited?" checked":""}> <span>${esc(c.n)}</span> <span class="muted">${esc(c.book)}${c.edited?` · edited in the app ${new Date(c.edited).toLocaleDateString()}`:""}</span></label>`).join("")}</div>
+      <div class="actions"><button class="btn primary" data-bkgo>Continue loading</button></div>`,"cb-modal");let done=false;
+      w.el.querySelector("[data-bkgo]").onclick=()=>{done=true;const keep=new Set([...w.el.querySelectorAll("[data-i]:checked")].map(x=>ch[+x.dataset.i].id));w.close();res(keep)};
+      const t=setInterval(()=>{if(!document.body.contains(w.el)){clearInterval(t);if(!done)res(null)}},400)})}
   async function saveBooks(groups,prog){if(!PATH)throw new Error("Set a table password first (Settings → Live table)");
+    const keep=await reviewChanges(groups);if(!keep)throw new Error("Loading cancelled: nothing was changed");
     const upd={},books=Object.assign({},META&&META.books||{});
     groups.forEach(g=>{for(const id in DATA)if(DATA[id].book===g.book)upd[id]=null;const ids=new Set();
-      g.list.forEach(e=>{const id=fbKey(`${e.kind}|${e.cls||e.sp||""}|${e.sub||""}|${e.opt||""}|${key(e.n)}|${g.book}`);ids.add(id);upd[id]=clean(Object.assign({},e,{book:g.book,ed:e.ed||g.ed}))});
+      g.list.forEach(e=>{const id=idOf(e,g.book);ids.add(id);upd[id]=keep.has(id)?clean(Object.assign({},DATA[id])):clean(Object.assign({},e,{book:g.book,ed:e.ed||g.ed}))});
       books[fbKey(g.book)]={n:g.book,count:ids.size,ed:g.ed,at:Date.now()}});
     const ks=Object.keys(upd);for(let i=0;i<ks.length;i+=250){const part={};ks.slice(i,i+250).forEach(k=>part[k]=upd[k]);await Live.privUpdate(`book_${PATH}/rules`,part);prog&&prog(Math.min(ks.length,i+250),ks.length)}
     await Live.privSet(`book_${PATH}/meta`,{at:Date.now(),books})}
@@ -190,7 +202,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))return w.close();
       if(e.target.closest("[data-del]")){Live.privUpdate(`book_${PATH}/rules`,{[ex.id]:null}).then(()=>Live.privSet(`book_${PATH}/meta`,Object.assign({},META,{at:Date.now()}))).then(()=>{toast("Deleted");w.close();done&&done()}).catch(er=>toast(er.message));return}
       if(!e.target.closest("[data-ok]"))return;const n=w.el.querySelector('[data-f="n"]').value.trim(),t=joinLines(w.el.querySelector('[data-f="t"]').value.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>({text:s,lead:"",br:false})));if(!n||!t)return toast("Name and text, please");
-      const e0=Object.assign({},ex||{kind:"rule"},{n,t});delete e0.id;
+      const e0=Object.assign({},ex||{kind:"rule"},{n,t},ex?{edited:Date.now()}:{});delete e0.id;
       (ex?Live.privUpdate(`book_${PATH}/rules`,{[ex.id]:clean(e0)}).then(()=>Live.privSet(`book_${PATH}/meta`,Object.assign({},META||{},{at:Date.now()}))):saveEntries([e0],"Pasted","2024",false)).then(()=>{toast("Saved");w.close();done&&done()}).catch(er=>toast("Couldn't save: "+er.message))})}
   function manage(){const w=modal("","cb-modal bk-modal"),box=w.el.querySelector(".qs-box");let q="",bk="";
     const draw=()=>{const books=Object.values(META&&META.books||{});const L=Object.values(DATA).filter(x=>(!bk||x.book===bk)&&(!q||key(x.n).includes(key(q)))).sort((a,b)=>a.n.localeCompare(b.n));
@@ -203,4 +215,4 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
     draw();box.onchange=e=>{if(e.target.dataset.bf!=null){bk=e.target.value;draw()}};
     box.onclick=e=>{if(e.target.closest("[data-close]"))return w.close();const ed=e.target.closest("[data-ed]");if(ed){const x=DATA[ed.dataset.ed];if(x)addOne(x.n,draw);return}
       const rb=e.target.closest("[data-rmb]");if(rb){if(!rb.dataset.sure){rb.dataset.sure=1;rb.textContent="Remove all its entries?";return}removeBook(rb.dataset.rmb).then(()=>{toast("Removed");draw()}).catch(er=>toast(er.message))}}}
-  return {get,label,count,key,items:()=>Object.values(DATA).filter(e=>e&&(e.kind==="item"||(e.kind==="feature"&&/infusion/i.test(e.opt||"")))).map(e=>e.n),infusion:n=>Object.values(DATA).some(e=>e&&e.kind==="feature"&&/infusion/i.test(e.opt||"")&&key(e.n)===key(n)),spellNames:()=>Object.values(DATA).filter(e=>e&&e.kind==="spell").map(e=>e.n),connect,saveBooks,hasPath:()=>!!PATH,books:()=>Object.values(META&&META.books||{}),playerHTML,playerClick,dmHTML,dmClick,addOne,importer,pdfImport,manage,structure,readPdf,outline,_set:v=>setData(v)}})();
+  return {_t:{idOf,reviewChanges},get,label,count,key,items:()=>Object.values(DATA).filter(e=>e&&(e.kind==="item"||(e.kind==="feature"&&/infusion/i.test(e.opt||"")))).map(e=>e.n),infusion:n=>Object.values(DATA).some(e=>e&&e.kind==="feature"&&/infusion/i.test(e.opt||"")&&key(e.n)===key(n)),spellNames:()=>Object.values(DATA).filter(e=>e&&e.kind==="spell").map(e=>e.n),connect,saveBooks,hasPath:()=>!!PATH,books:()=>Object.values(META&&META.books||{}),playerHTML,playerClick,dmHTML,dmClick,addOne,importer,pdfImport,manage,structure,readPdf,outline,_set:v=>setData(v)}})();
