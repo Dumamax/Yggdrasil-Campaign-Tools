@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T21:14:36.424Z",
+ "savedAt": "2026-12-10T21:16:53.079Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -54,7 +54,10 @@
   "offerCount": 3,
   "buildComp": 10,
   "revive": 50,
-  "dmHash": "325f8b24a27d1ad03d1077d749ae88cb2dcc6fa5dd5a22419fbaddfda1caaba8"
+  "dmHash": "325f8b24a27d1ad03d1077d749ae88cb2dcc6fa5dd5a22419fbaddfda1caaba8",
+  "ruleAlias": {
+   "ship's passage": "Sailor"
+  }
  },
  "tables": {
   "jobs": null,
@@ -2920,7 +2923,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796937276424,
+   "at": 1796937413079,
    "since": 1794728609411,
    "tabs": {
     "home": 54,
@@ -11960,6 +11963,24 @@
    "what": "Sheet line",
    "label": "Dante Oscura's sheet",
    "ctx": "Dante Oscura: Ship's Passage"
+  },
+  "book:Player's Handbook 2024|feature|Metamagic": {
+   "s": "good",
+   "h": "637:1182524267",
+   "at": 1796937387348,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 140",
+   "ctx": "Dante Oscura: Metamagic"
+  },
+  "sheet:dvj13wpo|feature|Metamagic": {
+   "s": "good",
+   "h": "49:1315261791",
+   "at": 1796937389092,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Metamagic"
   }
  }
 }
