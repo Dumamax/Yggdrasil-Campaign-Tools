@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T22:04:30.947Z",
+ "savedAt": "2026-12-10T22:17:48.964Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1179,7 +1179,48 @@
     "attacks": "Unarmed Strike | +5 | 1d6+3 bludgeoning or slashing\nSpear | +5 | 1d6+3 piercing (1d8+3 two-handed), thrown 20/60\nDagger | +5 | 1d4+3 piercing, thrown 20/60",
     "features": "Focus Points: 3, regained on a Short or Long Rest; Focus save DC 13\nMartial Arts: bonus-action Unarmed Strike after the Attack action\nFlurry of Blows (1 FP): 2 bonus-action Unarmed Strikes\nOpen Hand Technique: each Flurry hit can Push 15 ft (Str save), Topple to Prone (Dex save), or Addle (no opportunity attacks)\nPatient Defense: bonus-action Disengage; for 1 FP, Disengage + Dodge\nStep of the Wind: bonus-action Dash; for 1 FP, Disengage + Dash, jump distance doubled\nDeflect Attacks (reaction): reduce damage by 1d10+6; if it drops to 0, spend 1 FP to redirect 2d6+3 (Dex save)\nUncanny Metabolism (1/Long Rest): on initiative, regain all FP and heal 1d6+3\nFeline Agility: double speed for a turn; recharges after a turn without moving\nTavern Brawler: reroll 1s on Unarmed Strike damage; once per turn, push 5 ft on an Attack-action unarmed hit",
     "portrait": "ghimg:67cab1cef78679d9077b33b9.jpg",
-    "body": "ghimg:2a039addadb418e2dcdab508.webp"
+    "body": "ghimg:2a039addadb418e2dcdab508.webp",
+    "spells": [],
+    "res": [
+     {
+      "id": "r:jk22gnyh",
+      "max": "3",
+      "name": "Focus Points",
+      "rest": "short"
+     },
+     {
+      "id": "r:ev7ig3ti",
+      "max": "1",
+      "name": "Uncanny Metabolism",
+      "rest": "long"
+     }
+    ],
+    "inv": [
+     {
+      "id": "9scsky3i",
+      "n": "Spear",
+      "q": 1
+     },
+     {
+      "id": "vbnzvu9s",
+      "n": "Dagger",
+      "q": 1
+     }
+    ],
+    "coins": {
+     "cp": 0,
+     "sp": 0,
+     "gp": 0,
+     "pp": 0
+    },
+    "notes": "",
+    "resHide": [],
+    "acts": {
+     "move": [],
+     "add": [],
+     "ed": "2024"
+    },
+    "spellsAt": 1796941067459
    },
    "build": {
     "ed": "2024",
@@ -2928,7 +2969,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796940270947,
+   "at": 1796941068964,
    "since": 1794728609411,
    "tabs": {
     "home": 55,
@@ -12449,6 +12490,333 @@
    "what": "Rules text",
    "label": "From Player's Handbook 2024, PDF page 199",
    "ctx": "Silas Evermere: Alert"
+  },
+  "book:Player's Handbook 2024|trait|Resourceful": {
+   "s": "good",
+   "h": "60:62018946",
+   "at": 1796940276753,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 193",
+   "ctx": "Silas Evermere: Resourceful"
+  },
+  "sheet:qe29c4gs|feature|Resourceful": {
+   "s": "good",
+   "h": "53:2075676711",
+   "at": 1796940277805,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Silas Evermere's sheet",
+   "ctx": "Silas Evermere: Resourceful"
+  },
+  "book:Player's Handbook 2024|spell|Ray of Frost": {
+   "s": "good",
+   "h": "332:3608967200",
+   "at": 1796940285761,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 310",
+   "ctx": "Spell: Ray of Frost"
+  },
+  "book:Player's Handbook 2024|spell|Minor Illusion": {
+   "s": "good",
+   "h": "1119:473979924",
+   "at": 1796940305798,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 297",
+   "ctx": "Spell: Minor Illusion"
+  },
+  "book:Player's Handbook 2024|spell|Protection from Evil and Good": {
+   "s": "good",
+   "h": "523:32204362",
+   "at": 1796940325305,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 308",
+   "ctx": "Spell: Protection from Evil and Good"
+  },
+  "book:Player's Handbook 2024|spell|Sleep": {
+   "s": "good",
+   "h": "606:2286856498",
+   "at": 1796940348669,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 316",
+   "ctx": "Spell: Sleep"
+  },
+  "book:Player's Handbook 2024|spell|Web": {
+   "s": "good",
+   "h": "981:2518013544",
+   "at": 1796940371413,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 339",
+   "ctx": "Spell: Web"
+  },
+  "book:Player's Handbook 2024|spell|Alarm": {
+   "s": "good",
+   "h": "609:2270732080",
+   "at": 1796940383103,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 238",
+   "ctx": "Spell: Alarm"
+  },
+  "book:Player's Handbook 2024|spell|Find Familiar": {
+   "s": "good",
+   "h": "1888:1812636108",
+   "at": 1796940394341,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 271",
+   "ctx": "Spell: Find Familiar"
+  },
+  "srd:spell|Hideous Laughter|2024": {
+   "s": "good",
+   "h": "612:617136332",
+   "at": 1796940406509,
+   "src": "srd",
+   "what": "Spell",
+   "label": "2024 free rules",
+   "ctx": "Spell: Hideous Laughter"
+  },
+  "book:Player's Handbook 2024|spell|Ice Knife": {
+   "s": "good",
+   "h": "423:2171905564",
+   "at": 1796940415626,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 286",
+   "ctx": "Spell: Ice Knife"
+  },
+  "sheet:98iq15m4|feature|Focus Points": {
+   "s": "good",
+   "h": "67:1830750390",
+   "at": 1796940441974,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Focus Points"
+  },
+  "book:Player's Handbook 2024|feature|Monk's Focus": {
+   "s": "good",
+   "h": "266:1385288464",
+   "at": 1796940446632,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 100",
+   "ctx": "Tigress: Focus Points"
+  },
+  "sheet:98iq15m4|feature|Martial Arts": {
+   "s": "good",
+   "h": "65:2596897358",
+   "at": 1796940454185,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Martial Arts"
+  },
+  "book:Player's Handbook 2024|feature|Martial Arts": {
+   "s": "good",
+   "h": "989:260124742",
+   "at": 1796940460844,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 100",
+   "ctx": "Tigress: Martial Arts"
+  },
+  "sheet:98iq15m4|feature|Flurry of Blows": {
+   "s": "good",
+   "h": "54:3010019770",
+   "at": 1796940468599,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Flurry of Blows"
+  },
+  "book:Player's Handbook 2024|feature|Flurry of Blows": {
+   "s": "bad",
+   "h": "106:2357787941",
+   "at": 1796940699234,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 102",
+   "ctx": "Tigress: Flurry of Blows",
+   "c": "This is a bit confusing, it should say something about how you spend one focus point and a bonus action to make 2 unarmed strikes"
+  },
+  "sheet:98iq15m4|feature|Open Hand Technique": {
+   "s": "good",
+   "h": "125:2932581908",
+   "at": 1796940750771,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Open Hand Technique"
+  },
+  "book:Player's Handbook 2024|feature|Open Hand Technique": {
+   "s": "good",
+   "h": "427:1440784204",
+   "at": 1796940755060,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 106",
+   "ctx": "Tigress: Open Hand Technique"
+  },
+  "sheet:98iq15m4|feature|Patient Defense": {
+   "s": "good",
+   "h": "68:1830462547",
+   "at": 1796940762251,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Patient Defense"
+  },
+  "book:Player's Handbook 2024|feature|Patient Defense": {
+   "s": "bad",
+   "h": "140:3590014509",
+   "at": 1796940814135,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 102",
+   "ctx": "Tigress: Patient Defense",
+   "c": "This line seems completely wrong, I'm not sure where this info came from. Patient defense is only for a bonus action disengage, or spending a  Focus Point to disengage and Dodge"
+  },
+  "book:Player's Handbook 2024|feature|Step of the Wind": {
+   "s": "bad",
+   "h": "260:2176475831",
+   "at": 1796940924901,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 102",
+   "ctx": "Tigress: Step of the Wind",
+   "c": "I'm not sure where this info came from, I don't see anything about this feature in the book"
+  },
+  "sheet:98iq15m4|feature|Step of the Wind": {
+   "s": "good",
+   "h": "86:2490750448",
+   "at": 1796940927241,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Step of the Wind"
+  },
+  "sheet:98iq15m4|feature|Deflect Attacks": {
+   "s": "good",
+   "h": "110:2116640199",
+   "at": 1796940963213,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Deflect Attacks"
+  },
+  "book:Player's Handbook 2024|feature|Deflect Attacks": {
+   "s": "good",
+   "h": "754:576274328",
+   "at": 1796940976075,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 101",
+   "ctx": "Tigress: Deflect Attacks"
+  },
+  "sheet:98iq15m4|feature|Uncanny Metabolism": {
+   "s": "good",
+   "h": "77:3132352729",
+   "at": 1796940983290,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Uncanny Metabolism"
+  },
+  "book:Player's Handbook 2024|feature|Uncanny Metabolism": {
+   "s": "good",
+   "h": "275:1132984592",
+   "at": 1796940988898,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 101",
+   "ctx": "Tigress: Uncanny Metabolism"
+  },
+  "sheet:98iq15m4|feature|Feline Agility": {
+   "s": "good",
+   "h": "78:3888100473",
+   "at": 1796940993082,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Feline Agility"
+  },
+  "book:Monsters of the Multiverse|trait|Feline Agility": {
+   "s": "good",
+   "h": "249:2389586310",
+   "at": 1796940995123,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Monsters of the Multiverse, PDF page 33",
+   "ctx": "Tigress: Feline Agility"
+  },
+  "sheet:98iq15m4|feature|Tavern Brawler": {
+   "s": "good",
+   "h": "108:2722677009",
+   "at": 1796941003604,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Tavern Brawler"
+  },
+  "book:Player's Handbook 2024|feat|Tavern Brawler": {
+   "s": "good",
+   "h": "688:4049933146",
+   "at": 1796941023284,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 201",
+   "ctx": "Tigress: Tavern Brawler"
+  },
+  "book:Player's Handbook 2024|rule|Unarmed Strike": {
+   "s": "good",
+   "h": "1315:3118722660",
+   "at": 1796941039271,
+   "src": "book",
+   "what": "Book text",
+   "label": "From Player's Handbook 2024, PDF page 376",
+   "ctx": "Standard action: Unarmed Strike"
+  },
+  "sheet:98iq15m4|attack|Spear": {
+   "s": "good",
+   "h": "60:2919672042",
+   "at": 1796941049654,
+   "src": "sheet",
+   "what": "Attack line",
+   "label": "Tigress's sheet",
+   "ctx": "Tigress: Spear"
+  },
+  "book:Player's Handbook 2024|item|Spear": {
+   "s": "good",
+   "h": "99:1202845766",
+   "at": 1796941052676,
+   "src": "book",
+   "what": "Item",
+   "label": "From Player's Handbook 2024, PDF page 214",
+   "ctx": "Item: Spear"
+  },
+  "book:Player's Handbook 2024|rule|Versatile": {
+   "s": "good",
+   "h": "188:1376325303",
+   "at": 1796941057019,
+   "src": "book",
+   "what": "Weapon property",
+   "label": "From Player's Handbook 2024, PDF page 213",
+   "ctx": "Weapon property: Versatile"
+  },
+  "book:Player's Handbook 2024|rule|Sap": {
+   "s": "good",
+   "h": "130:1772900950",
+   "at": 1796941061550,
+   "src": "book",
+   "what": "Weapon mastery",
+   "label": "From Player's Handbook 2024, PDF page 213",
+   "ctx": "Weapon mastery: Sap"
   }
  }
 }
