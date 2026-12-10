@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T22:21:04.273Z",
+ "savedAt": "2026-12-10T23:53:26.381Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -988,16 +988,12 @@
    "notes": "Elderly goblin scholar in lavender spectacles; the guild's founding archivist who writes everything down. \"Citation, dear?\"",
    "skills": [
     {
-     "s": "History",
-     "g": "Exp"
-    },
-    {
-     "s": "Religion",
-     "g": "Exp"
-    },
-    {
      "s": "Arcana",
      "g": "Prof"
+    },
+    {
+     "s": "History",
+     "g": "Expert"
     },
     {
      "s": "Insight",
@@ -1022,6 +1018,10 @@
     {
      "s": "Persuasion",
      "g": "Prof"
+    },
+    {
+     "s": "Religion",
+     "g": "Expert"
     },
     {
      "s": "Calligrapher's Supplies",
@@ -1052,7 +1052,7 @@
      "atk": null
     },
     "attacks": "Light crossbow | +4 | 1d8+2 piercing\nMace | +1 | 1d6-1 bludgeoning\nSacred Flame | DC 13 Dex | 1d8 radiant\nSpiritual Weapon | +5 | 1d8+3 force",
-    "features": "Fury of the Small (2/long rest): +2 damage when she damages a larger creature\nNimble Escape: Disengage or Hide as a bonus action\nFey Ancestry: Adv on saves vs. Charmed\nChannel Divinity (1/short or long rest): Turn Undead or Knowledge of the Ages (skill/tool proficiency for 10 min)\nSpell slots: 4 × 1st, 2 × 2nd",
+    "features": "Fury of the Small (2/long rest): +2 damage when she damages a larger creature\nNimble Escape: Disengage or Hide as a bonus action\nFey Ancestry: Adv on saves vs. Charmed\nChannel Divinity (1/short or long rest): Turn Undead or Knowledge of the Ages (skill/tool proficiency for 10 min)",
     "portrait": "ghimg:defacbcf690742cf8a64f3c6.jpg",
     "body": "ghimg:062d199b9d5cdcad36f27984.webp",
     "spells": [
@@ -1125,7 +1125,9 @@
      "move": [],
      "add": [],
      "ed": "2024"
-    }
+    },
+    "resist": "",
+    "editAt": 1796946804870
    },
    "build": {
     "ed": "2014",
@@ -2994,10 +2996,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796941264273,
+   "at": 1796946806382,
    "since": 1794728609411,
    "tabs": {
-    "home": 55,
+    "home": 56,
     "npcs": 30,
     "council": 10,
     "bestiary": 38,
@@ -3026,7 +3028,7 @@
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
-    "menu:settings": 10,
+    "menu:settings": 11,
     "menu:load": 2,
     "menu:sync": 3,
     "init:start": 5,
@@ -11899,14 +11901,13 @@
    "ctx": "Birdy: Rage"
   },
   "book:Player's Handbook 2024|feature|Rage": {
-   "s": "bad",
+   "s": "good",
    "h": "1557:133709162",
-   "at": 1796798392760,
+   "at": 1796946413614,
    "src": "book",
    "what": "Rules text",
    "label": "From Player's Handbook 2024, PDF page 50",
-   "ctx": "Birdy: Rage",
-   "c": "Under the Duration section, the three bullet points feel like they should be part of the section and not below it (extend the line further down)"
+   "ctx": "Birdy: Rage"
   },
   "sheet:yt80nrxq|feature|Reckless Attack": {
    "s": "good",
@@ -11954,14 +11955,13 @@
    "ctx": "Birdy: Danger Sense"
   },
   "sheet:yt80nrxq|feature|Wind Caller": {
-   "s": "bad",
-   "h": "62:919885805",
-   "at": 1796798558436,
+   "s": "good",
+   "h": "74:3039673282",
+   "at": 1796946471684,
    "src": "sheet",
    "what": "Sheet line",
    "label": "Birdy's sheet",
-   "ctx": "Birdy: Wind Caller",
-   "c": "Wind Caller: Cast Gust of Wind once per long rest, DC 11, not while raging"
+   "ctx": "Birdy: Wind Caller"
   },
   "book:Monsters of the Multiverse|trait|Wind Caller": {
    "s": "good",
@@ -12315,14 +12315,13 @@
    "ctx": "Dirgen Ironmaul: Defensive Field"
   },
   "book:Eberron: Forge of the Artificer|feature|Replicate Magic Item": {
-   "s": "bad",
+   "s": "good",
    "h": "4618:605868394",
-   "at": 1796939494260,
+   "at": 1796946427878,
    "src": "book",
    "what": "Rules text",
    "label": "From Eberron: Forge of the Artificer",
-   "ctx": "Dirgen Ironmaul: Replicate Magic Item",
-   "c": "The level 6+ section seems to be formatted more narrow than the rest, this should be fixed"
+   "ctx": "Dirgen Ironmaul: Replicate Magic Item"
   },
   "sheet:duy2mk35|feature|Gnomish Cunning": {
    "s": "good",
@@ -12470,24 +12469,23 @@
    "c": "This seems to be pulling the rules for the physical Shield, not the Shield Spell"
   },
   "sheet:qe29c4gs|feature|Shield": {
-   "s": "bad",
-   "h": "40:3874054115",
-   "at": 1796939975532,
+   "s": "good",
+   "h": "77:446991837",
+   "at": 1796946443682,
    "src": "sheet",
    "what": "Sheet line",
    "label": "Silas Evermere's sheet",
-   "ctx": "Silas Evermere: Shield",
-   "c": "Shield: reaction +5 Armor Class until your next turn, free once per long rest"
+   "ctx": "Silas Evermere: Shield"
   },
   "sheet:qe29c4gs|feature|Arcane Recovery": {
    "s": "bad",
-   "h": "70:438150121",
-   "at": 1796940006758,
+   "h": "83:933795482",
+   "at": 1796946495121,
    "src": "sheet",
    "what": "Sheet line",
    "label": "Silas Evermere's sheet",
    "ctx": "Silas Evermere: Arcane Recovery",
-   "c": "Arcane Recovery: regain 2 levels of slots (3 mana) on a short rest, 1 per long rest"
+   "c": "Arcane Recovery: regain 2 levels of slots (4 mana) on a short rest, 1 per long rest"
   },
   "book:Player's Handbook 2024|feature|Arcane Recovery": {
    "s": "good",
@@ -12661,14 +12659,13 @@
    "ctx": "Tigress: Flurry of Blows"
   },
   "book:Player's Handbook 2024|feature|Flurry of Blows": {
-   "s": "bad",
-   "h": "106:2357787941",
-   "at": 1796940699234,
+   "s": "good",
+   "h": "75:4035718775",
+   "at": 1796946325348,
    "src": "book",
    "what": "Rules text",
-   "label": "From Player's Handbook 2024, PDF page 102",
-   "ctx": "Tigress: Flurry of Blows",
-   "c": "This is a bit confusing, it should say something about how you spend one focus point and a bonus action to make 2 unarmed strikes"
+   "label": "From Player's Handbook 2024, PDF page 101",
+   "ctx": "Tigress: Flurry of Blows"
   },
   "sheet:98iq15m4|feature|Open Hand Technique": {
    "s": "good",
@@ -12698,24 +12695,22 @@
    "ctx": "Tigress: Patient Defense"
   },
   "book:Player's Handbook 2024|feature|Patient Defense": {
-   "s": "bad",
-   "h": "140:3590014509",
-   "at": 1796940814135,
+   "s": "good",
+   "h": "164:14302246",
+   "at": 1796946339510,
    "src": "book",
    "what": "Rules text",
-   "label": "From Player's Handbook 2024, PDF page 102",
-   "ctx": "Tigress: Patient Defense",
-   "c": "This line seems completely wrong, I'm not sure where this info came from. Patient defense is only for a bonus action disengage, or spending a  Focus Point to disengage and Dodge"
+   "label": "From Player's Handbook 2024, PDF page 101",
+   "ctx": "Tigress: Patient Defense"
   },
   "book:Player's Handbook 2024|feature|Step of the Wind": {
-   "s": "bad",
-   "h": "260:2176475831",
-   "at": 1796940924901,
+   "s": "good",
+   "h": "202:3632695578",
+   "at": 1796946346984,
    "src": "book",
    "what": "Rules text",
-   "label": "From Player's Handbook 2024, PDF page 102",
-   "ctx": "Tigress: Step of the Wind",
-   "c": "I'm not sure where this info came from, I don't see anything about this feature in the book"
+   "label": "From Player's Handbook 2024, PDF page 101",
+   "ctx": "Tigress: Step of the Wind"
   },
   "sheet:98iq15m4|feature|Step of the Wind": {
    "s": "good",
