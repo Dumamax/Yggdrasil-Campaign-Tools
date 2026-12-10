@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T21:53:28.018Z",
+ "savedAt": "2026-12-10T21:58:33.273Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1499,19 +1499,19 @@
    "notes": "112-year-old archmage stuck in a 14-year-old's body after a miscast ward; snow-white hair, cranky, hates being treated like a kid.",
    "skills": [
     {
-     "s": "History",
-     "g": "Exp"
-    },
-    {
      "s": "Arcana",
      "g": "Prof"
     },
     {
-     "s": "Investigation",
-     "g": "Prof"
+     "s": "History",
+     "g": "Expert"
     },
     {
      "s": "Insight",
+     "g": "Prof"
+    },
+    {
+     "s": "Investigation",
      "g": "Prof"
     },
     {
@@ -1547,7 +1547,7 @@
      "atk": null
     },
     "attacks": "Fire Bolt | +5 | 1d10 fire (120 ft)\nRay of Frost | +5 | 1d8 cold, -10 ft speed (60 ft)\nDagger | +4 | 1d4+2 piercing",
-    "features": "Mage Armor usually up: AC 15 (12 without)\nArcane Ward (1/long rest to create): 9 HP, absorbs damage first; Abjuration spell with a slot refills 2x slot level, or Bonus Action spend a slot to refill\nShield: reaction +5 AC, free 1/long rest\nArcane Recovery: regain 2 levels of slots on a short rest, 1/long rest\nAlert: can swap initiative with a willing ally\nHeroic Inspiration after every long rest",
+    "features": "Mage Armor: AC 15 (12 without)\nArcane Ward (1/long rest to create): 9 HP, absorbs damage first; Abjuration spell with a slot refills 2x slot level, or Bonus Action spend a slot to refill\nShield: reaction +5 AC, free 1/long rest\nArcane Recovery: regain 2 levels of slots on a short rest, 1/long rest\nAlert: can swap initiative with a willing ally\nHeroic Inspiration after every long rest",
     "portrait": "ghimg:5468ae37bd24b05c3a4158f0.jpg",
     "body": "ghimg:2ac8f55477e3705673b35c72.webp",
     "spells": [
@@ -1647,7 +1647,10 @@
      "ep": 0,
      "gp": 0,
      "pp": 0
-    }
+    },
+    "senses": "",
+    "resist": "",
+    "editAt": 1796939911769
    },
    "build": {
     "ed": "2024",
@@ -2925,7 +2928,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796939608018,
+   "at": 1796939913273,
    "since": 1794728609411,
    "tabs": {
     "home": 55,
@@ -12335,6 +12338,42 @@
    "what": "Spell",
    "label": "From Player's Handbook 2024, PDF page 286",
    "ctx": "Spell: Identify"
+  },
+  "book:Eberron: Forge of the Artificer|feature|Armor Model": {
+   "s": "good",
+   "h": "2821:2708141816",
+   "at": 1796939656578,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Eberron: Forge of the Artificer",
+   "ctx": "Dirgen Ironmaul: Armor Model"
+  },
+  "book:Player's Handbook 2024|item|Smith's Tools": {
+   "s": "good",
+   "h": "331:4157628347",
+   "at": 1796939673398,
+   "src": "book",
+   "what": "Item",
+   "label": "From Player's Handbook 2024, PDF page 220",
+   "ctx": "Item: Smith's Tools"
+  },
+  "sheet:qe29c4gs|feature|Arcane Ward": {
+   "s": "good",
+   "h": "155:4001329785",
+   "at": 1796939852770,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Silas Evermere's sheet",
+   "ctx": "Silas Evermere: Arcane Ward"
+  },
+  "book:Player's Handbook 2024|feature|Arcane Ward": {
+   "s": "good",
+   "h": "1045:2146833141",
+   "at": 1796939883535,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 171",
+   "ctx": "Silas Evermere: Arcane Ward"
   }
  }
 }
