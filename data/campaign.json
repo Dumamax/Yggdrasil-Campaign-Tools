@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T04:36:49.561Z",
+ "savedAt": "2026-12-10T21:14:00.590Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1248,7 +1248,7 @@
      "ab": "cha"
     },
     "attacks": "Fire Bolt | +5 | 1d10 fire (120 ft)\nShocking Grasp | +5 | 1d8 lightning, no reactions\nLight Crossbow | +4 | 1d8+2 piercing (80/320 ft)\nDagger | +4 | 1d4+2 piercing",
-    "features": "Tempestuous Magic: bonus action before/after casting a 1st-level+ spell, fly 10 ft without provoking opportunity attacks\nSorcery Points: 3/long rest\nMetamagic: Careful Spell (1), Quickened Spell (2)\nFeather Fall: 1/long rest, no material component\nUnending Breath: can hold breath indefinitely\nShip's Passage: free passage on ships/skyships for the party in exchange for helping the crew\nMingle with the Wind",
+    "features": "Tempestuous Magic: bonus action before/after casting a 1st-level+ spell, fly 10 ft without provoking opportunity attacks\nSorcery Points: 3/long rest\nMetamagic: Careful Spell (1), Quickened Spell (2)\nFeather Fall: 1/long rest, no material component\nUnending Breath: can hold breath indefinitely\nShip's Passage: free passage on ships/skyships for the party in exchange for helping the crew\nMingle with the Wind: you know additional storm-based spells based on your level",
     "portrait": "ghimg:c090644d84ac10875ab9ba16.jpg",
     "body": "ghimg:dd8550b4d6f42c384daaabca.webp",
     "spells": [
@@ -1286,7 +1286,7 @@
      }
     ],
     "spellsAt": 1796796040195,
-    "editAt": 1796877319447,
+    "editAt": 1796937239087,
     "res": [
      {
       "id": "r:llyxhxbp",
@@ -2920,10 +2920,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796877409561,
+   "at": 1796937240590,
    "since": 1794728609411,
    "tabs": {
-    "home": 53,
+    "home": 54,
     "npcs": 30,
     "council": 10,
     "bestiary": 38,
@@ -2952,7 +2952,7 @@
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
-    "menu:settings": 8,
+    "menu:settings": 9,
     "menu:load": 2,
     "menu:sync": 3,
     "init:start": 5,
@@ -11897,6 +11897,69 @@
    "what": "Rules text",
    "label": "From Monsters of the Multiverse, PDF page 6",
    "ctx": "Birdy: Wind Caller"
+  },
+  "sheet:dvj13wpo|feature|Tempestuous Magic": {
+   "s": "good",
+   "h": "120:3608058296",
+   "at": 1796937016813,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Tempestuous Magic"
+  },
+  "book:Xanathar's Guide to Everything|feature|Tempestuous Magic": {
+   "s": "good",
+   "h": "277:99322032",
+   "at": 1796937029013,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Xanathar's Guide to Everything, PDF page 53",
+   "ctx": "Dante Oscura: Tempestuous Magic"
+  },
+  "sheet:dvj13wpo|feature|Feather Fall": {
+   "s": "good",
+   "h": "48:4045838356",
+   "at": 1796937149793,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Feather Fall"
+  },
+  "book:Player's Handbook 2024|spell|Feather Fall": {
+   "s": "good",
+   "h": "260:2526395100",
+   "at": 1796937159470,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 270",
+   "ctx": "Dante Oscura: Feather Fall"
+  },
+  "sheet:dvj13wpo|feature|Unending Breath": {
+   "s": "good",
+   "h": "45:2271708826",
+   "at": 1796937167357,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Unending Breath"
+  },
+  "book:Monsters of the Multiverse|trait|Unending Breath": {
+   "s": "good",
+   "h": "69:4290794571",
+   "at": 1796937169762,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Monsters of the Multiverse, PDF page 16",
+   "ctx": "Dante Oscura: Unending Breath"
+  },
+  "sheet:dvj13wpo|feature|Ship's Passage": {
+   "s": "good",
+   "h": "93:4003393228",
+   "at": 1796937179419,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Ship's Passage"
   }
  }
 }
