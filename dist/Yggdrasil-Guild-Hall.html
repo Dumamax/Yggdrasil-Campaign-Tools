@@ -1680,7 +1680,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 09 21:19";
+const BUILD="Dec 10 14:05";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9906,7 +9906,7 @@ const Sheet=(()=>{
     const box=w.el.querySelector(".ch-frules");
     if(isDM()){const acts=w.el.querySelector(".actions");acts.insertAdjacentHTML("afterbegin",`<button class="btn" data-bkadd>${Book.get(name,m)?"Edit":"Paste"} book text</button>`);
       acts.querySelector("[data-bkadd]").onclick=()=>{w.close();Book.addOne(name,()=>featInfo(m,name))}}
-    loadFT().then(()=>{const r=rulesFor(m,name);if(!r){box.innerHTML=line?"":'<p class="muted">Nothing more on this one: it isn\'t in the free rules (it may come from a sourcebook or the DM).</p>';return}
+    loadFT().then(()=>{const r=rulesFor(m,name);if(!r){const bk=isDM()?Book.books():[];box.innerHTML=line&&!isDM()?"":`<p class="muted">Nothing more on this one: it isn't in the free rules${bk.length?` or in the books loaded on this device (${bk.map(b=>esc(b.n)).join(", ")})`:isDM()?" and no books are loaded on this device":""}${isDM()?". If it should be there, try loading that book file again":" (it may come from a sourcebook or the DM)"}.</p>`;return}
       box.innerHTML=`<div class="muted ch-fsrc">${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?(r.of&&!(m.ancestry||"").toLowerCase().includes(r.of.toLowerCase())?`Species trait (the free rules list it under ${r.of})`:`${r.of||"Species"} trait`):r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;Review.add(box,{key:r.book?Review.bk(Book.get(name,m)):r.own?`app:${r.k}|${r.n}`:`srd:${r.k}|${r.n}|${r.src}`,src:r.book?"book":r.own?"app":"srd",what:"Rules text",label:r.book?r.lab:r.own?"2024 rules, summarised":r.src+" free rules",ctx:`${m.name}: ${name}`,text:r.d});w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
@@ -10198,7 +10198,14 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   IDB.get("book:2").then(t=>{if(t&&!BY.size){const o=JSON.parse(t);META=o.meta||null;setData(o.data)}}).catch(()=>{});
   const count=()=>Object.keys(DATA).length;
   /* best entry for a name: kind asked for, the character's class / subclass / species, then their rules edition */
-  function get(name,m,kind){const L=BY.get(key(name));if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=Combat.K.edOf(m)}catch(e){}
+  /* a trait/feature that only appears inside a bigger entry (e.g. "***Mingle with the Wind.***" in Air Genasi): pull out its paragraph */
+  const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  function inside(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?"+rx(k)+"\\.?\\*\\*\\*?","i"),out=[];
+    for(const id in DATA){const e=DATA[id];if(!e||!e.t||!/^(species|feature|feat|rule)$/.test(e.kind))continue;const mm=e.t.match(re);if(!mm)continue;
+      const rest=e.t.slice(mm.index+mm[0].length),end=rest.search(/\n\s*\*\*\*?[A-Z][^*\n]{1,60}\.?\*\*\*?|\n#/);const t=(end<0?rest:rest.slice(0,end)).trim();
+      if(t)out.push(Object.assign({},e,{n:name,t,kind:e.kind==="species"?"trait":e.kind,sp:e.kind==="species"?e.n:e.sp,id:e.id+"#"+k}))}
+    return out.length?out:null}
+  function get(name,m,kind){const L=BY.get(key(name))||inside(name);if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=Combat.K.edOf(m)}catch(e){}
     const has=s=>!!s&&who.includes(String(s).toLowerCase()),subHas=s=>has(s)||has(String(s||"").replace(/^(path|college|oath|circle|way|school|domain|order) of (the )?/i,"").replace(/ (domain|sorcery|patron|college|tradition)$/i,""));
     return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
   const label=e=>`From ${e.book||"your book"}${e.p?`, PDF page ${e.p}`:""}`;

@@ -56,3 +56,4 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 - "＋ Add to sheet" (and "Add all to sheet") appends the feature name as its own line in `m.pc.features` (DM edit to `C`, then `Sync.soon()`), so it shows on the sheet and opens its rules; the finding then clears itself.
 - Approving ("✓ Intended", with an optional note) stores `ok[key]`; a finding with a `vary` value (counts, HP) comes back if that value changes. Open from ⚙ on the DM sheet ("✓ Rules check") or Settings → Rules check. `after(m)` runs from `Roster.save` and character import and toasts only when the open count went up.
 - Rebuild the index when books are added to the import folder; bump the IDB key `rules:N` when its shape changes.
+- Book.get falls back to `inside(name)`: a "***Name.***" paragraph inside a species/feature/feat entry (older book copies without separate trait entries). DM pop-ups with no match list the books loaded on that device.

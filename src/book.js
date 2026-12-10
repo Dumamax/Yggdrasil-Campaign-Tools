@@ -16,7 +16,14 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   IDB.get("book:2").then(t=>{if(t&&!BY.size){const o=JSON.parse(t);META=o.meta||null;setData(o.data)}}).catch(()=>{});
   const count=()=>Object.keys(DATA).length;
   /* best entry for a name: kind asked for, the character's class / subclass / species, then their rules edition */
-  function get(name,m,kind){const L=BY.get(key(name));if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=Combat.K.edOf(m)}catch(e){}
+  /* a trait/feature that only appears inside a bigger entry (e.g. "***Mingle with the Wind.***" in Air Genasi): pull out its paragraph */
+  const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  function inside(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?"+rx(k)+"\\.?\\*\\*\\*?","i"),out=[];
+    for(const id in DATA){const e=DATA[id];if(!e||!e.t||!/^(species|feature|feat|rule)$/.test(e.kind))continue;const mm=e.t.match(re);if(!mm)continue;
+      const rest=e.t.slice(mm.index+mm[0].length),end=rest.search(/\n\s*\*\*\*?[A-Z][^*\n]{1,60}\.?\*\*\*?|\n#/);const t=(end<0?rest:rest.slice(0,end)).trim();
+      if(t)out.push(Object.assign({},e,{n:name,t,kind:e.kind==="species"?"trait":e.kind,sp:e.kind==="species"?e.n:e.sp,id:e.id+"#"+k}))}
+    return out.length?out:null}
+  function get(name,m,kind){const L=BY.get(key(name))||inside(name);if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=Combat.K.edOf(m)}catch(e){}
     const has=s=>!!s&&who.includes(String(s).toLowerCase()),subHas=s=>has(s)||has(String(s||"").replace(/^(path|college|oath|circle|way|school|domain|order) of (the )?/i,"").replace(/ (domain|sorcery|patron|college|tradition)$/i,""));
     return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
   const label=e=>`From ${e.book||"your book"}${e.p?`, PDF page ${e.p}`:""}`;
