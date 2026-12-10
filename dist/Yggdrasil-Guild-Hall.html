@@ -1154,6 +1154,8 @@ body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)
 .cb-rules .rb-grp{margin:1.1em 0 1em;padding:8px 0 4px 14px;border-left:3px solid var(--gold);background:rgba(var(--gold-rgb),.05);border-radius:0 8px 8px 0}
 .cb-rules .rb-gh{font:700 15px/1.3 Cinzel,serif;letter-spacing:.06em;color:var(--gold);margin-bottom:4px}
 .cb-rules .rb-grp .rb-sec{margin:.7em 0 .6em}
+/* rules tables fill the width so stacked tables line up (Replicate Magic Item plan lists) */
+.cb-rules .rb-t{width:100%}
 
 .notice{position:relative;background:
   radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.35),transparent 55%),
@@ -1396,16 +1398,18 @@ function rulesHTML(t,o={}){const inl=s=>esc(String(s).replace(/([a-z])-(?=(?:wit
     out+=`<div class="rb-tw"><table class="rb-t">${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")}</tr>`).join("")}</table></div>`;tb=[];first=false};
   /* group headings: a "**Name.**" label (two stars) in text that also has "***Sub.***" labels, e.g. the three Armor Models,
      each with its own features; the following sections sit inside the group until the next one */
-  const has3=lines.some(l=>/^\*\*\*[^*]/.test(l));let grp=false;const endG=()=>{if(grp){flush();flushT();out+="</div>";grp=false}};
-  for(const l of lines){if(/^\|.*\|$/.test(l)){flush();tb.push(l);continue}flushT();
+  let sec=false,secList=false;const endS=()=>{if(sec){flush();out+="</div>";sec=false;secList=false}};
+  const has3=lines.some(l=>/^\*\*\*[^*]/.test(l));let grp=false;const endG=()=>{endS();if(grp){flush();flushT();out+="</div>";grp=false}};
+  for(const l of lines){if(/^\|.*\|$/.test(l)){flush();endS();tb.push(l);continue}flushT();
     const g=has3&&l.match(/^\*\*(?!\*)([^*:]{2,60}?)(?:\.\*\*|\*\*\.?)\s*(.*)$/);
     if(g&&(/\.\*\*/.test(l)||!g[2]||/^·/.test(g[2]))){flush();endG();out+=`<div class="rb-grp"><div class="rb-gh">${esc(g[1])}</div>${g[2]?`<p>${inl(g[2])}</p>`:""}`;grp=true;first=false;continue}
-    const hd=l.match(/^#{3,4}\s+(.+)$/);if(hd){flush();out+=`<div class="rb-h rb-hh">${esc(hd[1])}</div>`;first=false;continue}
-    const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);continue}flush();
+    const hd=l.match(/^#{3,4}\s+(.+)$/);if(hd){flush();endS();out+=`<div class="rb-h rb-hh">${esc(hd[1])}</div>`;first=false;continue}
+    const b=l.match(/^(?:[-•*]\s+|\d+\.\s+(?=\D))(.*)$/);if(b&&!/^\*\*/.test(l)){ul.push(b[1]);if(sec)secList=true;continue}flush();
     const h=l.match(/^\*{2,3}([^*]{2,60}?)\.?\*{2,3}\.?\s*(.*)$/)||l.match(/^((?:Using a Higher-Level Spell Slot|Cantrip Upgrade|At Higher Levels))\.\s*(.*)$/);
-    if(h){out+=`<div class="rb-sec"><div class="rb-h">${esc(h[1].replace(/\.$/,""))}</div>${h[2]?`<p>${inl(h[2])}</p>`:""}</div>`;first=false;continue}
+    if(h){endS();out+=`<div class="rb-sec"><div class="rb-h">${esc(h[1].replace(/\.$/,""))}</div>${h[2]?`<p>${inl(h[2])}</p>`:""}`;sec=true;first=false;continue}
+    if(sec&&!secList)endS();else if(sec)secList=false;
     out+=`<p${first&&!o.nolead?' class="rb-lead"':""}>${inl(l)}</p>`;first=false}
-  flush();flushT();endG();return out}
+  flush();flushT();endG();endS();return out}
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const fmt=n=>Number(n||0).toLocaleString();
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1696,7 +1700,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 10 15:21";
+const BUILD="Dec 10 15:28";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -10250,7 +10254,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   const fbKey=s=>String(s).replace(/[.#$\[\]\/]/g,"_").slice(0,240);
   const CLASSES=["Artificer","Barbarian","Bard","Cleric","Druid","Fighter","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock","Wizard"];
   const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ygh-book:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40);
-  function setData(v,save){DATA=v||{};BY=new Map();
+  function setData(v,save){DATA=v||{};BY=new Map();INS=new Map();
     for(const id in DATA){const e=DATA[id];if(!e||!e.n||!e.t)continue;e.id=id;const k=key(e.n);if(!BY.has(k))BY.set(k,[]);BY.get(k).push(e)}
     if(save)IDB.set("book:2",JSON.stringify({meta:META,data:DATA})).catch(()=>{});
     try{Combat.bookSpells(spellList())}catch(e){}try{Combat.refresh()}catch(e){}refreshUI()}
@@ -10259,14 +10263,17 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   /* best entry for a name: kind asked for, the character's class / subclass / species, then their rules edition */
   /* a trait/feature that only appears inside a bigger entry (e.g. "***Mingle with the Wind.***" in Air Genasi): pull out its paragraph */
   const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  function inside(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?(?:(?:variant )?feature:\\s*)?"+rx(k).replace(/'/g,"['’]")+"\\.?\\*\\*\\*?","i"),out=[];
+  let INS=new Map();
+  function inside(name){const k=key(name);if(INS.has(k))return INS.get(k);const r=inside0(name);INS.set(k,r);return r}
+  function inside0(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?(?:(?:variant )?feature:\\s*)?"+rx(k).replace(/'/g,"['’]")+"\\.?\\*\\*\\*?","i"),out=[];
     for(const id in DATA){const e=DATA[id];if(!e||!e.t||!/^(species|feature|feat|rule|background)$/.test(e.kind))continue;const mm=e.t.match(re);if(!mm)continue;
       const rest=e.t.slice(mm.index+mm[0].length),end=rest.search(/\n\s*\*\*\*?[A-Z][^*\n]{1,60}\.?\*\*\*?|\n#/);const t=(end<0?rest:rest.slice(0,end)).trim();
       if(t)out.push(Object.assign({},e,{n:name,t,kind:e.kind==="species"?"trait":e.kind,sp:e.kind==="species"?e.n:e.sp,id:e.id+"#"+k}))}
     return out.length?out:null}
-  function get(name,m,kind){const L=BY.get(key(name))||inside(name);if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=(m.build&&m.build.ed)||Combat.K.edOf(m)}catch(e){}
+  function get(name,m,kind){const lv=m&&+m.level||0;let L=[...(BY.get(key(name))||[]),...((inside(name)||[]).filter(e=>!(lv&&e.lvl&&+e.lvl>lv)))]; /* a paragraph inside a higher-level feature (Heightened Focus → Flurry of Blows) isn't this character's version */
+    if(!L.length)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=(m.build&&m.build.ed)||Combat.K.edOf(m)}catch(e){}
     const has=s=>!!s&&who.includes(String(s).toLowerCase()),subHas=s=>has(s)||has(String(s||"").replace(/^(path|college|oath|circle|way|school|domain|order) of (the )?/i,"").replace(/ (domain|sorcery|patron|college|tradition)$/i,""));
-    return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
+    return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)+(e.kind==="item"&&kind!=="item"?-7:0)+(String(e.id||"").includes("#")?-1:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
   const label=e=>`From ${e.book||"your book"}${e.p?`, PDF page ${e.p}`:""}`;
   function spellList(){return Object.values(DATA).filter(e=>e&&e.kind==="spell").map(e=>({id:"b:"+e.id,name:e.n,lvl:e.lvl||0,school:e.school||"",time:e.time||"",range:e.range||"",comp:e.comp||"",mat:"",dur:e.dur||"",conc:/concentration/i.test(e.dur||""),rit:!!e.rit,cls:e.cl||[],desc:e.t,src:e.ed||"2024",book:e.book}))}
   /* ---------- connection: DM learns the path from bookPath; players from their typed password ---------- */

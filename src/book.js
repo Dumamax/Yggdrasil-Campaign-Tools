@@ -9,7 +9,7 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   const fbKey=s=>String(s).replace(/[.#$\[\]\/]/g,"_").slice(0,240);
   const CLASSES=["Artificer","Barbarian","Bard","Cleric","Druid","Fighter","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock","Wizard"];
   const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ygh-book:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40);
-  function setData(v,save){DATA=v||{};BY=new Map();
+  function setData(v,save){DATA=v||{};BY=new Map();INS=new Map();
     for(const id in DATA){const e=DATA[id];if(!e||!e.n||!e.t)continue;e.id=id;const k=key(e.n);if(!BY.has(k))BY.set(k,[]);BY.get(k).push(e)}
     if(save)IDB.set("book:2",JSON.stringify({meta:META,data:DATA})).catch(()=>{});
     try{Combat.bookSpells(spellList())}catch(e){}try{Combat.refresh()}catch(e){}refreshUI()}
@@ -18,14 +18,17 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   /* best entry for a name: kind asked for, the character's class / subclass / species, then their rules edition */
   /* a trait/feature that only appears inside a bigger entry (e.g. "***Mingle with the Wind.***" in Air Genasi): pull out its paragraph */
   const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  function inside(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?(?:(?:variant )?feature:\\s*)?"+rx(k).replace(/'/g,"['’]")+"\\.?\\*\\*\\*?","i"),out=[];
+  let INS=new Map();
+  function inside(name){const k=key(name);if(INS.has(k))return INS.get(k);const r=inside0(name);INS.set(k,r);return r}
+  function inside0(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?(?:(?:variant )?feature:\\s*)?"+rx(k).replace(/'/g,"['’]")+"\\.?\\*\\*\\*?","i"),out=[];
     for(const id in DATA){const e=DATA[id];if(!e||!e.t||!/^(species|feature|feat|rule|background)$/.test(e.kind))continue;const mm=e.t.match(re);if(!mm)continue;
       const rest=e.t.slice(mm.index+mm[0].length),end=rest.search(/\n\s*\*\*\*?[A-Z][^*\n]{1,60}\.?\*\*\*?|\n#/);const t=(end<0?rest:rest.slice(0,end)).trim();
       if(t)out.push(Object.assign({},e,{n:name,t,kind:e.kind==="species"?"trait":e.kind,sp:e.kind==="species"?e.n:e.sp,id:e.id+"#"+k}))}
     return out.length?out:null}
-  function get(name,m,kind){const L=BY.get(key(name))||inside(name);if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=(m.build&&m.build.ed)||Combat.K.edOf(m)}catch(e){}
+  function get(name,m,kind){const lv=m&&+m.level||0;let L=[...(BY.get(key(name))||[]),...((inside(name)||[]).filter(e=>!(lv&&e.lvl&&+e.lvl>lv)))]; /* a paragraph inside a higher-level feature (Heightened Focus → Flurry of Blows) isn't this character's version */
+    if(!L.length)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=(m.build&&m.build.ed)||Combat.K.edOf(m)}catch(e){}
     const has=s=>!!s&&who.includes(String(s).toLowerCase()),subHas=s=>has(s)||has(String(s||"").replace(/^(path|college|oath|circle|way|school|domain|order) of (the )?/i,"").replace(/ (domain|sorcery|patron|college|tradition)$/i,""));
-    return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
+    return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)+(e.kind==="item"&&kind!=="item"?-7:0)+(String(e.id||"").includes("#")?-1:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
   const label=e=>`From ${e.book||"your book"}${e.p?`, PDF page ${e.p}`:""}`;
   function spellList(){return Object.values(DATA).filter(e=>e&&e.kind==="spell").map(e=>({id:"b:"+e.id,name:e.n,lvl:e.lvl||0,school:e.school||"",time:e.time||"",range:e.range||"",comp:e.comp||"",mat:"",dur:e.dur||"",conc:/concentration/i.test(e.dur||""),rit:!!e.rit,cls:e.cl||[],desc:e.t,src:e.ed||"2024",book:e.book}))}
   /* ---------- connection: DM learns the path from bookPath; players from their typed password ---------- */

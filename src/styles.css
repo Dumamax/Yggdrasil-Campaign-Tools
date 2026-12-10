@@ -1144,3 +1144,5 @@ body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)
 .cb-rules .rb-grp{margin:1.1em 0 1em;padding:8px 0 4px 14px;border-left:3px solid var(--gold);background:rgba(var(--gold-rgb),.05);border-radius:0 8px 8px 0}
 .cb-rules .rb-gh{font:700 15px/1.3 Cinzel,serif;letter-spacing:.06em;color:var(--gold);margin-bottom:4px}
 .cb-rules .rb-grp .rb-sec{margin:.7em 0 .6em}
+/* rules tables fill the width so stacked tables line up (Replicate Magic Item plan lists) */
+.cb-rules .rb-t{width:100%}

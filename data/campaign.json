@@ -1613,7 +1613,7 @@
      "atk": null
     },
     "attacks": "Fire Bolt | +5 | 1d10 fire (120 ft)\nRay of Frost | +5 | 1d8 cold, -10 ft speed (60 ft)\nDagger | +4 | 1d4+2 piercing",
-    "features": "Mage Armor: AC 15 (12 without)\nArcane Ward (1/long rest to create): 9 HP, absorbs damage first; Abjuration spell with a slot refills 2x slot level, or Bonus Action spend a slot to refill\nShield: reaction +5 AC, free 1/long rest\nArcane Recovery: regain 2 levels of slots on a short rest, 1/long rest\nAlert: can swap initiative with a willing ally\nResourceful: Heroic Inspiration after every long rest",
+    "features": "Mage Armor: AC 15 (12 without)\nArcane Ward (1/long rest to create): 9 HP, absorbs damage first; Abjuration spell with a slot refills 2x slot level, or Bonus Action spend a slot to refill\nShield: reaction +5 Armor Class until your next turn, free once per long rest\nArcane Recovery: regain 2 levels of slots (3 mana) on a short rest, 1 per long rest\nAlert: can swap initiative with a willing ally\nResourceful: Heroic Inspiration after every long rest",
     "portrait": "ghimg:5468ae37bd24b05c3a4158f0.jpg",
     "body": "ghimg:2ac8f55477e3705673b35c72.webp",
     "spells": [
@@ -1887,7 +1887,7 @@
     "resist": "Bludgeoning, piercing, slashing while raging",
     "langs": "Common, Primordial (Auran)",
     "attacks": "Greataxe | +5 | 1d12+3 slashing (Cleave)\nHandaxe | +5 | 1d6+3 slashing, thrown 20/60 (Vex)\nTalons | +5 | 1d6+3 slashing",
-    "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nWind Caller: Gust of Wind 1/long rest, DC 11, not while raging",
+    "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nWind Caller: Cast Gust of Wind once per long rest, DC 11, not while raging",
     "portrait": "ghimg:930100e9b78675141c602c00.jpg",
     "body": "ghimg:9b5db9cd47e9a9a2c90eedc1.webp",
     "spells": [
