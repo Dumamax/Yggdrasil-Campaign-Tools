@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T04:33:22.282Z",
+ "savedAt": "2026-12-10T04:34:03.035Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1330,6 +1330,10 @@
      "feat:font of magic": {
       "note": "This is just his sorcery points, which are 1-to-1 with mana points",
       "at": 1796877200770
+     },
+     "feat:wind speaker": {
+      "note": "This will just show on his character sheet",
+      "at": 1796877241525
      }
     }
    }
@@ -2916,7 +2920,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796877202282,
+   "at": 1796877243035,
    "since": 1794728609411,
    "tabs": {
     "home": 53,
