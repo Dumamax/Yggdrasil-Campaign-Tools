@@ -8,7 +8,7 @@ const Roster=(()=>{
   const assignName=m=>m.assign?(Upgrades.catItem(m.assign)?.name||m.assign):"";
   const sorted=()=>C.roster.filter(m=>KINDS.includes(m.kind)).sort((a,b)=>KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind)||String(a.name).localeCompare(b.name));
   function save(m){if(typeof m.name==="string")m.name=m.name.trim().replace(/\s+/g," ");const i=C.roster.findIndex(x=>x.id===m.id),was=i>=0?!!C.roster[i].shown:false;
-    const ex=i>=0&&C.roster[i];if(ex&&ex.pc&&m.pc&&(ex.pc.spellsAt||0)>=(m.pc.spellsAt||0)){m.pc.spells=ex.pc.spells;m.pc.res=ex.pc.res;m.pc.inv=ex.pc.inv;m.pc.coins=ex.pc.coins;m.pc.spellsAt=ex.pc.spellsAt} /* spells are edited live, not through the draft */if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
+    const ex=i>=0&&C.roster[i];if(ex&&ex.pc&&m.pc&&(ex.pc.spellsAt||0)>=(m.pc.spellsAt||0)){m.pc.spells=ex.pc.spells;m.pc.res=ex.pc.res;m.pc.inv=ex.pc.inv;m.pc.coins=ex.pc.coins;m.pc.spellsAt=ex.pc.spellsAt} /* spells are edited live, not through the draft */if(i<0)C.roster.push(m);else C.roster[i]=m;commit();if(typeof RulesCheck!=="undefined")RulesCheck.after(m);if(!!m.shown!==was){Live.vis("npc",m.id,!!m.shown);Sync.soon()}}
   function render(){park();render0();place()}
   /* the editor opens in place, right after the card being edited; parked at the top while lists re-render */
   function park(){const h=$("#editorHost"),home=$("#editorHome");if(h&&home&&h.parentElement!==home){home.appendChild(h);h.classList.remove("inline-ed")}}
@@ -119,7 +119,7 @@ const Roster=(()=>{
         w.el.querySelector("[data-ok]").onclick=()=>{w.close();Object.keys(ex).forEach(k=>{if(!(k in nx))delete ex[k]});Object.assign(ex,nx);commit();Sync.soon();render();toast(`${ex.name} updated`)};
         return true}
       editing=m;importing=false;render();toast(`Review ${m.name}, then save`);$("#editorHost").scrollIntoView({behavior:"smooth"});return true}
-    list.forEach(m=>{const ex=match(m);if(ex)Object.assign(ex,merged(ex,m));else C.roster.push(m)});
+    list.forEach(m=>{const ex=match(m);if(ex)Object.assign(ex,merged(ex,m));else C.roster.push(m)});if(typeof RulesCheck!=="undefined")setTimeout(()=>list.forEach(m=>RulesCheck.after(match(m)||m)),500);
     commit();importing=false;render();toast(`Imported ${list.length} characters`);return true}
   const sheetPrompt=t=>`Convert this D&D 5e character into Guild Hall roster JSON. Return ONLY JSON:
 {"guildHall":"character","name":string,"kind":"Active PC","level":number,"ancestry":"Species Class (Subclass)","player":"" or the player's name if given,"role":"" or a guild job they'd suit (e.g. Alchemist),"skills":[{"s":"skill or tool name","g":"Prof" or "Exp"}],"stats":{"str":n,"dex":n,"con":n,"int":n,"wis":n,"cha":n},"ac":n,"hp":max HP,"speed":"30 ft","saves":["str","con"],"senses":"" or e.g. "Darkvision 60 ft","resistances":"","languages":"","spellcasting":{"ability":"wis"} or null,"spells":["every spell and cantrip they know or have prepared, by its official name"],"attacks":[{"name":"Longsword","hit":"+5","damage":"1d8+3 slashing"}],"features":["short rules reminders the DM needs at the table (uses per rest), no backstory"],"notes":"one line: personality or look"}

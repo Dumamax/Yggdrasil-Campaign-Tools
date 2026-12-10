@@ -24,7 +24,7 @@ const App=(()=>{
     banner();
   }
   function render(){nav();Standing.render();({home:Home.render,jobs:Jobs.render,shop:Upgrades.render,members:Roster.render,npcs:Roster.render,council:Roster.render,worlds:Roster.render,bestiary:Bestiary.render,market:Shops.render,print:renderPrint,settings:renderSettings,maps:renderMaps}[UI.tab]||(pl=>UI.tab.startsWith("p-")&&renderPlayer()))();Standing.render();Live.dots();Live.strip();Theme.apply();clearTimeout(render._l);render._l=setTimeout(()=>Links.all(),120)}
-  function reloadAll(){Jobs.reloadTables();Upgrades.reloadTables();Shops.reloadTables();NPCs.reloadTables();NPCs.ensure();Jobs.initControls();render()}
+  function reloadAll(){Jobs.reloadTables();Upgrades.reloadTables();Shops.reloadTables();NPCs.reloadTables();NPCs.ensure();RulesCheck.ensure();Jobs.initControls();render()}
 
   /* ---------- player view (read-only handouts) ---------- */
   const none=msg=>`<p class="pv-empty">${msg}</p>`;
@@ -179,7 +179,7 @@ const App=(()=>{
     $("#lastSaved").textContent=C.savedAt?`Last saved to file: ${new Date(C.savedAt).toLocaleString()}`:"Not saved to a file yet.";
     $("#linkedFile").innerHTML=FS_OK?(fileHandle?`Linked file: <b>${esc(fileHandle.name)}</b>. Save and Ctrl+S overwrite it.`:'<span class="muted">No linked file yet: the next Save asks where to keep it, then updates that same file.</span>'):'<span class="muted">This browser downloads a new dated file on each save (Chrome or Edge can update one file in place).</span>';
     const ss=$("#syncSettings");ss.innerHTML=Sync.settingsHTML();Sync.bindSettings(ss);const ls=$("#liveSettings");ls.innerHTML=Live.settingsHTML();Live.bindSettings(ls);
-    const rv=$("#rvSettings");if(rv){rv.innerHTML=Review.settingsHTML();Review.bindSettings(rv)}const fb=$("#fbSettings");fb.innerHTML=Feedback.settingsHTML();Feedback.bindSettings(fb);const cs=$("#cpSettings");cs.innerHTML=Standing.settingsHTML();Standing.bindSettings(cs);
+    const rv=$("#rvSettings");if(rv){rv.innerHTML=Review.settingsHTML();Review.bindSettings(rv)}const rc=$("#rcSettings");if(rc){rc.innerHTML=RulesCheck.settingsHTML();RulesCheck.bindSettings(rc)}const fb=$("#fbSettings");fb.innerHTML=Feedback.settingsHTML();Feedback.bindSettings(fb);const cs=$("#cpSettings");cs.innerHTML=Standing.settingsHTML();Standing.bindSettings(cs);
     $("#unlinkFile").hidden=!fileHandle;$("#saveAsNew").hidden=!FS_OK;renderBackups();
     loadTblEditor();
   }
@@ -301,7 +301,7 @@ const App=(()=>{
   }
   async function boot(){
     if(lsGet("ygh.store","ls")==="idb")try{const t=await IDB.get("campaign");if(t){C=normalize(JSON.parse(t));S=C.settings;lastSnap=snap()}}catch(e){}
-    Jobs.reloadTables();Upgrades.reloadTables();Shops.reloadTables();NPCs.reloadTables();NPCs.ensure();Jobs.initControls();
+    Jobs.reloadTables();Upgrades.reloadTables();Shops.reloadTables();NPCs.reloadTables();NPCs.ensure();RulesCheck.ensure();Jobs.initControls();
     icons();layout();MQ.addEventListener?.("change",layout);$("#layoutSeg").onclick=e=>{const l=e.target.dataset.l;if(!l)return;UI.layout=l;saveUI();layout()};
     $("#dmBtn").onclick=()=>isDM()?previewPlayer():unlocked()?backToDM():dmGate();
     $("#hdrMore").onclick=e=>{const b=e.target.closest("[data-go],[data-act]");if(!b)return;$("#hdrMore").open=false;const g=b.dataset.go,a=b.dataset.act;Usage.event("menu:"+(g||a));

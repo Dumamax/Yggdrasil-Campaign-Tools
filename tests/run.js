@@ -35,7 +35,7 @@ async function openPage(ctx, errs, label) {
   const page = await ctx.newPage(); let where = label + ' boot';
   page.on('pageerror', e => errs.push(`${where}: ${(e.stack || String(e)).slice(0, 400)}`));
   page.on('console', m => { if (m.type() === 'error' && !IGNORE.test(m.text())) errs.push(`${where}: ${m.text().slice(0, 300)}`); });
-  page.on('dialog', d => d.dismiss());
+  page.on('dialog', d => d.type() === 'beforeunload' ? d.accept() : d.dismiss());
   await page.goto('http://localhost:8766/dist/Yggdrasil-Guild-Hall.html'); await page.waitForTimeout(1500);
   return { page, at: w => { where = `${label} ${w}`; } };
 }
@@ -79,6 +79,10 @@ async function logicTests(browser) {
   await page.evaluate(() => { C.settings.qaMarker = 'kept'; persistNow(); });
   await page.reload(); await page.waitForTimeout(1200);
   ok(await page.evaluate(() => C.settings.qaMarker === 'kept'), 'a saved change was gone after reloading');
+  // rules check runs on every PC without errors
+  const rc = await page.evaluate(async () => { const out = []; for (const m of C.roster.filter(m => /PC$/.test(m.kind) && m.kind !== 'NPC')) { try { const f = await RulesCheck.run(m); out.push([m.name, f.map(x => (x.ok ? '(ok) ' : '') + x.msg)]); } catch (e) { out.push([m.name, 'ERROR ' + e.message]); } } return out; });
+  rc.forEach(([n, f]) => ok(Array.isArray(f), `rules check failed for ${n}: ${f}`));
+  if (process.env.SHOW_RULES) rc.forEach(([n, f]) => console.log('\n' + n + '\n  ' + (Array.isArray(f) ? f.join('\n  ') : f)));
   errs.forEach(e => fails.push('logic page error: ' + e));
   await ctx.close();
 }

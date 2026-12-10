@@ -17,7 +17,7 @@ For a full visual pass use the UI review kit in `tools/ui-review/` (README there
 Everything is globals in one page, concatenated in the order listed in `build.py`. Campaign state is `C` (`S = C.settings`); call `commit()` after any change.
 - `core.js` helpers, state, saving to the device, undo, AI calls, print, alerts · `access.js` DM/Player view + GitHub sync (`Sync`) · `live.js` Firebase live table (`Live`, `Attn`)
 - `jobboard.js` quests (`Jobs`) · `standing.js` guild standing · `upgrades.js` guild upgrades · `shops.js` shops · `roster.js` members/import · `npcs.js` NPCs/Council · `places.js` / `worlds.js` gazetteer and worlds
-- `pcs.js` PC data and pictures · `combat.js` sheet engine, spells, mana, resources · `charsheet.js` the Character screen (`Sheet`) · `book.js` / `bookfiles.js` the DM's private book rules · `review.js` 👍/👎 review marks · `theme.js` character colours
+- `pcs.js` PC data and pictures · `combat.js` sheet engine, spells, mana, resources · `charsheet.js` the Character screen (`Sheet`) · `book.js` / `bookfiles.js` the DM's private book rules · `review.js` 👍/👎 review marks · `rulescheck.js` per-character sources record + rules check (`data/rules-index.json`) · `theme.js` character colours
 - `bestiary.js` monsters and encounters · `home.js` Home board and widgets · `links.js` name links · `readaloud.js` / `artprompt.js` Claude write-ups and image prompts · `tableeditor.js` table editor · `app.js` nav, search, print, settings, boot
 - `*tables.js` default content tables · `data/` campaign save, pictures, SRD data (CC BY 4.0) · `tools/` data builders and one-off scripts
 
