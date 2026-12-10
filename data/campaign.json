@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T22:17:48.964Z",
+ "savedAt": "2026-12-10T22:20:08.674Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1086,7 +1086,7 @@
       "prep": true
      }
     ],
-    "spellsAt": 1796521783126,
+    "spellsAt": 1796941207162,
     "res": [
      {
       "id": "r:8gllmjve",
@@ -1100,7 +1100,32 @@
       "name": "Channel Divinity",
       "rest": "short"
      }
-    ]
+    ],
+    "inv": [
+     {
+      "id": "xf1nlc94",
+      "n": "Light Crossbow",
+      "q": 1
+     },
+     {
+      "id": "8k3koddd",
+      "n": "Mace",
+      "q": 1
+     }
+    ],
+    "coins": {
+     "cp": 0,
+     "sp": 0,
+     "gp": 0,
+     "pp": 0
+    },
+    "notes": "",
+    "resHide": [],
+    "acts": {
+     "move": [],
+     "add": [],
+     "ed": "2024"
+    }
    },
    "build": {
     "ed": "2014",
@@ -2969,7 +2994,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796941068964,
+   "at": 1796941208674,
    "since": 1794728609411,
    "tabs": {
     "home": 55,
@@ -12817,6 +12842,132 @@
    "what": "Weapon mastery",
    "label": "From Player's Handbook 2024, PDF page 213",
    "ctx": "Weapon mastery: Sap"
+  },
+  "sheet:2f35mxvt|feature|Fury of the Small": {
+   "s": "good",
+   "h": "77:2393469929",
+   "at": 1796941087426,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Fury of the Small"
+  },
+  "book:Monsters of the Multiverse|trait|Fury of the Small": {
+   "s": "good",
+   "h": "397:2863779389",
+   "at": 1796941095275,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Monsters of the Multiverse, PDF page 20",
+   "ctx": "Vrekka Copperquill: Fury of the Small"
+  },
+  "srd:class|Channel Divinity|2014": {
+   "s": "good",
+   "h": "431:839754833",
+   "at": 1796941117696,
+   "src": "srd",
+   "what": "Rules text",
+   "label": "2014 free rules",
+   "ctx": "Vrekka Copperquill: Channel Divinity"
+  },
+  "sheet:2f35mxvt|feature|Channel Divinity": {
+   "s": "good",
+   "h": "113:2962115585",
+   "at": 1796941125603,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Channel Divinity"
+  },
+  "sheet:2f35mxvt|feature|Nimble Escape": {
+   "s": "good",
+   "h": "50:1799014629",
+   "at": 1796941131552,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Nimble Escape"
+  },
+  "book:Monsters of the Multiverse|trait|Nimble Escape": {
+   "s": "good",
+   "h": "82:3069586110",
+   "at": 1796941133216,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Monsters of the Multiverse, PDF page 20",
+   "ctx": "Vrekka Copperquill: Nimble Escape"
+  },
+  "sheet:2f35mxvt|feature|Fey Ancestry": {
+   "s": "good",
+   "h": "38:1959090483",
+   "at": 1796941139448,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Fey Ancestry"
+  },
+  "book:Monsters of the Multiverse|trait|Fey Ancestry": {
+   "s": "good",
+   "h": "95:2186015226",
+   "at": 1796941140079,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Monsters of the Multiverse, PDF page 20",
+   "ctx": "Vrekka Copperquill: Fey Ancestry"
+  },
+  "sheet:2f35mxvt|feature|Spell slots": {
+   "s": "good",
+   "h": "29:1347715938",
+   "at": 1796941157965,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Spell slots"
+  },
+  "book:Player's Handbook 2024|rule|Spell Slots": {
+   "s": "good",
+   "h": "905:1360909899",
+   "at": 1796941159609,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 234",
+   "ctx": "Vrekka Copperquill: Spell slots"
+  },
+  "sheet:2f35mxvt|attack|Mace": {
+   "s": "good",
+   "h": "29:1476925032",
+   "at": 1796941166355,
+   "src": "sheet",
+   "what": "Attack line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Mace"
+  },
+  "book:Player's Handbook 2024|item|Mace": {
+   "s": "good",
+   "h": "66:296467683",
+   "at": 1796941167587,
+   "src": "book",
+   "what": "Item",
+   "label": "From Player's Handbook 2024, PDF page 214",
+   "ctx": "Item: Mace"
+  },
+  "book:Player's Handbook 2024|spell|Sacred Flame": {
+   "s": "good",
+   "h": "343:3887591599",
+   "at": 1796941172783,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 312",
+   "ctx": "Spell: Sacred Flame"
+  },
+  "sheet:2f35mxvt|attack|Spiritual Weapon": {
+   "s": "good",
+   "h": "35:1188276220",
+   "at": 1796941181079,
+   "src": "sheet",
+   "what": "Attack line",
+   "label": "Vrekka Copperquill's sheet",
+   "ctx": "Vrekka Copperquill: Spiritual Weapon"
   }
  }
 }
