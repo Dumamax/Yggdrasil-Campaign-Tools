@@ -217,7 +217,7 @@ const Sheet=(()=>{
   function gearInfo(m,o){const k=K(),ed=k.edOf(m),inv=k.invList(m),att=PC().attacks(m);let a=o.a||null,idx=o.idx!=null?o.idx:-1;
     const base=n=>{const w=weaponOf(n);return w?w.n:null};
     if(idx<0&&a){const bn=base(a.n);idx=inv.findIndex(x=>norm(x.n)===norm(a.n));if(idx<0&&bn)idx=inv.findIndex(x=>base(x.n)===bn)}
-    const item=idx>=0?inv[idx]:null,name=item?item.n:a.n;
+    const item=idx>=0?inv[idx]:null,name=item?item.n:a?a.n:o.name;
     if(!a&&item){const bn=base(item.n);a=att.find(x=>norm(x.n)===norm(item.n))||(bn?att.find(x=>base(x.n)===bn):null)||null}
     const wp=weaponOf(name)||(a&&weaponOf(a.n));
     const w=modal(`<h2>${esc(name||"Item")}${item&&+item.q>1?` <span class="muted">× ${+item.q}</span>`:""}</h2>
@@ -289,6 +289,23 @@ const Sheet=(()=>{
     const L=FT.filter(x=>norm(x.n)===k||norm(x.n)==="metamagic: "+k);if(!L.length)return null;
     return L.map(x=>({x,sc:(x.src===want?8:0)+(x.of&&x.of.split(", ").some(o=>who.includes(o.toLowerCase()))?4:0)+(x.sub&&who.includes(x.sub.toLowerCase())?2:0)})).sort((a,b)=>b.sc-a.sc)[0].x}
   const mdx=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
+  /* magic item names in rules text become buttons that open the item pop-up (book items: "Weapon, +1, +2, or +3" also matches "Weapon +1").
+     Single-word names and names that are also spells (Shield) are left alone. */
+  let ILX=null;
+  function itemLinker(){if(typeof Book==="undefined")return null;const names=Book.items();if(!names.length)return null;const key=names.length+"|"+names[0];if(ILX&&ILX.key===key)return ILX;
+    const sp=new Set(Book.spellNames().map(norm)),map=new Map(),alts=[];const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    const L0=[];names.forEach(n=>{const plus=n.match(/^(.+?),\s*\+1, \+2,? or \+3$/);const base=plus?plus[1]:n,multi=/\s/.test(base);
+      if(!multi&&!plus)return;if(sp.has(norm(n)))return;if(!map.has(norm(base)))map.set(norm(base),n);
+      /* one-word families (Weapon, Armor, Shield) only link with their bonus: "Weapon +1" */
+      L0.push([base.length,rx(base).replace(/\\ /g,"\\s+")+(multi?"(?:\\s*\\+[123])?":"\\s*\\+[123]")])});
+    L0.sort((a,b)=>b[0]-a[0]);L0.forEach(x=>alts.push(x[1]));ILX={key,map,re:alts.length?new RegExp("\\b("+alts.join("|")+")(?![\\w'])","g"):null};return ILX}
+  function linkItems(el,m){const L=itemLinker();if(!L||!L.re||!el)return;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];let n;
+    while((n=tw.nextNode()))if(!n.parentElement.closest("button,a,.ch-ilink,textarea"))nodes.push(n);
+    nodes.forEach(t=>{const s=t.nodeValue;L.re.lastIndex=0;if(!L.re.test(s))return;L.re.lastIndex=0;const f=document.createDocumentFragment();let last=0,mm;
+      while((mm=L.re.exec(s))){const full=L.map.get(norm(mm[1].replace(/\s*\+[123]$/,"").replace(/\s+/g," ")));if(!full)continue;f.append(s.slice(last,mm.index));
+        const b=document.createElement("button");b.className="ch-ilink";b.dataset.ilink=full;b.textContent=mm[1];f.append(b);last=mm.index+mm[1].length}
+      if(last){f.append(s.slice(last));t.replaceWith(f)}});
+    if(!el._il){el._il=1;el.addEventListener("click",e=>{const b=e.target.closest("[data-ilink]");if(b){e.stopPropagation();const n=b.dataset.ilink;if(Book.infusion(n))featInfo(m,n);else gearInfo(m,{name:n})}})}}
   function featInfo(m,name){const line=PC().lines(K().P(m).features).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
     const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(PCs.plain(line))}</div>${Review.bar({key:`sheet:${m.id}|feature|${name}`,src:"sheet",what:"Sheet line",label:m.name+"'s sheet",ctx:`${m.name}: ${name}`,text:line})}`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
@@ -301,7 +318,7 @@ const Sheet=(()=>{
         if(!v){delete S0.ruleAlias[norm(name)]}else{if(!rulesFor0(m,v)){toast(`No rule called "${v}" found`);return}S0.ruleAlias[norm(name)]=v}
         commit();if(typeof Sync!=="undefined"&&Sync.soon)Sync.soon();w.close();featInfo(m,name)}}
     loadFT().then(()=>{const r=rulesFor(m,name);if(!r){const bk=isDM()?Book.books():[];box.innerHTML=line&&!isDM()?"":`<p class="muted">Nothing more on this one: it isn't in the free rules${bk.length?` or in the books loaded on this device (${bk.map(b=>esc(b.n)).join(", ")})`:isDM()?" and no books are loaded on this device":""}${isDM()?`. If it's covered under another name (like Sorcery Points under Font of Magic), use <b>Link to a rule</b> below`:" (it may come from a sourcebook or the DM)"}.</p>`;return}
-      box.innerHTML=`<div class="muted ch-fsrc">${r.via?`Found under <b>${esc(r.via)}</b> · `:""}${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":r.k==="background"?"Background":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?(r.of&&!(m.ancestry||"").toLowerCase().includes(r.of.toLowerCase())?`Species trait (the free rules list it under ${r.of})`:`${r.of||"Species"} trait`):r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==((m.build&&m.build.ed)||K().edOf(m))?` (no ${(m.build&&m.build.ed)||K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;Review.add(box,{key:r.book?Review.bk(r.e||Book.get(r.n,m)):r.own?`app:${r.k}|${r.n}`:`srd:${r.k}|${r.n}|${r.src}`,src:r.book?"book":r.own?"app":"srd",what:"Rules text",label:r.book?r.lab:r.own?"2024 rules, summarised":r.src+" free rules",ctx:`${m.name}: ${name}`,text:r.d});w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC})
+      box.innerHTML=`<div class="muted ch-fsrc">${r.via?`Found under <b>${esc(r.via)}</b> · `:""}${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":r.k==="background"?"Background":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?(r.of&&!(m.ancestry||"").toLowerCase().includes(r.of.toLowerCase())?`Species trait (the free rules list it under ${r.of})`:`${r.of||"Species"} trait`):r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==((m.build&&m.build.ed)||K().edOf(m))?` (no ${(m.build&&m.build.ed)||K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;Review.add(box,{key:r.book?Review.bk(r.e||Book.get(r.n,m)):r.own?`app:${r.k}|${r.n}`:`srd:${r.k}|${r.n}|${r.src}`,src:r.book?"book":r.own?"app":"srd",what:"Rules text",label:r.book?r.lab:r.own?"2024 rules, summarised":r.src+" free rules",ctx:`${m.name}: ${name}`,text:r.d});w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC;linkItems(box,m)})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>

@@ -1137,3 +1137,10 @@ body.mobile .rc-item{flex-direction:column;align-items:stretch}
 /* rules/info pop-ups (cb-modal) on desktop: open near the top and always fit the window (were 12vh down + up to 90vh tall) */
 body:not(.mobile) .qs:has(>.qs-box.cb-modal){padding-top:max(16px,4vh)}
 body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)}
+/* magic item names inside rules text (linkItems) */
+.ch-ilink{background:none;border:0;padding:0;font:inherit;color:var(--gold);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}
+.ch-ilink:hover{color:var(--gold-hi,var(--gold));text-decoration-style:solid}
+/* rulesHTML groups (e.g. Armor Model → Dreadnaught / Guardian / Infiltrator, each with its own features) */
+.cb-rules .rb-grp{margin:1.1em 0 1em;padding:8px 0 4px 14px;border-left:3px solid var(--gold);background:rgba(var(--gold-rgb),.05);border-radius:0 8px 8px 0}
+.cb-rules .rb-gh{font:700 15px/1.3 Cinzel,serif;letter-spacing:.06em;color:var(--gold);margin-bottom:4px}
+.cb-rules .rb-grp .rb-sec{margin:.7em 0 .6em}
