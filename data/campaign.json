@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T21:28:26.454Z",
+ "savedAt": "2026-12-10T21:32:22.289Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1480,7 +1480,7 @@
     "sub": "Armorer",
     "sp": "Gnome|Player's Handbook 2024",
     "bg": "Artisan|2024",
-    "feats": "",
+    "feats": "Crafter",
     "ok": {}
    }
   },
@@ -2923,7 +2923,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796938106454,
+   "at": 1796938342289,
    "since": 1794728609411,
    "tabs": {
     "home": 54,
