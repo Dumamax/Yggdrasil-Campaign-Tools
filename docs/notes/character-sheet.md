@@ -58,3 +58,4 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 - Rebuild the index when books are added to the import folder; bump the IDB key `rules:N` when its shape changes.
 - Book.get falls back to `inside(name)`: a "***Name.***" paragraph inside a species/feature/feat entry (older book copies without separate trait entries). DM pop-ups with no match list the books loaded on that device.
 - Sheet lookups (`rulesFor`): exact name → `S.ruleAlias` (DM "Link to a rule" button, names only) or built-in `ALIAS` (Sorcery Points → Font of Magic, Focus Points → Monk's Focus…) → a free-rules entry for the character that mentions the term; the pop-up then says "Found under X".
+- Lookups use the character's sources-record edition (`m.build.ed`) before the app edition; a book entry from the other edition loses to the free rules' version for the right edition. `inside()` also matches "***Feature: Name.***" background features (curly or straight apostrophes).

@@ -1680,7 +1680,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 10 14:16";
+const BUILD="Dec 10 14:22";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9900,11 +9900,14 @@ const Sheet=(()=>{
   function rulesFor(m,name){let r=rulesFor0(m,name);if(r)return r;const a=aliasOf(name);
     if(a&&norm(a)!==norm(name)){r=rulesFor0(m,a);if(r)return Object.assign({},r,{via:a})}
     /* last try: a free-rules entry for this character that describes the term (e.g. Sorcery Points → Font of Magic) */
-    const k=norm(name);if(!FT||k.length<6)return null;const who=String(m.ancestry||"").toLowerCase(),want=K().edOf(m),re=new RegExp("\\b"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+    const k=norm(name);if(!FT||k.length<6)return null;const who=String(m.ancestry||"").toLowerCase(),want=(m.build&&m.build.ed)||K().edOf(m),re=new RegExp("\\b"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
     const L=FT.filter(x=>x.d&&re.test(x.d)&&x.of&&x.of.split(", ").some(o=>who.includes(o.toLowerCase())));if(!L.length)return null;
     const x=L.map(x=>({x,sc:(x.src===want?8:0)+(x.sub&&who.includes(x.sub.toLowerCase())?2:0)-(x.d.search(re)/400)})).sort((a,b)=>b.sc-a.sc)[0].x;return Object.assign({},x,{via:x.n})}
-  function rulesFor0(m,name){const bk=Book.get(name,m);if(bk)return {k:bk.kind,n:bk.n,src:"book",book:true,d:bk.t,lab:Book.label(bk),e:bk};
-    const want=K().edOf(m),k=norm(name).replace(/^metamagic:\s*/,"");
+  function rulesFor0(m,name){const bk=Book.get(name,m),edW=(m.build&&m.build.ed)||K().edOf(m);
+    /* a book entry from the other edition loses to the free rules' version for this character's edition */
+    if(bk&&bk.ed&&bk.ed!==edW&&FT){const k0=norm(name),hit=FT.find(x=>x.src===edW&&norm(x.n)===k0);if(hit)return hit}
+    if(bk)return {k:bk.kind,n:bk.n,src:"book",book:true,d:bk.t,lab:Book.label(bk),e:bk};
+    const want=(m.build&&m.build.ed)||K().edOf(m),k=norm(name).replace(/^metamagic:\s*/,"");
     const mm=MMN.find(x=>norm(x)===k);if(mm&&want==="2024")return {k:"class",of:"Sorcerer",n:mm,src:"2024",own:true,d:MM24[mm][1]+"\n\nCost: "+MM24[mm][0]+" Sorcery Point"+(MM24[mm][0]>1?"s":"")+". You can use only one Metamagic option on a spell when you cast it, unless an option says otherwise."};
     if(!FT)return null;const who=String(m.ancestry||"").toLowerCase();
     const L=FT.filter(x=>norm(x.n)===k||norm(x.n)==="metamagic: "+k);if(!L.length)return null;
@@ -9922,7 +9925,7 @@ const Sheet=(()=>{
         if(!v){delete S0.ruleAlias[norm(name)]}else{if(!rulesFor0(m,v)){toast(`No rule called "${v}" found`);return}S0.ruleAlias[norm(name)]=v}
         commit();if(typeof Sync!=="undefined"&&Sync.soon)Sync.soon();w.close();featInfo(m,name)}}
     loadFT().then(()=>{const r=rulesFor(m,name);if(!r){const bk=isDM()?Book.books():[];box.innerHTML=line&&!isDM()?"":`<p class="muted">Nothing more on this one: it isn't in the free rules${bk.length?` or in the books loaded on this device (${bk.map(b=>esc(b.n)).join(", ")})`:isDM()?" and no books are loaded on this device":""}${isDM()?`. If it's covered under another name (like Sorcery Points under Font of Magic), use <b>Link to a rule</b> below`:" (it may come from a sourcebook or the DM)"}.</p>`;return}
-      box.innerHTML=`<div class="muted ch-fsrc">${r.via?`Found under <b>${esc(r.via)}</b> · `:""}${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?(r.of&&!(m.ancestry||"").toLowerCase().includes(r.of.toLowerCase())?`Species trait (the free rules list it under ${r.of})`:`${r.of||"Species"} trait`):r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==K().edOf(m)?` (no ${K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;Review.add(box,{key:r.book?Review.bk(r.e||Book.get(r.n,m)):r.own?`app:${r.k}|${r.n}`:`srd:${r.k}|${r.n}|${r.src}`,src:r.book?"book":r.own?"app":"srd",what:"Rules text",label:r.book?r.lab:r.own?"2024 rules, summarised":r.src+" free rules",ctx:`${m.name}: ${name}`,text:r.d});w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC})
+      box.innerHTML=`<div class="muted ch-fsrc">${r.via?`Found under <b>${esc(r.via)}</b> · `:""}${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":r.k==="background"?"Background":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?(r.of&&!(m.ancestry||"").toLowerCase().includes(r.of.toLowerCase())?`Species trait (the free rules list it under ${r.of})`:`${r.of||"Species"} trait`):r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==((m.build&&m.build.ed)||K().edOf(m))?` (no ${(m.build&&m.build.ed)||K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;Review.add(box,{key:r.book?Review.bk(r.e||Book.get(r.n,m)):r.own?`app:${r.k}|${r.n}`:`srd:${r.k}|${r.n}|${r.src}`,src:r.book?"book":r.own?"app":"srd",what:"Rules text",label:r.book?r.lab:r.own?"2024 rules, summarised":r.src+" free rules",ctx:`${m.name}: ${name}`,text:r.d});w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table":r.own?"":FLIC})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
     return `<div class="ch-pass">Passive <span class="muted">Perception</span> <b>${c.passive(m,"Perception")}</b> · <span class="muted">Insight</span> <b>${c.passive(m,"Insight")}</b> · <span class="muted">Investigation</span> <b>${c.passive(m,"Investigation")}</b></div>
@@ -10215,12 +10218,12 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   /* best entry for a name: kind asked for, the character's class / subclass / species, then their rules edition */
   /* a trait/feature that only appears inside a bigger entry (e.g. "***Mingle with the Wind.***" in Air Genasi): pull out its paragraph */
   const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  function inside(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?"+rx(k)+"\\.?\\*\\*\\*?","i"),out=[];
-    for(const id in DATA){const e=DATA[id];if(!e||!e.t||!/^(species|feature|feat|rule)$/.test(e.kind))continue;const mm=e.t.match(re);if(!mm)continue;
+  function inside(name){const k=key(name);if(!k||k.length<4)return null;const re=new RegExp("\\*\\*\\*?(?:(?:variant )?feature:\\s*)?"+rx(k).replace(/'/g,"['’]")+"\\.?\\*\\*\\*?","i"),out=[];
+    for(const id in DATA){const e=DATA[id];if(!e||!e.t||!/^(species|feature|feat|rule|background)$/.test(e.kind))continue;const mm=e.t.match(re);if(!mm)continue;
       const rest=e.t.slice(mm.index+mm[0].length),end=rest.search(/\n\s*\*\*\*?[A-Z][^*\n]{1,60}\.?\*\*\*?|\n#/);const t=(end<0?rest:rest.slice(0,end)).trim();
       if(t)out.push(Object.assign({},e,{n:name,t,kind:e.kind==="species"?"trait":e.kind,sp:e.kind==="species"?e.n:e.sp,id:e.id+"#"+k}))}
     return out.length?out:null}
-  function get(name,m,kind){const L=BY.get(key(name))||inside(name);if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=Combat.K.edOf(m)}catch(e){}
+  function get(name,m,kind){const L=BY.get(key(name))||inside(name);if(!L)return null;let who="",ed="2024";try{who=String(m&&m.ancestry||"").toLowerCase();if(m)ed=(m.build&&m.build.ed)||Combat.K.edOf(m)}catch(e){}
     const has=s=>!!s&&who.includes(String(s).toLowerCase()),subHas=s=>has(s)||has(String(s||"").replace(/^(path|college|oath|circle|way|school|domain|order) of (the )?/i,"").replace(/ (domain|sorcery|patron|college|tradition)$/i,""));
     return L.map(e=>({e,sc:(kind&&e.kind===kind?8:0)+(e.cls?(has(e.cls)?6:m?-6:0):0)+(e.sub?(subHas(e.sub)?5:0):0)+(e.sp?(has(e.sp)?5:m?-3:0):0)+(e.ed===ed?3:0)})).sort((a,b)=>b.sc-a.sc)[0].e}
   const label=e=>`From ${e.book||"your book"}${e.p?`, PDF page ${e.p}`:""}`;
