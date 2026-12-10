@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T04:21:24.290Z",
+ "savedAt": "2026-12-10T04:32:34.969Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1317,7 +1317,17 @@
     "sp": "Air Genasi|Monsters of the Multiverse",
     "bg": "Sailor|2014",
     "feats": "",
-    "ok": {}
+    "ok": {
+     "ed-app": {
+      "note": "The character was built off the 2014 sorcerer, but we try to follow the rules and spells of 2024",
+      "at": 1796877098405
+     },
+     "ed-spells": {
+      "note": "All spells should use the 2024 versions",
+      "at": 1796877128970,
+      "vary": 9
+     }
+    }
    }
   },
   {
@@ -2902,7 +2912,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796876484290,
+   "at": 1796877154969,
    "since": 1794728609411,
    "tabs": {
     "home": 53,
