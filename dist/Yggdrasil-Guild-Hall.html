@@ -1696,7 +1696,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 10 14:50";
+const BUILD="Dec 10 15:21";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9635,7 +9635,7 @@ const Combat=(()=>{
 
   /* internals for the player character screen (charsheet.js) */
   const K={invList,coinsOf,actsOf,edOf,swapEd,spellEd,hpBlock,manaBlock,condBlock,st,save,maxOf,manaMax,maxLv,cost,spells,spellOf,spellRow,ready,resList,resMax,resBlock,spellsBlock,invBlock,concBlock,setSheet,notesOf,applyEdit,damage,heal,temp,maxAdj,addOther,condInfo,longRest,shortRest,load,pips,liveHTML,CONDS,mount,byId,P,overlay,refresh};
-  return {bookSpells,K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
+  return {spellCard,bookSpells,K,overlay,notesOf,setSheet,liveHTML,invList,coinsOf,resEditHTML,resEditAct,resList,setRes,resForm,resFromSheet,resMax,casterType,addSpell,prepModal,listHTML,spellView,condInfo,start,load,spells,setSpells,manaMax,casterLevel,playerTab,openSheet,partyEl,found,refresh,_st:st,_sim:{pc:v=>{live=v||{};refresh()},sp:v=>{liveSp=v||{};adopt();overlay();refresh()}}};
 })();
 
 /* ===== SHEET: the player's Character tab (p-char) =====
@@ -9687,7 +9687,15 @@ const Sheet=(()=>{
     const si=k.spells(m).findIndex(e=>norm(k.spellOf(e)?.name||e.name)===norm(name.replace(/\s*\(.*$/,"")));
     if(si>=0&&k.spellOf(k.spells(m)[si])){Combat.spellView(m,si);return}
     if(/unarmed/i.test(name)){stdInfo("Unarmed Strike");return}
-    gearInfo(m,{a})}
+    /* an attack that is a spell not (yet) in their list (e.g. Spiritual Weapon): show the spell, in their edition first */
+    const base=name.replace(/\s*\(.*$/,""),slug=norm(base).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    k.load().catch(()=>{}).then(()=>{const L0=k.spells(m).map(e=>String(e.id).slice(0,4)),n24=L0.filter(x=>x==="s24:").length,n14=L0.filter(x=>x==="s14:").length;
+      const ed=n24!==n14?(n24>n14?"2024":"2014"):((m.build&&m.build.ed)||k.edOf(m)), /* the edition their spells already use (Vrekka: 2014 cleric, 2024 spells) */bk=typeof Book!=="undefined"?Book.get(base,m,"spell"):null;
+      const sp=[(ed==="2014"?"s14:":"s24:")+slug,(ed==="2014"?"s24:":"s14:")+slug].map(id=>k.spellOf({id})).find(Boolean)||(bk&&bk.kind==="spell"?k.spellOf({id:"b:"+bk.id}):null);
+      if(!sp){gearInfo(m,{a});return}
+      const w=modal(`<div class="ch-fline">${a.h?`<b>${esc(PCs.hitLabel(a.h))}</b> · `:""}${esc(PCs.plain(a.d||""))}</div>${Combat.spellCard(sp)}<p class="muted">${esc(base)} isn't in ${esc(m.name)}'s spell list.</p><div class="actions">${isDM()?'<button class="btn" data-addsp>＋ Add to spell list</button>':""}<button class="btn" data-close>Close</button></div>`,"cb-modal");
+      w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]")){w.close();return}
+        if(e.target.closest("[data-addsp]")){const L=k.spells(m).slice();L.push({id:sp.id});k.setSheet(m,{list:L});toast(`${sp.name} added to ${m.name}'s spells`);w.close()}})})}
   let shown=null,lastAuto=null,noteT=null;
   const wide=()=>!document.body.classList.contains("mobile");
   const sg=n=>(n>=0?"+":"")+n;

@@ -47,7 +47,15 @@ const Sheet=(()=>{
     const si=k.spells(m).findIndex(e=>norm(k.spellOf(e)?.name||e.name)===norm(name.replace(/\s*\(.*$/,"")));
     if(si>=0&&k.spellOf(k.spells(m)[si])){Combat.spellView(m,si);return}
     if(/unarmed/i.test(name)){stdInfo("Unarmed Strike");return}
-    gearInfo(m,{a})}
+    /* an attack that is a spell not (yet) in their list (e.g. Spiritual Weapon): show the spell, in their edition first */
+    const base=name.replace(/\s*\(.*$/,""),slug=norm(base).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    k.load().catch(()=>{}).then(()=>{const L0=k.spells(m).map(e=>String(e.id).slice(0,4)),n24=L0.filter(x=>x==="s24:").length,n14=L0.filter(x=>x==="s14:").length;
+      const ed=n24!==n14?(n24>n14?"2024":"2014"):((m.build&&m.build.ed)||k.edOf(m)), /* the edition their spells already use (Vrekka: 2014 cleric, 2024 spells) */bk=typeof Book!=="undefined"?Book.get(base,m,"spell"):null;
+      const sp=[(ed==="2014"?"s14:":"s24:")+slug,(ed==="2014"?"s24:":"s14:")+slug].map(id=>k.spellOf({id})).find(Boolean)||(bk&&bk.kind==="spell"?k.spellOf({id:"b:"+bk.id}):null);
+      if(!sp){gearInfo(m,{a});return}
+      const w=modal(`<div class="ch-fline">${a.h?`<b>${esc(PCs.hitLabel(a.h))}</b> · `:""}${esc(PCs.plain(a.d||""))}</div>${Combat.spellCard(sp)}<p class="muted">${esc(base)} isn't in ${esc(m.name)}'s spell list.</p><div class="actions">${isDM()?'<button class="btn" data-addsp>＋ Add to spell list</button>':""}<button class="btn" data-close>Close</button></div>`,"cb-modal");
+      w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]")){w.close();return}
+        if(e.target.closest("[data-addsp]")){const L=k.spells(m).slice();L.push({id:sp.id});k.setSheet(m,{list:L});toast(`${sp.name} added to ${m.name}'s spells`);w.close()}})})}
   let shown=null,lastAuto=null,noteT=null;
   const wide=()=>!document.body.classList.contains("mobile");
   const sg=n=>(n>=0?"+":"")+n;
