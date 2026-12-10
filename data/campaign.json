@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T21:17:36.136Z",
+ "savedAt": "2026-12-10T21:25:53.567Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2899,7 +2899,7 @@
     "auto": false,
     "x": 0,
     "y": 0,
-    "z": 1,
+    "z": 6,
     "h": 798,
     "locked": true,
     "cols": 3
@@ -2923,7 +2923,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796937456136,
+   "at": 1796937953567,
    "since": 1794728609411,
    "tabs": {
     "home": 54,
@@ -11999,6 +11999,195 @@
    "what": "Rules text",
    "label": "From Monsters of the Multiverse, PDF page 16",
    "ctx": "Dante Oscura: Mingle with the Wind"
+  },
+  "sheet:dvj13wpo|feature|Sorcery Points": {
+   "s": "good",
+   "h": "27:3226492703",
+   "at": 1796937597784,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Sorcery Points"
+  },
+  "book:Player's Handbook 2024|feature|Font of Magic": {
+   "s": "good",
+   "h": "1633:4192315784",
+   "at": 1796937607347,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Player's Handbook 2024, PDF page 139",
+   "ctx": "Dante Oscura: Sorcery Points"
+  },
+  "book:Player's Handbook 2024|spell|Fire Bolt": {
+   "s": "good",
+   "h": "354:2164429762",
+   "at": 1796937710250,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 273",
+   "ctx": "Spell: Fire Bolt"
+  },
+  "book:Player's Handbook 2024|spell|Shocking Grasp": {
+   "s": "good",
+   "h": "335:3781733677",
+   "at": 1796937719299,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 315",
+   "ctx": "Spell: Shocking Grasp"
+  },
+  "sheet:dvj13wpo|attack|Light Crossbow": {
+   "s": "good",
+   "h": "48:2807217432",
+   "at": 1796937726856,
+   "src": "sheet",
+   "what": "Attack line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Light Crossbow"
+  },
+  "book:Player's Handbook 2024|item|Light Crossbow": {
+   "s": "good",
+   "h": "115:2681457367",
+   "at": 1796937739199,
+   "src": "book",
+   "what": "Item",
+   "label": "From Player's Handbook 2024, PDF page 214",
+   "ctx": "Item: Light Crossbow"
+  },
+  "book:Player's Handbook 2024|rule|Ammunition": {
+   "s": "good",
+   "h": "457:3932877642",
+   "at": 1796937752657,
+   "src": "book",
+   "what": "Weapon property",
+   "label": "From Player's Handbook 2024, PDF page 212",
+   "ctx": "Weapon property: Ammunition"
+  },
+  "book:Player's Handbook 2024|rule|Loading": {
+   "s": "good",
+   "h": "188:2606391941",
+   "at": 1796937764821,
+   "src": "book",
+   "what": "Weapon property",
+   "label": "From Player's Handbook 2024, PDF page 213",
+   "ctx": "Weapon property: Loading"
+  },
+  "book:Player's Handbook 2024|rule|Slow": {
+   "s": "good",
+   "h": "250:728787810",
+   "at": 1796937773578,
+   "src": "book",
+   "what": "Weapon mastery",
+   "label": "From Player's Handbook 2024, PDF page 213",
+   "ctx": "Weapon mastery: Slow"
+  },
+  "sheet:dvj13wpo|attack|Dagger": {
+   "s": "good",
+   "h": "28:3684865211",
+   "at": 1796937777967,
+   "src": "sheet",
+   "what": "Attack line",
+   "label": "Dante Oscura's sheet",
+   "ctx": "Dante Oscura: Dagger"
+  },
+  "book:Player's Handbook 2024|item|Dagger": {
+   "s": "good",
+   "h": "99:1066898435",
+   "at": 1796937782219,
+   "src": "book",
+   "what": "Item",
+   "label": "From Player's Handbook 2024, PDF page 214",
+   "ctx": "Item: Dagger"
+  },
+  "book:Player's Handbook 2024|rule|Finesse": {
+   "s": "good",
+   "h": "179:3676267798",
+   "at": 1796937786916,
+   "src": "book",
+   "what": "Weapon property",
+   "label": "From Player's Handbook 2024, PDF page 212",
+   "ctx": "Weapon property: Finesse"
+  },
+  "book:Player's Handbook 2024|rule|Light": {
+   "s": "good",
+   "h": "568:1835070817",
+   "at": 1796937794013,
+   "src": "book",
+   "what": "Weapon property",
+   "label": "From Player's Handbook 2024, PDF page 212",
+   "ctx": "Weapon property: Light"
+  },
+  "book:Player's Handbook 2024|rule|Thrown": {
+   "s": "good",
+   "h": "283:786976014",
+   "at": 1796937803143,
+   "src": "book",
+   "what": "Weapon property",
+   "label": "From Player's Handbook 2024, PDF page 213",
+   "ctx": "Weapon property: Thrown"
+  },
+  "book:Player's Handbook 2024|rule|Nick": {
+   "s": "good",
+   "h": "179:3529432112",
+   "at": 1796937818099,
+   "src": "book",
+   "what": "Weapon mastery",
+   "label": "From Player's Handbook 2024, PDF page 213",
+   "ctx": "Weapon mastery: Nick"
+  },
+  "book:Player's Handbook 2024|spell|Mage Hand": {
+   "s": "good",
+   "h": "606:2788593538",
+   "at": 1796937846008,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 292",
+   "ctx": "Spell: Mage Hand"
+  },
+  "book:Player's Handbook 2024|spell|Prestidigitation": {
+   "s": "good",
+   "h": "937:1964286412",
+   "at": 1796937857804,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 306",
+   "ctx": "Spell: Prestidigitation"
+  },
+  "book:Player's Handbook 2024|spell|Magic Missile": {
+   "s": "good",
+   "h": "370:1182374632",
+   "at": 1796937874210,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 294",
+   "ctx": "Spell: Magic Missile"
+  },
+  "book:Player's Handbook 2024|spell|Shield": {
+   "s": "good",
+   "h": "203:1968692739",
+   "at": 1796937888789,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 315",
+   "ctx": "Spell: Shield"
+  },
+  "book:Player's Handbook 2024|spell|Thunderwave": {
+   "s": "good",
+   "h": "533:2310917088",
+   "at": 1796937906928,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 333",
+   "ctx": "Spell: Thunderwave"
+  },
+  "book:Player's Handbook 2024|spell|Misty Step": {
+   "s": "good",
+   "h": "98:3713891651",
+   "at": 1796937915659,
+   "src": "book",
+   "what": "Spell",
+   "label": "From Player's Handbook 2024, PDF page 298",
+   "ctx": "Spell: Misty Step"
   }
  }
 }
