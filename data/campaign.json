@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T04:34:03.035Z",
+ "savedAt": "2026-12-10T04:35:20.950Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1201,20 +1201,20 @@
    "notes": "Blue-skinned skyship deckhand with wind-blown white hair; calm in a storm, loud in a tavern.",
    "skills": [
     {
-     "g": "Prof",
-     "s": "Arcana"
+     "s": "Arcana",
+     "g": "Prof"
     },
     {
-     "g": "Prof",
-     "s": "Athletics"
+     "s": "Athletics",
+     "g": "Prof"
     },
     {
-     "g": "Prof",
-     "s": "Perception"
+     "s": "Perception",
+     "g": "Prof"
     },
     {
-     "g": "Prof",
-     "s": "Persuasion"
+     "s": "Persuasion",
+     "g": "Prof"
     },
     {
      "g": "Prof",
@@ -1227,12 +1227,12 @@
    ],
    "pc": {
     "stats": {
-     "cha": 17,
-     "con": 14,
-     "dex": 14,
-     "int": 10,
      "str": 10,
-     "wis": 10
+     "dex": 14,
+     "con": 14,
+     "int": 10,
+     "wis": 10,
+     "cha": 17
     },
     "ac": 12,
     "hp": 20,
@@ -1243,7 +1243,7 @@
     ],
     "senses": "Darkvision 60 ft",
     "resist": "Lightning",
-    "langs": "Common, Primordial (Auran), Sylvan",
+    "langs": "Common, Primordial (Aquan,  Auran, Ignan, Terran), Sylvan",
     "spell": {
      "ab": "cha"
     },
@@ -1286,7 +1286,7 @@
      }
     ],
     "spellsAt": 1796796040195,
-    "editAt": 1796795987844,
+    "editAt": 1796877319447,
     "res": [
      {
       "id": "r:llyxhxbp",
@@ -2920,7 +2920,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796877243035,
+   "at": 1796877320950,
    "since": 1794728609411,
    "tabs": {
     "home": 53,
