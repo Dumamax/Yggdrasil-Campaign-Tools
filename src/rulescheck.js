@@ -95,6 +95,7 @@ const RulesCheck=(()=>{
       <datalist id="rc-sp">${sps.map(s=>`<option value="${esc(s)}">`).join("")}</datalist><datalist id="rc-bg">${bgs.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>`}
   function itemHTML(f,i,done){const btn=done?`<button class="btn" data-rundo="${i}">Undo</button>`:`${f.feat?`<button class="btn primary" data-radd="${i}" title="Adds a line with this name to the character's features, so it shows on their sheet and opens its rules when tapped">＋ Add to sheet</button>`:""}${f.fix?`<button class="btn primary" data-rfix="${i}">Fix</button>`:""}<button class="btn" data-rok="${i}">✓ Intended</button>`;
     return `<div class="rc-item${f.minor?" rc-minor":""}${done?" rc-done":""}" data-nolink><div>${esc(f.msg)}${done&&f.ok.note?`<div class="muted">Approved: ${esc(f.ok.note)}</div>`:""}${!done&&f.ok?`<div class="muted">Approved before, but this has changed since: recheck.</div>`:""}</div><div class="actions">${btn}</div></div>`}
+  const save=()=>{commit();if(typeof Sync!=="undefined"&&Sync.soon)Sync.soon()};
   async function open(m){const w=modal(`<h2>Rules check: ${esc(m.name)}</h2><div class="rc-body"><p class="muted">Loading…</p></div>`,"cb-modal rc-modal"),box=w.el.querySelector(".rc-body");let F=[],ix;
     const draw=async()=>{try{ix=await load();F=await run(m)}catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;return}const b=rec(m),open=open_(F),done=F.filter(f=>!open.includes(f)),maj=open.filter(f=>!f.minor),min=open.filter(f=>f.minor);
       box.innerHTML=`<h3 class="ch-seth">Sources</h3><p class="muted">What this character is built from. The check compares the sheet with what these give, using the free rules and the books loaded with tools/rules-index.py (${ix.books.map(esc).join(", ")}).</p>${formHTML(m,b,ix)}
@@ -105,18 +106,18 @@ const RulesCheck=(()=>{
         <div class="actions"><button class="btn primary" data-close>Done</button></div>`};
     const okIt=(f,note)=>{const b=rec(m,true);b.ok=b.ok||{};b.ok[f.key]={note:note||"",at:Date.now(),...(f.vary!=null?{vary:f.vary}:{})}};
     /* put feature names on the sheet as their own lines (tapping one opens its rules) */
-    const addFeats=names=>{m.pc=m.pc||{};const cur=String(m.pc.features||"").replace(/\s+$/,"");m.pc.features=(cur?cur+"\n":"")+names.join("\n");commit();if(typeof Sync!=="undefined"&&Sync.soon)Sync.soon();try{K().refresh()}catch(e){}
+    const addFeats=names=>{m.pc=m.pc||{};const cur=String(m.pc.features||"").replace(/\s+$/,"");m.pc.features=(cur?cur+"\n":"")+names.join("\n");save();try{K().refresh()}catch(e){}
       toast(names.length>1?`${names.length} features added to the sheet`:`${names[0]} added to the sheet`)};
-    w.el.addEventListener("change",e=>{const i=e.target.closest("[data-rb]");if(!i)return;const b=rec(m,true);b[i.dataset.rb]=i.value.trim();commit();draw()});
+    w.el.addEventListener("change",e=>{const i=e.target.closest("[data-rb]");if(!i)return;const b=rec(m,true);b[i.dataset.rb]=i.value.trim();save();draw()});
     w.el.addEventListener("click",async e=>{const t=e.target;
       if(t.closest("[data-close]")){w.close();return}
-      const ed=t.closest("[data-red]");if(ed){rec(m,true).ed=ed.dataset.red;commit();draw();return}
+      const ed=t.closest("[data-red]");if(ed){rec(m,true).ed=ed.dataset.red;save();draw();return}
       const fx=t.closest("[data-rfix]");if(fx){fx.disabled=true;try{toast(await fix(m,F[+fx.dataset.rfix]))}catch(err){toast(err.message)}setTimeout(draw,300);return}
-      const o=t.closest("[data-rok]");if(o){const f=F[+o.dataset.rok];const note=await askText("Intended?",`${esc(f.msg)}<br><br>Add a short note on why (optional). It won't be raised again unless it changes.`,[],"e.g. DM-approved custom background");if(note===null)return;okIt(f,note);commit();draw();return}
-      if(t.closest("[data-rokall]")){const note=await askText("All intended?","Approve every feature listed as not mentioned. Add a note (optional).",[],"e.g. on the sheet under other names");if(note===null)return;open_(F).filter(f=>f.minor).forEach(f=>okIt(f,note));commit();draw();return}
+      const o=t.closest("[data-rok]");if(o){const f=F[+o.dataset.rok];const note=await askText("Intended?",`${esc(f.msg)}<br><br>Add a short note on why (optional). It won't be raised again unless it changes.`,[],"e.g. DM-approved custom background");if(note===null)return;okIt(f,note);save();draw();return}
+      if(t.closest("[data-rokall]")){const note=await askText("All intended?","Approve every feature listed as not mentioned. Add a note (optional).",[],"e.g. on the sheet under other names");if(note===null)return;open_(F).filter(f=>f.minor).forEach(f=>okIt(f,note));save();draw();return}
       const ad=t.closest("[data-radd]");if(ad){addFeats([F[+ad.dataset.radd].feat]);draw();return}
       if(t.closest("[data-raddall]")){addFeats(open_(F).filter(f=>f.minor&&f.feat).map(f=>f.feat));draw();return}
-      const u=t.closest("[data-rundo]");if(u){const f=F[+u.dataset.rundo];delete rec(m,true).ok[f.key];commit();draw()}});
+      const u=t.closest("[data-rundo]");if(u){const f=F[+u.dataset.rundo];delete rec(m,true).ok[f.key];save();draw()}});
     draw()}
   /* after an import or edit: a short heads-up when something new needs a look */
   const seen={};
