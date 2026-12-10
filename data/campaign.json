@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-10T21:38:48.432Z",
+ "savedAt": "2026-12-10T21:46:14.830Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2923,10 +2923,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796938728432,
+   "at": 1796939174830,
    "since": 1794728609411,
    "tabs": {
-    "home": 54,
+    "home": 55,
     "npcs": 30,
     "council": 10,
     "bestiary": 38,
@@ -12188,6 +12188,33 @@
    "what": "Spell",
    "label": "From Player's Handbook 2024, PDF page 298",
    "ctx": "Spell: Misty Step"
+  },
+  "sheet:duy2mk35|feature|Tinker's Magic": {
+   "s": "good",
+   "h": "48:2697165573",
+   "at": 1796938745201,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dirgen Ironmaul's sheet",
+   "ctx": "Dirgen Ironmaul: Tinker's Magic"
+  },
+  "book:Eberron: Forge of the Artificer|feature|Tinker's Magic": {
+   "s": "good",
+   "h": "843:3597299234",
+   "at": 1796938763700,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Eberron: Forge of the Artificer",
+   "ctx": "Dirgen Ironmaul: Tinker's Magic"
+  },
+  "sheet:duy2mk35|feature|Replicate Magic Item": {
+   "s": "good",
+   "h": "68:3239487340",
+   "at": 1796938821874,
+   "src": "sheet",
+   "what": "Sheet line",
+   "label": "Dirgen Ironmaul's sheet",
+   "ctx": "Dirgen Ironmaul: Replicate Magic Item"
   }
  }
 }
