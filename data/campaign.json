@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-11T01:10:08.087Z",
+ "savedAt": "2026-12-11T19:29:32.561Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -1495,7 +1495,7 @@
      "atk": null
     },
     "attacks": "Thunder Pulse | +5 | 1d8+3 thunder\nFire Bolt | +5 | 1d10 fire\nLight Crossbow | +4 | 1d8+2 piercing",
-    "features": "Arcane Armor: spellcasting focus, ignores Str requirement, can't be removed against his will; Disadv on Stealth\nArmor Model: Guardian (swap to Infiltrator/Dreadnaught after a Short or Long Rest)\nThunder Pulse: hit target has Disadv on attacks vs anyone but him until his next turn\nDefensive Field: when bloodied, Bonus Action to gain 3 temp HP\nReplicate Magic Item: 4 plans, 2 items at once, last until Long Rest\nTinker's Magic: make a mundane item, 3/Long Rest\nGnomish Cunning: Adv on Int, Wis and Cha saves",
+    "features": "Arcane Armor: spellcasting focus, ignores Str requirement, can't be removed against his will; Disadv on Stealth\nArmor Model: Guardian (swap to Infiltrator/Dreadnaught after a Short or Long Rest)\nThunder Pulse: hit target has Disadv on attacks vs anyone but him until his next turn\nDefensive Field: when bloodied, Bonus Action to gain 3 temp HP\nReplicate Magic Item:4 plans; after a Long Rest make 1–2 items (max 2), they stay until replaced\nTinker's Magic: make a mundane item, 3/Long Rest\nGnomish Cunning: Adv on Int, Wis and Cha saves",
     "portrait": "ghimg:5f697b7933c0a36d7d97eb73.jpg",
     "body": "ghimg:9618a28b7fb9920f98037bf0.webp",
     "spells": [
@@ -1563,7 +1563,7 @@
      "spell:light"
     ],
     "resist": "",
-    "editAt": 1796939471753,
+    "editAt": 1797017371051,
     "acts": {
      "move": [],
      "add": [],
@@ -3034,7 +3034,7 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796951408087,
+   "at": 1797017372561,
    "since": 1794728609411,
    "tabs": {
     "home": 58,
