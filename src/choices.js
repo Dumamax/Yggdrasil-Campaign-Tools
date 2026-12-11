@@ -55,12 +55,12 @@ const Choices=(()=>{
       feat:(m,p)=>{const n=p[0];if(!MODELS[n])return [];const i=info(m),I=Math.max(1,C_().mod(m,"int"));
         return [`Armor Model: ${n} (change after a Short or Long Rest with Smith's Tools in hand)`,...MODELS[n].feat.map(f=>f.replace("{L}",i.L).replace("{I}",I))]},
       infer:(m,txt)=>{const x=(txt.match(/armor model:\s*(guardian|infiltrator|dreadnaught)/i)||[])[1];return x?[x[0].toUpperCase()+x.slice(1).toLowerCase()]:[]}},
-    {key:"plans",name:"Magic item plans",when:i=>i.cls==="Artificer"&&i.L>=2,n:i=>at(i.L,[[2,4],[6,5],[10,6],[14,7],[18,8]])+(armorer(i)&&i.L>=9?1:0),swap:"level",
+    {key:"plans",name:"Magic item plans",rule:"Replicate Magic Item",when:i=>i.cls==="Artificer"&&i.L>=2,n:i=>at(i.L,[[2,4],[6,5],[10,6],[14,7],[18,8]])+(armorer(i)&&i.L>=9?1:0),swap:"level",
       note:i=>"Replace one plan each time you gain an Artificer level."+(armorer(i)&&i.L>=9?" Improved Armorer: one extra plan, which must be armor.":""),
       opts:(m,i)=>Object.entries(PLANS).filter(([l])=>i.L>=+l).flatMap(([l,s])=>s.split("|").map(x=>({n:x.replace("*",""),d:(x.endsWith("*")?"Attunement · ":"")+"level "+l+"+"}))),
       other:i=>Object.entries(OTHER).filter(([l])=>i.L>=+l).map(([,t])=>t).join(", or "),
       own:["magic item plans"],feat:(m,p)=>p.length?[`Magic item plans: ${p.join(", ")}`]:[]},
-    {key:"items",name:"Items made",when:i=>i.cls==="Artificer"&&i.L>=2,n:i=>at(i.L,[[2,2],[6,3],[10,4],[14,5],[18,6]])+(armorer(i)&&i.L>=9?1:0),swap:"long",need:"Tinker's Tools in hand",
+    {key:"items",name:"Items made",rule:"Replicate Magic Item",when:i=>i.cls==="Artificer"&&i.L>=2,n:i=>at(i.L,[[2,2],[6,3],[10,4],[14,5],[18,6]])+(armorer(i)&&i.L>=9?1:0),swap:"long",need:"Tinker's Tools in hand",
       note:()=>"Each item comes from a different plan. Items stay until replaced; the oldest vanishes if you go over.",
       opts:m=>pick(m,"plans").map(n=>({n})),empty:"Choose your magic item plans first.",
       own:["replicated items"],feat:(m,p)=>p.length?[`Replicated items: ${p.join(", ")} (stay until replaced)`]:[]},
@@ -86,6 +86,7 @@ const Choices=(()=>{
   function canChange(m,key){const t=tpl(key),s=chOf(m)[key],r=ruleOf(m,key),R=chOf(m)._r||{},i=info(m);
     if(!s||!Array.isArray(s.p))return {ok:true,why:"First choice"};
     if(r==="any")return {ok:true,why:"The DM lets you change this any time"};
+    if(s.open)return {ok:true,why:"The DM unlocked this for one change"};
     if(r==="dm")return {ok:false,why:"Ask the DM to change this"};
     if(t.swap==="short"&&Math.max(R.short||0,R.long||0)>(s.at||0))return {ok:true,why:"You've rested since the last change"};
     if(t.swap==="long"&&(R.long||0)>(s.at||0))return {ok:true,why:"You've had a Long Rest since the last change"};
@@ -103,23 +104,36 @@ const Choices=(()=>{
   /* ---- Features section block ---- */
   function blockHTML(m,ro){const L=list(m);if(!L.length)return "";const i=info(m);
     return `<section class="cb-box ch-choices"><h3>Choices</h3>${L.map(t=>{const p=pick(m,t.key),n=t.n(i),c=canChange(m,t.key),saved=!!(chOf(m)[t.key]||{}).at;
-      return `<button class="ch-fl ch-choice" data-c="choice" data-v="${t.key}"${ro?" disabled":""}><b>${esc(t.name)}</b> <span class="muted">${p.length?esc(p.join(", ")):"Not chosen yet"}${n>1?` · ${p.length}/${n}`:""}</span>
-        <span class="ch-chs ${c.ok?"ok":""}">${c.ok?(saved?"✓ Can change now":"Choose"):"🔒 "+esc(c.why.replace("Next change: ",""))}</span></button>`}).join("")}</section>`}
+      const lk=(nm,lab)=>`<button class="ch-lk" data-c="chinfo" data-v="${t.key}" data-n="${esc(nm)}">${esc(lab||nm)}</button>`;
+      return `<div class="ch-fl ch-choice"><b>${lk("",t.name)}</b> <span class="muted">${p.length?p.map(x=>lk(x)).join(", "):"Not chosen yet"}${n>1?` · ${p.length}/${n}`:""}</span>
+        ${ro?"":`<button class="btn small ch-chs ${c.ok?"ok":""}" data-c="choice" data-v="${t.key}">${c.ok?(saved?"✓ Change":"Choose"):isDM()?"🔓 Change (DM)":"🔒 "+esc(c.why.replace("Next change: ",""))}</button>`}</div>`}).join("")}</section>`}
+
+  /* ---- what a choice or one of its options does: armor models from our own text, items and weapons via the gear pop-up, the rest via the rules pop-up ---- */
+  function showInfo(m,key,name){const t=tpl(key);if(!t)return;
+    if(!name)return Sheet.featInfo(m,t.rule||t.name);
+    if(key==="armor"&&MODELS[name]){const I=Math.max(1,C_().mod(m,"int")),L=info(m).L;const w=modal(`<h2>${esc(name)} <span class="muted">· Armor Model</span></h2><div class="ch-fline"><b>${esc(modelAtt(m,name).split("|").map(s=>s.trim()).join(" · "))}</b></div>${MODELS[name].feat.map(f=>{const [h,...r]=f.replace("{L}",L).replace("{I}",I).split(":");return `<p><b>${esc(h)}:</b>${esc(r.join(":"))}</p>`}).join("")}<p class="muted">Eberron: Forge of the Artificer. The weapon uses Intelligence for attack and damage.</p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
+      w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});return}
+    if(key==="plans"||key==="items"||key==="mastery")return Sheet.gearInfo(m,{name});
+    Sheet.featInfo(m,name)}
 
   /* ---- change pop-up ---- */
   function open(m,key){const t=tpl(key);if(!t)return;const i=info(m),n=t.n(i),dm=isDM(),c=canChange(m,key),locked=!c.ok&&!dm;
     let cur=[...pick(m,key)];const s=chOf(m)[key]||{};
     const opts=()=>{const o=t.opts(m,i);cur.filter(x=>!o.some(y=>y.n===x)).forEach(x=>o.push({n:x,d:"your pick"}));return o};
-    const w=modal(`<h2>${esc(t.name)}</h2><p class="muted">${n>1?`Pick ${n}. `:"Pick one. "}Rules as written: change it ${RULE[t.swap]}${t.need?` (${esc(t.need)})`:""}.${t.note?" "+esc(t.note(i)):""}</p>
+    const w=modal(`<h2><button class="ch-lk" data-inf0>${esc(t.name)}</button></h2><p class="muted">Tap a name to see what it does. ${n>1?`Pick ${n}. `:"Pick one. "}Rules as written: change it ${RULE[t.swap]}${t.need?` (${esc(t.need)})`:""}.${t.note?" "+esc(t.note(i)):""}</p>
       <p class="ch-chs ${c.ok?"ok":""}">${c.ok?"✓ ":"🔒 "}${esc(c.why)}${!c.ok&&dm?" (you're the DM, so you can change it anyway)":""}</p>
-      ${dm?`<label class="inline">Who can change it <select data-rule><option value="raw">Rules as written</option><option value="any">Any time</option><option value="dm">Only the DM</option></select></label>`:""}
+      ${dm&&!c.ok?`<button class="btn small" data-unlock>🔓 Unlock one change for the player</button> `:""}${dm?`<label class="inline">Who can change it <select data-rule><option value="raw">Rules as written</option><option value="any">Any time</option><option value="dm">Only the DM</option></select></label>`:""}
       <div class="ch-copts"></div>
       ${t.other?`<div class="cb-addbar"><input data-oth placeholder="Or add ${esc(t.other(i))}…"${locked?" disabled":""}><button class="btn small" data-addoth${locked?" disabled":""}>＋ Add</button></div>`:""}
       ${(s.log||[]).length?`<details><summary>History</summary>${s.log.slice().reverse().map(e=>`<div class="muted">${new Date(e.at).toLocaleDateString()} · ${esc(e.by)}: ${esc(e.f||"(none)")} → ${esc(e.t||"(none)")}</div>`).join("")}</details>`:""}
       <div class="actions"><button class="btn primary" data-save${locked?" disabled":""}>Save</button><button class="btn" data-close>Cancel</button></div>`,"cb-modal");
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-copts"),rule=w.el.querySelector("[data-rule]");
+    const ul=w.el.querySelector("[data-unlock]");if(ul)ul.onclick=()=>{const A=K().actsOf(m),ch=Object.assign({},A.ch||{});ch[key]=Object.assign({},ch[key],{open:true});K().setSheet(m,{acts:Object.assign({},A,{ch})});w.close();toast(`Unlocked: ${m.name} can change ${t.name} once`);K().refresh()};
+    w.el.querySelector("[data-inf0]").onclick=()=>showInfo(m,key,"");
     if(rule){rule.value=ruleOf(m,key);rule.onchange=()=>{m.build=m.build||{};m.build.swap=Object.assign({},m.build.swap);if(rule.value==="raw")delete m.build.swap[key];else m.build.swap[key]=rule.value;commit();Sync.soon();K().refresh();toast("Saved")}}
-    const draw=()=>{const o=opts();box.innerHTML=o.length?`<div class="muted">${cur.length} / ${n} chosen</div>`+o.map(x=>`<label class="inline ch-copt"><input type="${n>1?"checkbox":"radio"}" name="chc" data-o="${esc(x.n)}"${cur.includes(x.n)?" checked":""}${locked?" disabled":""}> <b>${esc(x.n)}</b>${x.d?` <span class="muted">${esc(x.d)}</span>`:""}</label>`).join(""):`<p class="muted">${esc(t.empty||"Nothing to choose from yet.")}</p>`;
+    const draw=()=>{const o=opts();box.innerHTML=o.length?`<div class="muted">${cur.length} / ${n} chosen</div>`+o.map(x=>`<div class="ch-copt"><input type="${n>1?"checkbox":"radio"}" name="chc" aria-label="${esc(x.n)}" data-o="${esc(x.n)}"${cur.includes(x.n)?" checked":""}${locked?" disabled":""}> <button class="ch-lk" data-inf="${esc(x.n)}"><b>${esc(x.n)}</b></button>${x.d?` <span class="muted">${esc(x.d)}</span>`:""}</div>`).join(""):`<p class="muted">${esc(t.empty||"Nothing to choose from yet.")}</p>`;
+      box.querySelectorAll("[data-inf]").forEach(b=>b.onclick=()=>showInfo(m,key,b.dataset.inf));
       box.querySelectorAll("[data-o]").forEach(el=>el.onchange=()=>{const v=el.dataset.o;if(n===1)cur=el.checked?[v]:[];else if(el.checked){if(cur.length>=n){el.checked=false;return toast(`You can pick ${n}`)}cur.push(v)}else cur=cur.filter(x=>x!==v);draw()})};
     draw();
     const oth=w.el.querySelector("[data-addoth]");if(oth)oth.onclick=()=>{const v=w.el.querySelector("[data-oth]").value.trim();if(!v)return;if(cur.length>=n)return toast(`You can pick ${n}`);if(!cur.includes(v))cur.push(v);w.el.querySelector("[data-oth]").value="";draw()};
@@ -136,4 +150,4 @@ const Choices=(()=>{
     if(L.length===1){if(await ask(`Change ${L[0].name}?`,`${esc(m.name)} can change ${esc(L[0].name)} now (${esc(pick(m,L[0].key).join(", ")||"not chosen yet")}).`,["Change it","Keep it"]))return;open(m,L[0].key);return}
     const r=await ask("Change your choices?",`${esc(m.name)} can now change: ${L.map(t=>esc(t.name)).join(", ")}.`,[...L.map(t=>t.name),"Keep them"]);if(r<L.length)open(m,L[r].key)}
 
-  return {text,blockHTML,open,afterRest,list,pick,canChange,T}})();
+  return {text,blockHTML,open,showInfo,afterRest,list,pick,canChange,T}})();

@@ -369,10 +369,11 @@ const Sheet=(()=>{
 
   /* ---------- actions ---------- */
   const h0=o=>o&&o.ro;
-  const RO_OK=new Set(["attinfo","stdact","featinfo","condinfo","spell","jump","ctab","mode","art"]);
+  const RO_OK=new Set(["attinfo","chinfo","stdact","featinfo","condinfo","spell","jump","ctab","mode","art"]);
   function act(m,a,v,b,h){
     if(h.o.ro&&!RO_OK.has(a))return true;
     if(a==="choice"){Choices.open(m,v);return true}
+    if(a==="chinfo"){Choices.showInfo(m,v,b.dataset.n||"");return true}
     if(a==="art"){const p=K().P(m);App.openMap(p.body||p.portrait,m.name);return true}
     if(a==="present"&&isDM()){Live.present("pc",m.id);return true}
     if(a==="goto"&&isDM()){App.goTo("pc",m.id);return true}
@@ -442,4 +443,4 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
-  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
+  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
