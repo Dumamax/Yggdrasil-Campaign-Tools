@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-11T00:06:10.044Z",
+ "savedAt": "2026-12-11T00:24:44.632Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -2996,9 +2996,9 @@
     },
     "w": 361,
     "auto": false,
-    "x": 1143,
-    "y": 470,
-    "z": 5,
+    "x": 1137,
+    "y": 485,
+    "z": 10,
     "h": null,
     "locked": true
    },
@@ -3019,12 +3019,12 @@
     "id": "vh5kjh74",
     "type": "combat",
     "size": "l",
-    "w": 708,
+    "w": 726,
     "auto": false,
-    "x": 1143,
-    "y": 1,
-    "z": 4,
-    "h": 461,
+    "x": 1135,
+    "y": 0,
+    "z": 9,
+    "h": 480,
     "locked": true
    }
   ],
@@ -3034,13 +3034,13 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796947570044,
+   "at": 1796948684632,
    "since": 1794728609411,
    "tabs": {
     "home": 57,
-    "npcs": 30,
+    "npcs": 31,
     "council": 10,
-    "bestiary": 38,
+    "bestiary": 41,
     "jobs": 41,
     "shop": 10,
     "members": 33,
@@ -3058,8 +3058,8 @@
     "widget:timer": 1,
     "widget:init": 2,
     "widget:party": 2,
-    "home:move": 41,
-    "home:resize": 41,
+    "home:move": 43,
+    "home:resize": 43,
     "widget:quests": 2,
     "widget:npcsplay": 1,
     "monster:open": 59,
