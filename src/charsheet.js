@@ -9,6 +9,7 @@
    and private notes (pcspells/<id>.notes; the DM reads/edits them on the PC's full card). */
 const Sheet=(()=>{
   const K=()=>Combat.K,PC=()=>PCs.calc;
+  const feats=m=>Choices.text(m,"features",K().P(m).features);   /* features as shown: class choices swapped in (choices.js) */
   const pref=Object.assign({group:"action",nav:"page",tab:"skills",words:"short"},lsGet("ygh.sheet",{}));
   const savePref=()=>lsSet("ygh.sheet",pref);
   /* sheet rows keep the short sheet wording unless this device chose "Spelled out"; pop-ups always spell it out */
@@ -124,8 +125,8 @@ const Sheet=(()=>{
   /* every feature or resource that belongs in a turn slot: {n,d,g,own?,id?,auto} after the player's own moves and additions */
   function actItems(m){const k=K(),A=k.actsOf(m),seen=new Set(),out=[];
     if(!FT&&!ftAsked){ftAsked=true;loadFT().then(()=>k.refresh()).catch(()=>{})}
-    const cands=[],ed=k.edOf(m),txt=String(k.P(m).features||"");
-    PC().lines(k.P(m).features).flatMap(l=>l.split(/;\s+/)).forEach(l=>{const [n,d]=splitF(l);if(/^metamagic\b/i.test(l))return;cands.push({n,d})});
+    const cands=[],ed=k.edOf(m),txt=feats(m);
+    PC().lines(txt).flatMap(l=>l.split(/;\s+/)).forEach(l=>{const [n,d]=splitF(l);if(/^metamagic\b/i.test(l))return;cands.push({n,d})});
     MMN.forEach(o=>{const r=new RegExp(o.replace(" ","\\s+")+"\\s*(?:\\((\\d+)\\))?","i"),h=txt.match(r);if(!h)return;
       const c=h[1]?+h[1]:ed==="2014"&&MM14C[o]?MM14C[o]:MM24[o][0];cands.push({n:o,d:`Metamagic · ${typeof c==="number"?`${c} sorcery point${c>1?"s":""}`:c}`,cost:typeof c==="number"?c:null,mm:1})});
     k.resList(m).forEach(r=>cands.push({n:r.name,d:""}));
@@ -182,7 +183,7 @@ const Sheet=(()=>{
   function partyHTML(m){const L=PCs.list().filter(x=>x.id!==m.id);if(!L.length)return "";
     return `<section class="cb-box ch-party"><h3>Party</h3>${L.map(x=>`<div class="ch-prow"><b>${esc(x.name)}</b><div>${K().liveHTML(x)}</div></div>`).join("")}</section>`}
   const splitF=l=>{const i=l.search(/[:(]/);return i>0?[l.slice(0,i).trim(),l.slice(i).replace(/^[:\s]+/,"")]:[l,""]};
-  function featuresHTML(m){const F=PC().lines(K().P(m).features);if(!F.length)return "";
+  function featuresHTML(m){const F=PC().lines(feats(m));if(!F.length)return "";
     return `<section class="cb-box"><h3>Features &amp; abilities</h3><div class="ch-flist">${F.map(f=>{const [n,r]=splitF(f);return `<button class="ch-fl" data-c="featinfo" data-n="${esc(n)}"><b>${esc(n)}</b>${r?` <span class="muted">${esc(pl(r))}</span>`:""}</button>`}).join("")}</div></section>`}
   /* ---------- rules text for features, traits, feats and weapon masteries (SRD, lazy-loaded like the spell list) ---------- */
   let FT=null,ftLoad=null,FLIC="";
@@ -318,7 +319,7 @@ const Sheet=(()=>{
   function optionsIn(m,name,line){const d=String(line||"").replace(/^[^:]*:\s*/,"").replace(/\([^)]*\)/g," ");const seen=new Set([norm(name)]),out=[];
     d.split(/,|;|\/|\s+or\s+|\s+and\s+|\s+[–—-]\s+/).map(s=>s.trim().replace(/^(the|a|an)\s+/i,"").replace(/[.\s\d+]+$/,"")).forEach(p=>{
       if(p.length<4||!/^[A-Z]/.test(p)||seen.has(norm(p)))return;seen.add(norm(p));const r=rulesFor(m,p);if(r&&norm(r.n)!==norm(name)&&!r.via)out.push(p)});return out}
-  function featInfo(m,name){const line=PC().lines(K().P(m).features).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
+  function featInfo(m,name){const line=PC().lines(feats(m)).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
     const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(PCs.plain(line))}</div>${Review.bar({key:`sheet:${m.id}|feature|${name}`,src:"sheet",what:"Sheet line",label:m.name+"'s sheet",ctx:`${m.name}: ${name}`,text:line})}`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
     const box=w.el.querySelector(".ch-frules");
@@ -345,7 +346,7 @@ const Sheet=(()=>{
   function secHTML(m,s,k,o){const ed=`<button class="btn small ghost ch-ed" data-c="cedit" title="Fix something on your sheet">✎ Edit</button>`;
     const head=(t,x="")=>`<div class="ch-sech"><h2>${t}</h2>${x}</div>`;
     if(k==="skills")return head("Abilities &amp; skills",ed)+statsHTML(m);
-    if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+K().resBlock(m,s,!!(o&&o.redit))+featuresHTML(m)
+    if(k==="features"){const att=PC().attacks(m);return head("Features",ed)+K().resBlock(m,s,!!(o&&o.redit))+Choices.blockHTML(m,!!(h0(o)))+featuresHTML(m)
       +(att.length?`<section class="cb-box"><h3>Attacks</h3>${att.map(attRow).join("")}</section>`:"")}
     if(k==="gear")return head("Gear &amp; coins")+K().invBlock(m,Object.assign({},o,{inv:true}));
     if(k==="spells")return head("Spells")+K().spellsBlock(m,s,o.edit);
@@ -367,9 +368,11 @@ const Sheet=(()=>{
   function after(host,h){tops();const st=host.querySelector(".ch-strip");if(st)host.style.setProperty("--chStripH",st.offsetHeight+"px");chipSpy();if(h&&!host._skx){host._skx=1;host.addEventListener("toggle",e=>{if(e.target.matches?.("[data-skx]"))h.o.skOpen=e.target.open},true)}}
 
   /* ---------- actions ---------- */
+  const h0=o=>o&&o.ro;
   const RO_OK=new Set(["attinfo","stdact","featinfo","condinfo","spell","jump","ctab","mode","art"]);
   function act(m,a,v,b,h){
     if(h.o.ro&&!RO_OK.has(a))return true;
+    if(a==="choice"){Choices.open(m,v);return true}
     if(a==="art"){const p=K().P(m);App.openMap(p.body||p.portrait,m.name);return true}
     if(a==="present"&&isDM()){Live.present("pc",m.id);return true}
     if(a==="goto"&&isDM()){App.goTo("pc",m.id);return true}
@@ -439,4 +442,4 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
-  return {itemInfo,loadIT,weaponOf,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
+  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();

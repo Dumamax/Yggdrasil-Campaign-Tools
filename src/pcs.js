@@ -43,7 +43,7 @@ const PCs=(()=>{
     .replace(/\bLong Rest\b/g,"long rest").replace(/\bShort Rest\b/g,"short rest")}
   /* "+5" → "+5 to hit"; "DC 13 Dex" → "Dexterity saving throw, difficulty 13" */
   const hitLabel=h=>/^[+-]?\d+$/.test(String(h).trim())?`${/^[+-]/.test(h.trim())?"":"+"}${h.trim()} to hit`:plain(h);
-  const attacks=m=>lines(P(m).attacks).map(l=>{const [n,h,d]=l.split("|").map(x=>x.trim());return {n,h:h||"",d:d||""}});
+  const attacks=m=>lines(Choices.text(m,"attacks",P(m).attacks)).map(l=>{const [n,h,d]=l.split("|").map(x=>x.trim());return {n,h:h||"",d:d||""}});
   const tools=m=>(m.skills||[]).filter(s=>!SK[String(s.s).toLowerCase()]).map(s=>s.s+(/^(exp|expert|master)$/i.test(s.g)?" (expertise)":""));
   const initials=n=>String(n||"?").replace(/[^\p{L}\s]/gu,"").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
   const pic=(m,cls)=>P(m).portrait?`<img class="${cls}" src="${esc(P(m).portrait)}" alt="">`:`<div class="${cls} pc-noimg">${esc(initials(m.name))}</div>`;
@@ -59,7 +59,7 @@ const PCs=(()=>{
       <div class="pc-pass">Passive Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div>
       ${p.senses||p.resist||moves(m)?`<div class="pc-note">${esc([moves(m)&&moves(m)[0].toUpperCase()+moves(m).slice(1),p.senses,p.resist&&("Resist: "+p.resist)].filter(Boolean).join(" · "))}</div>`:""}`
       :`<div class="pc-note">No play stats yet: Roster → Edit → Play stats.</div>`}</div></button>`}
-  function bigHTML(m){const p=P(m),sp=spell(m),at=attacks(m),ft=lines(p.features),tl=tools(m);
+  function bigHTML(m){const p=P(m),sp=spell(m),at=attacks(m),ft=lines(Choices.text(m,"features",p.features)),tl=tools(m);
     const ABIL=`<section><h3>Abilities</h3><table class="pc-tab"><tr><th></th><th>Score</th><th>Mod</th><th>Save</th></tr>${AB.map(a=>`<tr><td>${ABN[a]}</td><td>${score(m,a)}</td><td><b>${sg(mod(m,a))}</b></td><td class="${(p.saves||[]).includes(a)?"sv":""}">${sg(save(m,a))}</td></tr>`).join("")}</table>
           <h3>Passives</h3><div class="pc-pass">Perception <b>${passive(m,"Perception")}</b> · Insight <b>${passive(m,"Insight")}</b> · Investigation <b>${passive(m,"Investigation")}</b></div></section>`,OTH=`<section><h3>Other</h3>${[["Movement",moves(m)&&p.speed],["Senses",p.senses],["Resistances",p.resist],["Languages",p.langs],["Tools",tl.join(", ")],["In the guild",[m.status,m.assign&&("operating "+Roster.assignName(m))].filter(Boolean).join(" · ")]].filter(x=>x[1]).map(([k,v])=>`<div class="row"><b>${k}:</b> ${esc(v)}</div>`).join("")||'<p class="muted">Nothing else recorded.</p>'}</section>`;
     /* with a full-body image, the narrow sections (abilities, other) sit under the picture to use that column */

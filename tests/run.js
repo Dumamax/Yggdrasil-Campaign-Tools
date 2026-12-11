@@ -89,6 +89,17 @@ async function logicTests(browser) {
   const rc = await page.evaluate(async () => { const out = []; for (const m of C.roster.filter(m => /PC$/.test(m.kind) && m.kind !== 'NPC')) { try { const f = await RulesCheck.run(m); out.push([m.name, f.map(x => (x.ok ? '(ok) ' : '') + x.msg)]); } catch (e) { out.push([m.name, 'ERROR ' + e.message]); } } return out; });
   rc.forEach(([n, f]) => ok(Array.isArray(f), `rules check failed for ${n}: ${f}`));
   if (process.env.SHOW_RULES) rc.forEach(([n, f]) => console.log('\n' + n + '\n  ' + (Array.isArray(f) ? f.join('\n  ') : f)));
+  // class choices (choices.js): inferred from the sheet, then a saved pick rewrites the lines it owns
+  const chz = await page.evaluate(() => { const by = n => C.roster.find(m => m.name === n), out = {}; const d = by('Dirgen Ironmaul'), b = by('Birdy'), s = by('Dante Oscura');
+    if (d) { out.dInf = Choices.pick(d, 'armor'); d.pc.acts = Object.assign({}, d.pc.acts, { ch: { armor: { p: ['Infiltrator'], at: 1, lvl: 3 } } }); d.pc.spellsAt = 9e15; out.dAtt = Combat.K.P(d) && PCs.calc.attacks(d).map(a => a.n + '|' + a.h + '|' + a.d); out.dFeat = Choices.text(d, 'features', d.pc.features); out.dBlock = Choices.blockHTML(d); delete d.pc.acts.ch; }
+    if (b) { b.pc.acts = Object.assign({}, b.pc.acts, { ch: { mastery: { p: ['Greataxe'], at: 1 } } }); b.pc.spellsAt = 9e15; out.bAtt = Choices.text(b, 'attacks', b.pc.attacks); delete b.pc.acts.ch; }
+    if (s) out.sInf = Choices.pick(s, 'metamagic'); return out; });
+  if (chz.dInf) { ok(chz.dInf.join() === 'Guardian', 'Armor Model not read from the sheet: ' + chz.dInf);
+    ok(chz.dAtt.some(a => /^Lightning Launcher\|\+5\|1d6\+3 lightning/.test(a)) && !chz.dAtt.some(a => /^Thunder Pulse/.test(a)), 'Armor Model did not swap the attack: ' + chz.dAtt.join(' / '));
+    ok(/Armor Model: Infiltrator/.test(chz.dFeat) && !/Defensive Field/.test(chz.dFeat) && /Tinker's Magic/.test(chz.dFeat), 'Armor Model did not swap the features: ' + chz.dFeat);
+    ok(/Magic item plans/.test(chz.dBlock) && /Items made/.test(chz.dBlock), 'Choices block missing for Dirgen'); }
+  if (chz.bAtt) ok(/Greataxe[^\n]*\(Cleave\)/.test(chz.bAtt) && !/Vex/.test(chz.bAtt), 'Weapon Mastery did not rewrite attack lines: ' + chz.bAtt);
+  if (chz.sInf) ok(chz.sInf.includes('Careful Spell') && chz.sInf.includes('Quickened Spell'), 'Metamagic not read from the sheet: ' + chz.sInf);
   errs.forEach(e => fails.push('logic page error: ' + e));
   await ctx.close();
 }

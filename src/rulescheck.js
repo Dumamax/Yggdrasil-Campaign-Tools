@@ -37,7 +37,7 @@ const RulesCheck=(()=>{
   /* the sheet's own words, to look feature names up in */
   function sheetText(m){const p=m.pc||{};let sp="";try{sp=K().spells(m).map(e=>(K().spellOf(e)||{}).name||e.name||"").join("\n")}catch(e){}
     let res="";try{res=(K().resList(m)||[]).map(r=>r.name).join("\n")}catch(e){}
-    return low([m.ancestry,p.features,p.attacks,p.notes,p.speed,p.senses,p.resist&&p.resist+" resistance",sp,res,m.notes].join("\n"))}
+    return low([m.ancestry,Choices.text(m,"features",p.features),Choices.text(m,"attacks",p.attacks),p.notes,p.speed,p.senses,p.resist&&p.resist+" resistance",sp,res,m.notes].join("\n"))}
   const STOP=new Set(["of","the","and","a","an","your","to","with","from","for","on","in"]);
   function onSheet(name,txt){const n=low(name).replace(/\(.*?\)/g,"").replace(/^channel divinity:\s*/,"").trim();if(!n)return true;if(txt.includes(n))return true;
     const w=n.split(/[^a-z']+/).filter(x=>x.length>3&&!STOP.has(x)).map(x=>x.replace(/'s$/,""));return w.length>0&&w.every(x=>txt.includes(x))}

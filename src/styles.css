@@ -1148,3 +1148,8 @@ body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)
 .cb-rules .rb-t{width:100%}
 .bk-chg{max-height:50vh;overflow:auto;margin:8px 0}.bk-chrow{display:flex;gap:8px;align-items:baseline;padding:4px 0;flex-wrap:wrap}
 .ch-fopts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+/* class choices (choices.js) */
+.ch-choice{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.ch-choice .muted{flex:1 1 auto}
+.ch-chs{font-size:13px;color:#b9a888;white-space:nowrap}.ch-chs.ok{color:#d9b45a}
+.ch-copts{max-height:50vh;overflow:auto;margin:6px 0}.ch-copt{display:flex;gap:6px;align-items:baseline;padding:3px 0;border-top:1px solid #3a3229}
+.ch-copt b{white-space:nowrap}

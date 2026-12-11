@@ -70,7 +70,7 @@ const Combat=(()=>{
   const notesOf=m=>String(newest(m,"notes")?.notes||"");
   const hideOf=m=>arr(newest(m,"hide")?.hide).map(x=>String(x).toLowerCase()); /* resource suggestions the player waved off */
   /* combat-screen choices: move = [{n,g}] (a feature put in action/bonus/reaction/hide), add = [{id,n,g,d}] (own entries) */
-  const actsOf=m=>{const a=newest(m,"acts")?.acts||{};return {move:arr(a.move),add:arr(a.add),ed:a.ed==="2014"?"2014":"2024"}};
+  const actsOf=m=>{const a=newest(m,"acts")?.acts||{};return Object.assign({move:arr(a.move),add:arr(a.add),ed:a.ed==="2014"?"2014":"2024"},a.ch&&typeof a.ch==="object"?{ch:a.ch}:{})};   /* ch = class choices (choices.js) */
   /* rules edition for this character (default 2024); swapEd moves SRD spells to the other edition's version where one exists */
   const edOf=m=>actsOf(m).ed;
   async function swapEd(m,ed){await load();const pre=ed==="2014"?"s14:":"s24:";let n=0;
@@ -141,10 +141,10 @@ const Combat=(()=>{
     if(sp.conc){if(s.conc&&s.conc!==sp.name)toast(`Concentration on ${s.conc} ends`);p.conc=sp.name;p.chk=null}
     save(m,p);toast(`${sp.name}${lvl>0?` (level ${lvl}): −${c} mana`:""}`)}
   async function longRest(m){if(await ask("Long rest",`Restore ${esc(m.name)}'s HP and mana, and clear concentration, conditions, death saves and any change to maximum HP?`,["Long rest","Cancel"]))return;
-    save(m,{hp:+P(m).hp||0,tmp:0,mxa:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{},rx:null});toast("Rested")}
+    save(m,{hp:+P(m).hp||0,tmp:0,mxa:0,mp:manaMax(m),conc:null,chk:null,cond:st(m).cond.filter(c=>c==="Exhaustion"),ds:[0,0],big:[],used:{},rused:{},rx:null});toast("Rested");Choices.afterRest(m,"long")}
   function shortRest(m){const s=st(m),L=spells(m),u={},R=resList(m),ru={};Object.entries(s.used).forEach(([k,v])=>{const e=L.find(x=>x.id===k);if(!e||!e.use||e.use.rest!=="short")u[k]=v});
     Object.entries(s.rused).forEach(([k,v])=>{const r=R.find(x=>x.id===k);if(!r)return;if(r.rest==="short")return;const back=+r.sr||0;if(v-back>0)ru[k]=v-back});
-    save(m,{used:u,rused:ru,rx:null});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.")}
+    save(m,{used:u,rused:ru,rx:null});toast("Short rest: short-rest uses are back. Spend Hit Dice with Heal.");Choices.afterRest(m,"short")}
 
   /* ---------- views ---------- */
   const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
@@ -211,7 +211,7 @@ const Combat=(()=>{
   const restLabel=r=>r.rest==="short"?"short or long rest":r.rest==="none"?"no recharge":`long rest${r.sr?`, +${r.sr} on a short rest`:""}`;
   /* "Rage (3/Long Rest, regain 1 on Short Rest)", "Focus Points: 3, regained on a Short or Long Rest", "Sorcery Points 3/long rest" */
   function resFromSheet(m){const have=new Set([...resList(m).map(r=>r.name.toLowerCase()),...hideOf(m)]),spellNames=new Set((SP||[]).map(s=>s.name.toLowerCase()));const out=[];
-    String(P(m).features||"").split("\n").forEach(l=>{if(/spell slots?/i.test(l))return;const nm=(l.match(/^\s*([A-Za-z][A-Za-z' -]{1,28}?)\s*(?:[(:;,]|\d)/)||[])[1];if(!nm)return;const name=nm.trim();
+    Choices.text(m,"features",P(m).features).split("\n").forEach(l=>{if(/spell slots?/i.test(l))return;const nm=(l.match(/^\s*([A-Za-z][A-Za-z' -]{1,28}?)\s*(?:[(:;,]|\d)/)||[])[1];if(!nm)return;const name=nm.trim();
       if(/^(spells?|cantrips?|spellcasting|features?|notes?)$/i.test(name)||spellNames.has(name.toLowerCase())||have.has(name.toLowerCase())||out.some(x=>x.name===name))return;
       const a=l.match(/(\d+)\s*\/\s*(short|long|day)/i)||l.match(/(\d+)\s*,?\s*(?:uses?\s*,?\s*)?(?:regained|recharg\w*)\b[^.;]*?(short|long)/i)||l.match(/:\s*(\d+)\b[^.;]{0,40}?\b(short|long)\s+rest/i);
       const pb=/proficiency bonus[^.;]{0,30}(per|\/)\s*(a\s*)?(long|short)/i.test(l);if(!a&&!pb)return;
@@ -426,7 +426,7 @@ const Combat=(()=>{
     const w=modal(`<h2>Cast ${esc(sp.name)}</h2><p class="muted">${free?`Use a free cast (${useLeft(m,e,s)} left), or pick a level to pay with mana.`:"Pick the spell level."} You have ${s.mp} mana.</p><div class="cb-lvpick">${free?`<button class="btn primary" data-free>Free cast<br><small>${useLeft(m,e,s)} left</small></button>`:""}${Array.from({length:ml-sp.lvl+1},(_,k)=>sp.lvl+k).map(l=>`<button class="btn${s.mp<cost(l)?" ghost":" primary"}" data-l="${l}">Level ${l}<br><small>${cost(l)} mana</small></button>`).join("")}</div>${sp.hi?`<p class="cb-hint">${md(sp.hi)}</p>`:""}<div class="actions"><button class="btn" data-close>Cancel</button></div>`,"cb-modal");
     w.el.addEventListener("click",ev=>{const b=ev.target.closest("[data-l]");if(b){w.close();cast(m,sp,+b.dataset.l)}else if(ev.target.closest("[data-free]")){w.close();cast(m,sp,sp.lvl,e)}else if(ev.target.closest("[data-close]"))w.close()})}
   /* spell names found in the sheet's features / notes / import that aren't on the list yet */
-  function found(m){if(!SP)return [];const have=new Set([...spells(m).map(e=>(spellOf(e)?.name||e.name||"").toLowerCase()),...hideOf(m).filter(x=>x.startsWith("spell:")).map(x=>x.slice(6))]);const txt=" "+[P(m).features,String(P(m).attacks||"").split("\n").map(l=>l.split("|")[0]).join(", "),m.notes,(P(m).importSpells||[]).join(", ")].join(" ")+" ";
+  function found(m){if(!SP)return [];const have=new Set([...spells(m).map(e=>(spellOf(e)?.name||e.name||"").toLowerCase()),...hideOf(m).filter(x=>x.startsWith("spell:")).map(x=>x.slice(6))]);const txt=" "+[Choices.text(m,"features",P(m).features),String(P(m).attacks||"").split("\n").map(l=>l.split("|")[0]).join(", "),m.notes,(P(m).importSpells||[]).join(", ")].join(" ")+" ";
     const pref=edPref(m),out=[],seen=new Set();
     SP.forEach(s=>{const k=s.name.toLowerCase();if(have.has(k)||seen.has(k)||k.length<4)return;
       if(new RegExp(`[^\\p{L}]${s.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?![\\p{L}])${/\s/.test(s.name)?"":"(?! [a-z])"}`,"u").test(txt)){seen.add(k);out.push(SP.find(x=>x.name===s.name&&x.src===pref)||s)}});return out}
