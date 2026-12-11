@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-11T00:24:44.632Z",
+ "savedAt": "2026-12-11T01:10:08.087Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -3034,10 +3034,10 @@
  "usage": {
   "74k49c": {
    "label": "Computer",
-   "at": 1796948684632,
+   "at": 1796951408087,
    "since": 1794728609411,
    "tabs": {
-    "home": 57,
+    "home": 58,
     "npcs": 31,
     "council": 10,
     "bestiary": 41,
@@ -3062,7 +3062,7 @@
     "home:resize": 43,
     "widget:quests": 2,
     "widget:npcsplay": 1,
-    "monster:open": 59,
+    "monster:open": 61,
     "widget:standing": 1,
     "widget:revival": 1,
     "widget:prices": 1,
@@ -13055,6 +13055,24 @@
    "what": "Spell",
    "label": "From Player's Handbook 2024, PDF page 290",
    "ctx": "Spell: Lesser Restoration"
+  },
+  "srd:class|Metamagic|2014": {
+   "s": "good",
+   "h": "275:508807188",
+   "at": 1796950745466,
+   "src": "srd",
+   "what": "Rules text",
+   "label": "2014 free rules",
+   "ctx": "Dante Oscura: Metamagic"
+  },
+  "book:Players Handbook 2014|feature|Channel Divinity: Knowledge of the Ages": {
+   "s": "good",
+   "h": "208:664751746",
+   "at": 1796950765165,
+   "src": "book",
+   "what": "Rules text",
+   "label": "From Players Handbook 2014, PDF page 53",
+   "ctx": "Vrekka Copperquill: Knowledge of the Ages"
   }
  }
 }
