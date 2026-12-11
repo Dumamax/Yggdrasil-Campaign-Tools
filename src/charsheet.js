@@ -243,6 +243,9 @@ const Sheet=(()=>{
       const r=itemLookup(look,ed)||(wp?itemLookup(wp.n,ed):null),sx=r?(r.base||r.it):null,isW=!!wp||!!(sx&&sx.k==="weapon"),lic=[];
       const kw=bk&&bk.kind!=="item"&&bk.kind!=="rule"?null:bk; /* only an item (or old rule-type) entry describes the gear itself */
       const parts=[];
+      /* no item entry: a feature/option with this name (e.g. Tasha's infusions Repeating Shot, Returning Weapon) */
+      const kf=!kw&&!r&&typeof Book!=="undefined"?Book.get(look,m):null;
+      if(kf)parts.push(`<div class="muted ch-fsrc">${esc(Book.label?Book.label(kf):"From your book")}</div>${bookItemHTML(kf.t)}`);
       if(kw){parts.push(`<div class="muted ch-fsrc">${esc(Book.label?Book.label(kw):"From your book")}${kw.type?` · ${esc(kw.type)}`:""}</div>${bookItemHTML(kw.t)}`);
         const cw=x=>x?`${x.cost?`<div class="row"><b>Cost:</b> ${esc(x.cost)}</div>`:""}${x.wt||x.weight?`<div class="row"><b>Weight:</b> ${esc(x.wt||x.weight)}</div>`:""}`:"";
         parts.push(kw.cost||kw.weight?cw(kw):(sx?cw(sx):""));

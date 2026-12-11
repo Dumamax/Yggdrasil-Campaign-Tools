@@ -1155,3 +1155,7 @@ body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)
 .ch-copt b{white-space:nowrap}
 .ch-lk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted #8a7a5c;text-underline-offset:3px;text-align:left}.ch-lk:hover{color:#d9b45a}
 .ch-choice .ch-chs{margin-left:auto}
+/* 🚩 flag-for-later on DM pop-ups (review.js) */
+.qs-box.cb-modal{position:relative}
+.rv-flag{position:absolute;top:14px;right:64px;z-index:3;background:none;border:1px solid transparent;border-radius:50%;width:34px;height:34px;font-size:16px;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1)}
+.rv-flag:hover{opacity:.9;filter:none;border-color:rgba(var(--gold-rgb),.4)}.rv-flag.on{opacity:1;filter:none;border-color:var(--gold)}
