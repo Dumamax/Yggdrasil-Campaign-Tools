@@ -1147,3 +1147,4 @@ body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)
 /* rules tables fill the width so stacked tables line up (Replicate Magic Item plan lists) */
 .cb-rules .rb-t{width:100%}
 .bk-chg{max-height:50vh;overflow:auto;margin:8px 0}.bk-chrow{display:flex;gap:8px;align-items:baseline;padding:4px 0;flex-wrap:wrap}
+.ch-fopts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}

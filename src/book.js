@@ -10,7 +10,9 @@ const Book=(()=>{let DATA={},BY=new Map(),META=null,PATH=lsGet("ygh.bookKey","")
   const CLASSES=["Artificer","Barbarian","Bard","Cleric","Druid","Fighter","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock","Wizard"];
   const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ygh-book:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40);
   function setData(v,save){DATA=v||{};BY=new Map();INS=new Map();
-    for(const id in DATA){const e=DATA[id];if(!e||!e.n||!e.t)continue;e.id=id;const k=key(e.n);if(!BY.has(k))BY.set(k,[]);BY.get(k).push(e)}
+    for(const id in DATA){const e=DATA[id];if(!e||!e.n||!e.t)continue;e.id=id;const k=key(e.n);if(!BY.has(k))BY.set(k,[]);BY.get(k).push(e);
+      /* "Channel Divinity: Turn Undead" / "Metamagic: Careful Spell" are also found by the part after the colon */
+      const k2=/: /.test(e.n)?key(e.n.replace(/^[^:]+:\s*/,"")):"";if(k2&&k2!==k){if(!BY.has(k2))BY.set(k2,[]);BY.get(k2).push(e)}}
     if(save)IDB.set("book:2",JSON.stringify({meta:META,data:DATA})).catch(()=>{});
     try{Combat.bookSpells(spellList())}catch(e){}try{Combat.refresh()}catch(e){}refreshUI()}
   IDB.get("book:2").then(t=>{if(t&&!BY.size){const o=JSON.parse(t);META=o.meta||null;setData(o.data)}}).catch(()=>{});
