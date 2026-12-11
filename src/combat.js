@@ -28,8 +28,15 @@ const Combat=(()=>{
       if(!txt)for(const u of SRC){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){txt=await r.text();break}}catch(e){}}
       if(!txt)throw new Error("Couldn't load the spell list (are you offline?)");
       const d=JSON.parse(txt);try{IDB.set("spells:1",txt)}catch(e){}
-      SP=d.spells;LIC=d.license;SPI={};SP.forEach(s=>SPI[s.id]=s);bookSpells(BKS);CO={};(d.conditions||[]).forEach(c=>CO[c.name]=c.desc);refresh();return SP})().catch(e=>{loading=null;throw e});
+      SP=d.spells;tagArt(SP);LIC=d.license;SPI={};SP.forEach(s=>SPI[s.id]=s);bookSpells(BKS);CO={};(d.conditions||[]).forEach(c=>CO[c.name]=c.desc);refresh();return SP})().catch(e=>{loading=null;throw e});
     return loading}
+  /* The SRD has no Artificer, so no SRD spell is tagged with it: add the tag to the Artificer cantrips and level 1 spells
+     (Eberron: Forge of the Artificer list) so Prepare spells and + Add offer them. Tasha's-only spells (Absorb Elements,
+     Catapult, Snare, Tasha's Caustic Brew, Booming Blade…) aren't in the SRD: add them per character as custom spells.
+     TODO: level 2+ Artificer spells once the book list is checked. */
+  const ART_SPELLS=new Set(["acid splash","dancing lights","elementalism","fire bolt","guidance","light","mage hand","mending","message","poison spray","prestidigitation","ray of frost","resistance","shocking grasp","spare the dying","thorn whip","thunderclap","true strike",
+    "alarm","cure wounds","detect magic","disguise self","expeditious retreat","faerie fire","false life","feather fall","grease","identify","jump","longstrider","purify food and drink","sanctuary"]);
+  function tagArt(L){(L||[]).forEach(s=>{if(ART_SPELLS.has(String(s.name).toLowerCase())&&!(s.cls||[]).includes("Artificer"))s.cls=[...(s.cls||[]),"Artificer"]})}
   /* spells loaded from the DM's books (Book): id "b:<entry id>", shown and searchable like SRD ones, unless an SRD spell of the same name and edition exists */
   let BKS=[];function bookSpells(L){BKS=L||[];if(!SP)return;SP=SP.filter(s=>!String(s.id).startsWith("b:"));const have=new Set(SP.map(s=>s.src+"|"+s.name.toLowerCase()));
     BKS.forEach(s=>{if(!have.has(s.src+"|"+s.name.toLowerCase()))SP.push(s)});SPI={};SP.forEach(s=>SPI[s.id]=s)}
@@ -177,7 +184,8 @@ const Combat=(()=>{
   const clsOf=m=>((String(m.ancestry||"").match(/\b(Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)\b/i)||[])[1]||"").toLowerCase();
   const casterType=m=>{const c=clsOf(m);return c==="wizard"?"book":/^(cleric|druid|paladin|artificer)$/.test(c)?"prep":"known"};
   function prepMax(m){const c=clsOf(m),L=Math.max(1,Math.min(20,+m.level||1)),ab=P(m).spell?.ab,mod=ab?Math.floor(((+(P(m).stats?.[ab])||10)-10)/2):0;
-    if(c==="artificer")return Math.max(1,mod+Math.ceil(L/2));
+    if(c==="artificer"&&edPref(m)!=="2014")return PREP24.paladin[L-1];   /* Forge of the Artificer table: 4 at level 3 (same column as the 2024 Paladin) */
+    if(c==="artificer")return Math.max(1,mod+Math.ceil(L/2));   /* Tasha's */
     if(edPref(m)==="2014")return Math.max(1,mod+(c==="paladin"?Math.floor(L/2):L));return (PREP24[c]||[])[L-1]||0}
   const freeE=e=>!!(e.always||e.use);
   const ready=(m,e)=>{const sp=spellOf(e);return casterType(m)==="known"||!sp||sp.lvl===0||e.prep!==false||freeE(e)};
