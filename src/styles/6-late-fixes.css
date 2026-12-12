@@ -23,6 +23,7 @@ button.cb-ivrow.none{opacity:.5}
 .it-props{margin:4px 0 2px;font-size:13.5px;color:var(--mute)}.it-props>div{margin:3px 0}
 .it-base{margin:16px 0 4px;font-size:16px}.it-note{display:flex;flex-direction:column;gap:4px;margin-top:12px}.it-note textarea{width:100%;box-sizing:border-box}
 .it-modal .row{margin:4px 0}
+.it-mean{display:flex;flex-direction:column;gap:8px;margin-top:10px}.it-mean .btn{white-space:normal;text-align:left}
 /* phone: small portrait beside the name on the Me tab */
 .ch-pic.ch-pic-s{width:38px;height:38px;border-radius:50%;border-width:1.5px}.ch-pic.ch-pic-s.pc-noimg{font-size:14px}.ch-artb-s{border-radius:50%}
 /* the player view must never scroll sideways on a phone, whatever a character's text or items contain */
