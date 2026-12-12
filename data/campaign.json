@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-11T23:04:29.765Z",
+ "savedAt": "2026-12-12T02:23:46.218Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -3106,10 +3106,10 @@
   },
   "a4pi8o": {
    "label": "Tablet / phone",
-   "at": 1796845318518,
+   "at": 1797042226219,
    "since": 1794731874461,
    "tabs": {
-    "home": 18,
+    "home": 20,
     "jobs": 9,
     "npcs": 10,
     "shop": 1,
@@ -3119,7 +3119,7 @@
     "bestiary": 4
    },
    "events": {
-    "menu:preview": 10,
+    "menu:preview": 11,
     "widget:party": 2,
     "widget:gen-name": 1,
     "gen:gen-name": 4,
@@ -13101,6 +13101,15 @@
    "what": "Rules text",
    "label": "From Players Handbook 2014, PDF page 53",
    "ctx": "Vrekka Copperquill: Knowledge of the Ages"
+  },
+  "flag:Wraps of Unarmed Power +1|Magic item plans": {
+   "s": "flag",
+   "c": "No listing",
+   "at": 1797042224715,
+   "src": "flag",
+   "what": "Pop-up",
+   "label": "",
+   "ctx": "Magic item plans: Wraps of Unarmed Power +1"
   }
  }
 }
