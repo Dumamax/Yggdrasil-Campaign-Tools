@@ -73,3 +73,5 @@ Roster → Import character accepts the JSON in the project doc `claude/Guild Ha
 - Counts above level 3 for plans/items follow the FotA playtest table; check against the book.
 - 🚩 Flag for later (review.js `flagBtn`): every `.qs-box.cb-modal` with an h2 gets a flag button in DM View (MutationObserver on body). Flags are `C.review["flag:<title>|<opened from>"]` with `s:"flag"`, listed in Settings → Review rules and in the export ("Flagged for later"); "Done" removes one.
 - `gearInfo` falls back to any book entry with that name (Tasha's infusions like Repeating Shot) when there is no item entry.
+
+- Feature lines that are spells (Shield, Feather Fall) open the spell card when no feature rules match (`spellFor(m,name)`, shared with attack pop-ups; picks the edition the character's spells use). `Sheet._t` / `RulesCheck._open` exist for `tests/run.js` only.

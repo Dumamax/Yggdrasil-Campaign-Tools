@@ -129,4 +129,4 @@ const RulesCheck=(()=>{
   /* seed records for the current party on a DM device */
   function ensure(){if(!isDM())return;let n=0;(C.roster||[]).forEach(m=>{if(isPC(m)&&!m.build&&SEED[m.name]){m.build=rec(m);n++}});if(n)commit();
     (C.roster||[]).filter(isPC).forEach(m=>count(m).then(k=>{if(seen[m.id]==null)seen[m.id]=k}))}
-  return {load,run,count,open,after,settingsHTML,bindSettings,ensure,_rec:rec}})();
+  return {load,run,count,open,after,settingsHTML,bindSettings,ensure,_rec:rec,_open:async m=>open_(await run(m))}})();

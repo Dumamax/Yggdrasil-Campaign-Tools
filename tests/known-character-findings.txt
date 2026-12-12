@@ -1,0 +1,21 @@
+Vrekka Copperquill: rules check: ed-app Rules pop-ups and new spells use 2024 rules, but this character is built on 2014 rules.
+Vrekka Copperquill: rules check: skills 9 skill proficiencies; 6 expected (2 from Cleric, 2 from background, 2 from Blessings of Knowledge).
+Vrekka Copperquill: rules check: spell:command Command is always prepared for a Knowledge Domain Cleric at this level, but it isn't in the spell list.
+Vrekka Copperquill: rules check: spell:identify Identify is always prepared for a Knowledge Domain Cleric at this level, but it isn't in the spell list.
+Vrekka Copperquill: rules check: spell:augury Augury is always prepared for a Knowledge Domain Cleric at this level, but it isn't in the spell list.
+Vrekka Copperquill: rules check: spell:suggestion Suggestion is always prepared for a Knowledge Domain Cleric at this level, but it isn't in the spell list.
+Vrekka Copperquill: rules check: feat:blessings of knowledge Blessings of Knowledge (Knowledge Domain) isn't mentioned on the sheet.
+Tigress: rules check: feat:unarmored defense Unarmored Defense (Monk) isn't mentioned on the sheet.
+Tigress: rules check: feat:unarmored movement Unarmored Movement (Monk) isn't mentioned on the sheet.
+Tigress: rules check: feat:cat's claws Cat's Claws (Tabaxi) isn't mentioned on the sheet.
+Tigress: rules check: feat:cat's talent Cat's Talent (Tabaxi) isn't mentioned on the sheet.
+Tigress: feature "Tavern Brawler" has no rules text
+Dante Oscura: feature "Ship's Passage" has no rules text
+Dirgen Ironmaul: rules check: feat:tools of the trade Tools of the Trade (Armorer) isn't mentioned on the sheet.
+Dirgen Ironmaul: feature "Thunder Pulse" has no rules text
+Dirgen Ironmaul: feature "Defensive Field" has no rules text
+Silas Evermere: rules check: feat:ritual adept Ritual Adept (Wizard) isn't mentioned on the sheet.
+Silas Evermere: rules check: feat:scholar Scholar (Wizard) isn't mentioned on the sheet.
+Silas Evermere: rules check: feat:abjuration savant Abjuration Savant (Abjurer) isn't mentioned on the sheet.
+Silas Evermere: rules check: feat:skillful Skillful (Human) isn't mentioned on the sheet.
+Silas Evermere: rules check: feat:versatile Versatile (Human) isn't mentioned on the sheet.

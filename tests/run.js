@@ -40,6 +40,38 @@ async function openPage(ctx, errs, label) {
   return { page, at: w => { where = `${label} ${w}`; } };
 }
 
+// ---------- 2. characters: what players see about their PC is accurate and complete ----------
+// For every Active PC in the real save: no open rules-check findings (anything intended must be approved with ✓ Intended),
+// every feature line opens rules text (free rules here; a name only in the DM's books must at least be in data/rules-index.json),
+// and every SRD spell on the list exists. Set CHAR_REPORT=1 to print the full list instead of failing.
+async function characterTests(browser) {
+  const errs = []; const ctx = await newCtx(browser, 'dm', 1280, 800, false);
+  const { page } = await openPage(ctx, errs, 'characters');
+  const r = await page.evaluate(async () => {
+    await Sheet._t.loadFT(); await Combat.K.load();
+    const ix = await RulesCheck.load(), norm = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+    const bookNames = new Set();
+    for (const L of Object.values(ix.features || {})) for (const f of L) bookNames.add(norm(f[0]));
+    for (const v of Object.values(ix.species || {})) for (const t of v.traits || []) bookNames.add(norm(t.replace(/\s*\(.*$/, '')));
+    for (const k of Object.keys(ix.backgrounds || {})) bookNames.add(norm(k.split('|')[0]));
+    const out = [];
+    for (const m of C.roster.filter(m => m.kind === 'Active PC')) {
+      const who = m.name;
+      try { for (const f of await RulesCheck._open(m)) out.push(`${who}: rules check: ${f.key || ''} ${String(f.msg || f.t || f.title || '').slice(0, 140)}`); } catch (e) { out.push(`${who}: rules check threw ${e}`); }
+      for (const n of Sheet._t.names(m)) { if (!n || Sheet._t.rulesFor(m, n) || Sheet._t.spellFor(m, n.replace(/\s*\(.*$/, '')) || bookNames.has(norm(n)) || bookNames.has(norm(n).replace(/^[^:]+:\s*/, ''))) continue; out.push(`${who}: feature "${n}" has no rules text`); }
+      for (const e of Combat.K.spells(m) || []) if (/^s(24|14):/.test(e.id) && !Combat.K.spellOf(e)) out.push(`${who}: spell ${e.id} not in the SRD list`);
+    }
+    return out;
+  });
+  // known-character-findings.txt lists findings already reported to Max (review them in the app: DM sheet ⚙ → ✓ Rules check).
+  // Only new ones fail; delete a line once it's fixed or approved. Regenerate: CHAR_REPORT=1 node run.js
+  const known = new Set(fs.readFileSync(__dirname + '/known-character-findings.txt', 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
+  if (process.env.CHAR_REPORT) console.log(r.join('\n'));
+  else { r.filter(x => !known.has(x)).forEach(x => ok(false, 'new character problem: ' + x)); const left = r.filter(x => known.has(x)).length; if (left) console.log(`(${left} known character findings still open: tests/known-character-findings.txt)`); }
+  ok(!errs.length, 'character checks: ' + errs.join(' | ')); passes++;
+  await ctx.close();
+}
+
 // ---------- 1. save / load logic ----------
 async function logicTests(browser) {
   const errs = []; const ctx = await newCtx(browser, 'dm', 1280, 800, false);
@@ -137,6 +169,7 @@ async function viewTests(browser, mode, w, h, mob) {
   const browser = await chromium.launch(); const t0 = Date.now();
   try {
     await logicTests(browser);
+    await characterTests(browser);
     await Promise.all([viewTests(browser, 'dm', 412, 915, true), viewTests(browser, 'player', 412, 915, true), viewTests(browser, 'dm', 1440, 900, false), viewTests(browser, 'player', 1440, 900, false)]);
   } catch (e) { fails.push('test runner crashed: ' + e); }
   await browser.close(); server.close();

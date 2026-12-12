@@ -49,10 +49,8 @@ const Sheet=(()=>{
     if(si>=0&&k.spellOf(k.spells(m)[si])){Combat.spellView(m,si);return}
     if(/unarmed/i.test(name)){stdInfo("Unarmed Strike");return}
     /* an attack that is a spell not (yet) in their list (e.g. Spiritual Weapon): show the spell, in their edition first */
-    const base=name.replace(/\s*\(.*$/,""),slug=norm(base).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-    k.load().catch(()=>{}).then(()=>{const L0=k.spells(m).map(e=>String(e.id).slice(0,4)),n24=L0.filter(x=>x==="s24:").length,n14=L0.filter(x=>x==="s14:").length;
-      const ed=n24!==n14?(n24>n14?"2024":"2014"):((m.build&&m.build.ed)||k.edOf(m)), /* the edition their spells already use (Vrekka: 2014 cleric, 2024 spells) */bk=typeof Book!=="undefined"?Book.get(base,m,"spell"):null;
-      const sp=[(ed==="2014"?"s14:":"s24:")+slug,(ed==="2014"?"s24:":"s14:")+slug].map(id=>k.spellOf({id})).find(Boolean)||(bk&&bk.kind==="spell"?k.spellOf({id:"b:"+bk.id}):null);
+    const base=name.replace(/\s*\(.*$/,"");
+    k.load().catch(()=>{}).then(()=>{const sp=spellFor(m,base);
       if(!sp){gearInfo(m,{a});return}
       const w=modal(`<div class="ch-fline">${a.h?`<b>${esc(PCs.hitLabel(a.h))}</b> · `:""}${esc(PCs.plain(a.d||""))}</div>${Combat.spellCard(sp)}<p class="muted">${esc(base)} isn't in ${esc(m.name)}'s spell list.</p><div class="actions">${isDM()?'<button class="btn" data-addsp>＋ Add to spell list</button>':""}<button class="btn" data-close>Close</button></div>`,"cb-modal");
       w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]")){w.close();return}
@@ -322,6 +320,10 @@ const Sheet=(()=>{
   function optionsIn(m,name,line){const d=String(line||"").replace(/^[^:]*:\s*/,"").replace(/\([^)]*\)/g," ");const seen=new Set([norm(name)]),out=[];
     d.split(/,|;|\/|\s+or\s+|\s+and\s+|\s+[–—-]\s+/).map(s=>s.trim().replace(/^(the|a|an)\s+/i,"").replace(/[.\s\d+]+$/,"")).forEach(p=>{
       if(p.length<4||!/^[A-Z]/.test(p)||seen.has(norm(p)))return;seen.add(norm(p));const r=rulesFor(m,p);if(r&&norm(r.n)!==norm(name)&&!r.via)out.push(p)});return out}
+  /* a spell by name, in the edition the character's spells already use (Vrekka: 2014 cleric, 2024 spells); needs Combat.K.load() done */
+  function spellFor(m,name){const k=K(),slug=norm(name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),L0=k.spells(m).map(e=>String(e.id).slice(0,4)),n24=L0.filter(x=>x==="s24:").length,n14=L0.filter(x=>x==="s14:").length;
+    const ed=n24!==n14?(n24>n14?"2024":"2014"):((m.build&&m.build.ed)||k.edOf(m)),bk=typeof Book!=="undefined"?Book.get(name,m,"spell"):null;
+    return [(ed==="2014"?"s14:":"s24:")+slug,(ed==="2014"?"s24:":"s14:")+slug].map(id=>k.spellOf({id})).find(Boolean)||(bk&&bk.kind==="spell"?k.spellOf({id:"b:"+bk.id}):null)}
   function featInfo(m,name){const line=PC().lines(feats(m)).find(l=>norm(splitF(l)[0])===norm(name)||norm(l).startsWith(norm(name)));
     const w=modal(`<h2>${esc(name)}</h2>${line?`<div class="ch-fline">${esc(PCs.plain(line))}</div>${Review.bar({key:`sheet:${m.id}|feature|${name}`,src:"sheet",what:"Sheet line",label:m.name+"'s sheet",ctx:`${m.name}: ${name}`,text:line})}`:""}<div class="cb-rules ch-frules"><p class="muted">Looking up the rules…</p></div><p class="cb-lic muted ch-flic"></p><div class="actions"><button class="btn" data-close>Close</button></div>`,"cb-modal");
     w.el.addEventListener("click",e=>{if(e.target.closest("[data-close]"))w.close()});
@@ -337,7 +339,7 @@ const Sheet=(()=>{
         await loadFT().catch(()=>{});const S0=C.settings;S0.ruleAlias=S0.ruleAlias||{};const v=t.trim();
         if(!v){delete S0.ruleAlias[norm(name)]}else{if(!rulesFor0(m,v)){toast(`No rule called "${v}" found`);return}S0.ruleAlias[norm(name)]=v}
         commit();if(typeof Sync!=="undefined"&&Sync.soon)Sync.soon();w.close();featInfo(m,name)}}
-    loadFT().then(()=>{const r=rulesFor(m,name);if(!r){const bk=isDM()?Book.books():[];box.innerHTML=line&&!isDM()?"":`<p class="muted">Nothing more on this one: it isn't in the free rules${bk.length?` or in the books loaded on this device (${bk.map(b=>esc(b.n)).join(", ")})`:isDM()?" and no books are loaded on this device":""}${isDM()?`. If it's covered under another name (like Sorcery Points under Font of Magic), use <b>Link to a rule</b> below`:" (it may come from a sourcebook or the DM)"}.</p>`;return}
+    Promise.all([loadFT(),K().load().catch(()=>{})]).then(()=>{const r=rulesFor(m,name);const sp0=!r&&spellFor(m,name.replace(/\s*\(.*$/,""));if(sp0){box.innerHTML=Combat.spellCard(sp0);addOpts();return}if(!r){const bk=isDM()?Book.books():[];box.innerHTML=line&&!isDM()?"":`<p class="muted">Nothing more on this one: it isn't in the free rules${bk.length?` or in the books loaded on this device (${bk.map(b=>esc(b.n)).join(", ")})`:isDM()?" and no books are loaded on this device":""}${isDM()?`. If it's covered under another name (like Sorcery Points under Font of Magic), use <b>Link to a rule</b> below`:" (it may come from a sourcebook or the DM)"}.</p>`;return}
       box.innerHTML=`<div class="muted ch-fsrc">${r.via?`Found under <b>${esc(r.via)}</b> · `:""}${esc((r.book?[[r.k==="feature"?"Class feature":r.k==="trait"?"Species trait":r.k==="feat"?"Feat":r.k==="spell"?"Spell":r.k==="species"?"Species":r.k==="background"?"Background":"Rule",r.lab].join(" · ")]:[r.k==="class"?`${r.sub||r.of} feature${r.lvl?`, level ${r.lvl}`:""}`:r.k==="trait"?(r.of&&!(m.ancestry||"").toLowerCase().includes(r.of.toLowerCase())?`Species trait (the free rules list it under ${r.of})`:`${r.of||"Species"} trait`):r.k==="feat"?"Feat":r.k==="mastery"?"Weapon mastery":"Weapon property",r.own?"2024 rules, summarised":r.src+" rules"+(r.src!==((m.build&&m.build.ed)||K().edOf(m))?` (no ${(m.build&&m.build.ed)||K().edOf(m)} version in the free rules)`:"")]).join(" · "))}</div>${rulesHTML(r.d)}`;Review.add(box,{key:r.book?Review.bk(r.e||Book.get(r.n,m)):r.own?`app:${r.k}|${r.n}`:`srd:${r.k}|${r.n}|${r.src}`,src:r.book?"book":r.own?"app":"srd",what:"Rules text",label:r.book?r.lab:r.own?"2024 rules, summarised":r.src+" free rules",ctx:`${m.name}: ${name}`,text:r.d});w.el.querySelector(".ch-flic").textContent=r.book?"From your DM's own book, kept private to your table"+(r.e&&r.e.edited&&isDM()?` · edited in the app ${new Date(r.e.edited).toLocaleDateString()}`:""):r.own?"":FLIC;linkItems(box,m);addOpts()})
       .catch(e=>{box.innerHTML=`<p class="muted">${esc(e.message)}</p>`})}
   function statsHTML(m){const c=PC(),p=K().P(m),sp=c.spell(m),mv=c.moves(m),tl=c.tools(m);
@@ -446,4 +448,4 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
-  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode()}})();
+  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode(),_t:{loadFT,rulesFor,spellFor,names:m=>PC().lines(feats(m)).map(l=>splitF(l)[0])}}})(); // _t: tests only
