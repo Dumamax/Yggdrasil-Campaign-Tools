@@ -10,6 +10,11 @@ const camp = fs.readFileSync(REPO + '/data/campaign.json', 'utf8');
 const CJ = JSON.parse(camp), dmHash = CJ.settings.dmHash;
 const myPc = ((CJ.roster || []).find(m => m.kind === 'Active PC') || {}).id || '';
 const fails = []; let passes = 0;
+const FONTS_CSS = fs.readFileSync(REPO + '/tools/ui-review/fonts.css', 'utf8'), checksFn = require(REPO + '/tools/ui-review/checks.js');
+// phone layout problems that fail the tests (small taps, tiny fonts and ellipses are left to the UI review kit)
+const LAYOUT = new Set(['page-hscroll', 'offscreen', 'text-clipped-x', 'text-clipped-y', 'text-spills', 'overlap', 'modal-wide', 'empty-button']);
+const knownUI = new Set(fs.readFileSync(__dirname + '/known-ui-findings.txt', 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
+const uiSeen = []; const SHOTS = __dirname + '/shots'; fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS);
 const ok = (c, msg) => { if (c) passes++; else fails.push(msg); };
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
@@ -21,7 +26,10 @@ async function newCtx(browser, mode, w, h, mob) {
   await ctx.route(/api\.github\.com/, r => /contents\/data\/campaign\.json/.test(r.request().url())
     ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ sha: 'qa', size: camp.length, encoding: 'base64', content: Buffer.from(camp).toString('base64') }) })
     : r.fulfill({ contentType: 'application/json', body: '[]' }));
-  await ctx.route(/ntfy\.sh|gstatic\.com|fonts\.(googleapis|gstatic)|cdnjs|raw\.githubusercontent|github\.io/, r => r.abort());
+  // the app's real fonts (from npm), so layout checks measure what players see
+  await ctx.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: FONTS_CSS }));
+  await ctx.route('**/qa-fonts/**', r => { const p = new URL(r.request().url()).pathname.replace('/qa-fonts/', ''); r.fulfill({ body: fs.readFileSync(__dirname + '/node_modules/@fontsource/' + p) }); });
+  await ctx.route(/ntfy\.sh|gstatic\.com|cdnjs|raw\.githubusercontent|github\.io/, r => r.abort());
   await ctx.addInitScript(({ camp, dmHash, mode, myPc }) => {
     if (sessionStorage.getItem('qa.keep')) return; sessionStorage.setItem('qa.keep', '1');
     localStorage.clear(); localStorage.setItem('ygh.campaign', camp); localStorage.setItem('ygh.store', '"ls"');
@@ -152,13 +160,27 @@ async function viewTests(browser, mode, w, h, mob) {
       if (t === 'menu') { await page.click('#hdrMore summary'); await page.waitForTimeout(200); await page.click(`#hdrMore [data-go="${s}"]`); }
       else { await tab(t); await page.waitForTimeout(300); if (s && s.includes('=')) { const [a, v] = s.split('='); await page.click(`[data-${a}="${v}"]`); } else if (s) await page.click(`#subNav [data-sub="${s}"]`); }
       await page.waitForTimeout(500);
-      await page.evaluate(() => document.querySelectorAll('main details:not([open]), #tab-p details:not([open])').forEach(d => d.open = true));
+      await page.evaluate(() => document.querySelectorAll('main details:not([open]):not(.more):not(.rc-more):not(.ad-more), #tab-p details:not([open]):not(.more)').forEach(d => d.open = true));
       await page.waitForTimeout(300);
       const junk = await page.evaluate(() => { const out = [], tw = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT); let n;
         while ((n = tw.nextNode())) { const el = n.parentElement; if (!el || el.closest('textarea,pre,code,script,style') || !el.checkVisibility()) continue; if (/\bundefined\b|\bNaN\b|\[object |\$\{/.test(n.textContent)) out.push(n.textContent.trim().slice(0, 80)); } return out; });
       junk.forEach(j => errs.push(`${label} ${t}${s ? '/' + s : ''}: junk text "${j}"`));
+      if (mob) { const v = `${mode} ${t}${s ? '/' + s : ''}`;
+        await page.screenshot({ path: `${SHOTS}/${v.replace(/[^a-z0-9-]+/gi, '_')}.png`, fullPage: true });
+        const found = (await page.evaluate(checksFn, true)).filter(i => LAYOUT.has(i.k)).map(i => `${v}: ${i.k} ${i.d.replace(/-?\d+(\.\d+)?(px)?/g, '#')}`);
+        for (const f of new Set(found)) { uiSeen.push(f); if (!knownUI.has(f)) errs.push('new layout problem: ' + f); } }
       await page.keyboard.press('Escape');
     } catch (e) { errs.push(`${label} ${t}${s ? '/' + s : ''}: couldn't open (${String(e).split('\n')[0].slice(0, 150)})`); }
+  }
+  // phone pop-ups players open most on the Character screen: a feature's rules and an attack/spell
+  if (mob && mode === 'player') for (const [what, sel] of [['feature pop-up', '#tab-p [data-c="featinfo"]'], ['attack pop-up', '#tab-p [data-c="attinfo"]']]) {
+    at(what);
+    try { await tab('p-char'); await page.waitForTimeout(400); const b = page.locator(sel).first(); if (!(await b.count())) { errs.push(`${label} ${what}: nothing to tap on the Character screen`); continue; }
+      await b.click(); await page.waitForTimeout(900); const v = `player ${what}`;
+      await page.screenshot({ path: `${SHOTS}/${v.replace(/[^a-z0-9-]+/gi, '_')}.png` });
+      for (const f of new Set((await page.evaluate(checksFn, true)).filter(i => LAYOUT.has(i.k)).map(i => `${v}: ${i.k} ${i.d.replace(/-?\d+(\.\d+)?(px)?/g, '#')}`))) { uiSeen.push(f); if (!knownUI.has(f)) errs.push('new layout problem: ' + f); }
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    } catch (e) { errs.push(`${label} ${what}: couldn't open (${String(e).split('\n')[0].slice(0, 150)})`); }
   }
   ok(!errs.length, ''); errs.forEach(e => fails.push(e));
   await ctx.close();
@@ -173,6 +195,8 @@ async function viewTests(browser, mode, w, h, mob) {
     await Promise.all([viewTests(browser, 'dm', 412, 915, true), viewTests(browser, 'player', 412, 915, true), viewTests(browser, 'dm', 1440, 900, false), viewTests(browser, 'player', 1440, 900, false)]);
   } catch (e) { fails.push('test runner crashed: ' + e); }
   await browser.close(); server.close();
+  if (process.env.UI_REPORT) fs.writeFileSync(__dirname + '/known-ui-findings.txt', [...new Set(uiSeen)].sort().join('\n') + '\n');
+  else { const left = [...knownUI].filter(k => uiSeen.includes(k)).length; if (left) console.log(`(${left} known layout findings still open: tests/known-ui-findings.txt)`); }
   const real = fails.filter(Boolean);
   console.log(`\n${passes} checks passed, ${real.length} problems (${Math.round((Date.now() - t0) / 1000)} s)`);
   real.forEach(f => console.log(' ✗ ' + f));

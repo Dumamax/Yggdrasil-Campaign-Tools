@@ -16,3 +16,7 @@ jobs:
         working-directory: tests
       - run: node run.js
         working-directory: tests
+      - name: Keep phone screenshots (Actions run → Artifacts → phone-screens)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: phone-screens, path: tests/shots, retention-days: 14, if-no-files-found: ignore }
