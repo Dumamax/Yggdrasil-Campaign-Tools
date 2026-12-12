@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-12T02:23:46.218Z",
+ "savedAt": "2026-12-12T02:24:01.356Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -3106,7 +3106,7 @@
   },
   "a4pi8o": {
    "label": "Tablet / phone",
-   "at": 1797042226219,
+   "at": 1797042241356,
    "since": 1794731874461,
    "tabs": {
     "home": 20,
@@ -13110,6 +13110,15 @@
    "what": "Pop-up",
    "label": "",
    "ctx": "Magic item plans: Wraps of Unarmed Power +1"
+  },
+  "flag:Manifold Tool|Magic item plans": {
+   "s": "flag",
+   "c": "No Listing",
+   "at": 1797042239852,
+   "src": "flag",
+   "what": "Pop-up",
+   "label": "",
+   "ctx": "Magic item plans: Manifold Tool"
   }
  }
 }
