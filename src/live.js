@@ -119,7 +119,9 @@ const Live=(()=>{
   function privSet(p,v){if(!db||!user)return Promise.reject(new Error("Sign in first: ⋯ → Settings → Live table"));try{return F.D.set(PR(p),clean(v))}catch(e){return Promise.reject(e)}}
   /* the database rules this app needs, built from the DM list (paste into the Firebase console) */
   function dbRules(){const dm="auth != null && auth.token.email_verified == true && ("+DMS.map(e=>`auth.token.email == '${e}'`).join(" || ")+")";
-    return JSON.stringify({rules:{live:{"$k":{".read":true,".write":dm,pc:{".write":true},pcspells:{".write":true}}},
+    /* players may write one character at a time (never the whole list) and can't delete one: only the DM can. Every write must carry a numeric at */
+    const one={"$id":{".write":`newData.exists() || (${dm})`,".validate":"newData.hasChild('at') && newData.child('at').isNumber()"}};
+    return JSON.stringify({rules:{live:{"$k":{".read":true,".write":dm,pc:one,pcspells:one}},
       private:{"$k":{".read":dm,".write":dm,"$bk":{".read":"$bk.beginsWith('book_')"}}}}},null,2)}
   function signIn(){if(!auth)return toast("Live table isn't connected");
     F.U.signInWithPopup(auth,new F.U.GoogleAuthProvider()).then(r=>{if(!signedIn())toast(`${r.user.email} isn't a DM account`)}).catch(e=>toast("Sign-in failed: "+e.message))}

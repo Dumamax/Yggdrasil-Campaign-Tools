@@ -51,6 +51,8 @@ async function logicTests(browser) {
     out.idempotent = J(once) === J(twice);
     out.lost = ['roster', 'jobs', 'shops', 'maps', 'worlds', 'monsters', 'encounters'].filter(k => (cur[k] || []).length !== (once[k] || []).length);
     out.schema = once.schema === SCHEMA;
+    // database rules: players can't wipe a character or the whole list
+    try { const R = JSON.parse(Live.dbRules()).rules.live.$k; out.rules = !R.pc['.write'] && !R.pcspells['.write'] && /newData\.exists\(\)/.test(R.pc.$id['.write']) && /newData\.exists\(\)/.test(R.pcspells.$id['.write']) && /hasChild\('at'\)/.test(R.pc.$id['.validate']); } catch (e) { out.rules = 'threw ' + e; }
     // an old, minimal save upgrades without errors
     try { const old = normalize({ app: APP_ID, schema: 1, roster: [{ id: 'x', name: ' Old  Hand ', kind: 'Active PC' }], jobs: [], settings: { cp: { stepJobs: { Iron: 4, Bronze: 5, Silver: 6, Gold: 7, Platinum: 8 } } }, notes: 'The Trunk' });
       out.oldOk = old.schema === SCHEMA && Array.isArray(old.maps) && Array.isArray(old.encounters) && old.roster[0].name === 'Old Hand' && old.guild.cp.pts === 0 && old.notes === 'The Roots';
@@ -67,7 +69,7 @@ async function logicTests(browser) {
     return out;
   });
   ok(r.idempotent, 'normalize() changes a save when run twice'); ok(!r.lost.length, 'normalize() lost items in: ' + r.lost.join(', '));
-  ok(r.schema, 'normalize() did not set the current schema'); ok(r.oldOk === true, 'old save did not upgrade cleanly: ' + r.oldOk);
+  ok(r.schema, 'normalize() did not set the current schema'); ok(r.rules === true, 'database rules let players delete a character or the whole list: ' + r.rules); ok(r.oldOk === true, 'old save did not upgrade cleanly: ' + r.oldOk);
   ok(r.noDataUrls, 'pack() left image data in the JSON'); ok(r.allImgs, 'pack() did not collect every image');
   ok(r.privateSpell, "pack() leaked a custom spell's text or dropped an SRD one"); ok(r.bigSplit && r.smallRef, 'pack() image refs have the wrong shape');
   // split map pieces download and rebuild into the original picture

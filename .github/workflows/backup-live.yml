@@ -1,0 +1,32 @@
+# Copies the live table from Firebase (player sheets, inventory, coins, spells, notes, edits) to the "backups" branch.
+# Runs every 6 hours and on demand; commits only when something changed, so git history keeps every version.
+# Only live/ is copied: it is already publicly readable. private/ (book text) must never reach this public repo.
+# Restore: see docs/notes/saving-sync.md ("Firebase backups").
+name: Back up live table
+on:
+  schedule: [{ cron: '17 */6 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: backup-live, cancel-in-progress: false }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download live/yggdrasil
+        run: |
+          curl -fsS --retry 4 --retry-delay 10 -o live.json "https://yggdrasil-companion-app-default-rtdb.firebaseio.com/live/yggdrasil.json"
+          python3 -c "import json;d=json.load(open('live.json'));assert isinstance(d,dict) and d, 'empty or unexpected download';json.dump(d,open('live.json','w'),indent=1,sort_keys=True);print('ok', {k:len(v) if isinstance(v,dict) else 1 for k,v in d.items()})"
+      - name: Commit to the backups branch if changed
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git init -q b && cd b
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git config user.name "live-backup"; git config user.email "actions@users.noreply.github.com"
+          if git fetch -q --depth 1 origin backups; then git checkout -q -b backups FETCH_HEAD; else git checkout -q --orphan backups; fi
+          cp ../live.json live.json
+          printf 'Firebase live/yggdrasil backups. Every change is a commit; see docs/notes/saving-sync.md on main to restore.\n' > README.md
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -qm "Live table backup $(date -u +%F' '%H:%M)Z"
+          git push -q origin backups

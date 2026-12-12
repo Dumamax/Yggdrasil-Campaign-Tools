@@ -1,6 +1,6 @@
 # Yggdrasil Campaign Tools: notes for Claude
 
-The canonical lore and design decisions live in the claude.ai Project **"D&D - Yggdrasil"** (`claude/World Bible.md`, `claude/Price Reference.md`, `claude/Guild Upgrade Catalog (draft).md`). If you can't reach it, ask Max for the latest World Bible before changing game rules or content.
+The canonical lore and design decisions live in the Claude project **"D&D - Yggdrasil"**, in its project files under `knowledge/claude/` (`World Bible.md`, `Price Reference.md`, `Guild Upgrade Catalog (draft).md`). If you can't reach them, ask Max for the latest World Bible before changing game rules or content. The PDF-era docs there (Character Sheet Fill Guide, Guild Hall Import Format) are legacy: the app is the source of truth for characters.
 
 ## What this is
 A single-file HTML app ("Guild Hall"), hosted on GitHub Pages from this public repo (root `index.html` redirects to `dist/`) and also usable offline as a downloaded file. Opens in a read-only **Player View**; the DM unlocks **DM View** with a password for prep and the table. The DM does not have Claude; Max does. Data must never depend on Claude-hosted storage.
@@ -27,6 +27,7 @@ Everything is globals in one page, concatenated in the order listed in `build.py
 ## Never
 - Put book rules text in `C` or anything that reaches GitHub (the repo is public); book text lives in Firebase `private/…` only.
 - Put table state (HP, conditions, spells used) in `C`; it lives in Firebase `live/…`.
+- Loosen the Firebase rules in `Live.dbRules()`: players may write one `pc`/`pcspells` entry at a time but never delete one (a test checks this).
 - Store the API key or GitHub token in `C`.
 
 ## Conventions
