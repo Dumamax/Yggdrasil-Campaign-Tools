@@ -81,10 +81,10 @@ const Sync=(()=>{
     else{const b=await fetch(`https://api.github.com/repos/${cfg().repo}/git/blobs/${j.sha}`,{headers:hdr(true)});if(!b.ok)throw new Error("GitHub error "+b.status+" downloading the save");text=await b.text()}
     let data;try{data=JSON.parse(text)}catch(e){throw new Error("The GitHub save didn't download completely")}
     if(!data||data.app!==APP_ID)throw new Error("Downloaded something that isn't the campaign");
-    return {sha:j.sha,data:await assemble(resolveImgs(data))}}
+    return {sha:j.sha,raw:data,data:await assemble(resolveImgs(data))}}
   function adopt(r,msg){const wasDM=isDM();replaceCampaign(r.data,"Before loading the GitHub save");sha=r.sha;lsSet("ygh.sha",sha);lsSet("ygh.shaAt",C.savedAt);dirty=false;lsSet("ygh.dirty",false);banner();
     if(wasDM&&!isDM())lsSet("ygh.dm",S.dmHash); // a password change elsewhere shouldn't lock out a DM mid-session
-    if(msg)toast(msg)}
+    baseFromC(r.sha);if(msg)toast(msg)}
   async function pull(manual){if(busy)return;busy=true;try{
       const fresh=sha&&C.savedAt&&C.savedAt===lsGet("ygh.shaAt",null);const r=await fetchRemote(fresh?sha:null);last=Date.now();if(!r.missing&&!r.same)remoteAt=r.data.savedAt;else if(r.same)remoteAt=C.savedAt;
       if(r.missing){setStatus(isDM()?(canPush()?"Not on GitHub yet: press Save":"Not on GitHub yet"):"Nothing published yet");return}
@@ -92,7 +92,8 @@ const Sync=(()=>{
       if(!isDM()){adopt(r,sha?"Updated with the DM's latest save":"");setStatus("Up to date");return}
       const localEmpty=!C.savedAt&&!C.jobs.length&&!C.guild.cp.log.length;
       if(sha&&!dirty||localEmpty){adopt(r,"Loaded the latest save from GitHub");setStatus("Up to date");return}
-      const i=await choose(r,"Newer save on GitHub");
+      const mg=await mergeWith(r);if(mg==="done"){busy=false;if(canPush())await saveCampaign();else setStatus("Your copy differs");return}if(mg==="gh"){adopt(r,"Loaded the GitHub version (yours is in Backups)");setStatus("Up to date");return}if(mg==="later"){sha=r.sha;lsSet("ygh.sha",sha);dirty=true;lsSet("ygh.dirty",true);banner();setStatus("Your copy differs");return}
+      const i=mg==="mine"?1:await choose(r,"Newer save on GitHub");
       if(i===0){adopt(r,"Loaded the GitHub version");setStatus("Up to date")}
       else{sha=r.sha;lsSet("ygh.sha",sha);dirty=true;lsSet("ygh.dirty",true);banner();setStatus("Your copy differs");if(i===1&&canPush()){busy=false;await saveCampaign()}}
     }catch(e){setStatus(navigator.onLine===false?"Offline":"Can't reach GitHub");if(manual)toast(e.message)}finally{busy=false}}
@@ -180,12 +181,57 @@ const Sync=(()=>{
       .catch(e=>{if(!saving)Progress.done(false);setStatus("Picture upload paused (retrying)");clearTimeout(imgT);imgT=setTimeout(syncImages,60e3)})
       .finally(()=>{imgJob=null});
     return imgJob}
+  /* ---- three-way merge (Dec 12 2026): each device keeps the last save it loaded or saved ("base", packed form, IDB kv syncbase).
+     When GitHub moved on while this device has changes, both sides are compared with the base: whatever only one side changed is kept,
+     lists of things with ids (roster, jobs, NPCs…) merge item by item, so two devices editing different things never lose work.
+     Only the same value changed differently on both sides is a clash; then the DM picks. Compared in packed form, so pictures are refs. ---- */
+  const SOFT=new Set(["savedAt","recent","usage","expanded"]); // bookkeeping: never worth asking about
+  function setBase(sh,data){try{IDB.set("syncbase",JSON.stringify({sha:sh,data:typeof data==="string"?JSON.parse(data):data}))}catch(e){}}
+  /* the base is always this app's packed form of a normalized campaign, so both sides of a merge look alike */
+  const packN=async d=>JSON.parse((await pack(normalize(JSON.parse(JSON.stringify(d))))).json);
+  function baseFromC(sh){const snapC=JSON.parse(JSON.stringify(C));pack(snapC).then(p=>setBase(sh,p.json)).catch(()=>{})}
+  async function getBase(){try{const t=await IDB.get("syncbase");return t?JSON.parse(t):null}catch(e){return null}}
+  const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,k2)=>(o[k2]=x[k2],o),{}):x);
+  const same=(a,b)=>a===b||stable(a)===stable(b);
+  const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+  const idList=(...L)=>L.every(a=>a===undefined||Array.isArray(a)&&a.every(x=>isObj(x)&&(typeof x.id==="string"||typeof x.id==="number"))&&new Set(a.map(x=>x.id)).size===a.length)&&L.some(Array.isArray);
+  const label=(x,id)=>x&&(x.name||x.title||x.n)||String(id);
+  /* merge3(base, mine, theirs): {v, clashes:[path]}; clashes keep `prefer` ("mine"|"theirs"); undefined = removed */
+  function merge3(b,m,t,prefer="mine",path="",clashes=[]){
+    const v=(()=>{if(same(m,t))return m;if(same(m,b))return t;if(same(t,b))return m;
+      if(isObj(m)&&isObj(t)&&(b===undefined||isObj(b))){const o={},B=b||{};for(const k of new Set([...Object.keys(m),...Object.keys(t)])){
+          if(!path&&SOFT.has(k)){o[k]=k==="savedAt"?((m[k]||"")>(t[k]||"")?m[k]:t[k]):m[k]!==undefined?m[k]:t[k];continue}
+          const x=merge3(B[k],m[k],t[k],prefer,path?path+" › "+k:k,clashes).v;if(x!==undefined)o[k]=x}return o}
+      if(idList(b,m,t)){const B=new Map((b||[]).map(x=>[x.id,x])),M=new Map((m||[]).map(x=>[x.id,x])),T=new Map((t||[]).map(x=>[x.id,x]));
+        const order=(m||[]).map(x=>x.id);(t||[]).forEach((x,i)=>{if(!M.has(x.id))order.splice(Math.min(i,order.length),0,x.id)});
+        const out=[];for(const id of order){const x=merge3(B.get(id),M.get(id),T.get(id),prefer,path+" › "+label(M.get(id)||T.get(id)||B.get(id),id),clashes).v;if(x!==undefined)out.push(x)}return out}
+      clashes.push(path||"the whole campaign");return prefer==="mine"?m:t})();
+    return {v,clashes}}
+  /* merged packed data → campaign: refs to pictures only this device has stay as its data URLs; custom spell text (kept out of GitHub) comes back */
+  async function unpackMerged(v,imgs){const own=new Map(imgs),desc=new Map();
+    JSON.stringify(C,function(k,x){if(isObj(x)&&typeof x.id==="string"&&x.id.startsWith("c:")&&x.desc)desc.set(x.id,x.desc);return x});
+    const local=JSON.parse(JSON.stringify(v),(k,x)=>{if(isObj(x)&&typeof x.id==="string"&&x.id.startsWith("c:")&&!x.desc&&desc.has(x.id))x.desc=desc.get(x.id);
+      if(typeof x==="string"&&x.startsWith(REF)){const n=x.slice(REF.length).split("#")[0];if(own.has(n))return own.get(n)}return x});
+    return assemble(resolveImgs(local))}
+  /* try to merge GitHub's save into this device's changes. "done" = merged into C (dirty; caller saves), "mine"/"gh"/"later" = the DM's pick on a clash, null = no base (old flow) */
+  async function mergeWith(r){const base=await getBase();if(!base||!r||!r.raw)return null;
+    const {json,imgs}=await pack(C),theirs=await packN(r.data),res=merge3(base.data,JSON.parse(json),theirs,"mine");
+    if(res.clashes.length){const L=res.clashes.slice(0,8).map(x=>"<li>"+esc(x)+"</li>").join("")+(res.clashes.length>8?`<li>…and ${res.clashes.length-8} more</li>`:"");
+      const i=await ask("Both devices changed the same thing",`Everything else merges by itself. These were changed differently here and on GitHub (saved ${esc(whenStr(r.raw.savedAt))}):<ul>${L}</ul><span class="muted">Nothing is lost either way: this device's copy goes to Settings → Backups, and GitHub keeps every earlier save in its history.</span>`,
+        canPush()?["Merge, keep mine for these","Merge, keep GitHub's for these","Use the GitHub version for everything","Decide later"]:["Merge, keep mine for these","Merge, keep GitHub's for these","Decide later"]);
+      const last=canPush()?3:2;if(i===last||i==null||i<0)return "later";if(i===2&&canPush())return "gh";
+      if(i===1)res.v=merge3(base.data,JSON.parse(json),theirs,"theirs").v}
+    const data=await unpackMerged(res.v,imgs);data.savedAt=new Date().toISOString();
+    replaceCampaign(data,"Before merging the GitHub save");sha=r.sha;lsSet("ygh.sha",sha);setBase(r.sha,theirs);dirty=true;lsSet("ygh.dirty",true);banner();
+    setStatus("Merged with GitHub: saving");toast(res.clashes.length?"Merged; your pick was used where both changed":"Merged the GitHub save with your changes");return "done"}
   async function push(retry=0){const c=cfg();
     /* someone else saved since we loaded? */
     const P=(f,l)=>{if(saving)Progress.set(f,l)};P(0.05,"Checking GitHub for newer saves…");
     const mr=await fetch(api(true),{headers:hdr(),cache:"no-store"});const meta=mr.status===404?null:mr.ok?await mr.json():null;
     if(!mr.ok&&mr.status!==404)throw new Error(mr.status===401?"GitHub refused the token (mistyped or expired)":"GitHub error "+mr.status);
-    if(meta&&meta.sha!==sha){const remote=await fetchRemote().catch(()=>null);const i=await choose(remote,"GitHub has a different save");
+    if(meta&&meta.sha!==sha){const remote=await fetchRemote().catch(()=>null);
+      const mg=remote&&!remote.missing?await mergeWith(remote):null;if(mg==="gh"){adopt(remote,"Loaded the GitHub version (yours is in Backups)");setStatus("Up to date");return false}if(mg==="later")return false;
+      const i=mg==="done"||mg==="mine"?1:await choose(remote,"GitHub has a different save");
       if(i===0&&remote){adopt(remote,"Loaded the GitHub version (yours is in Backups)");setStatus("Up to date");return false}
       if(i===0){toast("Couldn't download the GitHub copy; try again");return false}
       if(i!==1)return false;sha=meta.sha}
@@ -202,7 +248,7 @@ const Sync=(()=>{
     P(0.93,"Recording the save…");const cm=await gh("git/commits",{method:"POST",body:JSON.stringify({message:`Save campaign · ${new Date().toLocaleString()}${todo.length?` (+${todo.length} image${todo.length>1?"s":""})`:""}`,tree:t.sha,parents:[head.object.sha]})});
     P(0.97,"Finishing…");try{await gh(`git/refs/heads/${encodeURIComponent(c.branch)}`,{method:"PATCH",body:JSON.stringify({sha:cm.sha,force:false})})}
     catch(e){if(e.status===422&&retry<2)return push(retry+1);throw e} // the branch moved meanwhile: redo on top of it
-    sha=cb.sha;lsSet("ygh.sha",sha);lsSet("ygh.shaAt",C.savedAt);setStatus("Saved to GitHub");ping({c:cm.sha,b:cb.sha,at:C.savedAt});return true}
+    sha=cb.sha;lsSet("ygh.sha",sha);lsSet("ygh.shaAt",C.savedAt);setBase(sha,json);setStatus("Saved to GitHub");ping({c:cm.sha,b:cb.sha,at:C.savedAt});return true}
   /* ---- live updates: after a GitHub save, a tiny "updated" ping goes out through ntfy.sh (no account; carries only commit ids, never campaign content).
      Open copies load that exact commit from raw.githubusercontent (not API rate-limited). The 2-minute poll stays as the fallback. ---- */
   const NTFY="https://ntfy.sh/",topic=()=>"ygh-"+qhash(cfg().repo.toLowerCase()+"|"+cfg().path).replace(/\W/g,"");
@@ -217,7 +263,7 @@ const Sync=(()=>{
     busy=true;let failed=false;
     try{const text=await rawText(`https://raw.githubusercontent.com/${cfg().repo}/${d.c}/${cfg().path}`);let data;try{data=JSON.parse(text)}catch(e){throw new Error("partial download")}
       if(!data||data.app!==APP_ID)throw new Error("not the campaign");
-      const r={sha:d.b,data:await assemble(resolveImgs(data))};last=Date.now();remoteAt=r.data.savedAt;
+      const r={sha:d.b,raw:data,data:await assemble(resolveImgs(data))};last=Date.now();remoteAt=r.data.savedAt;
       adopt(r,isDM()?"Loaded the latest save from GitHub":"Updated with the DM's latest save");setStatus("Up to date")}
     catch(e){failed=true}finally{busy=false}
     if(failed)pull()}
@@ -248,5 +294,5 @@ const Sync=(()=>{
     else if(id==="ghCheck")check();
     else if(id==="ghForce")force();
     else if(id==="ghForget"){lsSet("ygh.ghtoken","");toast("Token removed from this browser");App.render()}}}
-  return {_t:{pack,assemble,resolveImgs},imagesSoon,syncImages,force,check,pull,push,start,soon,canPush,settingsHTML,bindSettings,status:()=>status,setStatus};
+  return {_t:{pack,assemble,resolveImgs,merge3,unpackMerged,mergeWith,setBase},imagesSoon,syncImages,force,check,pull,push,start,soon,canPush,settingsHTML,bindSettings,status:()=>status,setStatus};
 })();

@@ -109,7 +109,40 @@ async function logicTests(browser) {
     return out;
   });
   ok(r.idempotent, 'normalize() changes a save when run twice'); ok(!r.lost.length, 'normalize() lost items in: ' + r.lost.join(', '));
-  ok(r.schema, 'normalize() did not set the current schema'); ok(r.rules === true, 'database rules let players delete a character or the whole list: ' + r.rules); ok(r.oldOk === true, 'old save did not upgrade cleanly: ' + r.oldOk);
+  ok(r.schema, 'normalize() did not set the current schema');
+  // three-way merge: two devices changing different things both survive; only real clashes are reported
+  const mg = await page.evaluate(async () => {
+    const { merge3, unpackMerged } = Sync._t, J = JSON.stringify, o = {};
+    const base = { savedAt: '1', jobs: [{ id: 'j1', title: 'A', st: 'open' }, { id: 'j2', title: 'B' }], roster: [{ id: 'r1', name: 'Birdy', hp: 10, notes: 'x' }], guild: { gp: 5, name: '' } };
+    const mine = JSON.parse(J(base)), theirs = JSON.parse(J(base));
+    mine.jobs[0].st = 'final'; mine.roster[0].hp = 12; mine.jobs.push({ id: 'j3', title: 'Mine new' }); mine.savedAt = '3';
+    theirs.guild.gp = 9; theirs.roster[0].notes = 'y'; theirs.jobs = theirs.jobs.filter(j => j.id !== 'j2'); theirs.jobs.push({ id: 'j4', title: 'Their new' }); theirs.savedAt = '2';
+    const a = merge3(base, mine, theirs);
+    o.clean = a.clashes.length === 0 && a.v.jobs[0].st === 'final' && a.v.roster[0].hp === 12 && a.v.roster[0].notes === 'y' && a.v.guild.gp === 9 && !a.v.jobs.some(j => j.id === 'j2') && a.v.jobs.some(j => j.id === 'j3') && a.v.jobs.some(j => j.id === 'j4') && a.v.savedAt === '3';
+    const m2 = JSON.parse(J(base)), t2 = JSON.parse(J(base)); m2.roster[0].hp = 12; t2.roster[0].hp = 14; m2.jobs = m2.jobs.filter(j => j.id !== 'j1'); t2.jobs[0].title = 'A2';
+    const b = merge3(base, m2, t2), c = merge3(base, m2, t2, 'theirs');
+    o.clash = b.clashes.length === 2 && b.clashes.some(x => /Birdy › hp/.test(x)) && b.v.roster[0].hp === 12 && c.v.roster[0].hp === 14 && c.v.jobs.some(j => j.title === 'A2');
+    // a picture only this device has (not uploaded yet) stays as its data URL; custom spell text comes back from this device
+    const px = 'data:image/png;base64,' + 'Q'.repeat(400), real = C.roster.find(m => m.kind === 'Active PC');
+    const keep = { pic: real.pic, spells: (real.pc && real.pc.spells) || [] };
+    real.pic = px; real.pc = real.pc || {}; real.pc.spells = [...keep.spells, { id: 'c:test', name: 'Secret', desc: 'private text' }];
+    const { json, imgs } = await Sync._t.pack({ roster: [real] }), packed = JSON.parse(json), back = await unpackMerged(packed, imgs), rb = back.roster.find(m => m.id === real.id);
+    o.unpack = rb.pic === px && rb.pc.spells.some(x => x.id === 'c:test' && x.desc === 'private text') && !json.includes('private text');
+    real.pic = keep.pic; real.pc.spells = keep.spells;
+    return o;
+  });
+  // the real path: this device has an unsaved change, GitHub has another one; both end up in the campaign, still marked unsaved
+  const flow = await page.evaluate(async () => {
+    const J = JSON.stringify, strip = d => JSON.parse(J(d), (k, v) => typeof v === 'string' && /^(data:image|ghimg:|ghparts:|https:\/\/raw\.githubusercontent)/.test(v) ? '' : v);
+    const small = strip(C); small.maps = []; C = normalize(small); S = C.settings;
+    await Sync._t.setBase('s1', (await Sync._t.pack(C)).json);
+    const theirs = JSON.parse(J(C)); theirs.guild.cp.pts = (theirs.guild.cp.pts || 0) + 7; theirs.savedAt = new Date(Date.now() + 1000).toISOString();
+    const want = (C.jobs[0] || {}).id; if (want) C.jobs[0].title = 'Changed on this device';
+    const res = await Sync._t.mergeWith({ sha: 's2', raw: theirs, data: theirs });
+    return res === 'done' && C.guild.cp.pts === theirs.guild.cp.pts && (!want || C.jobs.find(j => j.id === want).title === 'Changed on this device') && dirty === true;
+  });
+  ok(flow === true, 'merge flow: an unsaved change here plus a different change on GitHub did not both survive');
+  ok(mg.clean === true, 'merge: separate changes on two devices did not merge cleanly'); ok(mg.clash === true, 'merge: clashes not reported or wrong side kept'); ok(mg.unpack === true, 'merge: local-only picture or custom spell text lost'); ok(r.rules === true, 'database rules let players delete a character or the whole list: ' + r.rules); ok(r.oldOk === true, 'old save did not upgrade cleanly: ' + r.oldOk);
   ok(r.noDataUrls, 'pack() left image data in the JSON'); ok(r.allImgs, 'pack() did not collect every image');
   ok(r.privateSpell, "pack() leaked a custom spell's text or dropped an SRD one"); ok(r.bigSplit && r.smallRef, 'pack() image refs have the wrong shape');
   // split map pieces download and rebuild into the original picture
