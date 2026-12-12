@@ -6,6 +6,20 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const REPO = path.resolve(__dirname, '..');
 if (!process.env.NO_BUILD) execSync('python3 build.py', { cwd: REPO, stdio: 'inherit' });
+// code check on the built app (all src/ files joined, so names defined in one file and used in another are seen): undefined names, duplicate keys, unreachable code…
+async function lintApp() {
+  const { ESLint } = require('eslint'), globals = require('globals');
+  const html = fs.readFileSync(REPO + '/dist/Yggdrasil-Guild-Hall.html', 'utf8'), js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
+  const starts = []; // map built lines back to src files for readable messages
+  const files = fs.readFileSync(REPO + '/build.py', 'utf8').match(/scripts = .*?\[(.*?)\]/)[1].match(/"([^"]+)"/g).map(f => f.slice(1, -1));
+  let line = js.slice(0, js.indexOf(fs.readFileSync(REPO + '/src/' + files[0], 'utf8').slice(0, 80))).split('\n').length; for (const f of files) { starts.push([line, f]); line += fs.readFileSync(REPO + '/src/' + f, 'utf8').split('\n').length; }
+  const where = n => { let w = starts[0]; for (const s of starts) if (s[0] <= n) w = s; return `${w[1]}:${n - w[0] + 1}`; };
+  const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: { languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...globals.browser, claude: 'readonly' } },
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
+    rules: { 'no-undef': 'error', 'no-dupe-keys': 'error', 'no-unreachable': 'error', 'no-self-assign': 'error', 'no-dupe-else-if': 'error', 'no-const-assign': 'error', 'no-redeclare': ['error', { builtinGlobals: false }], 'use-isnan': 'error', 'valid-typeof': 'error', 'no-unsafe-negation': 'error', 'no-func-assign': 'error', 'no-self-compare': 'error', 'no-constant-binary-expression': 'error', 'no-dupe-class-members': 'error', 'no-duplicate-case': 'error' } } });
+  const [res] = await eslint.lintText(js);
+  res.messages.forEach(m => ok(false, `code check: ${where(m.line)} ${m.message}`)); passes++;
+}
 const camp = fs.readFileSync(REPO + '/data/campaign.json', 'utf8');
 const CJ = JSON.parse(camp), dmHash = CJ.settings.dmHash;
 const myPc = ((CJ.roster || []).find(m => m.kind === 'Active PC') || {}).id || '';
@@ -223,6 +237,7 @@ async function viewTests(browser, mode, w, h, mob) {
   await new Promise(r => server.listen(8766, r));
   const browser = await chromium.launch(); const t0 = Date.now();
   try {
+    await lintApp();
     await logicTests(browser);
     await characterTests(browser);
     await Promise.all([viewTests(browser, 'dm', 412, 915, true), viewTests(browser, 'player', 412, 915, true), viewTests(browser, 'dm', 1440, 900, false), viewTests(browser, 'player', 1440, 900, false)]);

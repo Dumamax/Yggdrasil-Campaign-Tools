@@ -151,7 +151,7 @@ const Sync=(()=>{
       if(busy&&a<tries-1){await sleep(Math.max((+r.headers.get("retry-after")||0)*1e3,[3e3,10e3,30e3][a]||30e3));continue}
       break}
     {const err=new Error((r.status===401?"GitHub refused the token (mistyped or expired)":/secondary|abuse|rate limit/i.test(m)?"GitHub is limiting how fast saves can go; wait a minute and Save again":r.status===403||r.status===404?`The token can't write to ${cfg().repo}`:"GitHub error "+r.status)+(m?` (GitHub says: ${m})`:""));err.status=r.status;throw err}
-    return r.json()}
+  }
   /* ---- pictures upload in the background as soon as they're added (one picture per small commit), so Save only sends the text.
      Self-healing: every run scans C for images GitHub doesn't have yet, so an interrupted upload simply continues next time. */
   let known=null,imgJob=null,imgT=null;

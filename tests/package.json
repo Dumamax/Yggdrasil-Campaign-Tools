@@ -1,2 +1,16 @@
-{ "name": "guild-hall-tests", "private": true, "scripts": { "test": "node run.js" },
-  "dependencies": { "playwright": "1.63.0", "@fontsource/cinzel": "5", "@fontsource/crimson-pro": "5", "@fontsource/im-fell-english": "5", "@fontsource/im-fell-english-sc": "5" } }
+{
+ "name": "guild-hall-tests",
+ "private": true,
+ "scripts": {
+  "test": "node run.js"
+ },
+ "dependencies": {
+  "playwright": "1.63.0",
+  "@fontsource/cinzel": "5",
+  "@fontsource/crimson-pro": "5",
+  "@fontsource/im-fell-english": "5",
+  "@fontsource/im-fell-english-sc": "5",
+  "eslint": "9",
+  "globals": "15"
+ }
+}

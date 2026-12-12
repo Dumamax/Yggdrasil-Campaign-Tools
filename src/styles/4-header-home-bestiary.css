@@ -1,0 +1,128 @@
+/* ---- header: save status, menu, alerts ---- */
+body:not(.player) #dmBtn,body.player .dm-m,body:not(.player) .pl-m{display:none!important}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.state .st-dot{width:9px;height:9px;border-radius:50%;background:var(--leaf);flex:none}
+.state.ok{color:var(--leaf)}.state.warn{color:var(--gold);border-color:var(--gold-mid)}.state.warn .st-dot{background:var(--gold)}
+.state.busy .st-dot{background:var(--blue);animation:stpulse 1s infinite}.state.busy{color:var(--blue)}
+.state.bad{background:#5a1f17;border-color:var(--red);color:#ffd9cf;font-weight:700}.state.bad .st-dot{display:none}
+@keyframes stpulse{50%{opacity:.3}}
+.banner.err{background:#5a1f17;border-bottom:2px solid var(--red);color:#ffe2da;font-weight:600}
+.banner.err .btn.ghost{color:#ffe2da;border-color:#a8574a}
+body.mobile .state .st-lbl{max-width:74px;overflow:hidden;text-overflow:ellipsis}
+body.mobile .state{width:auto!important;padding:0 8px;font-size:12.5px}
+body.mobile .banner.err{white-space:normal}body.mobile .banner.err span{white-space:normal!important}
+body.mobile #bannerAct{margin-left:auto}
+/* ---- sub-tabs under the main nav ---- */
+.subnav{padding:0 22px 8px}.subnav .seg .btn{padding:4px 14px}
+body.mobile .subnav{padding:6px 12px}body.mobile .subnav .seg{display:flex;width:100%}body.mobile .subnav .seg .btn{flex:1;min-height:36px}
+#rSub{display:none!important}
+/* ---- tucked hints ---- */
+p.hint.tk{display:none}p.hint.tk.tk-open{display:block}
+.hint-q{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font:700 13px "Crimson Pro",serif;cursor:pointer;padding:0;margin:4px 0;vertical-align:middle}
+.hint-q.on,.hint-q:hover{color:var(--gold);border-color:var(--gold)}
+/* ---- pins on cards ---- */
+.has-pin{position:relative}.has-pin>h3,.has-pin>.card-head{padding-right:34px}
+.pinbtn{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:14px;line-height:1;opacity:.45;filter:grayscale(1);z-index:2;padding:0}
+.pinbtn:hover{opacity:.9}.pinbtn.on{opacity:1;filter:none;border-color:var(--gold);background:var(--gold-dk)}
+body.player .pinbtn{display:none}
+/* ---- Home ---- */
+.home-bar{align-items:center}.home-tip{flex:1;min-width:220px;font-size:14px}
+.home-empty{text-align:center;padding:50px 16px;color:var(--mute)}.home-empty h2{color:var(--gold)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start;grid-auto-flow:dense}
+.tile{padding:10px 12px;min-width:0;overflow-wrap:anywhere}.tile.size-m{grid-column:span 2}.tile.size-l{grid-column:1/-1}
+@media (max-width:640px){.tile.size-m{grid-column:auto}}
+.tile.locked{border-color:var(--gold-mid)}
+.tile-head{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.tile-head h3{margin:0;flex:1;min-width:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile-kind{font:600 11px "Cinzel",serif;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
+.tile-ctl{display:flex;gap:2px;align-items:center;flex:none}.tile-ctl .btn{padding:2px 7px}.tile-ctl select{font-size:13px;padding:2px}
+.lockbtn{opacity:.55}.lockbtn.on{opacity:1}
+.arranging .tile{cursor:grab;outline:1px dashed var(--line);outline-offset:3px}.tile.dragging{opacity:.4}
+.tile-body .card{margin:0}.tile-stack{display:grid;gap:10px}
+.tile-map{width:100%;border-radius:6px;cursor:zoom-in;display:block}
+.dice-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.dice-out{min-height:28px}.dice-top b{font:700 30px "Cinzel",serif;color:var(--gold)}.dice-out .muted{font-size:14px}
+.timer-face{font:700 44px "Cinzel",serif;color:var(--gold);text-align:center;margin:4px 0 8px}.timer-face.done{color:var(--red)}
+.home-notes{width:100%;min-height:150px;resize:vertical}
+.init-top{display:flex;gap:8px;align-items:center;margin-bottom:6px}.init-top b{flex:1}
+table.init tr.on td{background:var(--gold-dk);color:var(--gold)}table.init td:last-child{width:30px}
+.name-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.gen-name{margin:6px 0 4px;color:var(--gold)}
+.picker h4{margin:12px 0 6px;color:var(--gold)}.picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.picker-grid .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px}.picker-grid .btn span{font-size:13px;font-weight:400}
+.home-picker{max-width:720px;max-height:85vh;overflow:auto}
+body.mobile .home-grid{grid-template-columns:minmax(0,1fr)}body.mobile .tile{grid-column:auto!important}
+/* ---- settings: advanced + feedback ---- */
+details.adv{margin-top:6px}details.adv>summary{cursor:pointer;font:700 18px "Cinzel",serif;color:var(--gold);padding:10px 0}details.adv>summary .muted{font:400 14px "Crimson Pro",serif;margin-left:8px}
+details.usage{margin:6px 0}.usage-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.hint-q.in-h{margin:0 0 0 8px;width:20px;height:20px;font-size:12px}
+body:not(.mobile) .fb-m{display:none!important}
+/* ---- bestiary + encounters ---- */
+.enc-panel{margin-bottom:14px}.enc-head{display:flex;align-items:center;gap:10px}.enc-head h2{margin:0;flex:1}
+#encList{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
+.enc-card{display:grid;gap:8px}.enc-name{font:700 16px "Cinzel",serif;flex:1;min-width:0}
+.bx-row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.bx-row>label{flex:1;min-width:90px;display:grid;gap:2px}.bx-row input,.bx-row select{width:100%}
+.enc-g{display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line)}.enc-g a{color:var(--ink);flex:1}
+.enc-n{display:flex;align-items:center;gap:6px}.enc-diff{white-space:normal;text-align:left;line-height:1.35;padding:4px 8px;display:block}
+.badge.leaf{border-color:var(--leaf);color:var(--leaf)}
+.bx-controls{align-items:end}.bx-new .menu{min-width:240px}
+.bx-table tr[data-mon]{cursor:pointer}.bx-table tr[data-mon]:hover td{background:#2f2920}
+.bx-lic{font-size:12px;margin-top:10px}
+.bx-modal-w{max-width:640px;max-height:90vh;overflow:auto}.bx-acts{flex-wrap:wrap;margin-top:10px}.bx-acts select{max-width:220px}
+.bx-edit{max-width:720px;max-height:90vh;overflow:auto}.bx-form{display:grid;gap:8px}.bx-form textarea{width:100%}.bx-form label{display:grid;gap:2px}
+.enc-top{margin-bottom:6px}.enc-live{display:grid;gap:8px}
+.cr-row{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2)}.cr-row.dead{opacity:.5}.cr-row.dead b{text-decoration:line-through}
+.cr-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.cr-top a{color:var(--ink)}
+.cr-hp{display:flex;gap:6px;align-items:center;margin:5px 0}.cr-hp input{width:62px}
+.hpbar{flex:1;position:relative;height:22px;background:#1a1612;border:1px solid var(--line);border-radius:5px;overflow:hidden;min-width:90px}
+.hpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3e6a2a,#7fa86a)}.hpbar.bl i{background:linear-gradient(90deg,#8a3a1f,#c4624f)}
+.hpbar span{position:relative;display:block;text-align:center;font:600 13px/20px "Crimson Pro",serif;color:#fff;text-shadow:0 1px 2px #000}
+.cr-cond{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.cr-cond .badge{cursor:pointer}.cr-cond select{font-size:13px;padding:1px 4px}
+body.mobile .bx-hide{display:none}body.mobile .sb-grid{grid-template-columns:1fr}body.mobile #encList{grid-template-columns:minmax(0,1fr)}
+.dice-count{gap:4px}.dice-count .btn{min-width:30px;padding:2px 6px}.dice-count .muted{font-size:13px;margin-right:4px}
+/* ---- Home free board ---- */
+.home-board{position:relative;min-height:300px;z-index:0;isolation:isolate} /* tiles stack among themselves, always under the header */
+.home-board>.tile{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.home-board .tile-head{cursor:grab;touch-action:none;user-select:none}.home-board .tile.moving{box-shadow:0 14px 34px rgba(0,0,0,.6);outline:1px solid var(--gold)}
+.home-board .tile.moving .tile-head{cursor:grabbing}
+.tile-body{flex:1;min-height:0;overflow:auto}
+.tile-rs{position:absolute;right:2px;bottom:2px;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--line) 50%,var(--line) 60%,transparent 60%,transparent 70%,var(--line) 70%,var(--line) 80%,transparent 80%)}
+.tile-rs:hover{background:linear-gradient(135deg,transparent 50%,var(--gold) 50%,var(--gold) 60%,transparent 60%,transparent 70%,var(--gold) 70%,var(--gold) 80%,transparent 80%)}
+.init-in{width:58px;padding:2px 4px;font-weight:700}table.init tr.on .init-in{color:var(--gold)}
+body.mobile .home-board{height:auto!important;display:grid;gap:12px}
+body.mobile .home-board>.tile{position:static;width:auto!important;height:auto!important}body.mobile .tile-rs{display:none}body.mobile .home-board .tile-head{cursor:default}
+/* ---- UI polish pass ---- */
+.aimode{display:none!important}
+.subnav{padding:10px 22px 12px;border-bottom:1px solid var(--line)}
+nav:has(+ .subnav:not([hidden])){border-bottom:0;padding-bottom:4px}
+.subnav .seg .btn{padding:5px 16px;font-size:15px}
+#tab-roster>.controls[hidden],#rMemCtl[hidden]{display:none!important}
+.hint-q.tip{width:auto;height:auto;border-radius:12px;padding:1px 9px;font:600 12.5px "Crimson Pro",serif;margin:6px 0 2px}
+.banner span{white-space:normal!important;overflow:visible!important}
+body.mobile .subnav{padding:8px 12px;border-bottom:1px solid var(--line)}
+body.mobile #tab-bestiary .controls>details,body.mobile #tab-bestiary .controls>.bx-search{grid-column:1/-1}
+body.mobile #tab-bestiary details.bx-new>summary{display:block;text-align:center;min-height:42px;line-height:30px}
+body.mobile #tab-bestiary details.bx-new .menu{left:0;right:0}
+body.mobile .home-bar{display:flex;flex-wrap:nowrap;gap:8px}body.mobile .home-bar .btn{flex:1;min-height:40px;padding:6px}
+body.mobile .home-bar [data-h=tidy],body.mobile .home-tip{display:none}
+body.mobile .enc-head{flex-wrap:wrap}
+/* save progress bar (under the header) */
+.progbar{position:relative;height:22px;background:#1a1612;border-top:1px solid var(--line);overflow:hidden}
+.progbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a5a7a,var(--blue));transition:width .4s}
+.progbar.fail i{background:linear-gradient(90deg,#6a2a1f,var(--red))}
+.progbar span{position:relative;display:block;padding:0 22px;font:600 13px/22px "Crimson Pro",serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile .progbar span{padding:0 12px;font-size:12px}
+.init-in.need{border-color:var(--gold);background:var(--gold-dk)}
+.init-top{flex-wrap:wrap}.init-top b{white-space:nowrap}
+
+.badge.open-tog{cursor:pointer;border-style:dashed}.badge.open-tog:hover{color:var(--gold)}
+.nwhere b{font-style:normal}
+
+/* live table: new-content dot on player tabs */
+nav button.newdot{position:relative}
+nav button.newdot::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:#e0533d;box-shadow:0 0 0 2px var(--panel2,#2a241d);animation:newdot 1.4s ease-in-out infinite}
+@keyframes newdot{50%{transform:scale(1.35);opacity:.6}}
+
+/* live initiative strip (players, while the DM runs a fight) */
+.init-strip{position:sticky;top:0;z-index:20;display:block;cursor:pointer;padding:8px 14px;background:var(--panel2,#2a241d);border-bottom:1px solid var(--gold);box-shadow:0 2px 8px #0006}
+.init-strip[hidden]{display:none}
+.is-round{font:700 14px "Cinzel",serif;color:var(--gold);white-space:nowrap}

@@ -448,4 +448,4 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
-  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,featInfo,mode:()=>mode(),_t:{loadFT,rulesFor,spellFor,names:m=>PC().lines(feats(m)).map(l=>splitF(l)[0])}}})(); // _t: tests only
+  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,mode:()=>mode(),_t:{loadFT,rulesFor,spellFor,names:m=>PC().lines(feats(m)).map(l=>splitF(l)[0])}}})(); // _t: tests only

@@ -1,0 +1,149 @@
+body:has(.ch-whom) #tab-p .ch-host>.cb-who{visibility:hidden}
+/* pop-up close button that stays in the corner while the pop-up scrolls */
+.qs-xw{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:flex-end;flex:none;overflow:visible}
+.qs-x{margin:-8px -10px 0 0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2,#2c261f);color:var(--ink,#e8dcc4);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.qs-x:hover{border-color:var(--gold)}
+.qs-box.has-x>h2{padding-right:40px}
+body.mobile .qs:not(:has(.pc-modal,.map-modal)){background:rgba(10,8,6,.85)}
+body.mobile .qs-box.modal{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding-top:calc(14px + env(safe-area-inset-top))}
+body.mobile .qs-x{margin:-4px -8px 0 0}
+.pv>.ch-host,.ch-host>.cb{min-width:0;max-width:100%}.ch-strip>*{min-width:0}
+.cb-items{grid-template-columns:minmax(0,1fr)}.cb-item{min-width:0}.cb-item .cb-iname{width:0}
+.upd-tab{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:15px}.upd-tab th{text-align:left;font-weight:600;padding:5px 8px 5px 0;vertical-align:top;white-space:nowrap}
+.upd-tab td{padding:5px 4px;vertical-align:top;border-top:1px solid var(--line)}.upd-tab th{border-top:1px solid var(--line)}.upd-old{color:var(--muted,#a99b85);text-decoration:line-through}.upd-new{color:var(--gold)}
+/* inventory: read view (tap for info) vs edit mode */
+.cb-invbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px}.cb-invbar .muted{font-size:13.5px}
+.cb-coinline{font-size:15px}.cb-coinline .cb-c-gp{color:var(--gold)}
+button.cb-ivrow{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:8px;width:100%;padding:8px 2px;border-top:1px solid var(--line);cursor:pointer}
+button.cb-ivrow:first-child{border-top:0}button.cb-ivrow:hover .cb-ivn,button.cb-ivrow:focus-visible .cb-ivn{color:var(--gold)}
+.cb-ivn{flex:1;min-width:0;text-decoration:underline dotted rgba(201,162,77,.55);text-underline-offset:3px}.cb-ivq{white-space:nowrap;font-weight:600}.cb-ivnote{font-size:12px}
+button.cb-ivrow.none{opacity:.5}
+.cb-inv.editing{border-color:var(--gold)}
+.cb-inv:not(.editing) .cb-items{gap:0}
+.it-props{margin:4px 0 2px;font-size:13.5px;color:var(--mute)}.it-props>div{margin:3px 0}
+.it-base{margin:16px 0 4px;font-size:16px}.it-note{display:flex;flex-direction:column;gap:4px;margin-top:12px}.it-note textarea{width:100%;box-sizing:border-box}
+.it-modal .row{margin:4px 0}
+/* phone: small portrait beside the name on the Me tab */
+.ch-pic.ch-pic-s{width:38px;height:38px;border-radius:50%;border-width:1.5px}.ch-pic.ch-pic-s.pc-noimg{font-size:14px}.ch-artb-s{border-radius:50%}
+/* the player view must never scroll sideways on a phone, whatever a character's text or items contain */
+body.mobile #tab-p{overflow-wrap:anywhere}
+body.mobile #tab-p img,body.mobile #tab-p input,body.mobile #tab-p textarea,body.mobile #tab-p select,body.mobile #tab-p table{max-width:100%}
+body.mobile #tab-p .ch-host *{min-width:0}
+body.mobile #tab-p .ch-host :is(button,.btn,.ch-mode,.ch-gear,.ch-pic,.pip,input[type=number]){min-width:revert}
+html:has(body.mobile),body.mobile{overflow-x:clip}
+body.mobile .ch-name{font-size:17px}
+/* phone, DM side too: nothing wider than the screen; wide grids scroll inside their own box */
+body.mobile main,body.mobile .qs-box{overflow-wrap:anywhere}
+body.mobile main :is(img,input,textarea,select),body.mobile .qs-box :is(img,input,textarea,select){max-width:100%}
+body.mobile .te-body,body.mobile .te-sec,body.mobile .te-row,body.mobile .te-li,body.mobile .te-row>*{min-width:0}
+body.mobile .te-row>span{flex-basis:100%}body.mobile .te-txt{min-width:0}
+body.mobile table.te-matrix,body.mobile .qs-box table:not(.upd-tab){display:block;max-width:100%;overflow-x:auto}
+body.mobile .te-row:has(>.te-num){display:grid;grid-template-columns:minmax(0,1fr) 80px;align-items:center}
+
+/* Review mode (review.js) */
+.rv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;padding:4px 8px;border:1px dashed rgba(201,162,77,.35);border-radius:8px;font-size:.85em}
+.rv-what{color:var(--muted,#a99);margin-right:auto}
+.rv-b{background:transparent;border:1px solid rgba(201,162,77,.3);border-radius:6px;padding:2px 8px;cursor:pointer;opacity:.55;font-size:1em;line-height:1.4}
+.rv-b.on{opacity:1;border-color:#c9a24d;background:rgba(201,162,77,.18)}
+.rv-good{border-color:rgba(110,170,90,.6)}.rv-bad{border-color:rgba(200,80,70,.7)}
+.rv-ch{border-style:solid;border-color:#d9a03a}.rv-st{flex-basis:100%;color:#d9a03a}
+.rv textarea{flex-basis:100%;width:100%;min-height:2.6em;font:inherit}
+.rv-list{display:grid;gap:8px;margin:8px 0}.rv-row{padding:6px 8px;border:1px solid rgba(200,80,70,.4);border-radius:8px}.rv-row .btn{margin-top:4px}
+
+/* Theme swatches (⚙ on the Character tab) */
+.th-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.th-sw{width:34px;height:34px;border-radius:50%;background:var(--c);border:2px solid var(--line);cursor:pointer;padding:0}.th-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--c)}.th-own{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer}.th-own input{width:38px;height:34px;padding:0;border-radius:50%;cursor:pointer;background:none}
+/* phone pop-ups are flex columns: sideways-scrolling button rows must not be squashed to 0 height */
+body.mobile .qs-box .seg{flex-shrink:0}
+.th-own input{border:2px solid var(--line);overflow:hidden}.th-own input::-webkit-color-swatch-wrapper{padding:0}.th-own input::-webkit-color-swatch{border:0;border-radius:50%}.th-own input::-moz-color-swatch{border:0;border-radius:50%}
+.ch-sech{flex-wrap:wrap;row-gap:2px}.ch-sech h2{flex:1 0 auto}
+/* character pop-up on phones: never wider than the screen (same guard as the Me tab) */
+.ch-modal>.cb{min-width:0;max-width:100%;flex:1 1 auto}.ch-modal .cb *{min-width:0}.ch-modal .cb :is(input,select,button,textarea){min-width:revert}
+/* UI review (Dec 9 2026) */
+/* character strip: the name keeps room for itself; buttons drop to a second row on narrow screens instead of squeezing it to nothing */
+.ch-r1{flex-wrap:wrap;row-gap:4px}
+.ch-name{flex:1 1 7.5em}
+/* picture / map viewer bar: buttons never squeeze letter by letter; image centred */
+.mapv-bar b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.mapv-bar span{flex:none}
+.mapv-bar .btn{white-space:nowrap}
+.mapv-bar .mv-l{display:inline}
+body.mobile .mapv-bar .mv-l{display:none}
+.mapv-view{display:flex}
+.mapv-view img{flex:none}
+/* pop-up titles never run under the round close button */
+.qs-box.has-x h2:first-of-type{padding-right:44px}
+/* phone: toasts sit above the bottom tab bar, not over pop-up titles */
+body.mobile .toast{top:auto;bottom:calc(72px + env(safe-area-inset-bottom))}
+/* phone: bigger touch areas for small controls (inline ones get padding, which widens the tap area without moving text) */
+body.mobile .cb-rpip{width:30px;height:30px}
+body.mobile :is(.ch-stdb,.cb-rn,.ch-mast){padding-top:7px;padding-bottom:7px}
+body.mobile .ch-bars{padding:5px 0}
+body.mobile .ch-aedit{min-width:20px;min-height:30px;display:inline-flex;align-items:center;justify-content:center}
+body.mobile .hint-q:not(.tip){width:28px;height:28px}
+body.mobile .hint-q.tip{padding:4px 11px}
+body.mobile :is(main,.qs-box) details>summary:not(.btn){padding-top:5px;padding-bottom:5px}
+body.mobile :is(select.att,.w-status,.w-gate){min-height:32px}
+body.mobile .ch-aer input{flex:1 1 100%}
+body.mobile h1{font-size:17px;letter-spacing:.01em}
+body.mobile #saveState.ok .st-lbl{display:none}
+.qs-box.has-x .bx-modal>.sb-block:first-child .sb-name{padding-right:40px}
+body.mobile .ch-name{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.ch-modal .cb .ch-gear{min-width:34px}
+body.mobile .cb-pname{padding:6px 0}
+body.mobile .init-in,body.mobile #homeView select{min-height:30px}
+.pc-abs i{font-size:11px}
+#tab-settings small{font-size:12px}
+.upc-perk span{font-size:11px}
+details.more .menu.flip{right:auto;left:0}
+.pr-sheet details.ad-more>summary{cursor:pointer;font-style:italic;font-size:13px;color:#6b5636;list-style:none}
+.pr-sheet details.ad-more>summary::-webkit-details-marker{display:none}
+.pr-sheet details.ad-more>summary::before{content:"▸ "}.pr-sheet details.ad-more[open]>summary::before{content:"▾ "}
+.pr-sheet tr:has(details.ad-more)>td{padding-top:0;padding-bottom:5px}
+/* touch tablets get the desktop layout (wider than 760px) but are tapped with a finger: bigger targets there */
+@media (pointer:coarse){
+  body:not(.mobile) .btn{min-height:36px}
+  body:not(.mobile) .btn.small,body:not(.mobile) details.more>summary.btn{min-height:32px;min-width:32px}
+  body:not(.mobile) :is(select,input:not([type=checkbox]):not([type=radio]):not([type=color])){min-height:32px}
+  body:not(.mobile) :is(main,.qs-box) details>summary:not(.btn){padding-top:5px;padding-bottom:5px}
+  body:not(.mobile) .hint-q:not(.tip){width:28px;height:28px}
+  body:not(.mobile) .hint-q.tip{padding:4px 11px}
+  body:not(.mobile) .cb-rpip{width:30px;height:30px}
+  body:not(.mobile) :is(.ch-stdb,.cb-rn,.ch-mast,.cb-pname){padding-top:6px;padding-bottom:6px}
+}
+.pv>.pc-section{max-width:1100px;justify-self:center}
+.pc-chips span{white-space:nowrap}
+
+/* Rules check (rulescheck.js) */
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}
+.rc-f{display:flex;flex-direction:column;gap:2px;font-size:.9em}.rc-f input{width:100%}
+.rc-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;margin:6px 0;border:1px solid rgba(var(--gold-rgb),.35);border-radius:6px;background:rgba(0,0,0,.15)}
+.rc-item .actions{flex-shrink:0;margin:0}.rc-item.rc-done{opacity:.75}.rc-item.rc-minor{border-style:dashed}
+.rc-more{margin:8px 0}.rc-more>summary{cursor:pointer;padding:4px 0}
+.rc-row{display:flex;gap:10px;align-items:center;padding:4px 0}.rc-row>span:first-child{flex:1}
+body.mobile .rc-item{flex-direction:column;align-items:stretch}
+
+/* rules/info pop-ups (cb-modal) on desktop: open near the top and always fit the window (were 12vh down + up to 90vh tall) */
+body:not(.mobile) .qs:has(>.qs-box.cb-modal){padding-top:max(16px,4vh)}
+body:not(.mobile) .qs-box.cb-modal{max-height:calc(100vh - max(16px,4vh) - 16px)}
+/* magic item names inside rules text (linkItems) */
+.ch-ilink{background:none;border:0;padding:0;font:inherit;color:var(--gold);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}
+.ch-ilink:hover{color:var(--gold-hi,var(--gold));text-decoration-style:solid}
+/* rulesHTML groups (e.g. Armor Model → Dreadnaught / Guardian / Infiltrator, each with its own features) */
+.cb-rules .rb-grp{margin:1.1em 0 1em;padding:8px 0 4px 14px;border-left:3px solid var(--gold);background:rgba(var(--gold-rgb),.05);border-radius:0 8px 8px 0}
+.cb-rules .rb-gh{font:700 15px/1.3 Cinzel,serif;letter-spacing:.06em;color:var(--gold);margin-bottom:4px}
+.cb-rules .rb-grp .rb-sec{margin:.7em 0 .6em}
+/* rules tables fill the width so stacked tables line up (Replicate Magic Item plan lists) */
+.cb-rules .rb-t{width:100%}
+.bk-chg{max-height:50vh;overflow:auto;margin:8px 0}.bk-chrow{display:flex;gap:8px;align-items:baseline;padding:4px 0;flex-wrap:wrap}
+.ch-fopts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+/* class choices (choices.js) */
+.ch-choice{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.ch-choice .muted{flex:1 1 auto}
+.ch-chs{font-size:13px;color:#b9a888;white-space:nowrap}.ch-chs.ok{color:#d9b45a}
+.ch-copts{max-height:50vh;overflow:auto;margin:6px 0}.ch-copt{display:flex;gap:6px;align-items:baseline;padding:3px 0;border-top:1px solid #3a3229}
+.ch-copt b{white-space:nowrap}
+.ch-lk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted #8a7a5c;text-underline-offset:3px;text-align:left}.ch-lk:hover{color:#d9b45a}
+.ch-choice .ch-chs{margin-left:auto}
+/* 🚩 flag-for-later on DM pop-ups (review.js) */
+.qs-box.cb-modal{position:relative}
+.rv-flag{position:absolute;top:14px;right:64px;z-index:3;background:none;border:1px solid transparent;border-radius:50%;width:34px;height:34px;font-size:16px;line-height:1;cursor:pointer;opacity:.45;filter:grayscale(1)}
+.rv-flag:hover{opacity:.9;filter:none;border-color:rgba(var(--gold-rgb),.4)}.rv-flag.on{opacity:1;filter:none;border-color:var(--gold)}
