@@ -90,6 +90,24 @@ async function characterTests(browser) {
   const known = new Set(fs.readFileSync(__dirname + '/known-character-findings.txt', 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
   if (process.env.CHAR_REPORT) console.log(r.join('\n'));
   else { r.filter(x => !known.has(x)).forEach(x => ok(false, 'new character problem: ' + x)); const left = r.filter(x => known.has(x)).length; if (left) console.log(`(${left} known character findings still open: tests/known-character-findings.txt)`); }
+  // guided level-up: opens for every Active PC without junk text, and applying it raises level and HP and keeps the sheet's other lines
+  const lu = await page.evaluate(async () => { const out = [], wait = t => new Promise(r => setTimeout(r, t));
+    for (const m of C.roster.filter(x => x.kind === 'Active PC')) { await LevelUp.open(m); await wait(300); const box = [...document.querySelectorAll('.lu-modal')].pop();
+      const t = box ? box.innerText : ''; if (!/Level up to \d+/.test(t)) out.push(`${m.name}: level-up pop-up didn't load (${t.slice(0, 80)})`); if (/undefined|NaN|\[object/.test(t)) out.push(`${m.name}: junk text in level-up`);
+      box && box.querySelector('[data-close]').click(); await wait(50); }
+    const m = C.roster.find(x => x.kind === 'Active PC'), L = +m.level, hp = +m.pc.hp, att = m.pc.attacks.split('\n').length, feats = m.pc.features;
+    await LevelUp.open(m); await wait(300); [...document.querySelectorAll('.lu-modal')].pop().querySelector('[data-go]').click(); await wait(300);
+    if (+m.level !== L + 1) out.push(`level ${m.level}, expected ${L + 1}`); if (!(+m.pc.hp > hp)) out.push(`HP ${m.pc.hp} not above ${hp}`);
+    if (m.pc.attacks.split('\n').length !== att) out.push('attack lines lost'); if (!String(m.pc.features).startsWith(feats)) out.push('feature lines lost');
+    if (LevelUp._t.bump('Mace | +4 | 1d6\nSacred Flame | DC 13 Dex | 1d8', 1) !== 'Mace | +5 | 1d6\nSacred Flame | DC 14 Dex | 1d8') out.push('attack bump wrong');
+    document.querySelectorAll('.lu-modal [data-close]').forEach(b => b.click()); return out; });
+  lu.forEach(x => ok(false, 'level-up: ' + x)); passes++;
+  // "Did you mean…?" for gear: misspelt or reordered names find the right entry; nonsense gets no suggestion
+  const sg = await page.evaluate(async () => { await Sheet.loadIT(); const m = C.roster.find(x => x.kind === 'Active PC');
+    return { a: Sheet.itemSuggest('Longswrd', m), b: Sheet.itemSuggest('healing potion', m), c: Sheet.itemSuggest('Mordecai\'s grumpy xylophone zq', m) }; });
+  ok(sg.a[0] === 'Longsword', 'item suggestion for Longswrd: ' + sg.a.join(', ')); passes++;
+  ok(sg.b.some(n => /potion of healing/i.test(n)), 'item suggestion for healing potion: ' + sg.b.join(', ')); passes++;
+  ok(!sg.c.length, 'no item suggestion for nonsense: ' + sg.c.join(', ')); passes++;
   ok(!errs.length, 'character checks: ' + errs.join(' | ')); passes++;
   await ctx.close();
 }
@@ -229,6 +247,13 @@ async function viewTests(browser, mode, w, h, mob) {
       await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     } catch (e) { errs.push(`${label} ${what}: couldn't open (${String(e).split('\n')[0].slice(0, 150)})`); }
   }
+  // phone level-up pop-up (player on their own character)
+  if (mob && mode === 'player') { const v = 'player level-up pop-up'; at(v);
+    try { await page.evaluate(() => { const L = PCs.list(); LevelUp.open(L.find(x => x.id === lsGet('ygh.myPc', '')) || L[0]); }); await page.waitForTimeout(900);
+      await page.screenshot({ path: `${SHOTS}/${v.replace(/[^a-z0-9-]+/gi, '_')}.png` });
+      for (const f of new Set((await page.evaluate(checksFn, true)).filter(i => LAYOUT.has(i.k)).map(i => `${v}: ${i.k} ${i.d.replace(/-?\d+(\.\d+)?(px)?/g, '#')}`))) { uiSeen.push(f); if (!knownUI.has(f)) errs.push('new layout problem: ' + f); }
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    } catch (e) { errs.push(`${label} ${v}: couldn't open (${String(e).split('\n')[0].slice(0, 150)})`); } }
   ok(!errs.length, ''); errs.forEach(e => fails.push(e));
   await ctx.close();
 }

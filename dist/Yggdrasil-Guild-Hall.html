@@ -1020,6 +1020,11 @@ details.pq>.pr-notice{padding:12px 8px}
 .ch-hit{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.ch-hit small{font:400 11px system-ui,sans-serif;color:var(--muted,#a99b85)}
 .cb-invtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 /* never show the Me tab's picker underneath the pop-up picker */
+/* guided level-up (levelup.js) */
+.lu-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}.lu-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lu-row .muted{font-size:.9em}
+.lu-asi,.lu-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.lu-asi label,.lu-res label{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.lu-res input{width:5em}.lu-feat{display:flex;flex-direction:column;gap:4px;margin-top:8px}.lu-modal textarea{width:100%;box-sizing:border-box}.lu-roll input{width:5em;margin-left:6px}
+.lu-warn{color:#e8b86a}
 body:has(.ch-whom) #tab-p .ch-host>.cb-who{visibility:hidden}
 /* pop-up close button that stays in the corner while the pop-up scrolls */
 .qs-xw{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:flex-end;flex:none;overflow:visible}
@@ -1045,6 +1050,7 @@ button.cb-ivrow.none{opacity:.5}
 .it-props{margin:4px 0 2px;font-size:13.5px;color:var(--mute)}.it-props>div{margin:3px 0}
 .it-base{margin:16px 0 4px;font-size:16px}.it-note{display:flex;flex-direction:column;gap:4px;margin-top:12px}.it-note textarea{width:100%;box-sizing:border-box}
 .it-modal .row{margin:4px 0}
+.it-mean{display:flex;flex-direction:column;gap:8px;margin-top:10px}.it-mean .btn{white-space:normal;text-align:left}
 /* phone: small portrait beside the name on the Me tab */
 .ch-pic.ch-pic-s{width:38px;height:38px;border-radius:50%;border-width:1.5px}.ch-pic.ch-pic-s.pc-noimg{font-size:14px}.ch-artb-s{border-radius:50%}
 /* the player view must never scroll sideways on a phone, whatever a character's text or items contain */
@@ -1713,7 +1719,7 @@ async function printHTML(title,body,css){
    (hash kept in the campaign as S.dmHash; this browser remembers the hash it unlocked with in ygh.dm). Casual-snooping protection only.
    GitHub sync: the campaign file lives in the repo (data/campaign.json). Everyone pulls it automatically; a DM browser with a
    GitHub token (ygh.ghtoken, never in the campaign) saves by committing it. */
-const BUILD="Dec 12 00:37";
+const BUILD="Dec 12 01:04";
 const whenStr=s=>s?new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* hosted copy only: phones keep old tabs/caches, so compare our BUILD with the live file and reload into the new one */
 const Updater=(()=>{const live=location.protocol==="https:"&&/github\.io$/.test(location.hostname)&&!FRAMED;let lastCheck=0;
@@ -9549,7 +9555,8 @@ const Combat=(()=>{
   function setInv(m,inv){setSheet(m,{inv})}
   function invAct(m,a,v,host){const I=invList(m).map(x=>Object.assign({},x));
     if(a==="iadd"){const n=host.querySelector('[data-c="inew"]'),q=host.querySelector('[data-c="inewq"]'),name=n.value.trim();if(!name){toast("Type the item first");n.focus();return}
-      const ex=I.find(x=>(x.n||"").toLowerCase()===name.toLowerCase()),k=Math.max(1,Math.floor(+q.value)||1);if(ex)ex.q=(+ex.q||0)+k;else I.push({id:uid(),n:name,q:k});n.value="";q.value=1;setInv(m,I);setTimeout(()=>host.querySelector('[data-c="inew"]')?.focus(),0);return}
+      const k=Math.max(1,Math.floor(+q.value)||1),put=nm=>{const J=invList(m).map(x=>Object.assign({},x)),ex=J.find(x=>(x.n||"").toLowerCase()===nm.toLowerCase());if(ex)ex.q=(+ex.q||0)+k;else J.push({id:uid(),n:nm,q:k});setInv(m,J);n.value="";q.value=1;setTimeout(()=>host.querySelector('[data-c="inew"]')?.focus(),0)};
+      if(I.some(x=>(x.n||"").toLowerCase()===name.toLowerCase()))put(name);else Sheet.meanItem(m,name,put);return}
     if(a==="iq"){const [i,d]=v.split(":").map(Number);if(!I[i])return;I[i].q=Math.max(0,(+I[i].q||0)+d);setInv(m,I);return}
     if(a==="irm"){I.splice(+v,1);setInv(m,I);return}
     if(a==="iweap"){const L=weaponsToAdd(m);if(!L.length)return;setInv(m,addGear(m,L.map(n=>({n,q:1}))));toast(`Added ${L.join(", ")}`);return}
@@ -10092,6 +10099,22 @@ const Sheet=(()=>{
     if(pm){const [b,base]=/^\+/.test(n)?[pm[1],pm[2]]:[pm[2],pm[1]],bi=itemFind(base,ed);
       if(bi){const g=itemFind(bi.k==="armor"?(bi.c==="Shield"?`Shield +${b}`:`Armor +${b}`):/arrow|bolt|bullet|needle|ammunition/i.test(base)?`Ammunition, +${b}`:`Weapon +${b}`,ed)||itemFind(bi.k==="weapon"?`Weapon, +${b}`:`Armor, +${b}`,ed);return {it:g,base:bi}}}
     const it=itemFind(n,ed);return it?{it}:null}
+  /* "Did you mean…?" for gear nothing matches: closest names from the book's items, the weapon table and the free rules (needs loadIT first) */
+  function lev(a,b){if(a===b)return 0;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+  const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1),ISTOP=new Set(["of","the","and","ft","feet","with","some"]);
+  function knownItem(name,m){return !!(itemLookup(name,m?K().edOf(m):"")||weaponOf(name)||(typeof Book!=="undefined"&&Book.get(name,m,"item")))}
+  function itemSuggest(name,m,max=3){const q=ikey(name).replace(/^(a|an|some)\s+/,"").replace(/\+\d|\b\d+\b/g," ").replace(/\s+/g," ").trim();if(q.length<3)return [];
+    const qt=q.split(" ").filter(w=>w.length>2&&!ISTOP.has(w)),ed=m?K().edOf(m):"",names=new Map(),add=n=>{const k=ikey(n);if(k&&!names.has(k))names.set(k,n)};
+    (typeof Book!=="undefined"&&Book.items?Book.items():[]).forEach(add);WEAP.forEach(w=>add(w.n));(IT||[]).forEach(x=>{if(x.src===ed)add(x.n)});(IT||[]).forEach(x=>add(x.n));
+    const out=[];names.forEach((n,k)=>{const ct=k.split(" ").filter(w=>w.length>1&&!ISTOP.has(w));if(!ct.length)return;let s=sim(q,k);
+      if(qt.length){const t=qt.reduce((a,w)=>a+Math.max(...ct.map(c=>w.length>=4&&c.startsWith(w)?1:sim(w,c))),0)/qt.length,cover=ct.reduce((a,c)=>a+Math.max(...qt.map(w=>sim(w,c))),0)/ct.length;s=Math.max(s,t*.8+cover*.2)}
+      if(s>=.62)out.push([s,n])});
+    out.sort((a,b)=>b[0]-a[0]);return out.filter(x=>x[0]>=out[0][0]-.2).slice(0,max).map(x=>x[1])}
+  /* ask before adding an unknown name; calls done(name) with the pick or the typed name (offline: the typed name) */
+  function meanItem(m,name,done){loadIT().then(()=>knownItem(name,m)?[]:itemSuggest(name,m)).catch(()=>[]).then(L=>{if(!L.length)return done(name);
+    const w=modal(`<h2>Did you mean…?</h2><p class="muted">“${esc(name)}” isn't in the rules list, so tapping it later won't show what it does. Pick the matching entry, or keep your name.</p>
+      <div class="it-mean">${L.map(n=>`<button class="btn primary" data-mean="${esc(n)}">${esc(n)}</button>`).join("")}<button class="btn" data-mean="${esc(name)}">Keep “${esc(name)}”</button></div>`,"cb-modal it-mean-m");
+    w.el.addEventListener("click",e=>{const b=e.target.closest("[data-mean]");if(b){w.close();done(b.dataset.mean)}})})}
   function itemFacts(x,brief){const r=[];const row=(k,v)=>{if(v)r.push(`<div class="row"><b>${k}:</b> ${v}</div>`)};
     if(x.k==="weapon"){row("Damage",esc(x.dmg+(x.dmg2?` (${x.dmg2} two-handed)`:"")));
       if(x.p&&x.p.length)row("Properties",x.p.map(p=>`${esc(p)}${p==="Thrown"&&x.rng||p==="Ammunition"&&x.rng?` (${esc(x.rng)})`:""}`).join(", ")+(brief?"":`<div class="it-props">${x.p.map(p=>PROP[p]?`<div><b>${esc(p)}.</b> ${esc(PROP[p])}</div>`:"").join("")}</div>`));
@@ -10120,7 +10143,8 @@ const Sheet=(()=>{
     const body=w.el.querySelector(".it-body"),rbox=w.el.querySelector(".ch-frules"),ta=w.el.querySelector("[data-inote]");let t=null;
     const saveNote=()=>{if(!ta||!item)return;clearTimeout(t);const I=k.invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;const v=ta.value.trim();if((I[j].note||"")===v)return;if(v)I[j].note=v;else delete I[j].note;k.setSheet(m,{inv:I})};
     if(ta){ta.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(saveNote,800)});ta.addEventListener("blur",saveNote)}
-    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close],.qs-x")){saveNote();w.close();return}const b=e.target.closest("[data-itm]");if(b)featInfo(m,b.dataset.itm)});
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close],.qs-x")){saveNote();w.close();return}const b=e.target.closest("[data-itm]");if(b)featInfo(m,b.dataset.itm);
+      const rn=e.target.closest("[data-rename]");if(rn&&item){saveNote();const I=k.invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;I[j].n=rn.dataset.rename;k.setSheet(m,{inv:I});w.close();gearInfo(m,{idx:j})}});
     const look=item?item.n:(wp?wp.n:name);
     const show=()=>{const bk=typeof Book!=="undefined"?(Book.get(look,m,"item")||(wp&&norm(wp.n)!==norm(look)?Book.get(wp.n,m,"item"):null)):null;
       const r=itemLookup(look,ed)||(wp?itemLookup(wp.n,ed):null),sx=r?(r.base||r.it):null,isW=!!wp||!!(sx&&sx.k==="weapon"),lic=[];
@@ -10138,7 +10162,7 @@ const Sheet=(()=>{
         if(r.base&&r.it)parts.push(`<h3 class="it-base">${esc(r.base.n)}</h3><div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base,isW)}${r.base.d?`<div class="cb-rules">${mdx(r.base.d)}</div>`:""}`);
         else if(r.base)parts.push(`<div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base,isW)}`)}
       else if(wp)parts.push(`<div class="muted ch-fsrc">${{S:"Simple melee",SR:"Simple ranged",M:"Martial melee",MR:"Martial ranged"}[wp.c]} weapon · ${esc(wp.d)}${wp.p?` · ${esc(wp.p)}`:""}${wp.ms?` · Mastery: ${esc(wp.ms)}`:""}</div>`);
-      else parts.push(`<p class="muted">This ${a&&!item?"attack":"item"} isn't in the free rules list${item&&!item.note?`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`:""}.</p>`);
+      else{const sug=item&&!kf?itemSuggest(item.n,m):[];parts.push(`<p class="muted">This ${a&&!item?"attack":"item"} isn't in the free rules list${item&&!item.note&&!sug.length?`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`:""}.</p>`+(sug.length?`<p>Did you mean ${sug.map(n=>`<button class="btn small" data-rename="${esc(n)}">${esc(n)}</button>`).join(" ")}? <span class="muted">Tapping one renames this item.</span></p>`:""))}
       body.innerHTML=parts.join("");if(r)lic.push(ILIC);
       {const ix=kw||(r&&(r.it||r.base));if(ix)Review.add(body,kw?{key:Review.bk(kw),src:"book",what:"Item",label:Book.label(kw),ctx:"Item: "+kw.n,text:kw.t+"|"+(kw.cost||"")+"|"+(kw.weight||"")}:{key:`srd:item|${ix.n}|${ix.src||""}`,src:"srd",what:"Item",label:(ix.src||"")+" free rules",ctx:"Item: "+ix.n,text:JSON.stringify(ix)});
         else if(wp)Review.add(body,{key:"app:weapon|"+wp.n,src:"app",what:"Weapon table row",label:"App's weapon table",ctx:"Weapon: "+wp.n,text:[wp.c,wp.d,wp.p,wp.ms].join("|")})}
@@ -10289,7 +10313,7 @@ const Sheet=(()=>{
   function dmEdit(m){ask(`Edit ${esc(m.name)}`,`<p class="muted">Quick edit covers what players can fix themselves. The full editor adds pictures, spells, resources and the rest of the play stats.</p>`,["✎ Quick edit","🖼 Full editor","Cancel"]).then(i=>{if(i===0)editor(m);else if(i===1)PCs.editStats(m)})}
   function settings(m){const OPTS={group:[["action","By action","Action · Bonus action · Reaction"],["kind","By kind","Attacks · Spells · Abilities"]],nav:[["page","One page","Everything in one scroll, with jump buttons"],["tabs","Tabs","One section at a time"]],words:[["short","Short","Sheet shorthand (Adv on Str saves). Tap any ability for the full wording."],["plain","Spelled out","Full words everywhere (advantage on Strength saving throws). Longer, easier for new players."]]};
     const seg=k=>`<div class="seg ch-seg">${OPTS[k].map(([v,l])=>`<button class="btn${pref[k]===v?" on":""}" data-pk="${k}" data-pv="${v}">${l}</button>`).join("")}</div><p class="muted ch-segd">${OPTS[k].find(x=>x[0]===pref[k])[2]}</p>`;
-    const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button><button class="btn" data-k="rules">✓ Rules check</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
+    const body=()=>`<h2>${esc(m.name)}</h2><div class="actions"><button class="btn" data-k="edit">✎ Edit ${isDM()?"character":"my character"}</button>${isDM()||m.id===lsGet("ygh.myPc","")?'<button class="btn" data-k="lvl">⬆ Level up</button>':""}${isDM()?'<button class="btn" data-k="full">🖼 Full editor</button><button class="btn" data-k="rules">✓ Rules check</button>':""}${isDM()?"":'<button class="btn" data-k="switch">Switch character</button>'}</div>
       ${isDM()||m.id===lsGet("ygh.myPc","")?`<h3 class="ch-seth">Rules for ${esc(m.name)}</h3><div class="seg ch-seg">${["2024","2014"].map(v=>`<button class="btn${K().edOf(m)===v?" on":""}" data-ed="${v}">${v} rules</button>`).join("")}</div><p class="muted ch-segd">Which version rules pop-ups and new spells use. Older text only shows when the free rules have nothing newer.</p>${(()=>{const c=K().spellEd(m),o=K().edOf(m)==="2024"?c.s14:c.s24;return o?`<p><button class="btn" data-swaped>Switch ${o} spell${o>1?"s":""} to the ${K().edOf(m)} version</button></p>`:""})()}`:""}
       ${isDM()?"":`<h3 class="ch-seth">Book text</h3><div data-bookp>${Book.playerHTML()}</div>`}
       ${isDM()&&!UI.preview?"":Theme.settingsHTML(m)}<h3 class="ch-seth">Combat layout</h3>${seg("group")}<h3 class="ch-seth">Exploring layout</h3>${seg("nav")}<h3 class="ch-seth">Wording</h3>${seg("words")}
@@ -10301,7 +10325,7 @@ const Sheet=(()=>{
       const th=e.target.closest("[data-th]");if(th){Theme.choose(m,th.dataset.th);box.innerHTML=body();return}
       const eb=e.target.closest("[data-ed]");if(eb){K().setSheet(m,{acts:Object.assign(K().actsOf(m),{ed:eb.dataset.ed})});box.innerHTML=body();return}
       if(e.target.closest("[data-swaped]")){K().swapEd(m,K().edOf(m)).then(n=>{toast(n?`${n} spell${n>1?"s":""} switched`:"No matching versions found");box.innerHTML=body()});return}
-      const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="full")PCs.editStats(m);else if(k.dataset.k==="rules")RulesCheck.open(m);else if(k.dataset.k==="switch")who()})}
+      const k=e.target.closest("[data-k],[data-close]");if(!k)return;w.close();if(k.dataset.k==="edit")editor(m);else if(k.dataset.k==="full")PCs.editStats(m);else if(k.dataset.k==="rules")RulesCheck.open(m);else if(k.dataset.k==="lvl")LevelUp.open(m);else if(k.dataset.k==="switch")who()})}
 
   /* ---------- player editing (fix anything on the sheet; the DM sees a log of these changes) ---------- */
   function editor(m){const c=PC(),p=K().P(m),sk=new Map((m.skills||[]).map(x=>[String(x.s).toLowerCase(),x]));
@@ -10333,7 +10357,7 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
-  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,mode:()=>mode(),_t:{loadFT,rulesFor,spellFor,names:m=>PC().lines(feats(m)).map(l=>splitF(l)[0])}}})(); // _t: tests only
+  return {itemInfo,loadIT,itemSuggest,meanItem,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,mode:()=>mode(),_t:{loadFT,rulesFor,spellFor,names:m=>PC().lines(feats(m)).map(l=>splitF(l)[0])}}})(); // _t: tests only
 
 /* Rules check (Dec 2026): each PC has a sources record (m.build) and an approved-exceptions list; the check compares the
    sheet with what those sources give (data/rules-index.json, names/levels/numbers built from the SRD + the DM's books by
@@ -10422,6 +10446,19 @@ const RulesCheck=(()=>{
     if(f.fix==="spell"){await K().load();const slug=low(f.spell).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),pre=b.ed==="2014"?["s14:","s24:"]:["s24:","s14:"];
       const id=pre.map(x=>x+slug).find(id=>K().spellOf({id}));const L=K().spells(m).slice();
       if(id)L.push({id,always:1});else L.push({id:"c:"+Date.now().toString(36),name:cap(f.spell),lvl:1,always:1});K().setSheet(m,{list:L});return id?`${cap(f.spell)} added (always prepared)`:`${cap(f.spell)} added as a custom spell: fill in its details on the sheet`}}
+  /* ---------- level-up helpers (LevelUp) ---------- */
+  /* what reaching level L brings: class + subclass feature names, always-prepared spells, hit die (names only, no rules text) */
+  async function levelInfo(m,L){const ix=await load();try{await K().load()}catch(e){}const b=rec(m),alt=b.ed==="2024"?"2014":"2024",txt=sheetText(m);
+    const fk=[`${b.ed}|${b.cls}|`,`${alt}|${b.cls}|`].find(k=>ix.features[k])||"",sk=subKey(ix,b.ed,b.cls,b.sub)||subKey(ix,alt,b.cls,b.sub);
+    const at=(key,src)=>(ix.features[key]||[]).filter(([,lv])=>lv===L).map(([n])=>({n,src,have:onSheet(n,txt)}));
+    const ss=ix.subSpells[`${b.cls}|${(sk||"||").split("|")[2]}|${(sk||"").split("|")[0]}`]||{};let L2=[];try{L2=K().spells(m)}catch(e){}
+    const names=new Set(L2.map(e=>low((K().spellOf(e)||{}).name||e.name)));
+    const subs=b.sub?[]:[...new Set(Object.keys(ix.features).filter(k=>k.split("|")[1]===b.cls&&k.split("|")[2]).map(k=>k.split("|")[2]))];
+    const core=ix.classes[b.cls+"|"+b.ed]||ix.classes[b.cls+"|"+alt];
+    return {b,feats:[...(fk?at(fk,b.cls):[]),...(sk?at(sk,b.sub):[])],spells:(ss[L]||[]).filter(n=>!names.has(low(n))).map(cap),hd:core&&core.hd,subs}}
+  /* a spell-list entry for a spell name in this character's edition (custom entry when the free rules lack it) */
+  function spellEntry(m,name){const b=rec(m),slug=low(name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),pre=b.ed==="2014"?["s14:","s24:"]:["s24:","s14:"];
+    const id=pre.map(x=>x+slug).find(id=>K().spellOf({id}));return id?{id,always:1}:{id:"c:"+Date.now().toString(36)+slug.slice(0,6),name:cap(name),lvl:1,always:1}}
   /* ---------- UI ---------- */
   const fld=(k,label,val,list)=>`<label class="rc-f"><span>${label}</span><input data-rb="${k}" value="${esc(val||"")}"${list?` list="rc-${k}"`:""}></label>`;
   function formHTML(m,b,ix){const cls=b.cls,subs=[...new Set(Object.keys(ix.features).filter(k=>k.split("|")[1]===cls&&k.split("|")[2]).map(k=>k.split("|")[2]))],
@@ -10466,7 +10503,73 @@ const RulesCheck=(()=>{
   /* seed records for the current party on a DM device */
   function ensure(){if(!isDM())return;let n=0;(C.roster||[]).forEach(m=>{if(isPC(m)&&!m.build&&SEED[m.name]){m.build=rec(m);n++}});if(n)commit();
     (C.roster||[]).filter(isPC).forEach(m=>count(m).then(k=>{if(seen[m.id]==null)seen[m.id]=k}))}
-  return {load,run,count,open,after,settingsHTML,bindSettings,ensure,_rec:rec,_open:async m=>open_(await run(m))}})();
+  return {load,run,count,open,after,levelInfo,spellEntry,settingsHTML,bindSettings,ensure,_rec:rec,_open:async m=>open_(await run(m))}})();
+
+/* Guided level-up (Dec 2026): one pop-up with numbered steps, opened from the character ⚙ (DM, or the player on their own
+   character). It shows what the new level brings (each feature opens its rules), works out HP, and offers the always-prepared
+   spells, ability scores, attack bonuses and uses per rest. Players' changes travel like the quick editor's (a full sheet edit
+   in live pcspells, applied and logged on the DM's device); the DM's commit to C. Single-class characters only. */
+const LevelUp=(()=>{
+  const HD={Barbarian:12,Fighter:10,Paladin:10,Ranger:10,Sorcerer:6,Wizard:6};
+  const AB=["str","dex","con","int","wis","cha"],ABN={str:"Strength",dex:"Dexterity",con:"Constitution",int:"Intelligence",wis:"Wisdom",cha:"Charisma"};
+  const K=()=>Combat.K,md=v=>Math.floor(((+v||10)-10)/2),pbOf=L=>2+Math.floor((L-1)/4),sg=n=>(n<0?"−":"+")+Math.abs(n);
+  /* raise "+N" to-hit and "DC N" in the second column of each attack line */
+  function bump(text,d){return String(text||"").split("\n").map(l=>{const c=l.split("|");if(c.length<2||!d)return l;
+    c[1]=c[1].replace(/([+-])\s*(\d+)/,(x,s,n)=>{const v=(s==="-"?-1:1)*+n+d;return (v<0?"-":"+")+Math.abs(v)}).replace(/\bDC\s*(\d+)/i,(x,n)=>"DC "+(+n+d));return c.join("|")}).join("\n")}
+  async function open(m){const L0=+m.level||1;if(L0>=20){toast(`${m.name} is already level 20`);return}const L=L0+1;
+    const w=modal(`<h2>Level up: ${esc(m.name)}</h2><div class="lu-body"><p class="muted">Looking up level ${L}…</p></div>`,"cb-modal lu-modal"),box=w.el.querySelector(".lu-body");
+    let info;try{info=await RulesCheck.levelInfo(m,L)}catch(e){box.innerHTML=`<p>${esc(e.message)}</p><p class="muted">You can still change the level by hand with ✎ Edit.</p>`;return}
+    const p=K().P(m),b=info.b,hd=info.hd||HD[b.cls]||8,ft=String(b.feats||"").toLowerCase(),st0=Object.assign({},p.stats||{});
+    const extra=(/\btough\b/.test(ft)?2:0)+(/dwarf/i.test(b.sp)?1:0)+(/draconic/i.test(b.sub)?1:0);
+    /* the rules index leaves out the generic Ability Score Improvement rows, so its levels are fixed here */
+    const asi=[4,8,12,16,19].concat(b.cls==="Fighter"?[6,14]:b.cls==="Rogue"?[10]:[]).includes(L)?{n:b.ed==="2024"&&L===19?"Epic Boon":"Ability Score Improvement"}:null;
+    const feats=info.feats.filter(f=>!/ability score improvement|epic boon|subclass( feature)?$/i.test(f.n));
+    const res=K().resList(m),pbUp=pbOf(L)>pbOf(L0);let mana0=0,mana1=0;try{mana0=K().manaMax(m);mana1=K().manaMax(Object.assign({},m,{level:L}))}catch(e){}
+    let n=0;const step=t=>`<h3 class="ch-seth">${++n}. ${t}</h3>`;
+    box.innerHTML=`<p class="muted">${esc(b.cls||"Class not set")}${b.sub?` (${esc(b.sub)})`:""}, ${b.ed} rules: level ${L0} → <b>${L}</b>. Tap a name to read what it does.</p>
+      ${!b.cls?`<p class="lu-warn">This character's class isn't recorded, so new features can't be looked up.${isDM()?" Set it in ⚙ → ✓ Rules check.":" Ask the DM to set it."}</p>`:""}
+      ${step("Hit points")}<div class="seg ch-seg"><button class="btn on" data-hpm="avg">Take the average (${hd/2+1})</button><button class="btn" data-hpm="roll">I rolled a d${hd}</button></div>
+      <label class="lu-roll" hidden>Your d${hd} roll <input type="number" inputmode="numeric" min="1" max="${hd}" data-roll></label><p data-hpline></p>
+      ${step("New features")}${feats.length?`<div class="lu-list">${feats.map((f,i)=>`<label class="lu-row"><input type="checkbox" data-f="${i}"${f.have?"":" checked"}><button class="btn small" data-read="${esc(f.n)}">${esc(f.n)}</button><span class="muted">${esc(f.src)}${f.have?" · already on the sheet: check if it improves":""}</span></label>`).join("")}</div><p class="muted">Ticked ones are added to the features list.</p>`
+        :`<p class="muted">Nothing new by name at this level. Features you already have may get stronger: check your class table.</p>`}
+      ${!b.sub&&info.subs.length&&L<=3?`<p class="lu-warn">No subclass recorded yet. If this level gives one (${info.subs.slice(0,6).map(esc).join(", ")}${info.subs.length>6?"…":""}), the DM can set it in ⚙ → ✓ Rules check.</p>`:""}
+      ${asi?`${step(esc(asi.n))}<p class="muted">Add 2 to one score, or 1 to two (20 at most), or take a feat instead.</p><div class="lu-asi">${AB.map(a=>`<label><span>${ABN[a]} ${st0[a]??"?"}</span><select data-asi="${a}"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option></select></label>`).join("")}</div>
+        <label class="lu-feat">Or a feat <input data-feat placeholder="e.g. War Caster"></label><p class="lu-warn" data-asiw hidden></p>`:""}
+      ${info.spells.length||mana1>mana0?`${step("Spells")}${info.spells.length?`<p>Always prepared from now on:</p><div class="lu-list">${info.spells.map((s,i)=>`<label class="lu-row"><input type="checkbox" data-sp="${i}" checked><span>${esc(s)}</span></label>`).join("")}</div>`:""}
+        ${mana1>mana0?`<p>Mana: <b>${mana0} → ${mana1}</b>${p.mana!=null&&p.mana!==""?` <span class="muted">(this sheet has a fixed maximum of ${esc(p.mana)}; the DM changes it in the full editor)</span>`:""}.</p>`:""}<p class="muted">New spells you learn or prepare at this level go on the Spells part of the sheet afterwards.</p>`:""}
+      ${pbUp||asi?`${step("Attacks")}<p class="muted">${pbUp?`Proficiency bonus goes from ${sg(pbOf(L0))} to ${sg(pbOf(L))}, so to-hit and save DCs below are already raised by 1. `:""}${asi?"If you raise a score your attacks use, adjust those numbers too.":""}</p><textarea rows="4" data-atk>${esc(bump(p.attacks,pbUp?1:0))}</textarea>`:""}
+      ${res.length?`${step("Uses per rest")}<p class="muted">Check if any of these go up at level ${L}.</p><div class="lu-res">${res.map((r,i)=>`<label><span>${esc(r.name)}</span><input data-res="${i}" value="${esc(r.max??"")}"></label>`).join("")}</div>`:""}
+      <div class="actions"><button class="btn primary" data-go>⬆ Level up to ${L}</button><button class="btn" data-close>Cancel</button></div>`;
+    const q=s=>[...box.querySelectorAll(s)],one=s=>box.querySelector(s);let hpMode="avg";
+    const stats=()=>{const s=Object.assign({},st0);q("[data-asi]").forEach(x=>{const v=+x.value;if(v)s[x.dataset.asi]=Math.min(20,(+s[x.dataset.asi]||10)+v)});return s};
+    const hpNew=()=>{const c0=md(st0.con),c1=md(stats().con),die=hpMode==="roll"?Math.max(1,Math.min(hd,+one("[data-roll]").value||0)):hd/2+1;
+      return {gain:die+c1+extra+(c1-c0)*L0,die,c1,why:`${hpMode==="roll"?"rolled "+die:"average "+die}, Con ${sg(c1)}${extra?`, +${extra} (${[/\btough\b/.test(ft)&&"Tough",/dwarf/i.test(b.sp)&&"Dwarf",/draconic/i.test(b.sub)&&"Draconic"].filter(Boolean).join(", ")})`:""}${c1>c0?`, +${(c1-c0)*L0} for raising Con on earlier levels`:""}`}};
+    const draw=()=>{const h=hpNew(),old=+p.hp||0;one("[data-hpline]").innerHTML=`Max HP <b>${old} → ${Math.max(old+1,old+h.gain)}</b> <span class="muted">(${esc(h.why)})</span>`;
+      const tot=q("[data-asi]").reduce((a,x)=>a+ +x.value,0),wn=one("[data-asiw]");if(wn){wn.hidden=tot<=2;wn.textContent="That's more than 2 points: pick +2 to one score or +1 to two."}};
+    draw();box.addEventListener("input",draw);box.addEventListener("change",draw);
+    box.addEventListener("click",async e=>{const t=e.target;
+      const r=t.closest("[data-read]");if(r){e.preventDefault();Sheet.featInfo(m,r.dataset.read);return}
+      const hm=t.closest("[data-hpm]");if(hm){hpMode=hm.dataset.hpm;q("[data-hpm]").forEach(x=>x.classList.toggle("on",x===hm));one(".lu-roll").hidden=hpMode!=="roll";if(hpMode==="roll")one("[data-roll]").focus();draw();return}
+      if(t.closest("[data-close]")){w.close();return}
+      if(!t.closest("[data-go]"))return;
+      if(q("[data-asi]").reduce((a,x)=>a+ +x.value,0)>2){toast("Ability scores: 2 points at most");return}
+      if(hpMode==="roll"&&!(+one("[data-roll]").value>=1)){toast(`Type your d${hd} roll first`);one("[data-roll]").focus();return}
+      const add=feats.filter((f,i)=>one(`[data-f="${i}"]`)?.checked).map(f=>f.n),feat=(one("[data-feat]")?.value||"").trim();if(feat)add.push(feat);
+      const cur=String(p.features||"").replace(/\s+$/,""),pc={stats:stats(),ac:p.ac??null,hp:(+p.hp||0)+Math.max(1,hpNew().gain),speed:p.speed||"",init:p.init??null,saves:p.saves||[],senses:p.senses||"",resist:p.resist||"",langs:p.langs||"",
+        attacks:one("[data-atk]")?one("[data-atk]").value.trim():p.attacks||"",features:[cur,...add].filter(Boolean).join("\n"),spell:p.spell||{}};
+      const ed={at:Date.now(),level:L,pc,skills:m.skills||[]};
+      const list=K().spells(m).slice();info.spells.forEach((s,i)=>{if(one(`[data-sp="${i}"]`)?.checked)list.push(RulesCheck.spellEntry(m,s))});
+      const rs=res.map((x,i)=>{const v=one(`[data-res="${i}"]`);return v?Object.assign({},x,{max:v.value.trim()}):x});
+      if(isDM()){K().applyEdit(m,ed);if(feat){const bb=RulesCheck._rec(m,true);bb.feats=[bb.feats,feat].filter(Boolean).join(", ")}K().setSheet(m,{list,res:rs});commit();Sync.soon()}
+      else{K().applyEdit(m,ed);K().setSheet(m,{list,res:rs,edit:ed})}
+      w.close();App.render();done(m,L,add)});
+  }
+  /* what changed, with each new feature opening its rules; the DM also gets the rules check count */
+  function done(m,L,add){const w=modal(`<h2>${esc(m.name)} is level ${L}</h2>${add.length?`<p>New on the sheet:</p><div class="lu-list">${add.map(n=>`<button class="btn small" data-read="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}
+      <p class="muted">${isDM()?"Checking the sheet against the rules…":"Your DM sees these changes in the sheet's change log."}</p><div class="actions"><button class="btn primary" data-close>Done</button></div>`,"cb-modal lu-modal");
+    w.el.addEventListener("click",e=>{const r=e.target.closest("[data-read]");if(r){Sheet.featInfo(m,r.dataset.read);return}const o=e.target.closest("[data-rc]");if(o){w.close();RulesCheck.open(m);return}if(e.target.closest("[data-close]"))w.close()});
+    if(isDM())RulesCheck.count(m).then(k=>{const el=w.el.querySelector("p.muted:last-of-type");if(el)el.innerHTML=k?`Rules check: ${k} thing${k>1?"s":""} to look at. <button class="btn small" data-rc>Open</button>`:"Rules check: everything matches ✓"})}
+  return {open,_t:{bump}}})();
 
 /* ---------- Theme: player view accent colour follows the signed-in character (class colour by default; per-device override in ⚙) ---------- */
 const Theme=(()=>{
