@@ -1,0 +1,677 @@
+{
+ "pc": {
+  "2f35mxvt": {
+   "at": 1796523180803,
+   "ds": [
+    0,
+    0
+   ],
+   "hp": 15,
+   "mp": 9,
+   "rused": {
+    "r:8gllmjve": 0
+   },
+   "tmp": 0
+  },
+  "3q5tgsia": {
+   "at": 1796502460881,
+   "ds": [
+    0,
+    0
+   ],
+   "hp": 35,
+   "mp": 0,
+   "tmp": 0
+  },
+  "98iq15m4": {
+   "at": 1796685539307,
+   "ds": [
+    0,
+    0
+   ],
+   "hp": 17,
+   "mp": 0,
+   "mxa": 5,
+   "rused": {
+    "r:jk22gnyh": 3
+   },
+   "tmp": 0
+  },
+  "duy2mk35": {
+   "at": 1796522530164,
+   "ds": [
+    0,
+    0
+   ],
+   "hp": 18,
+   "mp": 6,
+   "tmp": 3
+  },
+  "dvj13wpo": {
+   "at": 1796588942381,
+   "ds": [
+    0,
+    0
+   ],
+   "hp": 17,
+   "mp": 6,
+   "mxa": 5,
+   "tmp": 0
+  },
+  "qe29c4gs": {
+   "at": 1796589181126,
+   "ds": [
+    0,
+    0
+   ],
+   "hp": 14,
+   "mp": 10,
+   "mxa": 0,
+   "tmp": 0
+  },
+  "yt80nrxq": {
+   "at": 1796588808963,
+   "ds": [
+    0,
+    0
+   ],
+   "hp": 35,
+   "mp": 0,
+   "mxa": 5,
+   "rused": {
+    "r:ncnfuw6e": 1
+   },
+   "tmp": 0
+  }
+ },
+ "pcspells": {
+  "2f35mxvt": {
+   "acts": {
+    "ed": "2024"
+   },
+   "at": 1796941207162,
+   "coins": {
+    "cp": 0,
+    "gp": 0,
+    "pp": 0,
+    "sp": 0
+   },
+   "inv": [
+    {
+     "id": "xf1nlc94",
+     "n": "Light Crossbow",
+     "q": 1
+    },
+    {
+     "id": "8k3koddd",
+     "n": "Mace",
+     "q": 1
+    }
+   ],
+   "list": [
+    {
+     "id": "s24:guidance"
+    },
+    {
+     "id": "s24:mending"
+    },
+    {
+     "id": "s24:sacred-flame"
+    },
+    {
+     "id": "s24:bless"
+    },
+    {
+     "id": "s24:cure-wounds"
+    },
+    {
+     "id": "s24:guiding-bolt"
+    },
+    {
+     "id": "s24:healing-word"
+    },
+    {
+     "id": "s24:aid",
+     "prep": true
+    },
+    {
+     "id": "s24:lesser-restoration",
+     "prep": true
+    }
+   ],
+   "notes": "",
+   "res": [
+    {
+     "id": "r:8gllmjve",
+     "max": "2",
+     "name": "Fury of the Small",
+     "rest": "long"
+    },
+    {
+     "id": "r:c6x9varg",
+     "max": "1",
+     "name": "Channel Divinity",
+     "rest": "short"
+    }
+   ],
+   "ver": 2
+  },
+  "3q5tgsia": {
+   "at": 1796502471750,
+   "list": [
+    {
+     "id": "s24:jump"
+    },
+    {
+     "id": "s24:guidance"
+    }
+   ]
+  },
+  "98iq15m4": {
+   "acts": {
+    "ed": "2024"
+   },
+   "at": 1796941067459,
+   "coins": {
+    "cp": 0,
+    "gp": 0,
+    "pp": 0,
+    "sp": 0
+   },
+   "inv": [
+    {
+     "id": "9scsky3i",
+     "n": "Spear",
+     "q": 1
+    },
+    {
+     "id": "vbnzvu9s",
+     "n": "Dagger",
+     "q": 1
+    }
+   ],
+   "notes": "",
+   "res": [
+    {
+     "id": "r:jk22gnyh",
+     "max": "3",
+     "name": "Focus Points",
+     "rest": "short"
+    },
+    {
+     "id": "r:ev7ig3ti",
+     "max": "1",
+     "name": "Uncanny Metabolism",
+     "rest": "long"
+    }
+   ],
+   "ver": 2
+  },
+  "duy2mk35": {
+   "acts": {
+    "ch": {
+     "armor": {
+      "at": 1797028068432,
+      "lvl": 3,
+      "p": [
+       "Guardian"
+      ]
+     },
+     "plans": {
+      "at": 1797028089230,
+      "lvl": 3,
+      "open": true
+     }
+    },
+    "ed": "2024"
+   },
+   "at": 1797030192323,
+   "coins": {
+    "cp": 0,
+    "gp": 0,
+    "pp": 0,
+    "sp": 0
+   },
+   "hide": [
+    "spell:light"
+   ],
+   "inv": [
+    {
+     "id": "63foy5sc",
+     "n": "Light Crossbow",
+     "q": 1
+    }
+   ],
+   "list": [
+    {
+     "id": "s24:fire-bolt"
+    },
+    {
+     "id": "s24:guidance"
+    },
+    {
+     "id": "s24:mending"
+    },
+    {
+     "id": "s24:prestidigitation"
+    },
+    {
+     "id": "s24:magic-missile"
+    },
+    {
+     "id": "s24:thunderwave"
+    },
+    {
+     "id": "s24:cure-wounds"
+    },
+    {
+     "id": "s24:detect-magic"
+    },
+    {
+     "id": "s24:grease"
+    },
+    {
+     "id": "s24:identify"
+    }
+   ],
+   "notes": "",
+   "res": [
+    {
+     "id": "r:5tmb44lm",
+     "max": "3",
+     "name": "Tinker's Magic",
+     "rest": "long"
+    },
+    {
+     "id": "r:dujnn0a7",
+     "max": "4",
+     "name": "Replicate Magic Item",
+     "rest": "long"
+    }
+   ],
+   "ver": 2
+  },
+  "dvj13wpo": {
+   "acts": {
+    "ch": {
+     "metamagic": {
+      "at": 1797028173671,
+      "lvl": 3,
+      "p": [
+       "Careful Spell",
+       "Quickened Spell"
+      ]
+     }
+    },
+    "ed": "2024"
+   },
+   "at": 1797028173671,
+   "coins": {
+    "cp": 0,
+    "gp": 0,
+    "pp": 0,
+    "sp": 0
+   },
+   "edit": {
+    "at": 1796795987844,
+    "level": 3,
+    "pc": {
+     "ac": 12,
+     "attacks": "Fire Bolt | +5 | 1d10 fire (120 ft)\nShocking Grasp | +5 | 1d8 lightning, no reactions\nLight Crossbow | +4 | 1d8+2 piercing (80/320 ft)\nDagger | +4 | 1d4+2 piercing",
+     "features": "Tempestuous Magic: bonus action before/after casting a 1st-level+ spell, fly 10 ft without provoking opportunity attacks\nSorcery Points: 3/long rest\nMetamagic: Careful Spell (1), Quickened Spell (2)\nFeather Fall: 1/long rest, no material component\nUnending Breath: can hold breath indefinitely\nShip's Passage: free passage on ships/skyships for the party in exchange for helping the crew",
+     "hp": 20,
+     "langs": "Common, Primordial (Auran), Sylvan",
+     "resist": "Lightning",
+     "saves": [
+      "con",
+      "cha"
+     ],
+     "senses": "Darkvision 60 ft",
+     "speed": "35 ft",
+     "spell": {
+      "ab": "cha"
+     },
+     "stats": {
+      "cha": 17,
+      "con": 14,
+      "dex": 14,
+      "int": 10,
+      "str": 10,
+      "wis": 10
+     }
+    },
+    "skills": [
+     {
+      "g": "Prof",
+      "s": "Arcana"
+     },
+     {
+      "g": "Prof",
+      "s": "Athletics"
+     },
+     {
+      "g": "Prof",
+      "s": "Perception"
+     },
+     {
+      "g": "Prof",
+      "s": "Persuasion"
+     },
+     {
+      "g": "Prof",
+      "s": "Navigator's Tools"
+     },
+     {
+      "g": "Prof",
+      "s": "Vehicles (Water)"
+     }
+    ]
+   },
+   "hide": [
+    "sorcery points"
+   ],
+   "inv": [
+    {
+     "id": "xkrn9quv",
+     "n": "Light Crossbow",
+     "q": 1
+    },
+    {
+     "id": "nzmyy056",
+     "n": "Dagger",
+     "q": 1
+    }
+   ],
+   "list": [
+    {
+     "id": "s24:fire-bolt"
+    },
+    {
+     "id": "s24:mage-hand"
+    },
+    {
+     "id": "s24:prestidigitation"
+    },
+    {
+     "id": "s24:shocking-grasp"
+    },
+    {
+     "id": "s24:magic-missile"
+    },
+    {
+     "id": "s24:shield"
+    },
+    {
+     "id": "s24:thunderwave"
+    },
+    {
+     "id": "s24:misty-step"
+    },
+    {
+     "id": "s24:feather-fall",
+     "use": {
+      "mana": true,
+      "n": 1,
+      "rest": "long"
+     }
+    }
+   ],
+   "notes": "",
+   "res": [
+    {
+     "id": "r:llyxhxbp",
+     "max": "3",
+     "name": "Sorcery Points",
+     "rest": "long"
+    }
+   ],
+   "ver": 2
+  },
+  "qe29c4gs": {
+   "acts": {
+    "ed": "2024"
+   },
+   "at": 1796947566540,
+   "coins": {
+    "cp": 0,
+    "gp": 0,
+    "pp": 0,
+    "sp": 0
+   },
+   "inv": [
+    {
+     "id": "d7a388jp",
+     "n": "Dagger",
+     "q": 1
+    }
+   ],
+   "list": [
+    {
+     "id": "s24:fire-bolt"
+    },
+    {
+     "id": "s24:mage-hand"
+    },
+    {
+     "id": "s24:minor-illusion"
+    },
+    {
+     "id": "s24:prestidigitation"
+    },
+    {
+     "id": "s24:ray-of-frost"
+    },
+    {
+     "id": "s24:alarm",
+     "prep": false
+    },
+    {
+     "id": "s24:detect-magic",
+     "prep": false
+    },
+    {
+     "id": "s24:feather-fall",
+     "prep": false
+    },
+    {
+     "id": "s24:find-familiar",
+     "prep": false
+    },
+    {
+     "id": "s24:hideous-laughter",
+     "prep": false
+    },
+    {
+     "id": "s24:ice-knife",
+     "prep": false
+    },
+    {
+     "id": "s24:mage-armor",
+     "prep": true
+    },
+    {
+     "id": "s24:magic-missile",
+     "prep": true
+    },
+    {
+     "id": "s24:protection-from-evil-and-good",
+     "prep": true
+    },
+    {
+     "always": 0,
+     "id": "s24:shield",
+     "prep": true,
+     "use": {
+      "mana": true,
+      "n": 1,
+      "rest": "long"
+     }
+    },
+    {
+     "id": "s24:sleep",
+     "prep": true
+    },
+    {
+     "id": "s24:misty-step",
+     "prep": true
+    },
+    {
+     "id": "s24:web",
+     "prep": true
+    }
+   ],
+   "notes": "",
+   "res": [
+    {
+     "id": "r:71lky1fr",
+     "max": "1",
+     "name": "Arcane Ward",
+     "rest": "long"
+    },
+    {
+     "id": "r:vrwu65m7",
+     "max": "1",
+     "name": "Arcane Recovery",
+     "rest": "long"
+    }
+   ],
+   "ver": 2
+  },
+  "yt80nrxq": {
+   "acts": {
+    "ed": "2024"
+   },
+   "at": 1796704403104,
+   "coins": {
+    "cp": 0,
+    "gp": 10,
+    "pp": 0,
+    "sp": 0
+   },
+   "edit": {
+    "at": 1796594590366,
+    "level": 3,
+    "pc": {
+     "ac": 14,
+     "attacks": "Greataxe | +5 | 1d12+3 slashing (Cleave)\nHandaxe | +5 | 1d6+3 slashing, thrown 20/60 (Vex)\nTalons | +5 | 1d6+3 slashing",
+     "features": "Rage (3/long rest, regain 1 on short rest): +2 damage, resistance to B/P/S, Adv on Str checks/saves\nReckless Attack: Adv on Str attacks; attacks against her have Adv until her next turn\nFrenzy: raging + Reckless, first hit each turn +2d6\nDanger Sense: Adv on Dex saves\nWind Caller: Gust of Wind 1/long rest, DC 10, not while raging",
+     "hp": 41,
+     "langs": "Common, Primordial (Auran)",
+     "resist": "Bludgeoning, piercing, slashing while raging",
+     "saves": [
+      "str",
+      "con"
+     ],
+     "senses": "",
+     "speed": "30 ft",
+     "stats": {
+      "cha": 10,
+      "con": 16,
+      "dex": 13,
+      "int": 8,
+      "str": 17,
+      "wis": 10
+     }
+    },
+    "skills": [
+     {
+      "g": "Prof",
+      "s": "Animal Handling"
+     },
+     {
+      "g": "Prof",
+      "s": "Athletics"
+     },
+     {
+      "g": "Prof",
+      "s": "Intimidation"
+     },
+     {
+      "g": "Prof",
+      "s": "Perception"
+     },
+     {
+      "g": "Prof",
+      "s": "Survival"
+     },
+     {
+      "g": "Prof",
+      "s": "Musical Instrument (War Horn)"
+     }
+    ]
+   },
+   "hide": [
+    "wind caller"
+   ],
+   "inv": [
+    {
+     "id": "w0p8h4rp",
+     "n": "Greataxe",
+     "q": 1
+    },
+    {
+     "id": "wrqkdyll",
+     "n": "Handaxe",
+     "q": 2
+    },
+    {
+     "id": "4pnrai7v",
+     "n": "Ring of Jumping",
+     "q": 1
+    }
+   ],
+   "list": [
+    {
+     "id": "s24:gust-of-wind",
+     "use": {
+      "mana": false,
+      "n": 1,
+      "rest": "long"
+     }
+    }
+   ],
+   "notes": "",
+   "res": [
+    {
+     "id": "r:ncnfuw6e",
+     "max": "3",
+     "name": "Rage",
+     "rest": "long",
+     "sr": 1
+    }
+   ],
+   "ver": 2
+  }
+ },
+ "present": {
+  "at": 1796596568991,
+  "id": "fn9osgin",
+  "t": "npc"
+ },
+ "vis": {
+  "map_er4hc32b": {
+   "at": 1796515328682,
+   "v": true
+  },
+  "map_qilar12n": {
+   "at": 1796515127077,
+   "v": true
+  },
+  "map_wncvmnsf": {
+   "at": 1796454706044,
+   "v": false
+  },
+  "npc_fn9osgin": {
+   "at": 1796515682818,
+   "v": true
+  },
+  "npc_t3sflrvw": {
+   "at": 1796845317013,
+   "v": false
+  },
+  "npc_txo5h92v": {
+   "at": 1796510659030,
+   "v": false
+  }
+ }
+}
