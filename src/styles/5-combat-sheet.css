@@ -315,3 +315,8 @@ details.pq>.pr-notice{padding:12px 8px}
 .ch-hit{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.ch-hit small{font:400 11px system-ui,sans-serif;color:var(--muted,#a99b85)}
 .cb-invtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 /* never show the Me tab's picker underneath the pop-up picker */
+/* guided level-up (levelup.js) */
+.lu-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}.lu-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lu-row .muted{font-size:.9em}
+.lu-asi,.lu-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.lu-asi label,.lu-res label{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.lu-res input{width:5em}.lu-feat{display:flex;flex-direction:column;gap:4px;margin-top:8px}.lu-modal textarea{width:100%;box-sizing:border-box}.lu-roll input{width:5em;margin-left:6px}
+.lu-warn{color:#e8b86a}

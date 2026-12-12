@@ -85,6 +85,19 @@ const RulesCheck=(()=>{
     if(f.fix==="spell"){await K().load();const slug=low(f.spell).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),pre=b.ed==="2014"?["s14:","s24:"]:["s24:","s14:"];
       const id=pre.map(x=>x+slug).find(id=>K().spellOf({id}));const L=K().spells(m).slice();
       if(id)L.push({id,always:1});else L.push({id:"c:"+Date.now().toString(36),name:cap(f.spell),lvl:1,always:1});K().setSheet(m,{list:L});return id?`${cap(f.spell)} added (always prepared)`:`${cap(f.spell)} added as a custom spell: fill in its details on the sheet`}}
+  /* ---------- level-up helpers (LevelUp) ---------- */
+  /* what reaching level L brings: class + subclass feature names, always-prepared spells, hit die (names only, no rules text) */
+  async function levelInfo(m,L){const ix=await load();try{await K().load()}catch(e){}const b=rec(m),alt=b.ed==="2024"?"2014":"2024",txt=sheetText(m);
+    const fk=[`${b.ed}|${b.cls}|`,`${alt}|${b.cls}|`].find(k=>ix.features[k])||"",sk=subKey(ix,b.ed,b.cls,b.sub)||subKey(ix,alt,b.cls,b.sub);
+    const at=(key,src)=>(ix.features[key]||[]).filter(([,lv])=>lv===L).map(([n])=>({n,src,have:onSheet(n,txt)}));
+    const ss=ix.subSpells[`${b.cls}|${(sk||"||").split("|")[2]}|${(sk||"").split("|")[0]}`]||{};let L2=[];try{L2=K().spells(m)}catch(e){}
+    const names=new Set(L2.map(e=>low((K().spellOf(e)||{}).name||e.name)));
+    const subs=b.sub?[]:[...new Set(Object.keys(ix.features).filter(k=>k.split("|")[1]===b.cls&&k.split("|")[2]).map(k=>k.split("|")[2]))];
+    const core=ix.classes[b.cls+"|"+b.ed]||ix.classes[b.cls+"|"+alt];
+    return {b,feats:[...(fk?at(fk,b.cls):[]),...(sk?at(sk,b.sub):[])],spells:(ss[L]||[]).filter(n=>!names.has(low(n))).map(cap),hd:core&&core.hd,subs}}
+  /* a spell-list entry for a spell name in this character's edition (custom entry when the free rules lack it) */
+  function spellEntry(m,name){const b=rec(m),slug=low(name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),pre=b.ed==="2014"?["s14:","s24:"]:["s24:","s14:"];
+    const id=pre.map(x=>x+slug).find(id=>K().spellOf({id}));return id?{id,always:1}:{id:"c:"+Date.now().toString(36)+slug.slice(0,6),name:cap(name),lvl:1,always:1}}
   /* ---------- UI ---------- */
   const fld=(k,label,val,list)=>`<label class="rc-f"><span>${label}</span><input data-rb="${k}" value="${esc(val||"")}"${list?` list="rc-${k}"`:""}></label>`;
   function formHTML(m,b,ix){const cls=b.cls,subs=[...new Set(Object.keys(ix.features).filter(k=>k.split("|")[1]===cls&&k.split("|")[2]).map(k=>k.split("|")[2]))],
@@ -129,4 +142,4 @@ const RulesCheck=(()=>{
   /* seed records for the current party on a DM device */
   function ensure(){if(!isDM())return;let n=0;(C.roster||[]).forEach(m=>{if(isPC(m)&&!m.build&&SEED[m.name]){m.build=rec(m);n++}});if(n)commit();
     (C.roster||[]).filter(isPC).forEach(m=>count(m).then(k=>{if(seen[m.id]==null)seen[m.id]=k}))}
-  return {load,run,count,open,after,settingsHTML,bindSettings,ensure,_rec:rec,_open:async m=>open_(await run(m))}})();
+  return {load,run,count,open,after,levelInfo,spellEntry,settingsHTML,bindSettings,ensure,_rec:rec,_open:async m=>open_(await run(m))}})();
