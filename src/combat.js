@@ -320,7 +320,8 @@ const Combat=(()=>{
   function setInv(m,inv){setSheet(m,{inv})}
   function invAct(m,a,v,host){const I=invList(m).map(x=>Object.assign({},x));
     if(a==="iadd"){const n=host.querySelector('[data-c="inew"]'),q=host.querySelector('[data-c="inewq"]'),name=n.value.trim();if(!name){toast("Type the item first");n.focus();return}
-      const ex=I.find(x=>(x.n||"").toLowerCase()===name.toLowerCase()),k=Math.max(1,Math.floor(+q.value)||1);if(ex)ex.q=(+ex.q||0)+k;else I.push({id:uid(),n:name,q:k});n.value="";q.value=1;setInv(m,I);setTimeout(()=>host.querySelector('[data-c="inew"]')?.focus(),0);return}
+      const k=Math.max(1,Math.floor(+q.value)||1),put=nm=>{const J=invList(m).map(x=>Object.assign({},x)),ex=J.find(x=>(x.n||"").toLowerCase()===nm.toLowerCase());if(ex)ex.q=(+ex.q||0)+k;else J.push({id:uid(),n:nm,q:k});setInv(m,J);n.value="";q.value=1;setTimeout(()=>host.querySelector('[data-c="inew"]')?.focus(),0)};
+      if(I.some(x=>(x.n||"").toLowerCase()===name.toLowerCase()))put(name);else Sheet.meanItem(m,name,put);return}
     if(a==="iq"){const [i,d]=v.split(":").map(Number);if(!I[i])return;I[i].q=Math.max(0,(+I[i].q||0)+d);setInv(m,I);return}
     if(a==="irm"){I.splice(+v,1);setInv(m,I);return}
     if(a==="iweap"){const L=weaponsToAdd(m);if(!L.length)return;setInv(m,addGear(m,L.map(n=>({n,q:1}))));toast(`Added ${L.join(", ")}`);return}

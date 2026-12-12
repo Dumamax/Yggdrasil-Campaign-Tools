@@ -207,6 +207,22 @@ const Sheet=(()=>{
     if(pm){const [b,base]=/^\+/.test(n)?[pm[1],pm[2]]:[pm[2],pm[1]],bi=itemFind(base,ed);
       if(bi){const g=itemFind(bi.k==="armor"?(bi.c==="Shield"?`Shield +${b}`:`Armor +${b}`):/arrow|bolt|bullet|needle|ammunition/i.test(base)?`Ammunition, +${b}`:`Weapon +${b}`,ed)||itemFind(bi.k==="weapon"?`Weapon, +${b}`:`Armor, +${b}`,ed);return {it:g,base:bi}}}
     const it=itemFind(n,ed);return it?{it}:null}
+  /* "Did you mean…?" for gear nothing matches: closest names from the book's items, the weapon table and the free rules (needs loadIT first) */
+  function lev(a,b){if(a===b)return 0;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+  const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1),ISTOP=new Set(["of","the","and","ft","feet","with","some"]);
+  function knownItem(name,m){return !!(itemLookup(name,m?K().edOf(m):"")||weaponOf(name)||(typeof Book!=="undefined"&&Book.get(name,m,"item")))}
+  function itemSuggest(name,m,max=3){const q=ikey(name).replace(/^(a|an|some)\s+/,"").replace(/\+\d|\b\d+\b/g," ").replace(/\s+/g," ").trim();if(q.length<3)return [];
+    const qt=q.split(" ").filter(w=>w.length>2&&!ISTOP.has(w)),ed=m?K().edOf(m):"",names=new Map(),add=n=>{const k=ikey(n);if(k&&!names.has(k))names.set(k,n)};
+    (typeof Book!=="undefined"&&Book.items?Book.items():[]).forEach(add);WEAP.forEach(w=>add(w.n));(IT||[]).forEach(x=>{if(x.src===ed)add(x.n)});(IT||[]).forEach(x=>add(x.n));
+    const out=[];names.forEach((n,k)=>{const ct=k.split(" ").filter(w=>w.length>1&&!ISTOP.has(w));if(!ct.length)return;let s=sim(q,k);
+      if(qt.length){const t=qt.reduce((a,w)=>a+Math.max(...ct.map(c=>w.length>=4&&c.startsWith(w)?1:sim(w,c))),0)/qt.length,cover=ct.reduce((a,c)=>a+Math.max(...qt.map(w=>sim(w,c))),0)/ct.length;s=Math.max(s,t*.8+cover*.2)}
+      if(s>=.62)out.push([s,n])});
+    out.sort((a,b)=>b[0]-a[0]);return out.filter(x=>x[0]>=out[0][0]-.2).slice(0,max).map(x=>x[1])}
+  /* ask before adding an unknown name; calls done(name) with the pick or the typed name (offline: the typed name) */
+  function meanItem(m,name,done){loadIT().then(()=>knownItem(name,m)?[]:itemSuggest(name,m)).catch(()=>[]).then(L=>{if(!L.length)return done(name);
+    const w=modal(`<h2>Did you mean…?</h2><p class="muted">“${esc(name)}” isn't in the rules list, so tapping it later won't show what it does. Pick the matching entry, or keep your name.</p>
+      <div class="it-mean">${L.map(n=>`<button class="btn primary" data-mean="${esc(n)}">${esc(n)}</button>`).join("")}<button class="btn" data-mean="${esc(name)}">Keep “${esc(name)}”</button></div>`,"cb-modal it-mean-m");
+    w.el.addEventListener("click",e=>{const b=e.target.closest("[data-mean]");if(b){w.close();done(b.dataset.mean)}})})}
   function itemFacts(x,brief){const r=[];const row=(k,v)=>{if(v)r.push(`<div class="row"><b>${k}:</b> ${v}</div>`)};
     if(x.k==="weapon"){row("Damage",esc(x.dmg+(x.dmg2?` (${x.dmg2} two-handed)`:"")));
       if(x.p&&x.p.length)row("Properties",x.p.map(p=>`${esc(p)}${p==="Thrown"&&x.rng||p==="Ammunition"&&x.rng?` (${esc(x.rng)})`:""}`).join(", ")+(brief?"":`<div class="it-props">${x.p.map(p=>PROP[p]?`<div><b>${esc(p)}.</b> ${esc(PROP[p])}</div>`:"").join("")}</div>`));
@@ -235,7 +251,8 @@ const Sheet=(()=>{
     const body=w.el.querySelector(".it-body"),rbox=w.el.querySelector(".ch-frules"),ta=w.el.querySelector("[data-inote]");let t=null;
     const saveNote=()=>{if(!ta||!item)return;clearTimeout(t);const I=k.invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;const v=ta.value.trim();if((I[j].note||"")===v)return;if(v)I[j].note=v;else delete I[j].note;k.setSheet(m,{inv:I})};
     if(ta){ta.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(saveNote,800)});ta.addEventListener("blur",saveNote)}
-    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close],.qs-x")){saveNote();w.close();return}const b=e.target.closest("[data-itm]");if(b)featInfo(m,b.dataset.itm)});
+    w.el.addEventListener("click",e=>{if(e.target.closest("[data-close],.qs-x")){saveNote();w.close();return}const b=e.target.closest("[data-itm]");if(b)featInfo(m,b.dataset.itm);
+      const rn=e.target.closest("[data-rename]");if(rn&&item){saveNote();const I=k.invList(m).map(x=>Object.assign({},x)),j=I.findIndex(x=>x.id===item.id);if(j<0)return;I[j].n=rn.dataset.rename;k.setSheet(m,{inv:I});w.close();gearInfo(m,{idx:j})}});
     const look=item?item.n:(wp?wp.n:name);
     const show=()=>{const bk=typeof Book!=="undefined"?(Book.get(look,m,"item")||(wp&&norm(wp.n)!==norm(look)?Book.get(wp.n,m,"item"):null)):null;
       const r=itemLookup(look,ed)||(wp?itemLookup(wp.n,ed):null),sx=r?(r.base||r.it):null,isW=!!wp||!!(sx&&sx.k==="weapon"),lic=[];
@@ -253,7 +270,7 @@ const Sheet=(()=>{
         if(r.base&&r.it)parts.push(`<h3 class="it-base">${esc(r.base.n)}</h3><div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base,isW)}${r.base.d?`<div class="cb-rules">${mdx(r.base.d)}</div>`:""}`);
         else if(r.base)parts.push(`<div class="muted ch-fsrc">${esc(r.base.c||"")}</div>${itemFacts(r.base,isW)}`)}
       else if(wp)parts.push(`<div class="muted ch-fsrc">${{S:"Simple melee",SR:"Simple ranged",M:"Martial melee",MR:"Martial ranged"}[wp.c]} weapon · ${esc(wp.d)}${wp.p?` · ${esc(wp.p)}`:""}${wp.ms?` · Mastery: ${esc(wp.ms)}`:""}</div>`);
-      else parts.push(`<p class="muted">This ${a&&!item?"attack":"item"} isn't in the free rules list${item&&!item.note?`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`:""}.</p>`);
+      else{const sug=item&&!kf?itemSuggest(item.n,m):[];parts.push(`<p class="muted">This ${a&&!item?"attack":"item"} isn't in the free rules list${item&&!item.note&&!sug.length?`, so there's no rules text to show. Ask the DM what it does and jot it in the notes below`:""}.</p>`+(sug.length?`<p>Did you mean ${sug.map(n=>`<button class="btn small" data-rename="${esc(n)}">${esc(n)}</button>`).join(" ")}? <span class="muted">Tapping one renames this item.</span></p>`:""))}
       body.innerHTML=parts.join("");if(r)lic.push(ILIC);
       {const ix=kw||(r&&(r.it||r.base));if(ix)Review.add(body,kw?{key:Review.bk(kw),src:"book",what:"Item",label:Book.label(kw),ctx:"Item: "+kw.n,text:kw.t+"|"+(kw.cost||"")+"|"+(kw.weight||"")}:{key:`srd:item|${ix.n}|${ix.src||""}`,src:"srd",what:"Item",label:(ix.src||"")+" free rules",ctx:"Item: "+ix.n,text:JSON.stringify(ix)});
         else if(wp)Review.add(body,{key:"app:weapon|"+wp.n,src:"app",what:"Weapon table row",label:"App's weapon table",ctx:"Weapon: "+wp.n,text:[wp.c,wp.d,wp.p,wp.ms].join("|")})}
@@ -448,4 +465,4 @@ const Sheet=(()=>{
   function start(){addEventListener("scroll",()=>{if(UI.tab==="p-char")chipSpy()},{passive:true});addEventListener("resize",tops);
     let n=0;const t=setInterval(()=>{if(++n>40||isDM()||UI.preview||lsGet("ygh.myPc","")||lsGet("ygh.whoSkip",0)){clearInterval(t);return}
       if(PCs.list().length&&!document.querySelector(".qs:not(#qs)")){clearInterval(t);if(UI.tab!=="p-char")who()}},1500)}
-  return {itemInfo,loadIT,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,mode:()=>mode(),_t:{loadFT,rulesFor,spellFor,names:m=>PC().lines(feats(m)).map(l=>splitF(l)[0])}}})(); // _t: tests only
+  return {itemInfo,loadIT,itemSuggest,meanItem,weaponOf,weapons:()=>WEAP,featInfo,gearInfo,html,after,act,input,change,tab,who,start,onInit,tops,mode:()=>mode(),_t:{loadFT,rulesFor,spellFor,names:m=>PC().lines(feats(m)).map(l=>splitF(l)[0])}}})(); // _t: tests only

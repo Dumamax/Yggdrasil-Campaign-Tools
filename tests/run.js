@@ -90,6 +90,12 @@ async function characterTests(browser) {
   const known = new Set(fs.readFileSync(__dirname + '/known-character-findings.txt', 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
   if (process.env.CHAR_REPORT) console.log(r.join('\n'));
   else { r.filter(x => !known.has(x)).forEach(x => ok(false, 'new character problem: ' + x)); const left = r.filter(x => known.has(x)).length; if (left) console.log(`(${left} known character findings still open: tests/known-character-findings.txt)`); }
+  // "Did you mean…?" for gear: misspelt or reordered names find the right entry; nonsense gets no suggestion
+  const sg = await page.evaluate(async () => { await Sheet.loadIT(); const m = C.roster.find(x => x.kind === 'Active PC');
+    return { a: Sheet.itemSuggest('Longswrd', m), b: Sheet.itemSuggest('healing potion', m), c: Sheet.itemSuggest('Mordecai\'s grumpy xylophone zq', m) }; });
+  ok(sg.a[0] === 'Longsword', 'item suggestion for Longswrd: ' + sg.a.join(', ')); passes++;
+  ok(sg.b.some(n => /potion of healing/i.test(n)), 'item suggestion for healing potion: ' + sg.b.join(', ')); passes++;
+  ok(!sg.c.length, 'no item suggestion for nonsense: ' + sg.c.join(', ')); passes++;
   ok(!errs.length, 'character checks: ' + errs.join(' | ')); passes++;
   await ctx.close();
 }
