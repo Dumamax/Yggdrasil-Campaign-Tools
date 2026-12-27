@@ -1,7 +1,7 @@
 {
  "app": "yggdrasil-guild-hall",
  "schema": 9,
- "savedAt": "2026-12-12T20:31:33.554Z",
+ "savedAt": "2026-12-27T03:59:26.140Z",
  "settings": {
   "cp": {
    "name": "Contribution Points",
@@ -3111,16 +3111,16 @@
   },
   "a4pi8o": {
    "label": "Tablet / phone",
-   "at": 1797107493554,
+   "at": 1798343966140,
    "since": 1794731874461,
    "tabs": {
-    "home": 20,
+    "home": 21,
     "jobs": 9,
-    "npcs": 10,
+    "npcs": 11,
     "shop": 1,
     "members": 9,
     "market": 5,
-    "maps": 3,
+    "maps": 4,
     "bestiary": 4
    },
    "events": {
@@ -11622,7 +11622,7 @@
  "maps": [
   {
    "id": "0wvdf0gs",
-   "hidden": true,
+   "hidden": false,
    "name": "Bronze Ward",
    "img": "ghimg:720d3bb4d60b9c143d783423.webp#4"
   },
