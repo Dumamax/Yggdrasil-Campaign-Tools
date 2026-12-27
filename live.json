@@ -647,11 +647,15 @@
   }
  },
  "present": {
-  "at": 1796596568991,
-  "id": "fn9osgin",
-  "t": "npc"
+  "at": 1798343976022,
+  "id": "0wvdf0gs",
+  "t": "map"
  },
  "vis": {
+  "map_0wvdf0gs": {
+   "at": 1798343978830,
+   "v": false
+  },
   "map_er4hc32b": {
    "at": 1796515328682,
    "v": true
